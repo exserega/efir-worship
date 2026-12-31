@@ -1,0 +1,11 @@
+.stage-viewport { position: absolute; inset: 0; background: #000; overflow: hidden; }
+.stage-artboard { position: absolute; left: 50%; top: 50%; isolation: isolate; }
+.stage-widget { position: absolute; display: grid; place-items: center; overflow: hidden; pointer-events: none; container-type: size; }
+.stage-fitted { width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.12; font-variant-numeric: tabular-nums; }
+.stage-widget:is([data-source=clock],[data-source=timer]) .stage-fitted { white-space: nowrap; }
+.stage-widget > .stage-thumbnail { width: min(100cqw, calc(100cqh * 16 / 9)); height: auto; background: #000; }
+.viewer .stage-thumbnail .slide-content { padding: 5%; }
+.viewer .stage-thumbnail .slide-content p { font-size: 4.6cqw; }
+.viewer .stage-thumbnail .slide-content h2 { font-size: 7.5cqw; }
+.viewer .stage-thumbnail .slide-content.kind-title p { font-size: 3cqw; }
+.viewer .stage-thumbnail .slide-content[data-dense=true] p { font-size: 2.5cqw; }

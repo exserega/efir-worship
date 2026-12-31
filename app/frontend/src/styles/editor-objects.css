@@ -1,0 +1,74 @@
+.font-warning { color: var(--amber); font-size: .76rem; }
+.studio-objects { flex: 0 0 auto; border-top: 1px solid var(--line); }
+.object-list {
+  display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 2px;
+  padding: 5px; min-height: 96px; max-height: 26vh; overflow: auto;
+}
+.object-list button, .font-list button, .font-current {
+  display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 8px;
+  color: var(--text); background: transparent; min-width: 0; border-radius: 4px; border: 1px solid transparent;
+}
+.object-list button { font-size: .78rem; min-height: 31px; }
+.object-list span, .font-current span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.object-list button:hover, .font-list button:hover, .font-current:hover { background: var(--hover); }
+.object-list button[aria-pressed="true"], .object-inspector button[aria-pressed="true"], .font-list button[aria-pressed="true"] {
+  background: var(--selection); color: var(--accent); border-color: var(--selection-line);
+}
+
+.canvas-objects { position: absolute; inset: 0; user-select: none; touch-action: none; }
+.selection-marquee, .selection-outline { position: absolute; pointer-events: none; border: 1px dashed var(--accent); }
+.selection-marquee { background: color-mix(in srgb, var(--accent) 12%, transparent); z-index: 2; border-style: solid; }
+.selection-inspector { display: grid; gap: 8px; }
+.selection-inspector > span, .selection-inspector small { color: var(--muted); }
+.selection-inspector small { font-size: var(--tool-font); line-height: 1.4; }
+.selection-inspector .button { min-height: var(--tool-size); padding: 4px; font-size: var(--tool-font); }
+.canvas-object {
+  position: absolute; display: block; padding: 0; touch-action: none; cursor: move;
+  background: transparent; border: 0; border-radius: 0;
+}
+.canvas-object:hover { outline: 1px dashed var(--accent); }
+.canvas-object[aria-pressed="true"], .canvas-object:focus-visible {
+  z-index: 1; outline: 1px solid var(--accent); outline-offset: 1px; box-shadow: inset 0 0 0 1px var(--accent-ink);
+}
+.canvas-object span {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1;
+  width: 11px; height: 11px; border: 1px solid var(--accent-ink); background: var(--accent); border-radius: 50%;
+}
+.canvas-object :is([data-edge="w"], [data-edge="e"]) { width: 7px; height: 18px; border-radius: 6px; }
+.canvas-object :is([data-edge="n"], [data-edge="s"]) { width: 18px; height: 7px; border-radius: 6px; }
+.canvas-object span:hover { box-shadow: 0 0 0 2px var(--accent); }
+.canvas-object span::before { content: ''; position: absolute; inset: -4px; }
+.canvas-object [data-edge^="n"] { top: 0; }
+.canvas-object [data-edge^="s"] { top: 100%; }
+.canvas-object [data-edge$="w"] { left: 0; }
+.canvas-object [data-edge$="e"] { left: 100%; }
+.font-picker { display: grid; grid-template-columns: minmax(0, 1fr); color: var(--muted); }
+.font-current { background: var(--well); border-color: var(--line); justify-content: space-between; font-size: .91rem; }
+.font-menu {
+  position: fixed; inset: auto; width: min(330px, 100vw - 16px); padding: 0; margin: 0;
+  background: var(--panel); color: var(--text); border: 1px solid var(--control-line);
+  border-radius: 6px; box-shadow: 0 8px 28px #0006;
+}
+.font-menu:popover-open { display: flex; flex-direction: column; }
+.editor .font-search { display: flex; align-items: center; gap: 9px; padding: 9px; }
+.font-search input { flex: 1; min-width: 0; }
+.font-list { max-height: 382px; padding: 0 5px 5px; overflow: auto; scrollbar-width: thin; }
+.font-list h4, .font-list p { margin: 0; padding: 6px 8px; font-size: .77rem; color: var(--muted); }
+.font-list h4 { position: sticky; top: 0; background: var(--raised); }
+.font-list button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 82px 14px; font-size: .83rem; }
+.font-list button span:nth-child(2) { font-size: 1.07rem; line-height: 1.35; }
+.font-list button:focus-visible { outline-offset: -2px; }
+@media (max-width: 940px) {
+  .canvas-toolbar { flex-wrap: wrap; }
+}
+@media (max-width: 840px) {
+  .studio-objects { display: flex; }
+  .studio-objects .studio-pane-heading { gap: 10px; }
+  .object-list { display: flex; min-height: auto; overflow-x: auto; }
+  .object-list button { flex: 0 0 140px; }
+  .canvas-status { font-size: .71rem; }
+}
+@media (max-width: 400px) {
+  .canvas-toolbar .button { font-size: .74rem; gap: 4px; }
+  .canvas-zoom .icon-button { width: 26px; }
+}

@@ -1,0 +1,42 @@
+.bw-picker {
+  display:flex; align-items:center; gap:6px; height:31px; padding-left:8px;
+  color:var(--toolbar-text); background:var(--desk-frame);
+  border-radius:5px; border:1px solid var(--control-line);
+}
+.bw-picker:focus-within { border-color:var(--toolbar-highlight) }
+.bw-picker > svg { flex:none }
+.bw-picker > input:not([type=checkbox]) {
+  flex:1; padding:0; min-height:0; height:27px; border:none; border-radius:0;
+  background:transparent; outline:none; text-overflow:ellipsis; font-size:14px;
+}
+.bw-picker > button { border-radius:0 4px 4px 0; padding:0 6px; background:var(--raised) }
+.bw-picker > button[aria-expanded=true] { background:var(--toolbar-selected); color:var(--toolbar-highlight) }
+.bw-picker .bw-pop {
+  position:fixed; inset:auto; margin:0; width:min(369px,calc(100vw - 12px));
+  color:var(--text); background:var(--desk-materials); border:1px solid var(--control-line);
+  border-radius:6px; box-shadow:0 8px 26px #0008; padding:0; overflow:hidden;
+}
+.bw-pop:popover-open { display:flex; flex-direction:column }
+.bw-pop .bw-path { background:var(--desk-strip); gap:6px; padding:4px 7px; flex-wrap:nowrap }
+.bw-pop .bw-path strong { margin-right:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.bw-pop .bw-path button { flex:none; padding:0 5px }
+.bw-pop .bw-line:not(.bw-path) { padding-block:4px 0 }
+.bw-pop .bw-scroll { flex:0 1 auto; padding:0 8px 9px }
+.bw-pop p { padding:6px 10px }
+.bw-pop h3 { font-size:12px; color:var(--desk-caption); font-weight:600; margin:7px 0 5px }
+.bw-contents section > div, .bw-numbers { display:grid; gap:3px; grid-template-columns:repeat(7,minmax(0,1fr)) }
+.bw-numbers { grid-template-columns:repeat(9,minmax(0,1fr)) }
+.bw-contents[data-list=true] section > div { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.bw-contents[data-list=true] button { text-align:left; justify-content:start; padding-left:8px }
+.bw-pop .bw-contents button, .bw-pop .bw-numbers button {
+  font-size:13px; font-weight:550; min-height:27px; height:auto; padding:3px 1px;
+  overflow-wrap:anywhere; font-variant-numeric:tabular-nums; background:var(--desk-strip);
+}
+.bw-pop .bw-contents button[data-family] {
+  background:color-mix(in srgb,var(--family,var(--toolbar-face)) 52%, var(--desk-strip)); color:var(--text);
+}
+.bw-pop .bw-scroll button[aria-pressed=true] { box-shadow:inset 0 0 0 2px var(--toolbar-highlight) }
+.bw-pop .bw-scroll button:hover { filter:brightness(1.24) }
+@media (max-height:740px) {
+  .bw-pop .bw-contents button, .bw-pop .bw-numbers button { min-height:25px }
+}

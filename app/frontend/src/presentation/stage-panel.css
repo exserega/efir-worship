@@ -1,0 +1,72 @@
+.stage-panel {
+  min-width: 0; min-height: 105px; flex: 1; display: flex; flex-direction: column;
+  background: var(--raised); font: 12px/1.35 var(--font-operator);
+}
+.stage-list { min-width: 0; overflow: auto; }
+.stage-heading {
+  display: flex; align-items: center; padding-inline: 10px 3px; background: var(--rail);
+  border-bottom: 1px solid var(--line); color: var(--muted);
+}
+.stage-heading h3 { margin-right: auto; text-transform: uppercase; font-size: 11px; font-weight: 600; }
+.stage-heading button, .stage-list button, .stage-picker {
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+  min-width: 0; min-height: 26px; padding: 2px 7px; border: 0; border-radius: 0;
+  background: transparent; font-size: 12px; color: inherit; outline-offset: -2px;
+}
+.stage-heading button { width: 29px; padding: 0; }
+.stage-heading button:is([aria-expanded=true], [data-live=true]) { color: var(--stage-live); background: var(--panel); }
+.stage-heading button:hover:enabled, .stage-list button:hover:enabled, .stage-list .stage-picker:hover {
+  background: var(--hover); color: var(--text);
+}
+.stage-list button:disabled, .stage-heading button:disabled { opacity: .55; }
+.stage-entry { border-bottom: 1px solid var(--line); }
+.stage-list .stage-row {
+  width: 100%; text-align: left; padding: 7px 8px 7px 11px; gap: 7px;
+  justify-content: start; background: var(--raised);
+}
+.stage-list .stage-row[aria-pressed=true] { background: var(--stage-selection); color: white; }
+.stage-list .stage-row[aria-pressed=true]:hover { background: color-mix(in srgb, var(--stage-selection) 91%, white); }
+.stage-row[aria-expanded=true] > svg { transform: rotate(180deg); }
+.stage-summary { min-width: 0; flex: 1; display: grid; gap: 4px; }
+.stage-summary > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.stage-summary strong { font-size: 13px; font-weight: 600; }
+.stage-summary span { opacity: .82; }
+.stage-summary i {
+  display: inline-block; vertical-align: 2px; margin-right: 6px;
+  width: 7px; height: 7px; border-radius: 50%; border: 1px solid currentColor;
+}
+.stage-summary i[data-live=true] { background: var(--stage-live); border-color: var(--stage-live); }
+.stage-row .stage-mini {
+  flex: none; width: 84px; background: var(--checker-pattern) 0 0 / 10px 10px;
+  pointer-events: none; text-align: center; font-family: var(--font-output);
+}
+.stage-settings, .stage-add, .stage-name, .stage-list .show-palette {
+  background: var(--panel); padding: 8px 10px; border-bottom: 1px solid var(--line);
+}
+.stage-settings { display: grid; gap: 6px; grid-template-columns: minmax(0,1fr); }
+.stage-settings label { display: grid; align-items: center; grid-template-columns: 56px minmax(0,1fr); gap: 5px; }
+.stage-settings .stage-next-toggle { display: flex; margin-left: 61px; }
+.stage-next-toggle input { margin: 0; }
+.stage-list :is(select,input:not([type=checkbox])), .stage-list .button {
+  font-size: 12px; min-width: 0; min-height: 26px; height: 26px; padding: 2px 6px; border-radius: 3px;
+}
+.stage-list :is(select,input:not([type=checkbox])) {
+  text-overflow: ellipsis; border: 1px solid var(--control-line); background: var(--shell);
+}
+.stage-target, .stage-actions, .stage-name { display: flex; align-items: center; gap: 5px; }
+.stage-target > *, .stage-name button, .stage-settings > button, .stage-add > button {
+  background: var(--raised); border-radius: 3px;
+}
+.stage-target button[aria-pressed=true] { color: var(--stage-live); }
+.stage-list .stage-picker, .stage-name input { flex: 1; text-align: left; }
+.stage-picker span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.stage-settings p { color: var(--muted); overflow-wrap: anywhere; }
+.stage-settings .stage-name { padding: 0; border: 0; }
+.stage-actions { justify-content: space-between; border-top: 1px solid var(--line); padding-top: 4px; color: var(--muted); }
+.stage-devices h4 { font-weight: 600; margin: 0 0 4px; overflow-wrap: anywhere; }
+.stage-devices button, .stage-add > button { width: 100%; justify-content: start; text-align: left; gap: 10px; padding: 5px; }
+.stage-devices button[aria-pressed=true] { background: var(--selection); }
+.stage-devices button svg:first-child { width: 26%; max-width: 114px; height: 48px; }
+.stage-devices button span { flex: 1; }
+.stage-devices button small { display: block; font-size: 11px; }
+.stage-add > button { margin-top: 6px; }

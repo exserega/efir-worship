@@ -1,0 +1,47 @@
+.vs-themes {
+  display:grid; gap:8px; min-width:0; border-top:1px solid var(--line); padding-top:9px;
+}
+.vs-theme-head, .vs-store, .vs-strip { display:flex; align-items:center; gap:8px; }
+.vs-theme-head { flex-wrap:wrap; }
+.vs-theme-head strong { font-size:14px; margin-right:6px; }
+.vs-store { margin-left:auto; }
+.vs-store input { width:168px; }
+.vs-gallery { display:grid; grid-template-columns:24px minmax(0,1fr) 24px; align-items:center; gap:6px; }
+.vs-gallery > button { padding:0; height:44px; }
+.vs-strip {
+  position:relative; --slots:6;
+  overflow-x:auto; scrollbar-width:thin; scroll-snap-type:x mandatory; padding:2px 0 4px;
+}
+.verse-designer .vs-strip button {
+  --w:calc((100cqw - 52px)/var(--slots) - 8px);
+  flex:none; display:grid; width:var(--w); height:auto; gap:5px; padding:3px;
+  scroll-snap-align:start; background:transparent; border-color:transparent; border-radius:5px;
+}
+.verse-designer .vs-strip button[aria-pressed=true] {
+  border-color:var(--accent); background:var(--selection); color:var(--accent);
+}
+.vs-strip button:focus-visible { outline-offset:-2px; }
+.vs-swatch {
+  display:block; width:calc(var(--w) - 8px); aspect-ratio:2.6;
+  position:relative; overflow:hidden; container-type:size;
+  border-radius:3px; background:#050606; pointer-events:none;
+}
+.vs-name {
+  font-size:12px; font-weight:500; white-space:nowrap; text-overflow:ellipsis;
+  max-width:calc(var(--w) - 8px); overflow:hidden;
+}
+.verse-designer .vs-themes [role=alert] { color:var(--amber); }
+@container (max-width: 1300px) { .vs-strip { --slots:5; } }
+@container (max-width: 1080px) { .vs-strip { --slots:4; } }
+@container (max-width: 844px) { .vs-strip { --slots:3; } }
+@container (max-width: 620px) {
+  .vs-strip { --slots:2; }
+  .verse-designer .vs-strip button { --w:calc((100cqw - 44px)/var(--slots) - 8px); }
+  .vs-store { width:100%; }
+  .vs-store input { flex:1; }
+  .vs-gallery { grid-template-columns:20px minmax(0,1fr) 20px; }
+}
+@container (max-width: 390px) {
+  .vs-theme-head strong { display:none; }
+  .vs-theme-head .vt-group { width:100%; }
+}

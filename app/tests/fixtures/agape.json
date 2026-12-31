@@ -1,0 +1,10 @@
+{
+  "songs": [
+    {"id":"1", "title":"Свет дня", "text":"Куплет 1\nСвет нового дня\nУ порога", "key":"D","chords":"D G A"},
+    {"id":"2", "title":"Morning", "text":"Verse 1\nA new day begins"}
+  ],
+  "lists":[
+    {"id":"a","title":"Воскресенье 14.12","branch":"test","type":"shared","updated":"2026-12-13","items":[{"song":"1","order":2},{"song":"2","order":1}]},
+    {"id":"b","title":"Вечер песни","branch":"test","type":"shared","updated":"2026-10-17","archived":true,"events":["Вечернее собрание"],"items":[{"song":"2","order":1}]}
+  ]
+}

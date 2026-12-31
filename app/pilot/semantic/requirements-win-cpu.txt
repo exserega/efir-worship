@@ -1,0 +1,10 @@
+# Только отдельный стенд Windows x64, Python 3.12.
+torch @ https://download.pytorch.org/whl/cpu/torch-2.9.1%2Bcpu-cp312-cp312-win_amd64.whl
+numpy==2.5.5
+onnxruntime==1.23.2
+psutil==7.2.2
+transformers==5.14.1
+tokenizers==0.22.2
+safetensors==0.8.0
+huggingface-hub==1.27.0
+pydantic==2.14.4

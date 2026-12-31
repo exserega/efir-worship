@@ -1,0 +1,24 @@
+.frame-rotation {
+  position:absolute; top:calc(100% + 15px); left:50%; translate:-50% 0;
+  width:25px; height:25px; display:grid; place-items:center; touch-action:none;
+  color:#14212b; background:#fff; box-shadow:0 1px 5px #0007;
+  border-radius:50%; cursor:grab; pointer-events:auto; z-index:3;
+}
+.frame-rotation:hover { background:var(--toolbar-highlight); }
+.frame-rotation:active { cursor:grabbing; }
+.frame-rotation svg { pointer-events:none; }
+.frame-rotation output {
+  position:absolute; left:calc(100% + 9px); padding:4px 7px; border-radius:4px;
+  font:600 13px var(--font-operator); background:var(--well); color:var(--text); pointer-events:none;
+}
+[data-frame] { margin-top:calc(-1 * var(--frame-top,0px)); }
+.song-box > .canvas-copy { flex:none; }
+.frame-angle { display:flex; align-items:center; gap:5px; }
+.frame-angle label { flex:1; }
+.frame-angle .metric span { white-space:nowrap; }
+.frame-angle .button { flex:none; }
+.studio-fields .line-accent { display:grid; gap:8px; font-size:var(--tool-font); min-width:0; }
+.studio-fields .line-accent h3 { font:inherit; font-weight:600; margin:4px 0 0; }
+.studio-fields .line-accent select { width:100%; min-width:0; }
+.studio-fields .line-accent label { display:grid; }
+.line-accent input[type=range] { width:100%; padding:0; accent-color:var(--toolbar-highlight); }

@@ -1,0 +1,61 @@
+import { Copy, ExternalLink, Lock } from 'lucide-react'
+import { surfaceNames, surfaces, type Command, type State, type Surface } from '../protocol'
+import { protectionHint, useProtected } from '../presentation/serviceGuard'
+import { stageUrl } from '../stage/types'
+import { Group, IconButton, Pill, Row, Switch, type Tone } from '../settings/ui'
+import { OutputName } from './OutputNames'
+
+type Props = {
+  state: State; enabled: boolean; targets: Surface[]; command: (payload: Command) => Promise<boolean>
+  onScreen: (surface: Surface) => void; onNotice: (message: string) => void
+}
+
+const roles = { audience: 'audience', stage: 'stage', obs: 'obs' } as const
+
+/** Выходы без назначения мониторов: браузер, репетиция и режим служения. */
+export function BrowserOutputs({ state, enabled, targets, command, onScreen, onNotice }: Props) {
+  const locked = useProtected()
+  function describe(target: Surface): [Tone, string] {
+    const output = state.outputs[target]
+    if (!targets.includes(target)) return ['off', 'Выключен']
+    if (output.black) return ['warn', 'Затемнён']
+    if (output.frozen) return ['warn', 'Удержан']
+    return state.armed && (output.base || output.overlay || output.media) ? ['ok', 'Показ'] : ['ok', 'Включён']
+  }
+  async function copy(url: string) {
+    try { await navigator.clipboard.writeText(url); onNotice('Адрес OBS скопирован.') }
+    catch { onNotice('Адрес OBS: ' + url) }
+  }
+  return <Group title="Выходы" id="screens.outputs">
+    {locked && <Row name="screens.locked" lead={<Lock size={15} aria-hidden="true"/>} label="Выходы защищены"
+      detail={protectionHint}/>}
+    {surfaces.map(target => {
+      const [tone, status] = describe(target)
+      const address = new URL('/display/' + target, location.href).href
+      return <Row key={target} name={'screens.' + target} lead={<span className="pref-dot" data-role={roles[target]}/>}
+        detail={'Окно браузера · /display/' + target}
+        label={<span className="screen-name">{surfaceNames[target]}
+          {target !== 'obs' && <OutputName id={target}/>}</span>}>
+        <Pill tone={tone}>{status}</Pill>
+        {target === 'obs' && <IconButton label="Копировать адрес OBS" onClick={() => void copy(address)}>
+          <Copy size={15} aria-hidden="true"/></IconButton>}
+        {(!locked || target === 'obs') && <a className="pref-ghost pref-link-icon" href={'/display/' + target} target="_blank"
+          rel="noreferrer" aria-label={'Открыть выход «' + surfaceNames[target] + '»'} title="Открыть в новом окне">
+          <ExternalLink size={15} aria-hidden="true"/></a>}
+        <Switch label={'Выход «' + surfaceNames[target] + '»'} checked={targets.includes(target)}
+          disabled={!enabled || locked} onChange={() => onScreen(target)}/>
+      </Row>
+    })}
+    {state.stages?.map(s => {
+      const on = Boolean(state.armed && s.output.enabled)
+      return <Row key={s.id} name={'screens.' + s.id} lead={<span className="pref-dot" data-role="stage"/>}
+        label={s.name} detail="Дополнительный экран сцены">
+        <Pill tone={on ? 'ok' : 'off'}>{on ? 'Включён' : 'Выключен'}</Pill>
+        {!locked && <a className="pref-ghost pref-link-icon" href={stageUrl(s.id)} target="_blank" rel="noreferrer"
+          aria-label={'Открыть экран «' + s.name + '»'} title="Открыть в новом окне"><ExternalLink size={15} aria-hidden="true"/></a>}
+        <Switch label={'Выход «' + s.name + '»'} checked={on} disabled={!enabled || locked}
+          onChange={() => void command({ action: 'stage_edit', operation: { kind: 'switch', screen: s.id, value: !s.output.enabled } })}/>
+      </Row>
+    })}
+  </Group>
+}

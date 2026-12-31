@@ -1,0 +1,63 @@
+.slide-context-menu {
+  position: fixed;
+  z-index: 4;
+  min-width: 190px;
+  padding: 4px;
+  border: 1px solid var(--control-line);
+  border-radius: 5px;
+  background: var(--panel);
+  box-shadow: 0 8px 22px #0008;
+}
+.slide-context-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  font-size: .82rem;
+  text-align: left;
+}
+.slide-context-menu button:hover, .slide-context-menu button:focus-visible { background: var(--selection); outline-offset: -1px; }
+
+.media-collections { min-height: 0; padding: 4px 5px; background: var(--panel); border-right: 1px solid var(--line); overflow: auto; }
+.media-collections .catalog-row { min-height: 25px; }
+.media-collection-heading { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-inline: 6px 0; margin-top: 3px; }
+.media-collection-heading h3 { color: var(--muted); font-size: .75rem; font-weight: 650; }
+.media-collection-form { display: grid; gap: 4px; margin: 3px 2px; }
+.media-collection-form input { min-height: 30px; padding: 4px 6px; font-size: .81rem; }
+.media-collection-form button { justify-self: start; }
+.media-memberships { position: relative; }
+.media-memberships summary { list-style: none; cursor: pointer; }
+.media-memberships summary::-webkit-details-marker { display: none; }
+.media-membership-list {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 6px);
+  z-index: 2;
+  min-width: 160px;
+  max-width: min(75vw, 280px);
+  max-height: min(110px, 40vh);
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--control-line);
+  border-radius: 5px;
+  background: var(--raised);
+  box-shadow: 0 4px 14px #0008;
+}
+.media-membership-list label { display: flex; align-items: center; gap: 6px; min-height: 28px; padding: 3px; font-size: .8rem; overflow-wrap: anywhere; }
+.media-membership-list input { accent-color: var(--accent); }
+.media-shelf-footer { gap: 5px 8px; }
+.media-shelf-footer .media-destinations { min-width: 0; }
+
+@media (max-width: 920px) {
+  .media-collections { max-height: 220px; }
+}
+@media (max-width: 600px) {
+  .media-collections { max-height: 146px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .media-collection-views { display: flex; flex-wrap: wrap; }
+  .media-collection-views .catalog-row { width: auto; }
+}

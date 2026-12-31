@@ -1,0 +1,103 @@
+.cue-stage, .cue-in, .cue-out { position: absolute; inset: 0; overflow: hidden; }
+.cue-stage { container-type: size; isolation: isolate; }
+.cue-stage[data-mixing] > .cue-in { mix-blend-mode: plus-lighter; }
+.cue-stage .media-backdrop[data-turn=true] {
+  width: 100cqh;
+  height: 100cqw;
+  left: calc(50cqw - 50cqh);
+  top: calc(50cqh - 50cqw);
+}
+.cue-stage .media-backdrop > :not(.blur-fill) {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-position: var(--media-position);
+  object-fit: cover;
+}
+.cue-stage .media-backdrop:is([data-fit=contain],[data-fit=blur]) > :not(.blur-fill) { object-fit: contain; }
+.cue-stage .media-backdrop[data-fit=fill] > :not(.blur-fill) { object-fit: fill; }
+.cue-stage .media-backdrop[data-fit] .cue-dissolve { position: absolute; inset: 0; opacity: 0; }
+.cue-in, .cue-out { animation-fill-mode: both; animation-timing-function: linear; }
+.slide-entrance[data-transition=fade], .cue-landscape > .cue-in[data-transition=fade] { animation-name: cue-fade; }
+.cue-in[data-transition=wipe] { animation-name: cue-wipe; }
+.cue-in[data-transition=push] { animation-name: cue-push; }
+.cue-out[data-end=clear] { opacity: 0; }
+.cue-out[data-end=fade_clear] { animation-name: cue-fade; animation-direction: reverse; }
+.cue-out:is([data-end=black],[data-end=fade_black])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: black;
+}
+.cue-out[data-end=fade_black]::after { animation: cue-fade linear both; animation-duration: inherit; }
+@keyframes cue-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cue-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes cue-push { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .cue-in:is([data-transition=wipe],[data-transition=push]) { animation-name: cue-fade; }
+}
+
+.cue-in[data-transition=iris] { animation-name: cue-iris; }
+.cue-in[data-transition=zoom] { animation-name: cue-zoom; }
+.cue-in[data-transition=slide_up] { animation-name: cue-rise; }
+.cue-in[data-transition=curtain] { animation-name: cue-curtain; }
+.cue-in[data-transition=diagonal] { animation-name: cue-diagonal; }
+.cue-in[data-transition=blur] { animation-name: cue-blur; }
+.cue-in[data-transition=blinds] {
+  animation-name: cue-mask;
+  mask-image: linear-gradient(to right, black var(--cue-mask), transparent var(--cue-mask));
+  mask-size: 10% 100%;
+}
+.cue-in[data-transition=scatter] {
+  animation-name: cue-mask;
+  mask-image: radial-gradient(circle farthest-corner, black var(--cue-mask), transparent var(--cue-mask));
+  mask-size: 1.2% 2.13%;
+}
+@property --cue-mask {
+  syntax: "<percentage>";
+  initial-value: 100%;
+  inherits: false;
+}
+@keyframes cue-mask { from { --cue-mask: 0%; } to { --cue-mask: 100%; } }
+@keyframes cue-iris { from { clip-path: circle(0%); } to { clip-path: circle(75%); } }
+@keyframes cue-zoom { from { transform: scale(.65); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes cue-rise { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes cue-curtain { from { clip-path: inset(0 50%); } to { clip-path: inset(0); } }
+@keyframes cue-diagonal {
+  from { clip-path: polygon(0 0, 0 0, 0 0); }
+  to { clip-path: polygon(0 0, 200% 0, 0 200%); }
+}
+@keyframes cue-blur { from { filter: blur(15px); opacity: 0; } to { filter: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .cue-stage .cue-in[data-transition]:not([data-transition=cut],[data-transition=instant],[data-transition=fade]) { animation-name: cue-fade; }
+}
+
+/* Фильтр на родителе размывает только оставшуюся область. */
+.cue-stage .media-backdrop[data-fit=blur] > .blur-fill:has(> canvas) { filter: none; }
+.media-backdrop .blur-fill > * { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Сначала выбираем часть исходника, затем вписываем её в экран. */
+.cue-stage .media-backdrop[data-crop=true] { container-type: size; }
+.cue-stage .media-backdrop[data-crop=true] > * {
+  --cw: min(100cqw, 100cqh * var(--crop-aspect));
+  --ch: min(100cqh, 100cqw / var(--crop-aspect));
+}
+.cue-stage .media-backdrop[data-crop=true][data-fit=cover] > *,
+.cue-stage .media-backdrop[data-crop=true] > .blur-fill {
+  --cw: max(100cqw, 100cqh * var(--crop-aspect));
+  --ch: max(100cqh, 100cqw / var(--crop-aspect));
+}
+.cue-stage .media-backdrop[data-crop=true][data-fit=fill] > * { --cw: 100cqw; --ch: 100cqh; }
+.cue-stage .media-backdrop[data-crop=true] > .blur-fill > :is(img,canvas),
+.cue-stage .media-backdrop[data-crop=true][data-fit] > :is(img,video,canvas) {
+  position: absolute;
+  inset: auto;
+  object-fit: fill;
+  width: calc(var(--cw) / var(--crop-width));
+  height: calc(var(--ch) / var(--crop-height));
+  left: calc((100cqw - var(--cw)) * var(--crop-x) - var(--cw) * var(--crop-left) / var(--crop-width));
+  top: calc((100cqh - var(--ch)) * var(--crop-y) - var(--ch) * var(--crop-top) / var(--crop-height));
+  clip-path: inset(var(--crop-inset));
+}
+
+.media-thumbnail .media-backdrop[data-fit=blur] > .blur-fill { filter: blur(2cqw); }

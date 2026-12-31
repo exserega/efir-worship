@@ -1,0 +1,38 @@
+.studio-editor .studio-top:has(.similar-controls) {
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+}
+.similar-controls {
+  display: flex; align-items: center; gap: 2px; background: var(--tool-workspace);
+  border: 1px solid var(--tool-stroke); border-radius: 6px; padding: 2px;
+}
+.similar-controls button, .similar-controls [role=status] {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 26px; border: 0; padding: 3px 9px; font-size: 13px; font-weight: 520;
+  white-space: nowrap; color: var(--muted); background: transparent; border-radius: 4px;
+}
+.similar-controls button:hover { color: var(--text); background: var(--hover); }
+.similar-controls button[aria-pressed=true] { background: var(--selection); color: var(--text); }
+.similar-controls button[aria-pressed=true] svg, .similar-mark { color: var(--accent); }
+.similar-controls [role=status] { color: var(--amber); cursor: help; }
+.similar-pattern {
+  padding-inline: 7px; font-size: 12px; color: var(--muted); white-space: nowrap;
+  max-width: 145px; overflow: hidden; text-overflow: ellipsis;
+}
+.similar-mark { display: inline-flex; vertical-align: middle; }
+.similar-mark.solo { color: var(--muted); }
+.studio-layout .studio-slide-entry button .similar-mark svg { margin-right: 6px; color: currentColor; opacity: 1; }
+@media (min-width: 841px) and (max-width: 1150px) {
+  .similar-pattern { display: none; }
+}
+@media (max-width: 1100px) {
+  .studio-top:has(.similar-controls) .studio-title h2 { display: none; }
+  .studio-top:has(.similar-controls) .apply-song span { display: none; }
+}
+@media (max-width: 840px) {
+  .studio-editor .studio-top:has(.similar-controls) { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+  .similar-controls { grid-row: 2; grid-column: 1 / -1; justify-self: center; flex-wrap: wrap; justify-content: center; }
+}
+@media (max-width: 620px) {
+  .studio-editor .studio-top:has(.similar-controls) { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .similar-controls { grid-row: 3; }
+}

@@ -1,0 +1,10 @@
+.prop-object > :is(img, video) { width: 100%; height: 100%; object-fit: inherit; }
+.prop-show { position: absolute; inset: 0; animation-fill-mode: both; animation-timing-function: ease-out; }
+.prop-show:is([data-effect=cut],[data-effect=fade]) { animation-name: prop-fade; }
+.prop-show[data-effect=rise] { animation-name: prop-rise; }
+.prop-show[data-effect=zoom] { animation-name: prop-zoom; }
+.prop-show[data-leaving=true] { animation-name: prop-out; }
+@keyframes prop-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes prop-rise { from { transform: translateY(10%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes prop-zoom { from { transform: scale(.9); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes prop-out { from { opacity: 1; } to { opacity: 0; } }

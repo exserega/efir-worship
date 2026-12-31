@@ -1,0 +1,45 @@
+.show-graphics { position: absolute; inset: 0; pointer-events: none; z-index: 3; container-type: size; }
+.show-graphics > img { position: absolute; bottom: 5%; right: 3%; width: 17%; height: 24%; object-fit: contain; object-position: bottom right; }
+.show-banner { position: absolute; left: 3%; bottom: 5%; max-width: 73%; padding: .35em .7em; font: 600 3cqw/1.2 "Segoe UI", sans-serif; white-space: pre-wrap; overflow-wrap: anywhere; background: #171717ec; color: white; border-left: .15em solid #e8ac65; }
+.show-banner.stage-note { top: 2%; bottom: auto; right: 3%; max-width: none; border-color: #79bfbd; }
+
+.output-countdown {
+  position: absolute;
+  inset: 4% 3%;
+  display: grid;
+  place-items: start end;
+  color: white;
+  font-family: "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.12;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.output-countdown strong {
+  font-weight: 700;
+  text-shadow: 0 .025em .08em #000, 0 .04em .22em #000b;
+}
+.output-countdown[data-background=true] strong {
+  padding: .12em .38em .18em;
+  border-radius: .14em;
+  background: #111d;
+  text-shadow: none;
+}
+.output-countdown[data-position$="-left"] { justify-items: start; }
+.output-countdown[data-position$="-center"] { justify-items: center; }
+.output-countdown[data-position^="middle-"] { align-items: center; }
+.output-countdown[data-position^="bottom-"] { align-items: end; }
+/* Одинаковый процент от кадра и самих цифр удерживает блок внутри при смене текста. */
+:not(.timer-stage) > .output-countdown[data-position="free"] { inset: 0; }
+:not(.timer-stage) > .output-countdown[data-position="free"] strong {
+  position: absolute;
+  left: var(--timer-x);
+  top: var(--timer-y);
+  transform: translate(calc(0% - var(--timer-x)), calc(0% - var(--timer-y)));
+}
+.show-graphics.timer-stage .output-countdown { place-items: center; }
+.show-graphics.timer-stage .output-countdown strong { font-size: min(15cqw, 44cqh); }
+.show-graphics.timer-stage .output-countdown[data-background] strong { padding: 0; background: transparent; }
+.show-graphics:not(.timer-stage):has([data-position="top-right"]) .stage-note { right: 53%; }
+.show-graphics:not(.timer-stage):has([data-position="top-left"]) .stage-note { left: 53%; }
+.show-graphics:not(.timer-stage):has([data-position="top-center"]) .stage-note { top: auto; bottom: 4%; }

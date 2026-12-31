@@ -1,0 +1,28 @@
+.studio-editor .canvas-toolbar .animation-tool { display:inline-flex; align-items:center; gap:4px; white-space:nowrap; }
+.studio-editor .canvas-toolbar .animation-tool[data-set=true] { color:var(--accent); }
+.song-motion { display:grid; margin:0 14px 8px; gap:6px; }
+.song-motion .button { min-height:34px; justify-content:center; font-size:13px; white-space:normal; }
+.song-motion .button:enabled { color:var(--accent); border-color:var(--accent); }
+.song-motion .button[data-applied=true] { background:transparent; color:var(--muted); opacity:1; }
+.song-motion small { font-size:12px; line-height:1.4; color:var(--muted); }
+.motion-location { margin-bottom:8px; font-size:12px; color:var(--muted); }
+.motion-label { font:600 12px var(--font-operator); color:var(--muted); }
+.grid-card .song-box:not([data-play]) > .motion-copy,
+.grid-card .song-box[data-play]:has(> .motion-copy) > .grid-text { display:none; }
+.grid-card .song-box[data-play] > .motion-copy { pointer-events:none; }
+.motion-panel,.motion-options { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); min-width:0; }
+.motion-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+.motion-choices button {
+  display:grid; justify-items:center; align-content:center; gap:5px; padding:6px;
+  color:var(--text); font:12px var(--font-operator); border:1px solid var(--line);
+  border-radius:5px; background:var(--well); min-height:57px;
+}
+.motion-choices button:hover { border-color:var(--toolbar-highlight); }
+.motion-choices button[aria-pressed=true] { color:var(--accent); background:var(--selection); border-color:var(--accent); }
+.motion-options .metric { display:grid; grid-template-columns:1fr 74px; align-items:center; }
+.motion-options .metric span { text-align:left; }
+.motion-options input { min-width:0; }
+.motion-panel small { line-height:1.45; color:var(--muted); font-size:12px; }
+.motion-options label.motion-repeat { display:flex; align-items:center; gap:5px; }
+.studio-canvas:has([data-play]) .canvas-objects { visibility:hidden; }
+.studio-canvas:has([data-play]) .canvas-object { visibility:hidden !important; }

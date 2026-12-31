@@ -1,0 +1,47 @@
+/* В сетке и при уменьшенном движении виден статичный текст. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.viewer-audience,.viewer-obs,.monitor-audience,.monitor-obs) .song-box, .song-box[data-play] {
+    &[data-entrance^="ticker_"]:has(> .motion-copy[data-bottom=true]) {
+      top:auto !important; bottom:5%; left:0 !important; width:100% !important; height:auto !important;
+    }
+    &[data-entrance^="ticker_"] .motion-copy {
+      display:block; width:100%; overflow:clip; text-align:left; white-space:nowrap;
+    }
+    &[data-entrance^="ticker_"] .motion-track {
+      display:block; width:max-content; animation:text-ticker var(--travel) linear var(--repeat) both;
+    }
+    &[data-entrance="ticker_right"] .motion-track { animation-direction:reverse; }
+    &:is([data-entrance="crawl"],[data-entrance="credits"]) .motion-copy {
+      position:absolute; inset-inline:0; top:var(--from-top); height:var(--frame-height);
+      overflow:clip; mask-image:linear-gradient(transparent,#000 10%,#000 94%,transparent);
+    }
+    &:is([data-entrance="crawl"],[data-entrance="credits"]) .motion-track {
+      display:block; position:absolute; width:100%; top:100%;
+      animation:text-credits var(--travel) linear var(--repeat) both;
+    }
+    &[data-entrance="crawl"] .motion-copy { perspective:75cqw; perspective-origin:50% 5%; }
+    &[data-entrance="crawl"] .motion-track {
+      top:95%; transform-origin:50% 0; animation-name:text-depth;
+    }
+    & .motion-part { animation-name:text-pop-in; animation-fill-mode:both; animation-timing-function:ease-out; }
+    &[data-entrance="words"] .motion-part { animation-name:text-appear; }
+  }
+  .viewer[data-frozen=true] .song-box, .viewer[data-frozen=true] .song-box * { animation-play-state:paused !important; }
+}
+@keyframes text-ticker {
+  from { transform:translateX(var(--lane)); }
+  to { transform:translateX(-100%); }
+}
+@keyframes text-credits {
+  from { transform:translateY(0); }
+  to { transform:translateY(calc(-100% - var(--frame-height))); }
+}
+@keyframes text-depth {
+  from { transform:rotateX(var(--depth)) translateY(0); }
+  to { transform:rotateX(var(--depth)) translateY(calc(-100% - var(--frame-height) / cos(var(--depth)))); }
+}
+@keyframes text-pop-in {
+  from { opacity:0; filter:blur(.09em); position:relative; top:.4em; }
+  to { opacity:1; filter:blur(0); position:relative; top:0; }
+}
+@keyframes text-appear { from { opacity:0; } to { opacity:1; } }

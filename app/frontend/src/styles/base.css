@@ -1,0 +1,212 @@
+:root {
+  color-scheme: dark;
+  --font-operator: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif;
+  --font-output: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  font-family: var(--font-output);
+  color: var(--text);
+  background: var(--shell);
+  --bar-graphite: #25272b;
+  --section-verse: #335579;
+  --section-chorus: #874356;
+  --section-pre: #246863;
+  --section-bridge: #685189;
+  --section-tag: #925633;
+  --section-music: #505e8a;
+  --section-alt: #76652d;
+  --toolbar-face: #424242;
+  --desk-navigation: #464646;
+  --desk-materials: #2f2f2f;
+  --desk-strip: #232323;
+  --desk-frame: #121212;
+  --deck-surface: #202020;
+  --deck-caption: #292929;
+  --deck-live: #ffab42;
+  --deck-selected: #d3dce4;
+  --deck-checks: repeating-conic-gradient(#1b1b1b 0 25%, #101010 0 50%) 0 / 16px 16px;
+  --desk-hairline: #191919;
+  --desk-caption: #c6c6c6;
+  --scroll-thumb: #909090;
+  --scroll-hover: #bcbcbc;
+  --menu-face: #28292b;
+  --menu-stroke: #515255;
+  --menu-divider: #424346;
+  --menu-muted: #bfc0c3;
+  --menu-hover: #414245;
+  --context-face: #5b5b5b;
+  --context-line: #797979;
+  --context-key: #e2e2e2;
+  --context-edge: #303030;
+  --toolbar-text: #d0d2d5;
+  --toolbar-icon: #d8dce1;
+  --toolbar-selected: #454f59;
+  --toolbar-highlight: #a2d4ff;
+  --operator-blue: #76b9ff;
+  --dock-accent: #92e1ce;
+  --dock-selected: #24443f;
+  --dock-ink: #112c27;
+  --dock-player: #3a4240;
+  --dock-surface: #252928;
+  --dock-edge: #1b1e1e;
+  --dock-rule: #383f3d;
+  --song-signal: #50e4d4;
+  --song-ink: #083530;
+  --slide-focus: #62dfff;
+  --slide-glow: #168aff;
+  --operator-on: #244336;
+  --operator-bar: #343434;
+  --operator-label: #d2d2d2;
+  --operator-hover: #484848;
+  --operator-active: #515151;
+  --operator-rule: #585858;
+  --output-idle: #ed8068;
+  --output-live: #7cdc89;
+  --shell: #222326;
+  --rail: #2a2b2e;
+  --panel: #303135;
+  --raised: #34353a;
+  --well: #1a1b1e;
+  --line: #45474c;
+  --control-line: #666971;
+  --hover: #3c3e43;
+  --pressed: #494b51;
+  --selection: #344240;
+  --selection-line: #6b827e;
+  --text: #eff0f2;
+  --muted: #b8bac1;
+  --accent: #c7e4d7;
+  --accent-ink: #1e302a;
+  --stage-selection: #155e99;
+  --stage-monitor: #278afa;
+  --verse-action: #0971c9;
+  --verse-action-hover: #107ad1;
+  --verse-action-ink: #fff;
+  --stage-live: #86ec9e;
+  --guide-center: #cef275;
+  --guide-object: #67ddff;
+  --guide-gap: #ff9ad6;
+  --editor-surface: #23262c;
+  --editor-bar: #1f2227;
+  --editor-workspace: #16181c;
+  --editor-field: #32363e;
+  --editor-selection: #293e57;
+  --editor-focus: #95c8ff;
+  --editor-font: "Golos Text Variable", var(--font-operator);
+  --editor-heading: #f5f7fa;
+  --editor-action-ink: #142435;
+  --editor-danger: #ffa99f;
+  --editor-separator: #383b41;
+  --editor-muted: #bcc4cf;
+  --tool-surface: #24272c;
+  --tool-bar: #202328;
+  --tool-field: #30343b;
+  --tool-stroke: #41464e;
+  --tool-focus: #88e0cd;
+  --tool-selection: #29433f;
+  --tool-muted: #b1b9c4;
+  --tool-workspace: #181b20;
+  --tool-size: 28px;
+  --tool-gap: 6px;
+  --tool-inset: 12px;
+  --tool-font: 12px;
+  --amber: #e6c388;
+  --checker-pattern: conic-gradient(#27282b 25%, #151619 0 50%, #27282b 0 75%, #151619 0);
+  --checker-size: 16px;
+  --media-stripe-dark: #111;
+  --media-stripe-light: #d2bc56;
+  --radius: 8px;
+  --pref-nav: #1b1c1f;
+  --pref-card: #2a2b2f;
+  --pref-line: #3a3c41;
+  --pref-button: #3a3c41;
+  --pref-button-hover: #43464c;
+  --pref-button-line: #53565d;
+  --pref-field: #1f2023;
+  --pref-segment: #454850;
+  --pref-switch-off: #4a4d54;
+  --pref-switch-on: #2f7fc4;
+  --pref-current: #2c3947;
+  --pref-help: #8f929a;
+  --pref-tip: #3b3d42;
+  --pref-tip-line: #5a5d64;
+  --pref-ok-bg: #243b2b;
+  --pref-ok: #7cdc89;
+  --pref-off-bg: #33353a;
+  --pref-off: #c5c7cc;
+  --pref-warn-bg: #3d3420;
+  --pref-warn: #f0c674;
+  --pref-stage: #c79bf2;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, textarea, select { font: inherit; }
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button { color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+.shortcut-key { color: var(--toolbar-text); font: inherit; font-weight: 400; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+input, textarea, select { caret-color: var(--accent); }
+::selection { color: var(--accent-ink); background: var(--accent); }
+a { color: inherit; text-decoration: none; }
+svg { flex: 0 0 auto; }
+h1, h2, h3, p { margin: 0; }
+
+.console { min-height: 100dvh; font-family: var(--font-operator); background: var(--shell); }
+/* Квадратный знак вписывается в свободное место между группами команд. */
+.identity { display: grid; align-items: center; grid-template-rows: 100%; width: 84px; aspect-ratio: 2; overflow: hidden; }
+.identity img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); flex: 0 0 auto; }
+.button, .icon-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text);
+  min-height: 37px; padding: 7px 12px; white-space: nowrap; font-size: .8125rem; font-weight: 560;
+  transition: background-color 140ms, border-color 140ms, color 140ms;
+}
+.button:hover:not(:disabled), .icon-button:hover:not(:disabled) { background: var(--hover); border-color: var(--control-line); }
+.button:active:not(:disabled), .icon-button:active:not(:disabled) { background: var(--pressed); }
+.button:disabled, .icon-button:disabled { opacity: .48; }
+.icon-button { padding: 5px; width: 30px; min-height: 30px; border-color: transparent; background: transparent; color: var(--muted); }
+.session-button { background: transparent; border-color: var(--selection-line); color: var(--accent); }
+.session-button.armed { color: #ffdbd3; border-color: #9d675e; background: #3b2b27; }
+.session-button.armed:hover:not(:disabled) { background: #573b34; border-color: #bc857a; }
+.button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 710; }
+.button.primary:hover:not(:disabled) { background: #ddf3e8; border-color: #ddf3e8; }
+.button.primary:disabled { opacity: 1; background: var(--selection); border-color: var(--line); color: var(--muted); }
+.desk { display: grid; grid-template-columns: minmax(240px, 288px) minmax(0, 1fr); min-height: calc(100dvh - 67px); }
+.workspace-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 35px; margin-bottom: 20px; }
+.workspace-heading h2 { font-size: 1.5rem; line-height: 1.13; letter-spacing: -.025em; font-weight: 690; }
+.mode { display: flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; font-size: .78rem; white-space: nowrap; color: var(--muted); }
+.mode-live { color: var(--accent); border-color: var(--selection-line); }
+.mode-live .dot { background: var(--accent); }
+.feedback { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 10px; color: #ecdcb5; background: #352e23; border: 1px solid #68573b; margin-bottom: 14px; border-radius: var(--radius); font-size: .85rem; overflow-wrap: anywhere; }
+
+input:not([type="checkbox"]), textarea, select {
+  border: 1px solid var(--control-line); border-radius: 6px; padding: 8px 10px;
+  background: var(--well); color: var(--text); min-width: 0;
+}
+input::placeholder { color: var(--muted); }
+textarea { resize: vertical; }
+.muted { color: var(--muted); font-size: .83rem; line-height: 1.45; }
+.starting { min-height: 100dvh; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; }
+.starting .identity { grid-row: 2; width: min(144px, 40vw, 42dvh); aspect-ratio: 1; }
+.starting p { grid-row: 3; margin: 28px 20px 0; text-align: center; color: var(--muted); font: .875rem var(--font-operator); }
+
+/* Группы книг в оглавлении */
+.bw-contents [data-family="0"] { --family:#a05d3b }
+.bw-contents [data-family="1"] { --family:#5b7746 }
+.bw-contents [data-family="2"] { --family:#426d99 }
+.bw-contents [data-family="3"] { --family:#946d49 }
+.bw-contents [data-family="4"] { --family:#2e806a }
+.bw-contents [data-family="5"] { --family:#865884 }
+.bw-contents [data-family="6"] { --family:#4565a3 }
+.bw-contents [data-family="7"] { --family:#645897 }
+.bw-contents [data-family="8"] { --family:#995254 }
+.bw-contents [data-family="9"] { --family:#90802f }
+
+/* Общие отступы текстового поля не должны сужать ход ползунка. */
+input.thumbnail-zoom[type=range] {
+  padding: 0; border: 0; height: 24px; background: transparent; cursor: pointer;
+}

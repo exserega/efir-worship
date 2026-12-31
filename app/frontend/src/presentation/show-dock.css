@@ -1,0 +1,47 @@
+.output-dock .live-monitor .monitor-heading { padding: 3px 7px; background: #262626; border-block: 1px solid #171717; }
+.output-dock .layer-clears { justify-content: stretch; gap: 1px; padding: 0; background: #242424; }
+.output-dock .layer-clears button { flex: 1 1 0; min-height: 0; border-radius: 0; background: #1b1b1b; }
+.output-dock .layer-clears button[data-active=true] { background: #643438; border-left-color: #efa299; color: #fff; }
+.output-dock .monitor-well { background: #424242; }
+.output-dock .output-tools { background: #353535; overflow: auto; }
+.transport-strip { padding: 8px 10px; background: #292929; color: #a9a9a9; font-size: .76rem; text-align: center; }
+.show-palette { padding: 10px 13px; min-width: 0; overflow-y: auto; }
+.show-palette h3 { font-size: .9rem; margin: 0 0 12px; font-weight: 600; }
+.show-palette select, .show-palette input:not([type=checkbox]), .show-palette textarea { width: 100%; margin-top: 3px; }
+.show-palette textarea { min-height: 64px; resize: vertical; }
+.show-palette label { display: block; margin: 4px 0 8px; font-size: .82rem; }
+.show-palette fieldset { margin: 8px 0; border: 1px solid #646464; display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.show-palette fieldset label { display: flex; align-items: center; gap: 5px; }
+.show-palette .button { margin: 2px; }
+.add-show-macro { margin: clamp(8px,4vh,44px) auto; display: grid; justify-items: center; gap: 8px; background: transparent; color: #e5e5e5; border: none; }
+.add-show-macro svg { box-sizing: content-box; padding: 14px; border: 1px solid #707070; background: #4b4b4b; border-radius: 7px; }
+.preset-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid #505050; padding: 5px 0; }
+.preset-row > :first-child { flex: 1; overflow-wrap: anywhere; }
+
+.stereo-meter { z-index: 4; position: absolute; left: 1.4%; top: 20%; height: 60%; display: flex; gap: 2px; pointer-events: auto; }
+.stereo-meter i { position: relative; width: 3px; background: #222; }
+.stereo-meter i::before { content: ''; position: absolute; inset: 0; background: linear-gradient(to top,#58a660 0 65%,#e4ba55 80%,#cf5555); clip-path: inset(calc(100% - var(--left,0%)) 0 0); }
+.stereo-meter i + i::before { clip-path: inset(calc(100% - var(--right,0%)) 0 0); }
+
+.presentation-console .layer-clears svg { width:17px; height:17px; stroke-width:1.8; }
+.presentation-console .live-monitor .layer-clears button { display:grid; place-items:center; padding:0; min-height:0; }
+.presentation-console .live-monitor .layer-clears button:focus-visible { outline-offset: -3px; }
+.presentation-console .output-tools .transport-strip { flex:none; padding:5px 12px; font-size:12px; }
+.presentation-console .music-library:not([hidden]) { display:flex; flex-direction:column; flex:1; min-height:100px; margin:0; overflow:auto; }
+.music-library .audio-tracks { flex:1; min-height:40px; margin:0; }
+.music-library .audio-tracks .catalog-row { width:100%; display:flex; min-height:24px; gap:6px; align-items:center; font-size:12px; }
+.music-library .catalog-row span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:left; }
+.music-library .catalog-row small { color:var(--muted); font-variant-numeric:tabular-nums; }
+.music-library .audio-list-count { background:#242424; padding:3px 9px; font-size:11px; color:#dedede; }
+.music-library .dock-heading { min-height:27px; padding:2px 6px; }
+.music-library .dock-heading select { flex:1; min-width:0; }
+.music-library .audio-search { margin:3px 5px; }
+.show-palette details > summary { cursor:pointer; padding:5px; }
+.presentation-console .monitor-and-tools[data-multiple=true] { grid-template-columns: minmax(0,1fr) 26px var(--rail-width); }
+.clear-program {
+  display: grid; place-items: center; border: 0; border-radius: 0;
+  padding: 0; background: #7c302c; color: white;
+}
+.clear-program:hover:enabled { background: #aa4138; }
+.clear-program:focus-visible { outline-offset: -3px; }
+.clear-program:disabled { opacity: .5; }

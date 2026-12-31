@@ -1,0 +1,18 @@
+.stage-lyrics {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  padding: 3% 4%;
+  background: black;
+  color: white;
+  font: 600 1em/1.12 var(--font-output);
+  text-align: center;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.stage-lyrics[data-header=true] { padding-top: 14cqw; }
+.stage-lyrics:has(> :nth-child(2)) { grid-template-rows: minmax(0, 2fr) minmax(0, 1fr); row-gap: 2cqw; }
+.stage-lyrics > div { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; min-width: 0; min-height: 0; overflow: hidden; }
+.stage-lyrics > div + div { color: #b6d7e4; font-weight: 500; border-top: 1px solid var(--control-line); }
+.stage-lyrics p { min-width: 0; }

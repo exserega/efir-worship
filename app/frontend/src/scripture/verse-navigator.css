@@ -1,0 +1,77 @@
+.dock-content > div:has(> .verse-nav) { flex: none; }
+.verse-nav {
+  flex: none;
+  min-width: 0;
+  padding: 5px 10px 10px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  font: 13px var(--font-operator);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.verse-nav-line, .verse-target, .verse-location, .verse-nav button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.verse-nav-line { min-height: 32px; }
+.verse-target { color: var(--muted); font-size: 12px; }
+.verse-location { flex: 1; min-width: 0; }
+.verse-location strong {
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.verse-location select, .verse-location small {
+  min-width: 0;
+  max-width: 48%;
+  height: 28px;
+  min-height: 0;
+  padding: 0 3px;
+  font: 12px var(--font-operator);
+  color: var(--operator-label);
+  border: 0;
+  background: var(--panel);
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+.verse-location small { display: block; line-height: 28px; overflow: hidden; white-space: nowrap; cursor: default; }
+.verse-nav button {
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--operator-label);
+}
+.verse-nav button:enabled:hover, .verse-location select:hover { background: var(--hover); color: var(--text); }
+.verse-nav .verse-dismiss:enabled:hover { color: var(--output-idle); }
+.verse-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 5px; }
+.verse-steps button {
+  min-height: 40px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--raised);
+  border-color: var(--operator-rule);
+}
+.verse-steps button:enabled:hover { border-color: var(--selection-line); }
+.verse-steps button:enabled:active { background: var(--pressed); }
+.verse-nav button:disabled { opacity: .5; }
+/* Keep the command lock immediate, but avoid flashing the entire desk on a short round trip. */
+.presentation-console[data-verse-pending=true] button:disabled,
+.verse-nav[data-loading=true] .verse-steps button:disabled { transition: opacity 100ms 180ms; }
+.verse-nav .verse-recent { width: 100%; justify-content: space-between; margin-top: 3px; }
+.verse-recent span { color: var(--muted); text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+@container (max-width: 390px) {
+  .verse-target { font-size: 0; gap: 0; }
+  .verse-location { flex-wrap: wrap; gap: 0 6px; }
+  .verse-location select, .verse-location small { max-width: 100%; }
+}
+@container (max-width: 300px) {
+  .verse-location { flex-direction: column; align-items: start; }
+  .verse-steps button { font-size: 14px; }
+}

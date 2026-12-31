@@ -1,0 +1,93 @@
+/* Редактор тем повторяет окно редактора слайдов. Здесь только то, чего в нём нет. */
+.theme-studio .studio-title { flex-wrap: nowrap; }
+.theme-studio .studio-title h2 { flex: none; }
+.theme-studio .studio-title input {
+  min-width: 0; min-height: 32px; padding: 4px 10px; border: 1px solid var(--control-line); border-radius: 6px;
+  background: var(--well); color: var(--text); font-size: 13px;
+}
+.theme-studio .studio-title input:focus { border-color: var(--accent); outline: none; }
+.theme-studio .studio-title input[aria-invalid=true] { border-color: var(--amber); }
+.theme-studio .studio-title input[aria-label="Название"] { flex: 0 1 340px; font-weight: 570; margin-left: 6px; }
+.theme-studio .studio-title input[aria-label="Папка"] { flex: 0 1 210px; }
+.theme-studio .scene-art .canvas-entry { pointer-events: auto; }
+.theme-studio .hall-picture > video { width: 100%; height: 100%; object-fit: cover; }
+.theme-studio .theme-plain { display: grid; place-content: center; color: var(--muted); }
+
+.layout-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.theme-layout { position: relative; min-width: 0; }
+.theme-studio .theme-layout > button:first-child {
+  display: grid; gap: 6px; width: 100%; min-height: 0; margin: 0; padding: 5px; border: 1px solid var(--line); border-radius: 7px;
+  background: var(--well); color: var(--muted); font-size: 12px; text-align: left;
+}
+.theme-studio .theme-layout > button:first-child:hover { color: var(--text); border-color: var(--control-line); }
+.theme-studio .theme-layout > button[aria-pressed=true]:first-child { border-color: var(--accent); background: var(--selection); color: var(--text); }
+.theme-layout > button > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.theme-layout .studio-slide-preview { display: block; border-radius: 3px; }
+.theme-studio .theme-layout > .icon-button {
+  position: absolute; top: 8px; right: 8px; width: 26px; min-height: 26px; padding: 0; border: 0; background: #000b; color: #fff; opacity: 0;
+}
+.theme-layout:is(:hover, :focus-within) > .icon-button { opacity: 1; }
+.theme-studio .layout-spread, .theme-studio .layout-adopt { justify-content: center; width: 100%; min-height: 32px; margin: 8px 0 0; font-size: 12.5px; }
+.theme-studio .layout-adopt { margin: -2px 0 10px; }
+.theme-layouts h4 { margin: 18px 4px 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.theme-studio .theme-layouts[data-strip=false] .studio-slide-list .studio-slide-entry > button:first-child { grid-template-columns: auto minmax(0, 1fr); }
+.theme-layouts [data-missing=true] .studio-slide-preview { opacity: .45; }
+.theme-layouts [data-missing=true] .studio-slide-name { color: var(--amber) !important; }
+.theme-studio .studio-navigator[data-strip=true] .studio-pane-heading { display: none; }
+.theme-studio .studio-navigator[data-strip=true] { grid-template-columns: minmax(0, 1fr); min-height: 104px; }
+
+.look-list p, .insert-list p, .layer-list p, .backdrop-panel p { margin: 0 2px; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+.look-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px 8px; margin-top: 12px; }
+.look-grid button { display: grid; gap: 6px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12px; text-align: left; }
+.look-grid b { display: grid; place-items: center; height: 68px; border: 1px solid var(--line); border-radius: 7px; background: #0c0e11; font-size: 25px; line-height: 1.3; overflow: hidden; }
+.look-grid button:is(:hover, :focus-visible) { color: var(--text); }
+.look-grid button:is(:hover, :focus-visible) b { border-color: var(--accent); }
+
+.layer-list { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; padding: 2px 12px 16px; display: grid; align-content: start; gap: 12px; }
+.theme-studio .layer-list .object-list { max-height: none; padding: 0; }
+.layer-list .object-list > div { display: grid; grid-template-columns: minmax(0, 1fr) 32px; gap: 3px; }
+.layer-list .object-list > div > button:only-child { grid-column: 1 / -1; }
+.layer-list .object-list > div > button:first-child { min-height: 36px; font-size: 13px; }
+.layer-list [data-hidden=true] > button:first-child { opacity: .55; }
+.layer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.layer-actions .button { justify-content: center; min-height: 32px; background: var(--well); font-size: 12.5px; }
+
+.backdrop-panel { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; padding: 0 14px 16px; display: grid; align-content: start; gap: 9px; }
+.backdrop-panel h4 { margin: 10px 0 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.backdrop-colors { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.backdrop-colors button { display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--well); text-align: left; font-size: 12.5px; }
+.backdrop-colors button:hover { border-color: var(--control-line); }
+.backdrop-colors button[aria-pressed=true] { border-color: var(--accent); background: var(--selection); }
+.backdrop-colors .theme-choice { flex: none; }
+.backdrop-colors .theme-choice[data-theme=original] { background: repeating-conic-gradient(#3a3f46 0 25%, #1a1d21 0 50%) 0 / 10px 10px; }
+.backdrop-panel select { width: 100%; min-height: 34px; padding: 4px 8px; border: 1px solid var(--control-line); border-radius: 6px; background: var(--well); color: var(--text); font-size: 13px; }
+.backdrop-panel > .button { justify-content: center; min-height: 32px; font-size: 13px; }
+.theme-studio .backdrop-panel label.backdrop-save { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13px; }
+.backdrop-save input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+
+.shape-tools > strong { display: flex; align-items: center; gap: 7px; padding: 0 6px; font-size: 13px; font-weight: 570; }
+.canvas-toolbar .text-tools + .text-tools, .canvas-toolbar .button + .text-tools { border-left: 1px solid var(--tool-stroke); padding-left: 4px; }
+
+/* Подписи инструментов скрываем раньше, чем панель переносится на вторую строку. */
+@container (max-width: 1070px) {
+  .theme-studio .canvas-toolbar :is(.tool-caption, .fit-frame) span { display: none; }
+  .theme-studio .canvas-toolbar .tool-caption svg { display: block; }
+}
+@container (max-width: 1210px) {
+  .theme-studio .canvas-toolbar:has(.text-tools + .button ~ .text-tools) :is(.tool-caption, .fit-frame) span { display: none; }
+  .theme-studio .canvas-toolbar:has(.text-tools + .button ~ .text-tools) .tool-caption svg { display: block; }
+}
+@media (max-width: 1150px) {
+  .theme-studio .studio-title h2 { display: none; }
+  .theme-studio .studio-title input[aria-label="Название"] { margin: 0; }
+}
+@media (max-width: 840px) {
+  .theme-studio .layout-cards { display: flex; flex: none; }
+  .theme-studio .theme-layout { flex: 0 0 150px; }
+  .theme-studio .theme-layouts h4 { display: none; }
+  .theme-studio :is(.layout-spread, .layout-adopt) { flex: none; width: auto; align-self: center; }
+  .theme-studio :is(.layer-list, .backdrop-panel) { overflow: visible; }
+}
+@media (max-width: 500px) {
+  .theme-studio .studio-title input[aria-label="Папка"] { display: none; }
+}

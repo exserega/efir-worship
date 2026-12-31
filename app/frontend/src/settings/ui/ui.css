@@ -1,0 +1,275 @@
+/* Общие элементы окна настроек: визуальная система от 16 декабря 2026.
+   Действуют внутри .pref-scope (настройки и отдельное окно «Настройка экранов»). */
+
+.pref-scope { font: 13px/1.4 var(--font-operator); color: var(--text); }
+.pref-scope :focus-visible { outline: 2px solid var(--operator-blue); outline-offset: 2px; }
+.pref-scope :disabled { cursor: not-allowed; }
+
+/* Кнопки: вторичная по умолчанию, одна главная, призрачная для значков. */
+:where(.pref-scope :is(.pref-page, .pref-toolbar)) button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 6px;
+  height: 28px;
+  min-width: 0;
+  padding: 0 11px;
+  border: 1px solid var(--pref-button-line);
+  border-radius: 6px;
+  background: var(--pref-button);
+  color: var(--text);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+:where(.pref-scope :is(.pref-page, .pref-toolbar)) button:enabled:hover { background: var(--pref-button-hover); }
+:where(.pref-scope :is(.pref-page, .pref-toolbar)) button:disabled { opacity: .5; }
+.pref-scope .pref-primary { border-color: var(--verse-action); background: var(--verse-action); color: var(--verse-action-ink); }
+.pref-scope .pref-primary:enabled:hover { background: var(--verse-action-hover); }
+.pref-scope .pref-ghost { width: 28px; padding: 0; border-color: transparent; background: transparent; color: var(--muted); }
+.pref-scope .pref-ghost:enabled:hover { background: var(--pref-button); color: var(--text); }
+.pref-scope .pref-ghost.pref-ghost-text { width: auto; padding: 0 9px; }
+
+/* Поля ввода и списки. */
+:where(.pref-scope :is(.pref-page, .pref-toolbar)) :is(select, input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file])) {
+  height: 28px;
+  min-width: 0;
+  padding: 0 8px;
+  border: 1px solid var(--pref-button-line);
+  border-radius: 6px;
+  background: var(--pref-field);
+  color: var(--text);
+  font-size: 12.5px;
+}
+:where(.pref-scope :is(.pref-page, .pref-toolbar)) select { text-overflow: ellipsis; }
+:where(.pref-scope :is(.pref-page, .pref-toolbar)) :is(select, input):disabled { opacity: .55; }
+:where(.pref-scope :is(.pref-page, .pref-toolbar)) input::placeholder { color: var(--pref-help); }
+:where(.pref-scope :is(.pref-page, .pref-toolbar)) input[aria-invalid=true] { border-color: var(--pref-warn); }
+
+/* Страница, группа, карточка, строка. */
+.pref-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 30px; }
+.pref-head h2 { margin-right: auto; font-size: 17px; font-weight: 500; }
+.pref-head-actions { display: flex; align-items: center; gap: 6px; }
+.pref-group > h3 {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 14px 0 6px;
+  padding-inline: 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.pref-aside { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.pref-card { border: 1px solid var(--pref-line); border-radius: 10px; background: var(--pref-card); }
+.pref-card > * + * { border-top: 1px solid var(--pref-line); }
+.pref-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 8px 12px 8px 14px;
+}
+.pref-row-stack { flex-wrap: wrap; row-gap: 8px; }
+.pref-row-stack > .pref-control { flex-basis: 100%; justify-content: flex-start; }
+.pref-row-stack .pref-chips { justify-content: flex-start; }
+.pref-row[data-selected] { box-shadow: inset 3px 0 var(--operator-blue); }
+.pref-lead { display: flex; align-items: center; flex: none; }
+.pref-label { display: grid; flex: 1 1 auto; gap: 1px; min-width: 0; }
+.pref-name { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 13px; }
+.pref-detail { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.pref-detail[data-warn] { color: var(--pref-warn); }
+.pref-control { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.pref-control select { width: 240px; max-width: 100%; }
+.pref-error { justify-content: space-between; min-height: 40px; color: var(--pref-warn); font-size: 12px; }
+.pref-actions { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+.pref-actions > span { margin-right: auto; color: var(--muted); font-size: 12px; }
+.pref-empty { display: grid; justify-items: center; gap: 8px; padding: 22px 16px; text-align: center; color: var(--muted); font-size: 12px; }
+.pref-empty strong { color: var(--text); font-size: 13px; font-weight: 500; }
+.pref-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--pref-warn-bg);
+  color: var(--pref-warn);
+  font-size: 12px;
+}
+
+/* Сегментный переключатель. */
+.pref-segmented {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  max-width: 100%;
+  padding: 2px;
+  border: 1px solid var(--pref-line);
+  border-radius: 7px;
+  background: var(--pref-field);
+}
+.pref-scope .pref-segmented button {
+  height: 24px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+}
+.pref-scope .pref-segmented button:enabled:hover { background: var(--pref-card); color: var(--text); }
+.pref-scope .pref-segmented [aria-checked=true],
+.pref-scope .pref-segmented [aria-checked=true]:enabled:hover { background: var(--pref-segment); color: var(--text); }
+.pref-scope .pref-segmented [aria-checked=true]:disabled { opacity: 1; }
+
+/* Переключатель 34×20. */
+.pref-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--pref-switch-off);
+  cursor: pointer;
+  transition: background-color .12s;
+}
+.pref-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform .12s;
+}
+.pref-switch:checked { background: var(--pref-switch-on); }
+.pref-switch:checked::after { transform: translateX(14px); }
+.pref-switch:disabled { opacity: .45; }
+
+/* Метки состояния, клавиши, моноширинные значения, чипы. */
+.pref-pill {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 5px;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: var(--pref-off-bg);
+  color: var(--pref-off);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.pref-pill[data-tone=ok] { background: var(--pref-ok-bg); color: var(--pref-ok); }
+.pref-pill[data-tone=warn] { background: var(--pref-warn-bg); color: var(--pref-warn); }
+.pref-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.pref-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 1px solid var(--pref-button-line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--pref-button);
+  color: var(--text);
+  font: 500 11px/1 var(--font-operator);
+}
+.pref-code {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--pref-line);
+  border-radius: 5px;
+  background: var(--pref-field);
+  font: 12px/1 Consolas, "Cascadia Mono", ui-monospace, monospace;
+  white-space: nowrap;
+}
+.pref-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.pref-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 11px;
+  border: 1px solid var(--pref-button-line);
+  border-radius: 13px;
+  background: var(--pref-field);
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.pref-chip input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.pref-chip:has(input:checked) { border-color: var(--operator-blue); background: var(--pref-current); color: var(--text); }
+.pref-chip:has(input:focus-visible) { outline: 2px solid var(--operator-blue); outline-offset: 2px; }
+.pref-chip:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+.pref-chip small { color: var(--muted); font-size: 11px; }
+.pref-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--pref-off-bg); box-shadow: inset 0 0 0 1px var(--pref-help); }
+.pref-dot[data-role=audience] { background: var(--operator-blue); box-shadow: none; }
+.pref-dot[data-role=stage] { background: var(--pref-stage); box-shadow: none; }
+.pref-dot[data-role=obs] { background: var(--pref-ok); box-shadow: none; }
+
+/* Подсказка «?». Положение вычисляет Hint, чтобы не выйти за край окна. */
+.pref-hint { display: inline-flex; flex: none; }
+.pref-scope .pref-hint > button {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--pref-help);
+}
+.pref-scope .pref-hint > button:enabled:hover { background: transparent; color: var(--text); }
+.pref-hint > [role=tooltip] {
+  position: fixed;
+  z-index: 30;
+  padding: 8px 10px;
+  border: 1px solid var(--pref-tip-line);
+  border-radius: 8px;
+  background: var(--pref-tip);
+  box-shadow: 0 8px 24px #0007;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: start;
+  white-space: normal;
+}
+
+/* Найденная поиском строка. */
+.pref-scope [data-found] { outline: 2px solid var(--toolbar-highlight); outline-offset: -2px; animation: pref-found 1.6s ease-out; }
+@keyframes pref-found {
+  from { background-color: var(--toolbar-selected); }
+  to { background-color: transparent; }
+}
+
+/* Узкая колонка: управление переносится под подпись. Зависит от ширины содержимого, а не окна. */
+.pref-scope .pref-content { container: pref / inline-size; }
+@container pref (max-width: 560px) {
+  .pref-row { flex-wrap: wrap; row-gap: 6px; }
+  .pref-label { flex-basis: 150px; }
+  .pref-control { margin-left: auto; }
+  .pref-control:has(> :nth-child(2), > select, > input:not([type=checkbox]), > .pref-segmented, > .pref-chips, > .pref-wide) {
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+  .pref-control > select, .pref-control > input:not([type=checkbox]) { flex: 1 1 auto; width: auto; }
+  .pref-chips, .pref-pills { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pref-scope [data-found] { animation: none; }
+  .pref-switch, .pref-switch::after { transition: none; }
+}

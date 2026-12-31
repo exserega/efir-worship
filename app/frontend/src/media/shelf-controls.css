@@ -1,0 +1,50 @@
+.presentation-console .media-shelf { container: shelf / inline-size; }
+.presentation-console .media-shelf-footer {
+  min-height: 32px; padding: 2px 7px; gap: 5px 10px; background: var(--deck-surface);
+  border-color: var(--desk-hairline); flex: none;
+}
+.media-shelf-footer .media-send-actions { gap: 3px; }
+.media-shelf-footer .media-fit { font-size: 0; gap: 0; }
+.media-shelf-footer .media-fit select, .media-shelf-footer .media-send-actions .button {
+  min-height: 25px; padding: 2px 6px; font-size: 12px;
+}
+.media-shelf-footer .media-search { flex: 1; width: auto; max-width: 220px; }
+.media-shelf-footer .media-search input[type=search] {
+  width: 100%; height: 24px; min-height: 24px; border-radius: 2px; background: var(--operator-bar);
+}
+.media-shelf-footer .media-view-controls { margin-left: auto; display: flex; align-items: center; gap: 1px; }
+.media-shelf-footer .media-view-controls .icon-button {
+  width: 26px; min-height: 26px; padding: 3px; border-radius: 3px; color: var(--desk-caption);
+}
+.media-shelf-footer .media-view-controls [aria-pressed=true] {
+  background: var(--toolbar-selected); color: var(--toolbar-highlight);
+}
+.media-shelf[data-pattern=stripes] .media-strip:not(.media-list) button .media-thumb {
+  background: repeating-linear-gradient(45deg, var(--media-stripe-dark) 0 8px, var(--media-stripe-light) 8px 14px);
+}
+.media-view-controls .media-pattern { margin-right: 5px; }
+.media-pattern::before {
+  content: "";
+  width: 16px;
+  height: 12px;
+  border: 1px solid var(--desk-caption);
+  border-radius: 2px;
+  background: conic-gradient(currentColor 25%, transparent 0 50%, currentColor 0 75%, transparent 0) 0 0 / 8px 8px;
+}
+.media-pattern[aria-pressed=true]::before {
+  background: repeating-linear-gradient(45deg, var(--media-stripe-dark) 0 3px, var(--media-stripe-light) 3px 5px);
+}
+.media-view-controls input[type=range] { min-height: 24px; width: clamp(68px, 8vw, 112px); margin-left: 7px; accent-color: var(--desk-caption); }
+.media-files-heading .media-destinations { min-width: 0; text-align: right; margin-right: 12px; }
+@container shelf (min-width: 910px) {
+  .presentation-console .media-shelf:not([data-compact=true]) .media-shelf-footer {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(130px, 210px) minmax(230px, 1fr);
+  }
+  .media-shelf-footer .media-send-actions { flex-wrap: nowrap; }
+}
+@container shelf (max-width: 909px) {
+  .media-shelf-footer .media-send-actions { width: 100%; }
+  .media-shelf-footer .media-send-actions .button { padding-inline: 4px; }
+  .media-shelf-footer .media-search { max-width: none; }
+}

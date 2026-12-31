@@ -1,0 +1,109 @@
+.translation-dock {
+  container-type: inline-size;
+  flex: none;
+  min-width: 0;
+  background: var(--panel);
+  color: var(--text);
+  font: 15px/1.35 var(--font-operator);
+}
+.translation-session {
+  padding: 8px 12px 13px;
+  background: var(--line);
+}
+.translation-heading, .translation-heading strong, .translation-session button,
+.translation-consent header, .translation-consent footer, .translation-consent button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.translation-heading { margin-bottom: 8px; }
+.translation-heading strong { font-size: 16px; margin-right: auto; font-weight: 600; }
+.translation-heading strong svg { color: var(--muted); flex: none; }
+.translation-heading strong[data-live=true] svg { color: var(--output-live); }
+.translation-heading strong[data-alert=true] { color: var(--amber); }
+.translation-session button, .translation-consent button {
+  min-height: 34px;
+  min-width: 34px;
+  padding: 0 5px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--operator-label);
+  justify-content: center;
+  font: inherit;
+}
+.translation-session button[aria-expanded=true] { background: var(--selection); }
+.translation-session .translation-action, .translation-consent footer button {
+  min-height: 46px;
+  width: 100%;
+  font-size: 17px;
+  font-weight: 600;
+  background: var(--raised);
+  color: var(--text);
+  border-color: var(--operator-rule);
+}
+.translation-session button:enabled:hover, .translation-consent button:enabled:hover { background: var(--hover); }
+.translation-dock[data-session=off] .translation-action, .translation-consent footer button:last-child,
+.translation-dock[data-session=warning] .translation-action:has(.lucide-play) {
+  background: var(--verse-action);
+  color: var(--verse-action-ink);
+  border-color: transparent;
+}
+.translation-session .translation-action:has(.lucide-play):enabled:hover,
+.translation-consent footer button:last-child:enabled:hover { background: var(--verse-action-hover); }
+.translation-dock .translation-session .translation-action:disabled { background: var(--raised); }
+.translation-session button:disabled, .translation-consent button:disabled { opacity: .55; }
+.translation-session p { margin: 8px 0 0; overflow-wrap: anywhere; font-size: 14px; color: var(--muted); }
+.translation-session [role=alert] { color: var(--amber); }
+.translation-detail { display: grid; gap: 7px; padding-top: 12px; font-size: 14px; }
+.translation-detail > label, .translation-language {
+  display: grid;
+  grid-template-columns: 80px minmax(0,1fr);
+  gap: 6px;
+  align-items: center;
+}
+.translation-detail select { font: inherit; min-height: 32px; min-width: 0; padding: 3px 6px; }
+.translation-detail fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 14px;
+  border: 1px solid var(--operator-rule);
+  min-width: 0;
+  padding: 8px;
+}
+.translation-detail fieldset label { display: flex; gap: 5px; align-items: center; }
+.translation-language { grid-template-columns: 1fr auto 1fr; }
+.translation-language span:last-child { text-align: right; color: var(--muted); }
+.translation-meter { display: flex; align-items: center; gap: 10px; min-height: 34px; }
+.translation-meter meter { flex: 1; min-width: 0; }
+.translation-meter button { background: var(--raised); padding: 0 10px; }
+.translation-consent {
+  width: min(450px,94vw);
+  border: 1px solid var(--control-line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: 15px/1.4 var(--font-operator);
+  padding: 18px;
+  overflow-wrap: anywhere;
+}
+.translation-consent::backdrop { background: rgb(0 0 0 / .62); }
+.translation-consent header { justify-content: space-between; }
+.translation-consent h2 { margin: 0; font-size: 20px; }
+.translation-consent p { margin: 10px 0; }
+.translation-consent label { display: flex; gap: 10px; color: var(--amber); align-items: start; }
+.translation-consent input { margin-top: 4px; width: 17px; height: 17px; flex: none; }
+.translation-consent footer { margin-top: 16px; }
+.translation-consent footer button { font-size: 15px; }
+.translation-consent footer button:first-child { width: 35%; }
+@container (max-width: 365px) {
+  .translation-session { padding-inline: 10px; }
+  .translation-heading { gap: 2px; }
+  .translation-heading button span { display: none; }
+  .translation-heading strong { font-size: 15px; }
+  .translation-session .translation-action { font-size: 16px; }
+}
+@media (max-height: 850px) and (min-width: 900px) {
+  .translation-session { padding-block: 5px 9px; }
+  .translation-heading { margin-bottom: 5px; }
+}

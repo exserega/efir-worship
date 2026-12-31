@@ -1,0 +1,35 @@
+.language-bar, .language-picker, .phrase-tools {
+  display:flex; align-items:center; gap:5px; flex-wrap:wrap; min-width:0;
+}
+.language-bar {
+  padding:4px 10px; background:var(--desk-strip); border-bottom:1px solid var(--line);
+  font: 13px var(--font-operator); max-height:30%; overflow:auto; flex-shrink:0;
+}
+.language-picker { padding:0; margin:0 8px 0 0; border:0; }
+.language-picker strong { color:var(--muted); font-weight:600; }
+.language-picker[data-target=program] strong { color:var(--deck-live); }
+.language-bar :is(button,select) {
+  display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:3px 7px;
+  border:1px solid var(--line); border-radius:4px; background:var(--raised); color:var(--text); font:inherit;
+}
+.language-bar :is(button,select):enabled:hover { background:var(--pressed); }
+.language-bar :focus-visible { outline:2px solid var(--deck-live); outline-offset:1px; }
+.language-bar button:disabled { opacity:.55; }
+.language-bar .phrase-dialog {
+  width:min(1040px,95vw); max-height:92dvh; overflow:auto; padding:16px;
+  border:1px solid var(--control-line); border-radius:7px; color:var(--text); background:var(--panel);
+}
+.phrase-dialog::backdrop { background:rgb(0 0 0 / 58%); }
+.phrase-dialog :is(header,footer) { display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:6px 0; }
+.phrase-dialog header strong { font-size:16px; margin-right:auto; }
+.phrase-work { display:grid; grid-template-columns: minmax(0,1fr) minmax(240px,36%); gap:16px; margin:10px 0; }
+.phrase-fields { display:grid; grid-template-columns: repeat(auto-fit,minmax(min(190px,100%),1fr)); gap:8px; }
+.phrase-dialog textarea { width:100%; box-sizing:border-box; background:var(--well); color:var(--text); font:15px/1.4 var(--font-operator); padding:8px; }
+.phrase-dialog select { max-width:100%; }
+.phrase-dialog pre { white-space:pre-wrap; overflow-wrap:anywhere; font:14px/1.4 var(--font-operator); }
+.phrase-preview { container-type:size; width:100%; aspect-ratio:16/9; background:black; }
+.phrase-dialog button.primary { background:var(--section-verse); border-color:var(--control-line); font-weight:600; }
+.phrase-dialog [role=alert] { color:var(--deck-live); }
+@media(max-width:800px){ .phrase-work { grid-template-columns:1fr; } .phrase-preview { max-width:400px; } }
+.workspace-heading .language-entry { display:inline-flex; align-items:center; gap:4px; flex:none; }
+.language-entry span { font-size:11px; font-weight:600; }

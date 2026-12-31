@@ -1,0 +1,158 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import type { CatalogSong, Setlist } from '../../transport/catalog'
+import { Highlight } from './Highlight'
+import { prepareEntry } from './search'
+import { defaultSongLines } from '../editor/songBreaks'
+import { SongFrames, SongPreview } from './SongPreview'
+import { useBackdrop } from '../useBackdrop'
+
+export type Detail = {kind:'song';song:CatalogSong;edition?:number;sample?:string;term?:string} | {kind:'new';query?:string} |
+  {kind:'list';item:Setlist;rows:(CatalogSong|undefined)[]}
+
+interface Props {
+  local?:CatalogSong
+  bind?:(song:CatalogSong,id:string)=>Promise<void>
+  saving?:boolean
+  detail: Detail
+  plan:string
+  enabled:boolean
+  error:string
+  onClose:() => void
+  apply:(rows:CatalogSong[], mode:'append'|'open'|'save', edit?:boolean|'reflow', count?:number, target?:{new_plan:string; setlist_id:string}) => Promise<boolean>
+}
+
+export function CatalogDialog({local,bind,detail,plan,enabled,error,onClose,apply,saving=false}:Props) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const base = detail.kind === 'song' ? detail.song : undefined
+  const [edition,choose] = useState(detail.kind==='song' ? detail.edition ?? 0 : 0)
+  const song = base?.editions?.[edition]?.song ?? base
+  const list = detail.kind === 'list' ? detail.item : undefined
+  const [planTitle,changePlan] = useState(list?.title.slice(0,100) ?? '')
+  const [creating,create] = useState(false)
+  const query = detail.kind === 'new' ? detail.query?.trim() : undefined
+  const initial = query && query.length <= 100 ? query : ''
+  const [name,rename] = useState(initial)
+  const [text,change] = useState('')
+  const [count,split] = useState<number>(defaultSongLines)
+  const [confirm,discard] = useState(false)
+  const fresh = detail.kind === 'new'
+  const draft = {id:'',title:name,text}
+  let warning = ''
+  let frames
+  if (fresh || song?.version && !song.presentation) {
+    try { frames = prepareEntry(song || draft,count).frames }
+    catch (e) { warning = (e as Error).message }
+  }
+  const [partial, allowPartial] = useState(false)
+  const available = detail.kind === 'list' ? detail.rows.filter((s,i):s is CatalogSong =>
+    !!s?.text && !detail.item.items[i].unresolved) : []
+  const placeholders = detail.kind==='list' && detail.rows.some(s=>s && !s.text) &&
+    detail.rows.every((s,i)=>s && !detail.item.items[i].unresolved)
+  const missing = detail.kind === 'list' && detail.rows.some((s,i) => !s?.text || detail.item.items[i].unresolved)
+  useLayoutEffect(() => {
+    const modal = dialog.current!
+    modal.showModal()
+    if (detail.kind === 'new') modal.querySelector<HTMLElement>(initial ? 'textarea' : 'input')?.focus()
+    return () => modal.close()
+  }, [])
+  function close() {
+    if (saving) return
+    if (name !== initial || text) discard(true)
+    else onClose()
+  }
+  const options = (fresh || frames || detail.kind === 'list' && available.some(s => !s.presentation)) &&
+    <label>{list ? 'Новые песни' : 'Разбивка'}<select disabled={saving} value={count} onChange={e => split(Number(e.target.value))}>
+      {[1,2,3,4].map(n => <option key={n} value={n}>{n} {n === 1 ? 'строка' : 'строки'} на слайде</option>)}
+      <option value={0}>По строфам, до 4 строк</option>
+    </select></label>
+  const backdrop = useBackdrop(() => { if (enabled && !confirm && !creating) close() })
+  return <dialog ref={dialog} {...backdrop} className="song-reader" data-kind={detail.kind} aria-labelledby="song-reader-title"
+    onCancel={event => { event.preventDefault(); if (confirm) discard(false); else close() }}>
+    <div className="song-reader-body">
+      <header><h2 id="song-reader-title">{base?.title || list?.title || 'Новая песня'}</h2>
+        <button type="button" className="button" disabled={saving} onClick={close}>Закрыть</button></header>
+      {fresh && <>
+        <label>Название<input readOnly={saving} maxLength={100} value={name} onChange={e => rename(e.target.value)}/></label>
+        <label className="song-words">Текст по разделам<textarea readOnly={saving} value={text}
+          placeholder={'Куплет 1\nСлова песни…\n\nПрипев\nСлова припева…'} onChange={e => change(e.target.value)}/></label>
+      </>}
+      {song && <>
+        {base?.editions && <label className="reader-editions">Версия
+          <select aria-label="Версия песни" value={edition} onChange={e => choose(Number(e.target.value))}>
+            {base.editions.map(({song:row,label},i) => <option key={i} value={i}>
+              {i===0 ? 'Основная' : 'Вариант '+i} · {row.version ? 'Agape' : row.imported ? 'Копия Agape' : 'Местная'}
+              {label && ' · '+label} · {row.title}
+            </option>)}
+          </select>
+        </label>}
+        <small>{song.version ? 'Agape' : 'Местная презентация'}{song.presentation ? ' · В плане используется подготовленная копия' : ''}</small>
+        {bind && song.version && !song.variant && (song.manual && song.presentation ?
+          <button className="button" disabled={!enabled} onClick={()=>bind(song,song.presentation!)}>Отменить ручную привязку</button>
+          : !song.presentation && local && <details key={song.id}><summary>Сверить с открытой песней «{local.title}»</summary>
+            <div className="setlist-compare">
+              <div>В Agape<pre>{song.text}</pre></div>
+              <div>На пульте<pre>{local.slide_text || local.text}</pre></div>
+            </div>
+            <button type="button" className="button" disabled={!enabled} onClick={()=>bind(song,local.id)}>
+              Использовать оформление «{local.title}» при добавлении</button>
+          </details>)}
+        {song.changed && <p>Источник изменился. В плане останется подготовленная копия. Для сверки откройте песню и нажмите «Языки песни».</p>}
+        {detail.kind==='song' && detail.sample && edition===detail.edition &&
+          <div className="song-found"><Highlight text={detail.sample} query={detail.term ?? ''}/></div>}
+        <SongPreview key={edition} song={song.slide_text ? {...song,text:song.slide_text} : song} frames={frames}>{options}</SongPreview>
+        {(song.chords || song.key) && <details><summary>Тональность и аккорды</summary>
+          <pre>{song.key}{"\n"}{song.chords}</pre></details>}
+      </>}
+      {!song && options}
+      {fresh && frames && <details open={query !== undefined}><summary>Предпросмотр · {frames.length}</summary>
+        <SongFrames frames={frames}/></details>}
+      {detail.kind === 'list' && <>
+        <small>{detail.item.events.join(' · ') || 'Без привязки к событию'}</small>
+        <ol>{detail.rows.map((row,i) => <li key={i}>
+          {row?.title || 'Песня не найдена'}
+          {!row?.text && <strong> · Нет текста</strong>}
+          {row?.changed && <small> · Новая версия Agape</small>}
+          {detail.item.items[i].attachments.map((s,j) => <div key={j}><small>Вставка · {s}</small></div>)}
+          {detail.item.items[i].unresolved && <strong>Проверьте вставку в Agape</strong>}
+        </li>)}</ol>
+        {placeholders && <button className="button" disabled={!enabled}
+          onClick={()=>apply(detail.rows.filter((s):s is CatalogSong=>!!s),'append',false,count)}>
+          Добавить все позиции, без слов оставить пустыми</button>}
+        {missing && <><p role="alert">В списке есть недоступный материал.</p>
+          {available.length > 0 && <label><input type="checkbox" checked={partial}
+            onChange={e => allowPartial(e.target.checked)}/>Добавить только доступные песни ({available.length} из {detail.rows.length})</label>}</>}
+      </>}
+      {creating && <label>Название плейлиста<input autoFocus maxLength={100} value={planTitle}
+        onChange={event => changePlan(event.target.value)}/></label>}
+      {!creating && <small className="reader-plan" title={plan}>В план «{plan}»</small>}
+      {(error || warning && (!fresh || name && text)) && <p role="alert">{error || warning}</p>}
+      {confirm ? <footer>
+        <button className="button" onClick={() => discard(false)}>Продолжить правку</button>
+        <button className="button" onClick={onClose}>Отбросить правки</button>
+      </footer> : <footer>
+        {list && !missing && list.items.length > 0 && <button className="button"
+          disabled={!enabled || creating && !planTitle.trim()}
+          onClick={() => creating ? apply(available,'append',false,count,{new_plan:planTitle.trim(),setlist_id:list.id}) : create(true)}>
+          {creating ? 'Создать план' : 'Создать план служения…'}</button>}
+        {creating && <button className="button" onClick={() => create(false)}>Отмена</button>}
+        {fresh && <>
+          <button className="button" disabled={!enabled || !!warning}
+            onClick={() => apply([draft],'save',false,count)}>Только сохранить</button>
+          <button className="button" disabled={!enabled || !!warning}
+            onClick={() => apply([draft],'open',true,count)}>Сохранить и редактировать</button>
+        </>}
+        {song && <>
+          {(song.presentation || !song.version) && <button className="button" disabled={!enabled}
+            onClick={() => apply([song],'open','reflow')}>Изменить разбивку…</button>}
+          <button className="button" disabled={!enabled || !!warning} onClick={() => apply([song],'open',false,count)}>Открыть в сетке</button>
+          <button className="button" disabled={!enabled || !!warning}
+            onClick={() => apply([song],'open',true,count)}>Редактировать</button>
+        </>}
+        <button hidden={creating} className="button song-primary" disabled={!enabled || !!warning || missing && !partial || list?.items.length === 0}
+          onClick={() => apply(detail.kind === 'list' ? available : [song || draft],'append',false,count)}>
+          {fresh ? 'Сохранить и добавить в план' : list ? 'Добавить в конец плана' : 'Добавить в план'}
+        </button>
+      </footer>}
+    </div>
+  </dialog>
+}

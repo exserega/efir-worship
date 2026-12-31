@@ -1,0 +1,138 @@
+.audio-dock .folder-trigger {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 6px;
+  height: 26px;
+  color: var(--text);
+  background: var(--desk-strip);
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
+  font: 12px var(--font-operator);
+}
+.folder-trigger span, .folder-popup button span {
+  flex: 1;
+  white-space: nowrap;
+  min-width: 0;
+  text-align: left;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.folder-popup, .folder-dialog {
+  width: min(320px, calc(100vw - 12px));
+  border: 1px solid var(--menu-stroke);
+  border-radius: 5px;
+  padding: 4px;
+  color: var(--text);
+  background: var(--menu-face);
+  font: 13px var(--font-operator);
+  box-shadow: 0 6px 20px #0007;
+}
+.folder-popup { margin: 0; inset: auto; overflow: auto; }
+.folder-popup button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 31px;
+  min-width: 0;
+  padding: 4px 9px;
+  gap: 7px;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.folder-popup button svg { width: 15px; height: 15px; flex: none; }
+.folder-popup button:enabled:hover, .folder-trigger:enabled:hover { background: var(--menu-hover); }
+.folder-popup button:focus-visible { outline-offset: -2px; }
+.folder-popup button[aria-pressed=true] { background: var(--toolbar-selected); color: var(--toolbar-highlight); }
+.folder-popup small { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--menu-muted); }
+.folder-popup .folder-line { display: flex; }
+.folder-popup .folder-line[data-hover=true] { outline: 2px solid var(--slide-focus); outline-offset: -2px; }
+.folder-popup .folder-more { flex: 0 0 33px; color: var(--toolbar-text); }
+.folder-popup .folder-new { border-top: 1px solid var(--menu-divider); }
+.folder-popup .folder-back { border-bottom: 1px solid var(--menu-divider); font-weight: 600; }
+.folder-dialog { padding: 16px; }
+.folder-dialog::backdrop { background: #0008; }
+.folder-dialog form { display: grid; gap: 12px; }
+.folder-dialog strong { font-size: 15px; }
+.folder-dialog p { margin: 0; overflow-wrap: anywhere; }
+.folder-dialog input { min-width: 0; width: 100%; }
+.folder-dialog footer { display: flex; gap: 8px; justify-content: end; }
+.folder-dialog [role=alert] { color: var(--amber); }
+
+.music-library .audio-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--split-size) var(--split-divider) minmax(var(--split-rest), 1fr);
+  flex: 1;
+  min-height: 171px;
+  background: var(--dock-surface);
+}
+.audio-split > .split-first { overflow: auto; scroll-padding-top: 32px; }
+.audio-split > .split-rest { grid-row: 3; display: flex; flex-direction: column; overflow: auto; min-width: 0; }
+.audio-split .audio-tracks { max-height: none; }
+.audio-split .dock-heading {
+  justify-content: space-between;
+  background: var(--dock-edge);
+  border: 0;
+  height: 31px;
+  flex: none;
+}
+.audio-groups .dock-heading { position: sticky; top: 0; z-index: 1; }
+.audio-split .dock-heading h3 { font-size: 12px; text-transform: none; }
+.audio-split .dock-heading .icon-button { color: var(--dock-accent); }
+.audio-split .folder-list {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 12px;
+  padding: 2px 3px;
+}
+.folder-list button {
+  min-height: 26px;
+  padding-block: 2px;
+  color: var(--operator-label);
+  scroll-margin-block: 1px;
+}
+.folder-list button:first-child { flex: 1; }
+.folder-list button svg { width: 14px; height: 14px; }
+.folder-list .folder-more { flex-basis: 27px; padding-inline: 6px; color: var(--desk-caption); }
+.folder-list button[aria-pressed=true], .folder-list .folder-line:has([aria-pressed=true]) {
+  background: var(--dock-selected);
+  color: var(--dock-accent);
+  border-radius: 4px;
+}
+.folder-list button[aria-pressed=true] small { color: inherit; }
+.folder-list button:enabled:not([aria-pressed=true]):hover { background: var(--operator-hover); color: var(--text); }
+.folder-list > button { padding-right: 36px; }
+.audio-split .audio-tracks .catalog-row[data-playing=true] { background: var(--dock-selected); }
+.audio-split .audio-tracks .catalog-row[data-playing=true] span { color: var(--dock-accent); }
+
+.audio-split > .pane-divider {
+  display: grid;
+  place-items: center;
+  position: relative;
+  cursor: ns-resize;
+  touch-action: none;
+  z-index: 2;
+}
+.presentation-console .audio-split > .pane-divider[aria-orientation=horizontal]::before {
+  content: "";
+  position: absolute;
+  background: var(--control-line);
+  width: 26px;
+  height: 3px;
+  border-radius: 2px;
+  opacity: .7;
+}
+.presentation-console .audio-split > .pane-divider[aria-orientation=horizontal]:is(:hover,:focus-visible,[data-dragging=true])::before {
+  background: var(--dock-accent);
+  opacity: 1;
+}

@@ -1,0 +1,141 @@
+/* Команды сетки и второй уровень остаются в пределах окна пульта. */
+.presentation-console .deck-panel .slide-context-menu.slide-options {
+  z-index: 24;
+  width: min(318px, calc(100vw - 10px));
+  max-height: calc(100dvh - 10px);
+  overscroll-behavior: contain;
+  font-family: var(--font-operator);
+  --gutter: 30px;
+  padding: 2px 0;
+  border-radius: 2px;
+  background: linear-gradient(to right, transparent var(--gutter), var(--context-line) var(--gutter),
+    var(--context-line) calc(var(--gutter) + 1px), transparent calc(var(--gutter) + 1px)), var(--context-face);
+}
+.presentation-console .deck-panel .slide-options.slide-submenu { z-index: 25; width: min(266px, calc(100vw - 10px)); }
+.slide-context-menu.slide-options button {
+  min-height: 23px;
+  position: relative;
+  border-radius: 0;
+  color: white;
+  gap: 7px;
+  padding: 2px 9px 2px calc(var(--gutter) + 7px);
+  font-size: 13px;
+  line-height: 18px;
+}
+.slide-options button > svg { flex: none; color: inherit; }
+.slide-options .menu-check { position: absolute; left: 8px; }
+.slide-options .menu-caption { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slide-options button kbd { font: 12px var(--font-operator); font-variant-numeric: tabular-nums; }
+.slide-options button:is(:hover,:focus-visible,[aria-expanded=true]):enabled { background: var(--stage-selection); }
+.slide-options button:is(:hover,:focus-visible,[aria-expanded=true]):enabled :is(svg,kbd) { color: inherit; }
+.slide-context-menu.slide-options hr {
+  margin: 1px 3px 1px calc(var(--gutter) + 1px);
+  border: none;
+  border-top: 1px solid var(--context-line);
+}
+.mark-sample { width: 14px; height: 14px; border: 1px solid #ffffff45; border-radius: 2px; }
+.theme-sample { display: block; position: relative; aspect-ratio: 16 / 9; container-type: inline-size; background: black; overflow: hidden; }
+.slide-options .theme-sample { width: 76px; flex: none; }
+.slide-note {
+  border-left: 3px solid;
+  padding-inline-start: 4px;
+  max-width: 46%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.slide-key { font: 600 11px var(--font-operator); border: 1px solid currentColor; border-radius: 2px; padding-inline: 3px; }
+.slide-note { font-size: 12px; line-height: 14px; }
+.slide-flags { display: inline-flex; align-items: center; gap: 5px; color: var(--text); }
+.tile-visual .slide-flags {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 1;
+  background: #111e;
+  padding: 2px 5px;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.slide-options[data-covered=true] { visibility: hidden; }
+.presentation-console .deck-panel .slide-submenu[data-panel=group], .presentation-console .deck-panel .slide-submenu[data-panel=label] { width: min(208px,calc(100vw - 10px)); }
+.slide-flags .slide-delay { display: flex; gap: 2px; align-items: center; white-space: nowrap; font-size: 11px; }
+.slide-flags .slide-delay svg { color: inherit; }
+.slide-tile[data-disabled] .tile-visual { filter: grayscale(1); opacity: .44; }
+.slide-tile[data-disabled] .tile-label strong { text-decoration: line-through; }
+.deck-footer .stop-advance { color: var(--toolbar-highlight); min-height: 26px; font-variant-numeric: tabular-nums; }
+.slide-settings {
+  color: var(--text);
+  font: 13px var(--font-operator);
+  width: min(420px, 96vw);
+  max-width: 96vw;
+  padding: 0;
+  border: 1px solid var(--control-line);
+  background: var(--panel);
+  border-radius: 6px;
+  box-shadow: 0 12px 40px #0008;
+}
+.slide-settings:has(.slide-bindings,.slide-transition) { width: min(650px,96vw); }
+.slide-settings::backdrop { background: #0007; }
+.slide-settings form { display: flex; flex-direction: column; max-height: 92dvh; }
+.slide-settings :is(header,footer) { display: flex; align-items: center; gap: 9px; background: var(--rail); }
+.slide-settings header { padding: 8px 12px 8px 16px; border-bottom: 1px solid var(--line); }
+.slide-settings header strong { font-size: 14px; white-space: nowrap; }
+.slide-settings header span { margin-right: auto; overflow: hidden; white-space: nowrap; color: var(--muted); text-overflow: ellipsis; }
+.slide-settings footer { justify-content: flex-end; border-top: 1px solid var(--line); padding: 10px 16px; }
+.slide-settings footer button { min-width: 88px; }
+.slide-fields, .slide-fields section, .slide-fields label { display: flex; flex-direction: column; gap: 12px; }
+.slide-fields { padding: 16px; overflow: auto; }
+.slide-fields:has(.slide-bindings,.slide-transition) { padding: 0; }
+.slide-preset { display: grid; align-items: center; grid-template-columns: auto minmax(0,1fr) auto; gap: 6px; }
+.slide-preset input[type=color] { width: 42px; }
+.slide-preset input:not([type]) { grid-column: 2; }
+.slide-fields label { gap: 5px; }
+.slide-fields label.cue-check { flex-direction: row; gap: 9px; align-items: center; min-height: 26px; }
+.slide-fields input[type=checkbox] { margin: 0; accent-color: var(--operator-blue); }
+.slide-fields :is(input:not([type=checkbox]),select,textarea) {
+  border: 1px solid var(--control-line);
+  min-height: 31px;
+  background: var(--well);
+  color: inherit;
+  border-radius: 3px;
+  font: inherit;
+  padding: 4px 7px;
+  width: 100%;
+}
+.slide-fields textarea { resize: vertical; }
+.slide-fields small, .slide-fields p { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0; }
+.slide-settings [role=alert] { margin: 0; padding: 4px 16px 12px; color: var(--amber); }
+.slide-bindings, .slide-transition { display: grid; grid-template-columns: 205px minmax(0,1fr); }
+.slide-bindings nav, .slide-transition > div { padding: 6px; background: var(--desk-strip); }
+.slide-fields button:not(.button) {
+  display: flex;
+  align-items: center;
+  color: inherit;
+  background: transparent;
+  width: 100%;
+  gap: 8px;
+  border: none;
+  border-radius: 3px;
+  font: inherit;
+  text-align: left;
+  padding: 7px 9px;
+  min-height: 32px;
+  overflow-wrap: anywhere;
+}
+.slide-bindings button span { flex: 1; }
+.slide-fields button svg { flex: none; }
+.slide-fields button:not(.button):hover { background: var(--hover); }
+.slide-fields button[aria-pressed=true]:not(.button) { background: var(--stage-selection); }
+.slide-fields section { padding: 16px; }
+.slide-fields button.button { align-self: flex-start; }
+.slide-fields .cue-sources { max-height: 230px; overflow: auto; }
+.cue-sources img { width: 52px; height: 29px; object-fit: contain; background: black; }
+.slide-settings :focus-visible { outline: 2px solid var(--operator-blue); outline-offset: -2px; }
+@media (max-width: 580px) {
+  .slide-bindings, .slide-transition { display: block; }
+  .slide-bindings nav, .slide-transition > div { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cue-in.slide-entrance[data-transition] { animation: none; }
+}

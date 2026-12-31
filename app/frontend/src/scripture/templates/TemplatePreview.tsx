@@ -1,0 +1,86 @@
+import { useRef, useState, type PointerEvent } from 'react'
+import { Scan } from 'lucide-react'
+import { VerseCanvas } from '../../display/VerseCanvas'
+import type { ScriptureText, VerseTemplate, VerseBlock } from '../../protocol'
+import { intersects, updateBlock, type BlockKey, type Rect } from './blocks'
+import { usePreviewPassage } from './PreviewPassage'
+
+interface Props {
+  verse: ScriptureText
+  layout: VerseTemplate
+  active: BlockKey
+  select: (key: BlockKey) => void
+  change: (patch: Partial<VerseTemplate>) => void
+}
+
+function clamp(n: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, Math.round(n)))
+}
+
+export function TemplatePreview({ verse, layout, active, select, change }: Props) {
+  const [wide, setWide] = useState(false)
+  const [guides, showGuides] = useState(true)
+  const [size, setSize] = useState(layout.size)
+  const [addressSize, setAddressSize] = useState(layout.reference_size)
+  const {displayed, options} = usePreviewPassage(verse)
+  const address = layout.reference !== 'hidden' ? layout.reference_box : undefined
+  const drag = useRef<{x: number; y: number; resize: boolean; start: Rect} | null>(null)
+
+  function move(event: PointerEvent<HTMLDivElement>, key: BlockKey) {
+    const d = drag.current
+    if (!d || !event.currentTarget.hasPointerCapture(event.pointerId)) return
+    const rect = event.currentTarget.parentElement!.getBoundingClientRect()
+    const dx = (event.clientX - d.x) * 100 / rect.width
+    const dy = (event.clientY - d.y) * 100 / rect.height
+    const start = d.start
+    const patch = d.resize ? {
+      width: clamp(start.width + dx, 20, 100-start.x),
+      height: clamp(start.height + dy, key === 'text' ? 15 : 6, 100-start.y),
+    } : {
+      x: clamp(start.x + dx, 0, 100-start.width), y: clamp(start.y + dy, 0, 100-start.height),
+    }
+    change(updateBlock(layout, key, patch))
+  }
+
+  function outline(key: BlockKey, block: VerseBlock) {
+    const {x,y,width,height} = block
+    const name = key === 'text' ? 'Стих' : 'Адрес'
+    return <div className="vt-bounds" data-block={key} data-active={active === key || !address}
+      style={{left:x+'%',top:y+'%',width:width+'%',height:height+'%'}}
+      title={name + ' · Перетащите блок или потяните за угол'}
+      onPointerDown={e => {
+        if (e.button !== 0 || !e.isPrimary) return
+        select(key)
+        e.currentTarget.setPointerCapture(e.pointerId)
+        drag.current = {x:e.clientX, y:e.clientY, resize:e.target !== e.currentTarget, start:block}
+      }} onPointerMove={e => move(e,key)} onLostPointerCapture={() => { drag.current = null }}>
+      <i/>
+    </div>
+  }
+
+  return <div className="vt-proof">
+    <div className="vt-sizes">
+      {options ?? <strong>Предпросмотр</strong>}
+      <div className="vt-group">
+        <button type="button" aria-pressed={!wide} onClick={() => setWide(false)}>1920 × 1080</button>
+        <button type="button" aria-pressed={wide} onClick={() => setWide(true)}>1920 × 720</button>
+      </div>
+      <button type="button" aria-pressed={guides} aria-label="Рамки блоков" title="Рамки блоков"
+        onClick={() => showGuides(!guides)}><Scan size={16}/></button>
+    </div>
+    <div className="vt-space">
+      <div className="vt-canvas" data-wide={wide}>
+        <VerseCanvas verse={displayed} layout={layout} onFit={setSize} onReferenceFit={setAddressSize}/>
+        {guides && outline('text', layout)}
+        {guides && address && outline('reference', address)}
+      </div>
+    </div>
+    <div className="vt-caption">
+      {address && intersects(address,layout)
+        ? <span data-reduced="true">Блоки пересекаются</span>
+        : <span>{displayed.reference.split(' · ')[0]}</span>}
+      <span data-reduced={size < layout.size}>{size < layout.size ? 'Автоподбор · ' : 'Стих · '}{Math.round(size)} px</span>
+      {address && <span data-reduced={addressSize < address.size}>Адрес · {Math.round(addressSize)} px</span>}
+    </div>
+  </div>
+}

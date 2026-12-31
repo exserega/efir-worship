@@ -1,0 +1,14 @@
+.slide-settings[data-tool=ticker] { width: min(560px,96vw); }
+.slide-settings[data-tool=ticker] .slide-fields { gap: 9px; }
+.ticker-sample {
+  position: relative; overflow: hidden; flex: none; aspect-ratio: 16/9;
+  background: var(--checker-pattern) 0 0 / var(--checker-size) var(--checker-size);
+  border: 1px solid var(--line); border-radius: 4px;
+}
+.ticker-direction { display: flex; gap: 6px; }
+.slide-fields .ticker-direction button { flex: 1; justify-content: center; padding-inline: 4px; }
+.slide-fields .ticker-source p { color: var(--text); max-height: 4.5em; overflow: auto; overflow-wrap:anywhere; }
+.slide-settings[data-tool=ticker] .slide-fields input[type=range] { width: 100%; accent-color: var(--operator-blue); padding: 0; }
+@media (max-height: 770px) {
+  .ticker-sample { width: min(100%,54vh); align-self: center; }
+}

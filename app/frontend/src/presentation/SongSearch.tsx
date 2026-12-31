@@ -1,0 +1,221 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Search, X } from 'lucide-react'
+import { prepareSong, type SongDesk } from './songDesk'
+import { searchSongs, type SongHit, type SongResults } from '../transport/songs'
+import '../styles/song-search.css'
+
+import type { SongGuide } from './useSongGuide'
+import type { SongFollow } from './useSongFollow'
+import { SongControls } from './SongControls'
+
+import { normalizer } from './pageSongIndex'
+
+function excerpt(text: string, query: string) {
+  const normalize = normalizer(text)
+  const words = new Set(query.normalize('NFC').match(/\p{L}+/gu)?.slice(-16).map(normalizer(query)))
+  const parts = text.split(/(\p{L}+)/u)
+  const first = parts.findIndex(part => words.has(normalize(part)))
+  const start = text.length <= 42 ? 0 : Math.max(0, first - 4)
+  return <>{start > 0 && '…'}{parts.slice(start).map((part, i) =>
+    words.has(normalize(part)) ? <mark key={i}>{part}</mark> : part)}</>
+}
+
+function liveRows(matches: SongHit[], showNext: boolean) {
+  const groups = new Map<string, SongHit[]>()
+  const words = (text?: string) => text?.toLowerCase().match(/[\p{L}\p{N}]+/gu)?.join(' ')
+  for (const hit of matches) {
+    const key = JSON.stringify([words(hit.excerpt), hit.section, hit.additional,
+      words(hit.next_slide?.excerpt), hit.next_slide?.section])
+    const group = groups.get(key)
+    if (group) group.push(hit)
+    else groups.set(key, [hit])
+  }
+  return [...groups.values()].flatMap(positions => {
+    const rows = [{ next:false, positions }]
+    const following = positions.flatMap(hit => hit.next_slide
+      ? [{ ...hit, ...hit.next_slide, next_slide:null, following:null }] : [])
+    if (showNext && following.length) rows.push({ next:true, positions:following })
+    return rows
+  })
+}
+
+export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFollow; inputLocked: boolean }) {
+  const { state, anchor, enabled, connected, close, guide, follow, inputLocked } = props
+  const input = useRef<HTMLInputElement>(null)
+  const [text, setText] = useState('')
+  const [active, select] = useState(0)
+  const [answer, receive] = useState<{key: string; data?: SongResults}>()
+  const [chosen, choose] = useState<{ slide: string; revision: number; time?: number }>()
+  const query = text.trim()
+  const key = JSON.stringify([query, state.epoch, state.revision, anchor])
+  const current = connected && answer?.key === key ? answer : undefined
+  const live = !query && connected ? guide.live : undefined
+  const result = live?.data ?? current?.data
+  const library = state.library
+  const song = live?.song
+  const other = song && song.presentation_id !== library?.presentation_id
+  const count = song && live ? live.data.tied : 0
+  const sharedPair = live?.local && song?.word_count === 2 && count > 1
+  const rows = liveRows(result?.hits.slice(0, count) ?? [], !sharedPair)
+  // Когда несколько версий подходят одинаково хорошо, не подмешиваем
+  // другие окончания припева. Ручной поиск по-прежнему показывает всю выдачу.
+  const versions = live && !song && live.data.tied > 1 && live.data.hits[0]?.exact_words >= 4
+  const rest = versions ? live.data.hits.slice(0, live.data.tied) : result?.hits.slice(count) ?? []
+  const targets = [...rows.flatMap(row => row.positions), ...rest]
+  const start = targets.length - rest.length
+  const places = live && JSON.stringify([song?.presentation_id,
+    targets.slice(0, start || 1).map(hit => hit.slide_id)])
+  const selected = active < targets.length ? active : 0
+  const blocked = (hit: SongHit) => !!state.advance_ms && hit.presentation_id !== library?.presentation_id
+
+  // При паузе сохраняем выбор стрелками. Новая строка начинает список заново.
+  useLayoutEffect(() => {
+    if (!places) return
+    select(0)
+    document.querySelector('.song-matches')?.scrollTo(0, 0)
+  }, [places])
+
+  useEffect(() => {
+    setText('')
+    select(0)
+    input.current?.focus()
+    input.current?.scrollIntoView({ block: 'nearest' })
+    document.querySelector('.song-matches')?.scrollTo(0, 0)
+  }, [props.reveal])
+
+  useEffect(() => {
+    if (!query || !connected) {
+      receive(undefined)
+      return
+    }
+    select(0)
+    receive(undefined)
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      try {
+        const data = await searchSongs(query, anchor, controller.signal)
+        if (!controller.signal.aborted) receive({ key, data })
+      } catch {
+        if (!controller.signal.aborted) receive({ key })
+      }
+    }, 130)
+    return () => { clearTimeout(timer); controller.abort() }
+  }, [key, query, anchor, connected])
+
+  function open(hit: SongHit) {
+    prepareSong(props, hit, next => {
+      choose({ slide:hit.slide_id, revision:next.revision, time:live?.time })
+      input.current?.focus({ preventScroll: true })
+    })
+  }
+
+  const prepared = chosen?.revision === state.revision && anchor === chosen.slide && chosen.time === live?.time
+    ? targets.find(hit => hit.slide_id === anchor && hit.presentation_id === library?.presentation_id)
+    : undefined
+  const info = !connected ? 'Нет связи с пультом'
+    : prepared ? 'Подготовлен слайд №' + prepared.number
+    : live?.held ? other ? 'Последнее совпадение · Другая песня' : 'Последнее совпадение'
+    : other ? 'Возможно, другая песня' + (count > 1 ? ' · Выберите слайд' : '')
+    : live?.reason === 'ambiguous' ? 'Похожие строки · Выберите слайд'
+    : live?.reason === 'context' ? 'Продолжение строки'
+    : live?.approximate ? 'Похожая фраза'
+    : sharedPair ? 'Совпали два слова · Вариантов — ' + count
+    : song ? count > 1 ? 'Повтор · Выберите слайд' : 'Песня найдена'
+    : versions ? 'Несколько совпадений · Выберите слайд'
+    : live ? live.data.tied > 1 ? 'Несколько песен · Уточняем' : 'Возможное совпадение'
+    : !query ? guide.mode === 'scripture' ? 'Для песен выберите «Авто» или «Песни».'
+      : guide.voice.phase === 'listening' ? 'Ждём слова песни…' : 'Введите слова из песни в том порядке, как их поют.'
+    : !current ? 'Ищем в библиотеке…' : !result ? 'Поиск недоступен. Измените запрос или откройте песню вручную.'
+    : !result.total ? 'Совпадений нет. Попробуйте другую строку или меньше слов.'
+    : result.total > result.hits.length ? 'Первые ' + result.hits.length + ' из ' + result.total + ' · Уточните фразу'
+    : result.tied > 1 ? 'Равных совпадений — ' + result.tied : 'Найдено слайдов — ' + result.total
+
+  return <section id="output-songs" className="song-search" aria-label="Тексты песен" onKeyDown={event => {
+    if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
+    event.preventDefault()
+    close()
+    document.querySelector<HTMLElement>('[aria-controls="output-songs"]')?.focus()
+  }}>
+    <SongControls guide={guide} follow={follow} locked={inputLocked}/>
+    <div className="song-field">
+      <Search size={16} aria-hidden="true"/>
+      <input ref={input} aria-label="Слова песни" placeholder="Слова песни" value={text} maxLength={400}
+        aria-describedby={targets[selected] ? 'song-match-' + selected : undefined}
+        autoComplete="off" spellCheck={false}
+        onChange={e => { setText(e.target.value); select(0); choose(undefined) }}
+        onKeyDown={event => {
+          if (event.nativeEvent.isComposing) return
+          if (!targets.length) return
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            if (!event.repeat) open(targets[selected])
+          }
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault()
+            const next = Math.max(0, Math.min(targets.length-1, selected + (event.key === 'ArrowDown' ? 1 : -1)))
+            select(next)
+            document.getElementById('song-match-' + next)?.scrollIntoView({ block:'nearest' })
+          }
+        }}/>
+      {text && <button type="button" title="Очистить" aria-label="Очистить слова песни"
+        onClick={() => { setText(''); select(0); choose(undefined); input.current?.focus() }}><X size={16}/></button>}
+    </div>
+    <div className="song-info" data-live={!!song && !live?.held && !live?.approximate} data-other={!!other} role="status">{info}</div>
+    {!!result?.hits.length && <>
+      <div className="song-matches">
+        {song && <div className="song-guide-result">
+          <div className="song-heading">
+            <strong title={song.title}>{song.title}</strong>
+            <span>{live?.reason === 'context' ? 'По контексту'
+              : live?.reason === 'singing' ? 'Неточное совпадение'
+              : live?.reason === 'ambiguous' ? 'Вариантов — ' + count
+              : live?.approximate ? 'Одно слово неточно' : 'Совпало ' + song.exact_words + '/' + song.word_count}</span>
+          </div>
+          {rows.map((row, index) => {
+            const first = row.positions[0]
+            const label = row.next ? 'Далее' : count > 1 ? 'Вариант'
+              : live?.approximate ? 'Возможно' : live?.held ? 'Было' : 'Сейчас'
+            const copy = <span className="song-line">
+              <span><b>{label}</b> {first.section}</span>
+              <span className="song-words">{!row.next && live?.local
+                ? excerpt(first.excerpt, live.heard.match(/\p{L}+/gu)?.slice(-first.word_count).join(' ') ?? '') : first.excerpt}</span>
+            </span>
+            const single = row.positions.length === 1
+            return <div className="song-row" data-next={row.next} key={index}>
+              {!single && copy}
+              <div className="song-actions">
+                {row.positions.map(hit => {
+                  const i = targets.indexOf(hit)
+                  return <button type="button" key={hit.slide_id} data-active={i === selected}
+                    id={'song-match-' + i} onFocus={() => select(i)} disabled={!enabled || blocked(hit)}
+                    aria-label={label + ' · Подготовить слайд №' + hit.number + ' · ' + hit.excerpt}
+                    title={'Подготовить слайд №' + hit.number + ' без показа\n' + hit.excerpt}
+                    onClick={() => open(hit)}>
+                    {single && copy}<b>№{hit.number}</b>
+                  </button>
+                })}
+              </div>
+            </div>
+          })}
+        </div>}
+        {rest.map((hit, offset) => {
+          const i = start + offset
+          const inPlan = library?.items.some(item => item.presentation_id === hit.presentation_id)
+          const scope = hit.presentation_id === library?.presentation_id ? 'Открыта' : inPlan ? 'В плане' : 'Вне плана'
+          return <button type="button" key={hit.presentation_id + '/' + hit.slide_id}
+            id={'song-match-' + i} data-active={i === selected} onFocus={() => select(i)}
+            aria-label={'Подготовить ' + hit.title + ', слайд ' + hit.number + ', ' + scope}
+            title={hit.title + ' · ' + hit.section + '\n' + hit.excerpt}
+            disabled={!enabled || blocked(hit)} onClick={() => open(hit)}>
+            <span className="song-heading"><strong>{hit.title}</strong><span>{scope}</span></span>
+            <span className="song-words">{excerpt(hit.excerpt, live?.heard ?? query)}</span>
+            <span className="song-detail"><b>№{hit.number}</b><span>{hit.section}</span>
+              {hit.additional && <span>Доп. текст</span>}<span>Совпало {hit.exact_words}/{hit.word_count}</span></span>
+          </button>
+        })}
+      </div>
+      <div className="song-hint">{result.hits.some(blocked) ? 'Для смены песни остановите автопереход.'
+        : '↑ ↓ Выбор · Enter Подготовить без показа'}</div>
+    </>}
+  </section>
+}

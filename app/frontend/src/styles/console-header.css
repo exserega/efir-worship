@@ -1,0 +1,200 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  position: relative;
+  z-index: 3;
+  gap: 10px;
+  padding: 1px 8px 3px;
+  background: var(--toolbar-face);
+  border-bottom: 1px solid var(--line);
+  color: var(--toolbar-text);
+  font: 400 12px/15px var(--font-operator);
+}
+.topbar button, .return-console {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  height: 47px;
+  padding: 0 5px;
+  min-width: 66px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border-radius: 5px;
+  border: 0;
+  white-space: nowrap;
+}
+.topbar button:disabled { opacity: .6; }
+.topbar :focus-visible { outline-offset: -2px; }
+.app-menu > button {
+  flex-direction: row;
+  min-width: 0;
+  gap: 3px;
+  font-weight: 600;
+}
+#app-menu-list { margin: 0; inset: auto; position-area: bottom span-right; }
+#app-menu-list button {
+  flex-direction: row;
+  gap: 24px;
+  justify-content: space-between;
+  width: 100%;
+  height: auto;
+  min-height: 34px;
+}
+.operator-bar, .operator-actions, .quick-outputs, .server-state {
+  display: flex; align-items: center; gap: 3px;
+}
+.operator-bar { flex: 1; justify-content: space-between; --group-gap: clamp(12px, 1.8vw, 40px); }
+.operator-actions :is(.text-quick,.bible-quick,.song-quick), .quick-outputs, .server-state {
+  position: relative;
+}
+.operator-actions :is(.text-quick,.bible-quick,.song-quick) { margin-left: var(--group-gap); }
+.quick-outputs, .server-state { padding-left: 14px; }
+.operator-actions :is(.text-quick,.bible-quick,.song-quick)::before, .quick-outputs::before, .server-state::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 32px;
+  background: color-mix(in srgb, var(--operator-rule), var(--toolbar-text) 25%);
+}
+.operator-actions :is(.text-quick,.bible-quick,.song-quick)::before { left: calc(-.5 * var(--group-gap) - 2px); }
+.server-state[data-connected=true] { display: none; }
+@media (min-width: 1540px) {
+  .topbar { font-size: 13px; gap: 16px; padding-inline: 12px; }
+  .topbar .operator-actions button { min-width: clamp(76px, 4.6vw, 96px); }
+  .topbar .operator-actions .service-action { width: clamp(108px, 5.8vw, 132px); }
+  .topbar .toolbar-symbol svg { width: 26px; height: 26px; }
+  .topbar .operator-actions { gap: 6px; }
+  .topbar .quick-outputs { gap: 10px; padding-left: 20px; }
+}
+@media (max-width: 1339px) {
+  .operator-bar { --group-gap: 10px; }
+  .topbar:has(.server-state[data-connected=false]) .operator-bar { --group-gap: 5px; }
+}
+.toolbar-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  min-width: 52px;
+  max-width: 100%;
+  border-radius: 5px;
+  color: var(--toolbar-icon);
+  position: relative;
+}
+.toolbar-symbol svg { width: 24px; height: 24px; flex: none; }
+.toolbar-symbol small { font: 500 11px/14px var(--font-operator); }
+.topbar .service-action { width: 96px; }
+.quick-outputs button { min-width: 0; width: 120px; }
+.topbar .quick-outputs[data-protected=true] button:disabled { opacity: 1; cursor: not-allowed; }
+.quick-outputs button[aria-label="OBS"] { width: 90px; }
+@media (min-width: 1200px) {
+  .quick-outputs button { width: auto; min-width: 120px; max-width: 174px; }
+  .quick-outputs button[aria-label="OBS"] { min-width: 90px; }
+}
+@media (940px < width < 1340px) {
+  .topbar:has(.app-menu),
+  .topbar:has(.app-menu) .quick-outputs,
+  .topbar:has(.app-menu) .quick-outputs button { min-width: 0; }
+}
+.output-caption, .toolbar-symbol small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.topbar [data-status=off] small, .quick-outputs [aria-pressed=false][data-warning=false] small { display: none; }
+.quick-outputs [aria-pressed=false][data-warning=false] .toolbar-symbol::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + 6px);
+  top: 2px;
+  width: 7px;
+  height: 7px;
+  box-sizing: content-box;
+  border-radius: 50%;
+  border: 2px solid var(--toolbar-face);
+  background: var(--toolbar-face);
+  box-shadow: inset 0 0 0 1.5px var(--output-idle);
+}
+.topbar .operator-actions button:is([aria-pressed=true], [aria-expanded=true]) {
+  color: white;
+}
+.topbar .operator-actions button:is([aria-pressed=true], [aria-expanded=true]) .toolbar-symbol {
+  --toolbar-face: var(--toolbar-selected);
+  background: var(--toolbar-face);
+  width: 100%;
+  color: var(--toolbar-highlight);
+}
+@media (hover: hover) and (pointer: fine) {
+  .topbar button:enabled:hover, .return-console:hover { background: var(--operator-hover); color: white; }
+}
+.topbar button:enabled:active { background: var(--operator-active); }
+.topbar .quick-outputs button[aria-pressed=true] { background: var(--operator-hover); color: white; }
+.topbar .quick-outputs button[data-live=true] { --toolbar-face: var(--operator-on); background: var(--toolbar-face); }
+.topbar .operator-actions .service-action[data-status=active] .toolbar-symbol,
+.quick-outputs [data-live=true] .toolbar-symbol { color: var(--stage-live); }
+.topbar .operator-actions .service-action[data-status=attention] .toolbar-symbol,
+.quick-outputs [data-warning=true] .toolbar-symbol,
+.server-state[data-connected=false] { color: var(--amber); }
+@media (prefers-reduced-motion: no-preference) {
+  .quick-outputs [data-live=true] svg { animation: output-signal 2.4s ease-in-out infinite; }
+}
+@keyframes output-signal {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .65; }
+}
+.server-state { margin-left: auto; white-space: nowrap; }
+.server-state .connection { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.topbar .identity { position: absolute; left: 50%; transform: translateX(-50%); width: 80px; pointer-events: none; }
+@media (min-width: 1100px) {
+  .topbar[data-native-mark] .identity { visibility: hidden; width: 81px; }
+  body:has(dialog[open]) .topbar[data-native-mark] .identity { display: none; }
+}
+@media (max-width: 1199px) {
+  .topbar { padding-inline: 4px; gap: 4px; }
+  .topbar button { padding-inline: 3px; min-width: 56px; }
+  .topbar .app-menu > button { min-width: 0; }
+  .topbar .service-action { width: 84px; }
+  .quick-outputs, .server-state { padding-left: 4px; }
+  .quick-outputs { min-width: 0; }
+  .quick-outputs button { min-width: 0; width: 100px; }
+  .toolbar-symbol svg { width: 21px; height: 21px; }
+}
+@media (min-width: 941px) and (max-width: 1023px), (min-width: 611px) and (max-width: 700px) {
+  .topbar .operator-actions, .topbar .quick-outputs { gap: 0; }
+  .topbar button { padding-inline: 1px; min-width: 52px; }
+  .topbar .quick-outputs button { width: 94px; }
+  .topbar .quick-outputs button[aria-label="OBS"] { width: 80px; }
+  .operator-bar { --group-gap: 6px; }
+}
+@media (max-width: 940px) {
+  .topbar { flex-wrap: wrap; row-gap: 2px; }
+  .topbar .operator-bar { order: 1; flex-basis: 100%; border-top: 1px solid var(--operator-rule); }
+  .quick-outputs { margin-left: auto; flex: 1; justify-content: flex-end; }
+  .quick-outputs::before, .server-state::before { display: none; }
+  .topbar .identity { width: 60px; }
+}
+@media (max-width: 610px) {
+  .topbar { gap: 2px; padding-inline: 2px; font-size: 11px; }
+  .operator-actions, .quick-outputs { gap: 0; }
+  .topbar .operator-bar { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
+  .topbar .operator-bar button { grid-column: span 3; min-width: 0; width: auto; margin: 0; }
+  .operator-actions { display: contents; }
+  .operator-actions :is(.text-quick,.bible-quick,.song-quick)::before { display: none; }
+  .topbar .identity { width: 48px; }
+  .toolbar-symbol { min-width: 0; width: 100%; gap: 2px; }
+  .toolbar-symbol small { font-size: 10px; }
+  .quick-outputs [aria-pressed=true] svg, .quick-outputs [data-warning=true] svg { display: none; }
+  .quick-outputs button[aria-label="OBS"] { width: 62px; }
+}
+
+@media (611px <= width <= 760px) {
+  .topbar .operator-bar { --group-gap: 4px; font-size:11px; }
+  .topbar .operator-actions button { padding-inline: 1px; min-width: 42px; }
+  .topbar .operator-actions .toolbar-symbol { min-width: 39px; }
+  .topbar .operator-actions .service-action { width: 72px; }
+  .topbar .operator-actions { gap: 0; }
+}
+@media (max-width: 610px) {
+  .topbar .operator-bar:has(.desk-menu-button) .operator-output-actions button { grid-column: span 4; }
+}

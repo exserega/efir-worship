@@ -1,0 +1,53 @@
+.dock-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 26px;
+  padding: 2px 5px;
+  flex: none;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--toolbar-text);
+  font: 12px var(--font-operator);
+}
+.dock-menu-trigger:is(:hover, [aria-expanded=true]) { background: var(--operator-hover); }
+.dock-menu-trigger[data-active=true] { color: var(--toolbar-highlight); background: var(--toolbar-selected); }
+.dock-menu.slide-context-menu {
+  inset: auto;
+  margin: 0;
+  width: min(220px, calc(100vw - 12px));
+  max-height: calc(100dvh - 12px);
+  overflow: auto;
+  background: var(--menu-face);
+  color: var(--text);
+  border-color: var(--menu-stroke);
+  font: 13px var(--font-operator);
+}
+.dock-menu.slide-context-menu button {
+  font: inherit;
+  color: inherit;
+  min-height: 30px;
+}
+.dock-menu.slide-context-menu button[aria-pressed=true] {
+  background: var(--toolbar-selected);
+  color: var(--toolbar-highlight);
+}
+.dock-menu.slide-context-menu button[aria-pressed=true]::after {
+  content: '';
+  margin-left: auto;
+  width: 8px;
+  height: 4px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+.dock-menu.slide-context-menu button:is(:focus-visible, :enabled:hover) { background: var(--menu-hover); }
+.dock-menu.slide-context-menu button:focus-visible { outline: 2px solid var(--slide-focus); outline-offset: -2px; }
+.dock-menu.slide-context-menu :is(hr, .monitor-actions) {
+  border: 0;
+  border-top: 1px solid var(--menu-divider);
+  margin: 4px 0;
+  padding-top: 4px;
+}

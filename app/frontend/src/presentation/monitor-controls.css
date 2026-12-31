@@ -1,0 +1,76 @@
+.monitor-controls {
+  container-type: inline-size;
+  background: var(--desk-frame);
+  border-top: 1px solid var(--desk-hairline);
+  font-size: 12px;
+}
+
+.monitor-controls .monitor-caption { padding: 3px 6px; gap: 6px; }
+.monitor-controls .monitor-select { max-width: 30%; flex-shrink: 1; }
+.monitor-controls .monitor-select select { padding-block: 2px; min-height: 25px; width: 100%; }
+.monitor-controls .monitor-caption strong { flex: 1; font-size: 12px; }
+.monitor-controls :is(.clear-hall, .draft-take) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 3px;
+  min-height: 26px;
+  min-width: 26px;
+  padding: 2px 5px;
+  background: var(--panel);
+  color: var(--text);
+  flex: none;
+  font: 600 12px var(--font-operator);
+}
+.monitor-controls .monitor-caption button span { max-width: none; }
+.monitor-controls .draft-take:enabled { background: var(--stage-selection); }
+.monitor-controls :is(.clear-hall, .draft-take):enabled:hover { background: var(--hover); }
+@container (max-width: 455px) {
+  .monitor-controls :is(.clear-hall, .draft-take) span { display: none; }
+}
+@container (max-width: 308px) {
+  .monitor-controls .monitor-caption { padding-inline: 3px; gap: 3px; }
+  .monitor-controls .dock-menu-trigger { padding-inline: 2px; font-size: 11px; }
+}
+.monitor-and-tools .monitor-well { position: relative; }
+.monitor-warning {
+  position: absolute;
+  z-index: 5;
+  top: 5px;
+  left: 5px;
+  right: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 7px;
+  background: var(--desk-frame);
+  color: var(--amber);
+  border-left: 3px solid;
+  font: 600 12px var(--font-operator);
+}
+.monitor-warning button {
+  border: 0;
+  background: var(--operator-hover);
+  color: var(--text);
+  padding: 4px 7px;
+  border-radius: 3px;
+}
+.monitor-warning button:hover { background: var(--selection); }
+
+.presentation-console .slide-tile .tile-label :is(.on-output, .under-verse) {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  max-width: 51%;
+  min-width: 16px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--text);
+}
+.presentation-console .tile-label .on-output svg { flex: none; color: var(--stage-live); }
+.tile-label :is(.on-output, .under-verse) span { overflow: hidden; text-overflow: ellipsis; }
+
+.presentation-console .slide-tile .tile-label .under-verse { font-weight: 400; margin-left: auto; }

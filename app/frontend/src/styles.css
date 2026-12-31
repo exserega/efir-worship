@@ -1,0 +1,73 @@
+@import './styles/base.css';
+@import './styles/presentation.css';
+@import './styles/display.css';
+@import './styles/scripture.css';
+@import './styles/studio.css';
+@import './styles/catalog.css';
+@import './styles/media.css';
+@import './styles/desk-layout.css';
+@import './styles/workspace-tools.css';
+@import './styles/editor-workspace.css';
+@import './styles/operator-panels.css';
+@import './styles/nested-panes.css';
+@import './styles/scripture-assistant.css';
+@import './styles/service-console.css';
+@import './styles/editor-objects.css';
+@import './styles/editor-tools.css';
+@import './styles/editor-inspector.css';
+@import './styles/editor-controls.css';
+@import './styles/editor-panels.css';
+@import './styles/editor-grid.css';
+@import './styles/editor-similar.css';
+@import './styles/editor-format.css';
+@import './styles/editor-design.css';
+@import './styles/editor-song.css';
+@import './styles/editor-lyrics.css';
+@import './styles/editor-cards.css';
+@import './styles/editor-outputs.css';
+
+@media (max-width: 1040px) {
+  .desk { grid-template-columns: minmax(213px, 235px) minmax(0, 1fr); }
+  .monitor-heading { padding-inline: 7px; }
+  .monitor-heading h3 { gap: 4px; }
+  .mini-controls .icon-button { width: 23px; }
+  .safety .button { padding-inline: 8px; }
+}
+@media (max-width: 720px) {
+  .desk { display: flex; flex-direction: column-reverse; }
+  .rail { border-right: none; border-top: 1px solid var(--line); }
+  .plan { display: grid; }
+  .workspace-heading h2 { font-size: 1.18rem; }
+  .workspace-heading { margin-bottom: 12px; }
+  .monitor-heading { padding-inline: 11px; }
+  .monitor-heading h3 { gap: 7px; }
+  .mini-controls .icon-button { width: 30px; }
+  .screen { max-height: 44dvh; }
+}
+@media (max-width: 390px) {
+  .workspace-heading h2 { font-size: 1.02rem; }
+  .session-button { padding-inline: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; }
+}
+@media (max-width: 1120px) {
+  .deck-desk { grid-template-columns: 180px minmax(0, 1fr) 290px; }
+  .deck-panel { padding-inline: 15px; }
+  .output-dock { padding-inline: 11px; }
+}
+@media (max-width: 920px) {
+  .deck-desk { grid-template-columns: 185px minmax(0, 1fr); }
+  .deck-desk > .rail { grid-row: span 2; }
+  .output-dock { border-top: 1px solid var(--line); border-left: 0; }
+}
+@media (max-width: 600px) {
+  .deck-desk { display: flex; flex-direction: column; align-items: stretch; }
+  .deck-desk > .rail { border-bottom: 1px solid var(--line); border-top: 0; }
+  .deck-desk .plan { align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding-bottom: 10px; }
+  .deck-desk .plan h3, .deck-desk .plan > :first-child { grid-column: 1 / -1; }
+  .deck-desk .plan h3 { margin: 6px 8px 2px; }
+  .deck-panel { padding-block: 15px; }
+  .slide-deck { gap: 7px; }
+  .deck-grid { grid-template-columns: repeat(auto-fill, minmax(min(47%, var(--tile-size)), 1fr)); }
+}

@@ -1,0 +1,10 @@
+.block-ticker { position:absolute; inset:0; pointer-events:none; }
+.slide-ticker.stage-widget {
+  left: 0; bottom: 40px; width: 1920px; height: 108px;
+  text-shadow: 0 2px 5px #000a;
+}
+.slide-ticker[data-backdrop=true] { background: rgb(6 12 23 / 84%); }
+.slide-ticker-track {
+  position: absolute; left: 0; top: 0; height: 100%; display: flex; align-items: center;
+  width: max-content; white-space: nowrap; line-height: 1.15;
+}

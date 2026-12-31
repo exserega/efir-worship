@@ -1,0 +1,8 @@
+/* Обёртки повторяют раскладку экрана, поэтому место слайда и нижней строки не меняется. */
+.slide-change, .slide-layer {
+  position: absolute; inset: 0; padding: inherit; pointer-events: none;
+  display: inherit; align-items: inherit; justify-content: inherit; justify-items: inherit;
+}
+.slide-change { isolation: isolate; }
+.slide-change[data-mixing] > .slide-layer { mix-blend-mode: plus-lighter; }
+.has-background > .slide-change { z-index: 1; }

@@ -1,0 +1,58 @@
+/* Детали отдельных страниц настроек. Общие строки и кнопки — в ui/ui.css. */
+.pref-thumb {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 36px;
+  overflow: hidden;
+  border: 1px solid var(--pref-line);
+  border-radius: 5px;
+  background: var(--desk-frame);
+  color: var(--pref-help);
+}
+.pref-thumb[data-empty] { border: 1px dashed var(--pref-button-line); background: transparent; }
+.pref-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.pref-scope .pref-port { width: 76px; }
+.pref-control > input.pref-port { flex: none; width: 76px; }
+.pref-control > input:not([type=checkbox], [type=range], [type=color], [type=number], .pref-port) { width: 240px; max-width: 100%; }
+.pref-meter { display: flex; align-items: center; gap: 8px; }
+.pref-meter meter { width: 120px; height: 10px; }
+.pref-meter meter::-webkit-meter-bar { border: 1px solid var(--pref-button-line); border-radius: 5px; background: var(--pref-off-bg); }
+.pref-meter meter::-webkit-meter-optimum-value { background: var(--pref-ok); }
+.pref-meter meter::-webkit-meter-suboptimum-value { background: var(--pref-warn); }
+.pref-meter output { min-width: 64px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pref-volume { display: flex; align-items: center; gap: 8px; }
+.pref-volume input[type=range] { width: 160px; margin: 0; accent-color: var(--pref-switch-on); }
+.pref-scope .pref-volume [aria-pressed=true] { color: var(--pref-warn); }
+.pref-scope .pref-volume .pref-volume-value { width: 52px; padding: 0; font-variant-numeric: tabular-nums; }
+.pref-list > * + * { border-top: 1px solid var(--pref-line); }
+.pref-scope .pref-list .pref-pick {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  height: auto;
+  min-height: 46px;
+  padding: 8px 12px 8px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: start;
+  white-space: normal;
+}
+.pref-scope .pref-list .pref-pick:first-child { border-radius: 9px 9px 0 0; }
+.pref-scope .pref-list .pref-pick:enabled:hover { background: var(--pref-button); }
+.pref-scope .pref-list .pref-pick[aria-current] { background: var(--pref-current); box-shadow: inset 3px 0 var(--operator-blue); }
+.pref-pick > svg { color: var(--pref-help); }
+.pref-pick[aria-current] > svg { color: var(--operator-blue); }
+.pref-list .pref-actions { justify-content: flex-start; }
+.pref-media { margin-top: 12px; padding: 14px; }
+.pref-media .live-qr { margin: 0; }
+.pref-media .live-qr p { color: var(--muted); font-size: 12px; }
+.pref-media .live-sample { height: 200px; }
+.pref-note-line { margin-top: 8px; color: var(--muted); font-size: 12px; }
+.pref-key { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+.pref-key-wait { color: var(--operator-blue); font-size: 12px; white-space: nowrap; }
+.pref-control:has(> .pref-key-wait) { flex: none; }
+.pref-scope .pref-key-reset { margin-block: -6px; }

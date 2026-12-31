@@ -1,0 +1,107 @@
+.verse-designer:has(.verse-studio) { width:min(1760px,97vw); height:min(1010px,96dvh); }
+.verse-designer .verse-studio {
+  display:grid; grid-template-columns:minmax(0,1fr) 310px; min-height:0;
+  --tool-gap:7px; background:var(--tool-workspace);
+}
+.verse-studio .vs-main {
+  min-height:0; min-width:0; display:flex; flex-direction:column; gap:9px;
+  padding:12px 14px; overflow:auto; container-type:inline-size;
+}
+.vs-area {
+  flex:1; min-height:190px; display:flex; container-type:size; overflow:auto;
+  background:var(--shell); border:1px solid var(--line);
+}
+.verse-studio .studio-canvas.vs-canvas {
+  position:relative; height:auto; min-height:0; padding:0; margin:auto;
+  background:var(--deck-checks); isolation:isolate; overflow:visible; flex:none;
+}
+/* Ручки остаются снаружи даже у надписи, выровненной по краю. */
+.vs-canvas .canvas-object { min-height:0; min-width:0; outline-offset:3px; }
+/* В кадре только одно выделение. Границы подгонки доступны через «Вся область». */
+.vs-canvas .canvas-object:not([aria-pressed=true]) { outline:none; box-shadow:none; }
+.vs-canvas .canvas-object:not([aria-pressed=true]):focus-visible { outline:2px solid var(--accent); }
+.vs-canvas .canvas-object [data-edge$=w] { left:-4px; }
+.vs-canvas .canvas-object [data-edge$=e] { left:calc(100% + 4px); }
+.vs-canvas .canvas-object [data-edge^=n] { top:-3px; }
+.vs-canvas .canvas-object [data-edge^=s] { top:calc(100% + 3px); }
+.vs-canvas .canvas-object[data-rotate-above=true] .frame-rotation { top:auto; bottom:calc(100% + 10px); }
+.vs-canvas .canvas-object .frame-rotation { width:21px; height:21px; }
+.vs-canvas .canvas-object .frame-rotation svg { width:13px; }
+.vs-line, .vs-line > label { display:flex; align-items:center; flex-wrap:wrap; gap:7px; }
+.vs-view > span { color:var(--muted); margin-right:auto; }
+.vs-view > strong { margin-right:6px; }
+.verse-studio .studio-canvas.vs-canvas:not([data-backdrop=checks]) { background:#000; }
+.vs-canvas > .media-thumbnail { pointer-events:none; z-index:0; }
+.vs-canvas > .song-viewport { z-index:1; pointer-events:none; }
+.vs-canvas > .canvas-objects { z-index:2; }
+.vs-help { display:flex; align-items:center; gap:12px; font-size:12px; color:var(--muted); }
+.vs-help label { display:flex; align-items:center; gap:6px; }
+.vs-help .vs-size { margin-right:auto; white-space:nowrap; color:var(--text); font-variant-numeric:tabular-nums; }
+.verse-designer .vs-help select { height:25px; }
+@container (max-width:700px) {
+  .vs-help { flex-wrap:wrap; gap:5px; }
+  .vs-help > span:first-child { flex-basis:100%; }
+}
+.vs-help > span:last-child { white-space:nowrap; }
+.verse-studio .studio-fields {
+  display:flex; flex-direction:column; height:100%; min-height:0; overflow:auto;
+  padding:0 14px; gap:0; background:var(--rail); border-left:1px solid var(--line);
+}
+.verse-studio .studio-fields p { color:var(--muted); font-size:12px; line-height:1.45; }
+.verse-studio .studio-fields .vs-fit { color:var(--amber); }
+.verse-studio .design-panel header { display:flex; justify-content:space-between; }
+.verse-studio .design-grid button { height:auto; }
+.vs-properties { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:9px; }
+.studio-fields > .vs-properties { padding:14px 0; border-bottom:1px solid var(--line); }
+.vs-properties > .vs-line { justify-content:space-between; flex-wrap:nowrap; }
+.vs-properties [aria-label="Выбранное поле"] { flex:1; }
+.vs-properties textarea {
+  color:var(--muted); background:transparent; font:inherit; font-size:12px;
+  border:0; line-height:1.45; width:100%; padding:0; resize:none;
+}
+.verse-studio .vs-properties .metric input[type=number] { min-width:0; width:auto; flex:1; }
+.verse-studio .vs-properties .metric > span { white-space:nowrap; flex:none; }
+.verse-studio .vs-properties textarea { min-height:0; padding:3px; }
+.verse-studio .vs-properties [aria-label="Добавить поле"] { flex:none; width:120px; }
+.verse-studio .vs-background label { flex:none; flex-wrap:nowrap; }
+.verse-studio .vs-background input[type=color] { padding:1px; width:32px; flex:none; }
+.verse-studio .vs-background input[type=range] { flex:1; padding:0; accent-color:var(--accent); }
+.vs-background output { min-width:37px; text-align:right; font-variant-numeric:tabular-nums; }
+.vs-fold summary { cursor:pointer; font-weight:550; padding:6px 0; color:var(--text); }
+.vs-fold summary svg { vertical-align:middle; margin-right:6px; }
+.vs-fold .line-accent h3 { display:none; }
+.vs-fold .vs-properties { padding-top:6px; }
+.verse-studio.studio-editor .canvas-toolbar {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:6px;
+  background:var(--panel); border-radius:5px; max-width:none; margin:0; height:auto; flex:none;
+}
+.vs-history { display:flex; gap:4px; padding-right:9px; border-right:1px solid var(--line); }
+.verse-studio.studio-editor .canvas-toolbar .text-tools {
+  display:flex; flex-wrap:wrap; justify-content:flex-start; padding:0; border:0; min-width:0;
+}
+.verse-designer .vs-view button[aria-pressed=true]:not(.vt-group button) {
+  background:var(--selection); color:var(--accent);
+}
+@media (max-height:850px), (max-width:1100px) {
+  .verse-studio .vs-main { gap:6px; padding:8px; }
+  .vs-themes { gap:5px; padding-top:6px; }
+  .studio-fields > .vs-properties { padding:10px 0; }
+}
+@media (max-width:970px) {
+  .verse-designer .verse-studio { grid-template-columns:minmax(0,1fr) 280px; }
+  .vs-view strong { display:none; }
+}
+@media (max-width:760px) {
+  .verse-designer .verse-studio { display:block; overflow:auto; }
+  .verse-studio .vs-main, .verse-studio .studio-fields { height:auto; overflow:visible; }
+  .verse-studio .studio-fields { border-top:1px solid var(--line); }
+  .vs-canvas .canvas-object span { width:7px; height:7px; }
+  .vs-canvas .canvas-object :is([data-edge=w],[data-edge=e]) { width:5px; height:8px; }
+  .vs-canvas .canvas-object :is([data-edge=n],[data-edge=s]) { width:9px; height:5px; }
+  .verse-studio.studio-editor .canvas-toolbar { gap:5px; }
+  .verse-studio .canvas-toolbar .vs-effects { order:-1; }
+  .verse-studio .canvas-toolbar .vs-history { order:-2; }
+  .vs-area { flex:none; height:clamp(210px,57vw,360px); }
+  .vs-view .vt-group { overflow:auto; }
+  .vs-help > span:last-child { display:none; }
+}

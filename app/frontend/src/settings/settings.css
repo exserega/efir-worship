@@ -1,0 +1,107 @@
+/* Окно настроек: рамка, поиск, навигация слева и колонка содержимого.
+   Элементы страниц — в ui/ui.css. */
+.efir-settings {
+  width: min(924px, 96vw);
+  height: fit-content;
+  min-height: min(480px, 94dvh);
+  max-width: none;
+  max-height: min(85vh, 94dvh);
+  margin: max(3dvh, 7.5vh) auto auto;
+  padding: 0;
+  border: 1px solid var(--pref-line);
+  border-radius: 10px;
+  background: var(--shell);
+  box-shadow: 0 16px 55px #0007;
+  overflow: hidden;
+}
+.efir-settings[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+.efir-settings::backdrop { background: #0007; }
+.efir-settings > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 16px;
+  border-bottom: 1px solid var(--pref-line);
+  background: var(--pref-nav);
+}
+.efir-settings > header h2 { flex: none; font-size: 14px; font-weight: 500; }
+.efir-settings > header > button {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+}
+.efir-settings > header > button:hover { background: var(--pref-button); color: var(--text); }
+.pref-search {
+  display: flex;
+  align-items: center;
+  flex: 0 1 240px;
+  gap: 6px;
+  height: 28px;
+  margin-inline-start: auto;
+  padding: 0 9px;
+  border: 1px solid var(--pref-line);
+  border-radius: 6px;
+  background: var(--pref-field);
+  color: var(--pref-help);
+}
+.pref-search:focus-within { border-color: var(--operator-blue); }
+.pref-search input[type=search] { width: 100%; min-width: 0; padding: 0; border: 0; outline: none; background: transparent; color: var(--text); font-size: 12.5px; }
+.pref-search input::placeholder { color: var(--pref-help); }
+.pref-body { display: grid; grid-template-columns: 164px minmax(0, 1fr); min-height: 0; }
+.pref-body > nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 8px;
+  overflow-y: auto;
+  border-right: 1px solid var(--pref-line);
+  background: var(--pref-nav);
+}
+.pref-body > nav button {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 9px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: start;
+}
+.pref-body > nav button svg { flex: none; color: var(--pref-help); }
+.pref-body > nav button:hover { background: var(--pref-card); color: var(--text); }
+.pref-body > nav button[aria-current] { background: var(--pref-current); color: var(--verse-action-ink); }
+.pref-body > nav button[aria-current] svg { color: var(--operator-blue); }
+.pref-body > nav .pref-result { height: auto; min-height: 30px; padding-block: 5px; line-height: 1.3; }
+.pref-body > nav .pref-result small { display: block; color: var(--pref-help); font-size: 11px; }
+.pref-body > nav p { padding: 6px 10px; color: var(--muted); font-size: 12px; }
+.pref-content { min-height: 0; padding: 16px 24px 22px; overflow: auto; scrollbar-width: thin; }
+.pref-page { max-width: 640px; }
+.pref-page.pref-wide { max-width: 720px; }
+.pref-page > .pref-group:first-of-type > h3 { margin-top: 10px; }
+
+@media (max-width: 655px) {
+  .efir-settings { width: 100vw; max-height: 100dvh; min-height: 100dvh; margin: 0; border-radius: 0; }
+  .efir-settings > header { padding-left: 12px; }
+  .pref-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .pref-body > nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 6px 8px;
+    border-right: 0;
+    border-bottom: 1px solid var(--pref-line);
+  }
+  .pref-body > nav button { flex: 1 0 30%; justify-content: center; gap: 6px; height: 30px; padding: 0 6px; font-size: 12px; }
+  .pref-body > nav .pref-result { flex-basis: 100%; justify-content: start; }
+  .pref-content { padding: 12px 12px 18px; }
+}

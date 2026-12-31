@@ -1,0 +1,83 @@
+.dock-navigation { container-type: inline-size; flex: none; min-width: 0; }
+.dock-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  background: var(--desk-strip);
+  border-block: 1px solid var(--desk-strip);
+}
+.dock-tabs > button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 33px;
+  padding: 0 3px;
+  border: none;
+  border-radius: 0;
+  flex: 1 1 0;
+  background: var(--operator-bar);
+  color: var(--toolbar-icon);
+  font: 600 12px var(--font-operator);
+}
+.dock-tabs > button:hover { background: var(--operator-hover); }
+.dock-tabs > button:is([aria-pressed=true], [aria-expanded=true], [data-active=true]) {
+  background: var(--toolbar-selected);
+  color: var(--toolbar-highlight);
+  box-shadow: inset 0 -2px currentColor;
+}
+.dock-tabs > button:focus-visible { outline-offset: -3px; }
+.dock-tabs > button svg { flex: none; stroke-width: 1.8; }
+.dock-tabs > button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dock-tabs > .dock-menu-trigger { flex: 0 0 32px; }
+.dock-tabs > button:has(time) { flex-basis: 12px; }
+.dock-tabs time { font-variant-numeric: tabular-nums; color: var(--stage-live); }
+.dock-tabs button:is([data-signal=active], [data-signal=attention])::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--output-live);
+}
+.dock-tabs button[data-signal=attention]::before { background: var(--amber); }
+.dock-tabs > button[data-signal]::before { position: absolute; top: 3px; right: 4px; }
+.dock-tabs[data-many=true] > button:not(.dock-menu-trigger) { flex-basis: 34px; }
+.dock-tabs[data-many=true] > button:has(time) { flex-basis: 72px; }
+.dock-tabs[data-many=true] > button span { display: none; }
+@container (max-width: 378px) {
+  .dock-tabs > button { gap: 3px; }
+  .dock-tabs > button:has(time) svg { display: none; }
+}
+@container (max-width: 349px) {
+  .dock-tabs > button span { display: none; }
+  .dock-tabs > button:has(time) { flex: 0 0 70px; }
+}
+.dock-settings {
+  width: min(390px, calc(100vw - 20px));
+  max-height: calc(100dvh - 20px);
+  padding: 14px;
+  border: 1px solid var(--menu-stroke);
+  border-radius: 6px;
+  background: var(--menu-face);
+  color: var(--text);
+  font: 13px var(--font-operator);
+}
+.dock-settings::backdrop { background: #0008; }
+.dock-settings header, .dock-settings footer { display: flex; align-items: center; gap: 6px; }
+.dock-settings header { justify-content: space-between; font-size: 15px; font-weight: 600; }
+.dock-settings fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 12px 0 0;
+  padding: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--menu-divider);
+}
+.dock-settings legend { color: var(--menu-muted); padding-right: 8px; }
+.dock-settings label { display: flex; align-items: center; gap: 5px; min-height: 29px; }
+.dock-settings p { margin: 2px 0 14px; color: var(--menu-muted); }
+.dock-settings footer { flex-wrap: wrap; }
+.dock-settings footer .button { font-size: 13px; }
+.dock-settings footer .button:first-child { margin-right: auto; }

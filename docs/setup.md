@@ -1,0 +1,60 @@
+# Installation and optional features
+
+## Manual build
+
+Run from the repository root on Windows x64 with uv and Node.js 22.22+ on PATH. The following works without changing the system execution policy.
+
+```powershell
+cd app
+uv sync --locked --python 3.12
+cd frontend
+npm.cmd ci
+npm.cmd run build
+cd ..
+.\.venv\Scripts\python.exe tests\smoke_public.py
+.\.venv\Scripts\python.exe -m backend.supervisor --host 127.0.0.1 --port 8765
+```
+
+Wait for startup, then open [the operator desk](http://127.0.0.1:8765/). Keep the service bound to loopback. Use a separate port and `EFIR_DB_PATH` for a second instance. Stop the service before copying the complete `app/.data` folder, including media, to a private backup. A new installation starts with an example playlist. Keep an existing database outside source archives when upgrading.
+
+## Windows host
+
+The browser desk is sufficient for a first rehearsal. For managed display windows, install .NET 10 SDK and Microsoft Edge WebView2 Runtime. Start the server, then run these commands from the repository root in another terminal.
+
+```powershell
+dotnet restore app/desktop/Efir.Desktop.csproj --locked-mode
+dotnet run --no-restore --project app/desktop/Efir.Desktop.csproj -c Release -- http://127.0.0.1:8765/ --rehearsal
+```
+
+Rehearsal mode avoids reusing saved output placements. Check the audience and stage screens before omitting `--rehearsal`. The desk can also feed OBS via a Browser Source at `http://127.0.0.1:8765/display/obs`. Use `/display/scripture` for the independent Scripture overlay. To use the ProPresenter bridge, enable its local network API, configure its port in the assistant and create a message named **Эфир — Писание** with **Scripture** and **Reference** tokens.
+
+## Russian speech
+
+Optional. Install Git and uv. Review the [GigaAM project](https://github.com/salute-developers/GigaAM) and the [pinned dependencies](../app/asr/pilot-win-cpu.txt). From the root with internet access run
+
+```powershell
+.\app\asr\setup-pilot.ps1
+```
+
+The script creates a separate Python 3.12 environment under `.local/asr` and verifies downloaded model files under `.local/models/gigaam` against pinned checksums. Allow several GB of free space. Restart Efir, choose an input and enable the microphone in **Стих по речи**. The browser requests permission. The desktop host can remember microphone settings. Check listening status before a service. Use **По вокалу** with local songs. Test actual singing before enabling automatic transitions. English text search works independently of the Russian recognizer.
+
+## Semantic search
+
+Optional CPU setup, separate from the built-in SQLite text index. Run on Windows x64 after first startup with the server stopped, from the root. Back up the library first. Rebuild the index whenever editions change.
+
+```powershell
+cd app
+uv venv --python 3.12 ../.local/semantic-cpu
+$env:EFIR_SEMANTIC_PYTHON = (Resolve-Path ../.local/semantic-cpu/Scripts/python.exe).Path
+uv pip sync --python $env:EFIR_SEMANTIC_PYTHON pilot/semantic/requirements.lock
+& $env:EFIR_SEMANTIC_PYTHON -m semantic.weights --model USER2-small --download
+& $env:EFIR_SEMANTIC_PYTHON -m semantic.index --db .data/efir.sqlite3 --model USER2-small --out ../.local/models/USER2-small/index
+cd ..
+.\Start-Efir.ps1
+```
+
+Set the same environment variable in future shells. This optional workflow depends on external model availability and may take time on a CPU. The release smoke test covers the built-in search only.
+
+## What stays separate
+
+This edition retains adapters for the Agape catalog and a separate live interpretation agent. Their services, credentials, deployment configuration and commercial implementation are outside this repository. Leave those integrations unconfigured for local use. Optional camera pairing and network sources require their own permissions. Only enable them on a trusted network. Third-party integrations are independent of this project.

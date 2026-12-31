@@ -1,0 +1,111 @@
+/* Панели слева. Документ песни, вставка, стили и проверка. */
+.studio-layout[data-panel=lyrics] .studio-navigator { display: none; }
+/* В «Разбивке» все слайды уже видны в сетке, нижняя лента их только повторяла бы. */
+.studio-layout[data-grid=true] .studio-navigator[data-strip=true] { display: none; }
+.design-panel .studio-pane-heading { gap: 4px; padding-inline: 14px 8px; }
+.design-panel .studio-pane-heading h3 { margin-right: auto; }
+.design-panel .studio-pane-heading .icon-button[aria-pressed=true] { color: var(--accent); background: var(--selection); }
+.lyrics-list, .style-list, .check-list, .insert-list { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; padding: 2px 12px 16px; }
+.lyrics-section { position: sticky; top: -2px; z-index: 1; display: flex; padding: 10px 0 4px 30px; background: var(--rail); }
+.lyrics-section .section-button { background: color-mix(in srgb, var(--section-color) 42%, var(--rail)); font-weight: 600; }
+.lyrics-slide { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px; padding: 3px 0; }
+.lyrics-slide + .lyrics-slide { border-top: 1px solid var(--line); }
+.lyrics-number {
+  display: grid; justify-items: center; align-content: start; gap: 3px; padding: 7px 0; min-height: 0; border: 0; border-radius: 5px;
+  background: none; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums;
+}
+.lyrics-number:hover { color: var(--text); background: var(--well); }
+.lyrics-slide[data-current=true] .lyrics-number { color: var(--accent); font-weight: 650; }
+.lyrics-slide textarea {
+  display: block; width: 100%; min-height: 0; field-sizing: content; resize: none; overflow: hidden; padding: 5px 8px;
+  border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--text); font-size: 14.5px; line-height: 1.5;
+}
+.lyrics-slide textarea:hover { background: var(--well); }
+.lyrics-slide textarea:focus { background: var(--well); border-color: var(--accent); outline: none; }
+.lyrics-slide[data-current=true] textarea:not(.lyrics-second) { background: var(--selection); }
+.lyrics-slide .lyrics-second { font-size: 13px; color: var(--muted); padding-block: 3px; }
+.lyrics-slide .lyrics-second:focus { color: var(--text); }
+.lyrics-add { width: calc(100% - 30px); margin: 8px 0 0 30px; justify-content: center; font-size: 13px; }
+.lyrics-hint { padding: 8px 14px 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.45; }
+.find-replace { display: grid; gap: 6px; padding: 0 12px 10px; border-bottom: 1px solid var(--line); }
+.find-replace > div { display: flex; align-items: center; gap: 4px; position: relative; }
+.find-replace input { flex: 1; min-width: 0; min-height: 32px; padding: 5px 9px; border: 1px solid var(--control-line); border-radius: 6px; background: var(--well); color: var(--text); font-size: 13px; }
+.find-replace input:focus { border-color: var(--accent); outline: none; }
+.find-replace output { position: absolute; right: 72px; color: var(--muted); font-size: 12px; pointer-events: none; }
+.find-replace > div:first-child input { padding-right: 58px; }
+.find-replace .button { font-size: 13px; min-height: 32px; }
+
+.scope-switch { display: flex; gap: 2px; padding: 3px; border-radius: 7px; background: var(--tool-workspace); }
+.design-panel > .scope-switch { margin: 0 12px 8px; }
+.scope-switch button { flex: 1; min-height: 30px; padding: 4px 8px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: 12.5px; justify-content: center; text-align: center; }
+.scope-switch button:hover { color: var(--text); }
+.scope-switch button[aria-pressed=true] { background: var(--selection); color: var(--accent); }
+
+.style-list h4, .slide-backdrop h4, .studio-objects h4 { margin: 12px 0 7px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.style-list p { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin: 0; }
+.style-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(138px, 100%), 1fr)); gap: 10px 8px; }
+.style-grid > div { position: relative; min-width: 0; }
+.style-grid > div > button:first-child { display: grid; gap: 5px; width: 100%; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12px; text-align: left; }
+.style-grid > div > button:first-child > span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.style-grid .theme-sample, .style-save .theme-sample { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 6px; background: #000; }
+.style-grid .theme-missing { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 6px; background: var(--well); }
+.style-grid button:is(:hover, :focus-visible):not(:disabled) { color: var(--text); }
+.style-grid button:is(:hover, :focus-visible):not(:disabled) .theme-sample { outline: 2px solid var(--accent); outline-offset: 1px; }
+.style-grid > div > .icon-button { position: absolute; top: 4px; right: 4px; min-height: 26px; width: 26px; background: #000a; opacity: 0; }
+.style-grid > div:is(:hover, :focus-within) > .icon-button { opacity: 1; }
+.style-grid .style-remove { position: absolute; top: 4px; right: 4px; min-height: 28px; font-size: 12px; background: var(--rail); }
+.style-panel > footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); }
+.style-panel > footer > .button { flex: 1; justify-content: center; font-size: 13px; }
+.style-panel > footer small { flex-basis: 100%; color: var(--amber); font-size: 12px; }
+.style-save { flex-basis: 100%; display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 8px; }
+.style-save input { min-height: 34px; padding: 5px 9px; border: 1px solid var(--control-line); border-radius: 6px; background: var(--well); color: var(--text); font-size: 13px; }
+
+.insert-list { display: grid; align-content: start; gap: 6px; }
+.insert-list button { display: flex; align-items: center; gap: 13px; min-height: 58px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--well); text-align: left; }
+.insert-list button:hover:not(:disabled) { border-color: var(--selection-line); background: var(--hover); }
+.insert-list svg { flex: none; color: var(--accent); }
+.insert-list button > span { display: grid; gap: 2px; min-width: 0; }
+.insert-list strong { font-size: 13.5px; font-weight: 550; }
+.insert-list small { color: var(--muted); font-size: 12px; }
+
+.check-list { display: grid; align-content: start; gap: 8px; }
+.check-list article { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--well); }
+.check-list h4 { font-size: 13.5px; font-weight: 550; margin: 0; }
+.check-list article p { grid-column: 1; margin: 0; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.check-list article > .button { grid-area: 1 / 2 / span 2; align-self: start; font-size: 12.5px; min-height: 30px; }
+.check-slides { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.check-slides button { min-width: 30px; min-height: 28px; padding: 2px 7px; border: 0; border-radius: 5px; background: var(--rail); color: var(--accent); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.check-slides button:hover { background: var(--hover); }
+.check-list > .button { justify-content: center; margin-top: 4px; }
+.check-clean { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.check-clean svg { flex: none; color: var(--accent); }
+
+/* Панель «Слайд» */
+.studio-fields .studio-objects { grid-area: auto; background: none; }
+.studio-layout .studio-fields .object-list { max-height: none; padding: 0; display: grid; gap: 3px; }
+.studio-fields .object-list > div { display: grid; grid-template-columns: minmax(0, 1fr) 32px; gap: 3px; }
+.studio-fields .object-list > div > button:only-child { grid-column: 1 / -1; }
+.studio-fields .object-list > [data-hidden=true] > button:first-child { opacity: .55; }
+.studio-objects h4 span { font-weight: 400; }
+.slide-backdrop { display: grid; gap: 7px; }
+.slide-backdrop h4 { margin-bottom: 0; }
+.backdrop-current { display: grid; grid-template-columns: 82px minmax(0, 1fr); align-items: center; gap: 10px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--well); text-align: left; font-size: 13px; }
+.backdrop-current:hover:not(:disabled) { border-color: var(--selection-line); }
+.backdrop-current > span:first-child { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 4px; background: #000; color: var(--muted); }
+.backdrop-current > span:last-child { display: grid; gap: 2px; overflow: hidden; text-overflow: ellipsis; }
+.backdrop-current small { color: var(--accent); font-size: 12px; }
+.slide-backdrop fieldset { display: grid; gap: 7px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.slide-backdrop .cue-sources { display: grid; gap: 3px; max-height: 260px; overflow: auto; scrollbar-width: thin; }
+.slide-backdrop .cue-sources button { display: flex; align-items: center; gap: 9px; min-height: 38px; padding: 4px 8px; border: 1px solid transparent; border-radius: 6px; background: var(--well); text-align: left; font-size: 12.5px; }
+.slide-backdrop .cue-sources button[aria-pressed=true] { border-color: var(--accent); background: var(--selection); }
+.slide-backdrop .cue-sources img { width: 46px; height: 28px; object-fit: cover; border-radius: 3px; }
+.slide-backdrop .cue-sources span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.slide-backdrop fieldset > small { color: var(--muted); font-size: 12px; line-height: 1.45; }
+
+@media (min-width: 841px) {
+  .studio-layout:not([data-panel=closed]) { grid-template-columns: 76px clamp(275px, 22.5vw, 405px) minmax(0, 1fr); }
+}
+@media (max-width: 840px) {
+  .lyrics-list, .style-list, .check-list, .insert-list { overflow: visible; }
+  .lyrics-section { position: static; }
+}

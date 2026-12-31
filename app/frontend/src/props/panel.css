@@ -1,0 +1,51 @@
+.prop-panel {
+  display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 150px;
+  background: var(--raised); font: 12px/1.35 var(--font-operator);
+}
+.prop-bar { display: flex; align-items: center; gap: 1px; padding: 2px 4px; border-bottom: 1px solid var(--control-line); }
+.prop-library button, .prop-bar button, .prop-menu button {
+  display: flex; align-items: center; gap: 4px; border: none; border-radius: 3px; background: transparent;
+  font: inherit; color: var(--text); padding: 4px 6px; min-width: 0; outline-offset: -2px;
+}
+.prop-bar button { color: var(--muted); min-height: 26px; justify-content: center; }
+.prop-bar button:first-child { margin-right: auto; color: var(--text); font-weight: 600; }
+.prop-bar svg, .prop-menu svg { width: 15px; height: 15px; }
+.prop-bar button:hover:enabled, .prop-library button:hover:enabled { background: var(--hover); color: white; }
+.prop-bar button[aria-pressed=true], .prop-library .prop-tile[data-selected=true] { background: var(--stage-selection); color: white; }
+.prop-bar span, .prop-tile > span, .prop-media span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; min-width: 0; max-width: 100%; }
+.prop-library { padding: 12px; flex: 1; overflow: auto; display: grid; align-content: start; gap: 9px 6px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%,112px),1fr)); outline-offset: -2px; }
+.prop-library:has(.prop-empty) { display: flex; align-items: center; justify-content: center; }
+.prop-library .prop-empty { flex-direction: column; gap: 8px; color: var(--muted); }
+.prop-empty svg { background: var(--hover); border: 1px solid var(--control-line); padding: 12px; width: 60px; height: 60px; border-radius: 8px; stroke-width: 1.3; }
+.prop-library .prop-tile { flex-direction: column; gap: 4px; padding: 4px; }
+.prop-library .prop-tile[data-cut=true] { opacity: .5; }
+.prop-thumb, .prop-studio .stage-canvas-size { background: var(--checker-pattern) 0 0 / var(--checker-size) var(--checker-size); }
+.prop-thumb { width: 100%; position: relative; aspect-ratio: 16/9; border-radius: 4px; overflow: hidden; outline: 1px solid var(--line); }
+.prop-tile[aria-pressed=true] .prop-thumb { outline: 2px solid #ffa630; }
+.prop-time { position: absolute; bottom: 2px; right: 2px; background: var(--well); padding-inline: 4px; font-variant-numeric: tabular-nums; }
+.prop-library[data-table=true] { grid-template-columns: minmax(0,1fr); padding: 5px; gap: 2px; }
+.prop-library[data-table=true] .prop-tile { flex-direction: row; gap: 9px; }
+.prop-library[data-table=true] .prop-thumb { width: 65px; flex: none; }
+.prop-tile small { margin-left: auto; white-space: nowrap; font-size: 11px; }
+dialog.prop-menu {
+  position: fixed; inset: auto; margin: 0; font: 12px/1.35 var(--font-operator);
+  color: var(--text); background: var(--panel); padding: 4px; border: 1px solid var(--control-line);
+  box-shadow: 0 6px 20px #0006; border-radius: 4px; min-width: 205px; max-width: min(300px,95vw); max-height: 90dvh; overflow: auto;
+}
+.prop-menu::backdrop { background: transparent; }
+.prop-menu button { width: 100%; text-align: left; justify-content: space-between; overflow-wrap: anywhere; padding: 5px 8px; }
+.prop-menu button:hover:enabled { background: var(--stage-selection); color: white; }
+.prop-menu button:disabled { opacity: .5; }
+.prop-menu hr { margin: 3px 0; border: none; border-top: 1px solid var(--line); }
+.prop-menu kbd { font: inherit; opacity: .75; }
+.prop-menu .prop-back { justify-content: start; color: var(--muted); }
+.prop-menu label { display: grid; gap: 5px; padding: 6px; }
+.prop-menu input { min-height: 28px; padding: 3px; font: inherit; width: 100%; }
+.prop-studio .prop-media { display: grid; gap: 5px; grid-template-columns: minmax(0,1fr); }
+.prop-media button { justify-content: start; }
+.prop-media img { width: 42px; height: 30px; object-fit: contain; }
+.prop-studio .stage-canvas-size > p { background: #0004; color: var(--text); }
+.prop-studio .stage-icons button[aria-pressed=true]:disabled { opacity: 1; }
+.prop-studio .stage-workspace aside:first-child .stage-icons button:first-child { flex: 1; }
+.prop-panel [role=alert] { color: var(--amber); overflow-wrap: anywhere; }

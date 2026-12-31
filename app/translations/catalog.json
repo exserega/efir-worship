@@ -1,0 +1,16 @@
+[
+  {
+    "translation": "Синодальный перевод",
+    "file": "synodal.json.xz",
+    "verses": 31169,
+    "rights": "Общественное достояние. Издание RUSSYN, eBible.org.",
+    "source": "https://ebible.org/russyn/copyright.htm"
+  },
+  {
+    "translation": "World English Bible Updated (WEBP)",
+    "file": "webp.json.xz",
+    "verses": 31098,
+    "rights": "Public domain. World English Bible is a trademark of eBible.org.",
+    "source": "https://ebible.org/engwebp/copyright.htm"
+  }
+]

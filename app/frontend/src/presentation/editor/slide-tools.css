@@ -1,0 +1,65 @@
+.slide-context-menu hr { margin: 4px 6px; border: 0; border-top: 1px solid var(--line); }
+.slide-context-menu kbd { font: inherit; margin-left: auto; color: var(--muted); }
+.slide-context-menu button:disabled { opacity: .48; }
+.slide-context-menu button:focus-visible { outline: 1px solid var(--accent); }
+.slide-context-menu { max-height: calc(100dvh - 8px); overflow: auto; }
+.quick-slide, .free-dialog {
+  margin: auto; padding: 0; width: min(680px, 96vw); max-height: 94dvh; overflow: auto;
+  border: 1px solid var(--control-line); border-radius: 9px; color: var(--text);
+  background: var(--panel); box-shadow: 0 14px 55px #0008; font: inherit;
+}
+.quick-slide::backdrop, .free-dialog::backdrop { background: #07090d70; }
+.quick-slide header, .quick-slide footer, .free-dialog footer {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; font-size: 13px;
+}
+.quick-slide header > svg { color: var(--accent); flex-shrink: 0; }
+.quick-slide header span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.quick-slide strong, .free-dialog h2 { font-weight: 550; }
+.quick-slide footer, .free-dialog footer { justify-content: end; flex-wrap: wrap; }
+.quick-slide footer select, .quick-slide footer strong { margin-right: auto; }
+.quick-slide footer select { font-size: 13px; max-width: 100%; min-width: 142px; height: 32px; padding: 3px 9px; line-height: 1.3; }
+.quick-slide p, .free-dialog p { font-size: 13px; margin: 10px 14px; color: var(--muted); }
+.quick-slide [role=alert] { color: var(--amber); }
+.quick-frame, .free-preview { position: relative; container-type: inline-size; background: black; width: 100%; overflow: hidden; }
+.quick-frame .canvas-entry, .quick-frame .quick-target {
+  cursor: text; display: block; white-space: pre-wrap; min-height: 1em; font: inherit;
+  color: inherit; min-width: 1em; outline: none; flex: none;
+}
+.quick-frame .quick-target:hover, .quick-frame .canvas-entry:focus {
+  outline: 1px dashed color-mix(in srgb, var(--accent) 60%, transparent); outline-offset: 2px;
+}
+.free-dialog h2 { font-size: 16px; margin: 16px 14px 0; }
+.free-preview { aspect-ratio: 16 / 9; }
+.range-note { background: none; color: var(--accent); border: 0; cursor: pointer; font-size: 12px; }
+.free-frame { width: 100%; height: 100%; background: #272e2a; }
+.free-frame[data-kind=title] { background: var(--theme-charcoal, #161b18); }
+.free-frame[data-theme=black] { background: black; }
+.free-frame[data-theme=charcoal] { background: var(--theme-charcoal, #161b18); }
+.free-frame[data-theme=pine] { background: var(--theme-pine, #203e34); }
+.free-frame[data-theme=ink] { background: var(--theme-ink, #22314c); }
+.free-frame[data-theme=sand] { background: var(--theme-sand, #eae0ca); }
+.free-frame[data-theme=sand] .song-box, .wide-song[data-theme=sand] p { color: #25251b !important; }
+.wide-song[data-theme=pine] { background: var(--theme-pine, #203e34); }
+.wide-song[data-theme=ink] { background: var(--theme-ink, #22314c); }
+.wide-song[data-theme=charcoal] { background: var(--theme-charcoal, #161b18); }
+.wide-song[data-theme=sand] { background: var(--theme-sand, #eae0ca); }
+.has-background .free-frame[data-kind=song], .has-background .wide-song[data-theme] { background: transparent; }
+.song-box .canvas-copy { flex: none; }
+.reflow-dialog .song-inputs p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.reflow-dialog .song-inputs [role=status] { color: var(--amber); }
+.reflow-dialog .song-inputs select { width: 100%; min-width: 0; }
+.reflow-preview { min-height: 0; overflow-y: auto; }
+.reflow-preview .song-card { margin: 10px 0 20px; }
+.song-dialog.reflow-dialog { width: min(1000px, 96vw); height: min(660px, 92dvh); }
+.reflow-dialog .song-results { padding: 16px 18px 0; }
+.reflow-dialog .song-results > strong { font-size: 14px; margin-bottom: 6px; }
+.reflow-dialog .song-card { padding-right: 5px; }
+.reflow-dialog .song-inputs label { grid-template-columns: minmax(0, 1fr); }
+.reflow-dialog .song-inputs .song-existing { display: flex; }
+.quick-slide .quick-frame .canvas-entry, .quick-slide .quick-frame .quick-target { font: inherit; color: inherit; }
+@media (max-width: 540px) {
+  .quick-slide footer select { flex: 1 1 100%; }
+  .quick-slide header span { display: none; }
+  .quick-slide header button { margin-left: auto; }
+  .reflow-dialog .song-results { padding: 12px; }
+}

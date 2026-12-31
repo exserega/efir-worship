@@ -1,0 +1,43 @@
+.studio-editor .studio-top:has(.editor-outputs) {
+  display: flex; align-items: center; flex-wrap: wrap; padding-block: 4px;
+}
+.studio-top .studio-title { flex: 1; flex-wrap: nowrap; }
+.studio-title :is(h2, .unlink) { white-space: nowrap; }
+.editor-outputs, .editor-outputs > div { display: flex; align-items: center; }
+.editor-outputs {
+  gap: 4px; padding-inline: 8px; border-inline: 1px solid var(--tool-stroke);
+}
+.editor-outputs button {
+  display: grid; gap: 2px; justify-items: center; align-items: center;
+  grid-template-rows: 21px 14px; padding: 3px 7px; border-radius: 5px;
+  color: var(--muted); border: 0; font-size: 11px; background: transparent;
+}
+.editor-outputs .toolbar-symbol, .editor-outputs .toolbar-symbol svg { width: 21px; height: 21px; }
+.editor-outputs button > span:last-child {
+  max-width: 116px; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+}
+.editor-outputs button:hover:enabled { background: var(--hover); color: var(--text); }
+.editor-outputs button[aria-pressed=true] { opacity: 1; color: var(--text); background: var(--selection); }
+.editor-outputs button[aria-pressed=true] .toolbar-symbol { color: var(--stage-live); }
+.editor-outputs .refresh-slide { color: var(--accent); }
+.editor-outputs:has(.stop-advance) { flex-wrap: wrap; justify-content: center; }
+.editor-outputs .stop-advance {
+  display: flex; gap: 5px; min-height: 32px; padding-inline: 8px;
+  font-size: 12px; color: var(--toolbar-highlight); background: var(--well);
+  font-variant-numeric: tabular-nums;
+}
+.font-current svg { flex: none; }
+@media (max-width: 1450px) {
+  .studio-top:has(.similar-controls) .studio-title h2 { display: none; }
+}
+@media (max-width: 1180px) {
+  .studio-top .studio-title:has(.unlink) { flex: 1 0 auto; }
+  .studio-top:has(.similar-controls) .similar-controls { order: 2; margin-inline: auto; }
+  .studio-top .editor-outputs { margin-left: auto; }
+}
+@media (max-width: 800px) {
+  .studio-top .editor-outputs { order: 1; margin-inline: auto; border: 0; }
+  .studio-top .studio-history { margin-left: auto; }
+  .editor-outputs button { padding-inline: 4px; }
+  .editor-outputs .refresh-slide span { max-width: 64px; }
+}

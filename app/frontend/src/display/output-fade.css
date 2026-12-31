@@ -1,0 +1,11 @@
+/* Broadcast fades change only brightness/alpha, even when UI motion is reduced.
+   Keep the existing grid and transparent OBS geometry. */
+.leaving-media > .cue-stage,
+.leaving-slide .slide-layer > :is(.surface-content, .verse-viewport, .lower-third, .stage-lyrics, .song-viewport),
+.leaving-slide .slide-layer > .slide-entrance > * {
+  transition-property: opacity;
+  transition-duration: var(--output-fade) !important;
+  transition-timing-function: ease-in-out;
+  opacity: 0;
+  pointer-events: none;
+}

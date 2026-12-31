@@ -1,0 +1,58 @@
+.font-family-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px;
+  align-items: center;
+}
+.font-menu .font-family-head small {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+.font-menu .font-family-head button.font-disclosure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  align-self: stretch;
+  padding: 3px 7px;
+  min-height: 32px;
+  width: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  border: none;
+  border-radius: 5px;
+  color: var(--muted);
+  background: transparent;
+}
+.font-menu .font-family-head button.font-disclosure:is(:hover,[aria-expanded=true]) {
+  color: var(--accent);
+  background: var(--selection);
+}
+.font-menu .font-variants {
+  margin: 2px 0 5px 12px;
+  border-left: 1px solid var(--control-line);
+  padding-left: 5px;
+}
+.font-menu .font-list .font-variants button {
+  display: grid;
+  grid-template-columns: minmax(72px, 31%) minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 7px;
+  text-align: left;
+  font-weight: 400;
+}
+.font-menu .font-list .font-variants button span:first-child { grid-area: 1 / 1; }
+.font-menu .font-list .font-variants button span:nth-child(2) {
+  grid-area: 1 / 2;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.font-menu .font-list .font-variants button svg { grid-column: 3; grid-row: 1; }
+.font-menu .font-variants button span { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.font-menu .font-variants button[aria-pressed=true] span:first-child { color: inherit; }
+.font-menu .font-members label:has(:indeterminate) { background: var(--selection); }
+.font-menu .font-disclosure:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

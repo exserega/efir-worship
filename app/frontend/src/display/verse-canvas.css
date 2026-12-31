@@ -1,0 +1,19 @@
+.verse-viewport {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+}
+.verse-region {
+  position: absolute; transform-origin: top left; display: flex; flex-direction: column;
+  overflow: hidden; box-sizing: border-box;
+}
+.verse-copy {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: .26em; flex: none;
+  line-height: 1.2; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.verse-copy p { margin: 0; font: inherit; color: inherit; }
+.verse-copy span { font-weight: 600; line-height: 1.2; }
+.verse-region[data-block=reference] .verse-copy span { font-weight: inherit; }
+.verse-stage-body { position: relative; min-height: 0; }
+.monitor-obs:has(.verse-viewport) {
+  background-image: var(--checker-pattern); background-size: var(--checker-size) var(--checker-size);
+}
+.verse-preview:has(.verse-viewport) { position: relative; aspect-ratio: 16/9; min-height: 0; padding: 0; }

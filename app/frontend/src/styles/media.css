@@ -1,0 +1,87 @@
+.media-shelf {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--rail);
+  border-top: 1px solid var(--line);
+}
+.media-shelf[hidden] { display: none; }
+.media-shelf-bar, .media-shelf-footer {
+  display: flex;
+  align-items: center;
+  gap: 7px 12px;
+  flex-wrap: wrap;
+  padding: 6px 12px;
+  background: var(--panel);
+}
+.media-shelf-bar { border-bottom: 1px solid var(--line); }
+.media-shelf-bar h2 { display: flex; align-items: center; gap: 6px; color: var(--text); font-size: .88rem; }
+.media-shelf-tools, .media-send-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.media-shelf-tools { flex: 1; }
+.media-shelf-tools .media-import { width: auto; font-size: 12px; }
+.media-search { max-width: 210px; min-width: 110px; }
+.media-collapse { margin-left: auto; }
+.media-shelf .button { min-height: 30px; padding: 4px 8px; font-size: .77rem; }
+.media-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  min-height: 112px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.media-tile {
+  display: grid;
+  gap: 3px;
+  align-content: start;
+  flex: 0 0 144px;
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--panel);
+}
+.media-tile:hover { border-color: var(--control-line); background: var(--hover); }
+.media-tile[aria-pressed="true"] { border-color: var(--accent); background: var(--selection); }
+.media-thumb { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 9; }
+.media-thumb, .screen.has-background {
+  background-color: var(--well);
+  background-image: var(--checker-pattern);
+  background-size: var(--checker-size) var(--checker-size);
+}
+.media-thumb :is(img, video), .media-backdrop :is(img, video) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.media-thumb :is(img, video), .media-backdrop[data-fit="contain"] :is(img, video) { object-fit: contain; }
+.media-thumb svg { position: absolute; right: 4px; bottom: 4px; color: #f8f8ef; padding: 2px; background: var(--well); border-radius: 3px; }
+.media-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: .75rem; }
+.media-empty { align-self: center; }
+.media-shelf-footer { min-height: 39px; border-top: 1px solid var(--line); justify-content: space-between; }
+.media-destinations { color: var(--muted); font-size: .77rem; overflow-wrap: anywhere; }
+.media-fit { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .77rem; }
+.media-fit select { min-height: 29px; padding: 4px 6px; }
+.media-feedback { padding: 5px 12px; color: var(--amber); background: #352c22; font-size: .82rem; overflow-wrap: anywhere; }
+
+.media-backdrop { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.has-background :is(.surface-content, .lower-third) { position: relative; z-index: 1; }
+.has-background .slide-content, .has-background .slide-content[data-theme] { background: #11181055; color: white; }
+.has-background .slide-content :is(p, span, svg) { color: inherit; }
+.has-background .slide-content :is(p, h2, span) { text-shadow: 0 2px 6px #101611; }
+.has-background .slide-content::before, .has-background .slide-content::after { display: none; }
+.viewer .fullscreen { z-index: 2; }
+
+@media (min-width: 921px) {
+  .presentation-console { grid-template-rows: auto auto minmax(0, 1fr); }
+}
+@media (min-width: 601px) and (max-width: 920px) {
+  .presentation-console .desk-with-media > .catalog-rail { grid-column: 1; grid-row: 1; }
+  .presentation-console .desk-with-media > .deck-panel { grid-column: 2; grid-row: 1; }
+  .presentation-console .desk-with-media > .media-shelf { grid-column: 1 / -1; grid-row: 2; }
+  .presentation-console .desk-with-media > .output-dock { grid-column: 1 / -1; grid-row: 3; }
+}
+@media (max-width: 600px) {
+  .media-shelf-bar, .media-shelf-footer { padding-inline: 8px; }
+  .media-search { max-width: 160px; }
+}
+
+.media-backdrop[data-fit="blur"] > :last-child { position:relative; object-fit:contain; }
+.media-backdrop[data-fit="blur"] > .blur-fill { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scale(1.10); filter:blur(clamp(4px,1.4vw,28px)); }

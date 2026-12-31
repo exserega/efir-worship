@@ -1,0 +1,38 @@
+.panel-failure {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-height: 96px;
+  padding: 16px;
+  color: var(--desk-caption);
+  background: var(--desk-materials);
+  font-size: 13px;
+  text-align: center;
+}
+.panel-failure p { margin: 0; max-width: 34ch; }
+.panel-failure > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.panel-failure[data-over] {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  margin: auto;
+  width: min(420px, calc(100vw - 32px));
+  height: fit-content;
+  padding: 28px 24px;
+  border: 1px solid var(--menu-stroke);
+  border-radius: 8px;
+  background: var(--menu-face);
+}
+.console-failure {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  font-family: var(--font-operator);
+}
+.console-failure h1 { margin: 0; font-size: 1.375rem; }
+.console-failure p { margin: 0 0 8px; color: var(--muted); }

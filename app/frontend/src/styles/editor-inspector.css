@@ -1,0 +1,71 @@
+.studio-fields label, .studio-fields .font-picker, .studio-fields .appearance-control {
+  font-size: var(--tool-font); gap: 4px; min-width: 0;
+}
+.studio-fields :is(.icon-button, .button) {
+  min-height: var(--tool-size); padding: 4px 6px; border-radius: 5px; font-size: var(--tool-font);
+}
+.studio-fields .icon-button { width: var(--tool-size); }
+.studio-fields .icon-button:hover:not(:disabled) { border-color: transparent; }
+.studio-fields .object-heading {
+  display: flex; align-items: center; gap: 7px; font-size: var(--tool-font);
+  color: var(--text); font-weight: 620; line-height: 20px;
+}
+.object-heading svg { color: var(--muted); }
+.studio-fields div.object-heading {
+  border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px;
+}
+.studio-fields label.metric {
+  display: flex; align-items: center; gap: 0; padding-left: 8px; min-width: 0;
+  background: var(--well); border-radius: 5px; cursor: text;
+}
+.metric > span, .metric > svg { min-width: 12px; text-align: center; color: var(--muted); }
+.studio-fields .metric input[type="number"] {
+  text-align: right; border: 0; padding-inline: 3px; background: transparent; outline: 0;
+}
+.metric input::-webkit-inner-spin-button { margin-left: 3px; }
+.metric:focus-within, .object-color:focus-within { outline: 1px solid var(--accent); }
+.metric:has(input:invalid) { outline: 1px solid var(--amber); }
+.object-inspector {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px;
+  padding: 0; margin: 0; border: 0; min-width: 0;
+}
+.object-inspector textarea { background: var(--well); }
+.font-and-size { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: var(--tool-gap); align-items: start; }
+.font-and-size .font-picker > span { display: none; }
+.font-and-size .font-current { font-weight: 550; }
+.object-typography { display: flex; gap: 4px; }
+.object-inspector .icon-button { background: var(--well); color: var(--text); }
+.object-inspector .icon-button[aria-pressed="true"] { background: var(--selection); color: var(--accent); border-color: transparent; }
+.object-inspector .object-color {
+  margin-left: auto; display: flex; position: relative; padding: 0 8px; align-items: center;
+  gap: 8px; cursor: pointer; border-radius: 5px; background: var(--well); color: var(--text);
+}
+.studio-fields .object-color input[type="color"] {
+  width: 18px; min-height: 16px; height: 16px; padding: 0; border: 0; cursor: pointer;
+}
+.object-color input::-webkit-color-swatch-wrapper { padding: 0; }
+.object-color input::-webkit-color-swatch { border: 1px solid var(--control-line); border-radius: 3px; }
+.object-alignment { display: flex; background: var(--well); border-radius: 5px; }
+.object-alignment .icon-button { flex: 1; }
+.center-controls label { color: var(--muted); }
+.center-controls .button { background: var(--well); border-color: transparent; }
+.slide-metadata { display: grid; gap: var(--tool-gap); }
+.slide-metadata > label {
+  display: grid; align-items: center; grid-template-columns: 64px minmax(0, 1fr);
+}
+.studio-fields .slide-metadata .editor-grid { gap: var(--tool-gap); }
+.studio-fields .slide-metadata .editor-grid label { display: grid; }
+.studio-fields .slide-appearance { gap: 8px; }
+.studio-fields .slide-appearance legend { font-size: var(--tool-font); }
+.studio-fields .slide-appearance .align-options { gap: 3px; }
+.studio-fields .slide-appearance .appearance-row { gap: var(--tool-gap); }
+.studio-editor .studio-pane-heading h3 { font-size: 13px; font-weight: 570; letter-spacing: normal; }
+.studio-editor .studio-title h2 { font-size: 14px; }
+.studio-editor .canvas-toolbar .button { background: transparent; border-color: transparent; }
+.studio-editor .canvas-toolbar .button[aria-pressed="true"] { background: var(--selection); }
+.studio-editor :is(.canvas-toolbar, .studio-top) .button { min-height: var(--tool-size); font-size: var(--tool-font); }
+@media (pointer: coarse) {
+  .studio-editor { --tool-size: 36px; }
+  .studio-editor .icon-button { min-height: var(--tool-size); min-width: var(--tool-size); }
+  .studio-editor .canvas-zoom .icon-button { min-width: 28px; }
+}

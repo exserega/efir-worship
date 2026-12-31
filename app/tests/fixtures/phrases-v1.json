@@ -1,0 +1,73 @@
+{
+  "id": "demo-river",
+  "name": "Свет над рекой",
+  "lyrics": [
+    {
+      "chords": "",
+      "lyrics": "КУПЛЕТ"
+    },
+    {
+      "chords": "C    G",
+      "lyrics": "Свет над рекой"
+    },
+    {
+      "chords": "Am    F",
+      "lyrics": "Новый день настаёт"
+    },
+    {
+      "chords": "",
+      "lyrics": "ПРИПЕВ"
+    },
+    {
+      "chords": "F    G",
+      "lyrics": "Вместе мы поём"
+    },
+    {
+      "chords": "",
+      "lyrics": "ПРИПЕВ"
+    },
+    {
+      "chords": "F    G",
+      "lyrics": "Вместе мы поём"
+    }
+  ],
+  "phrasesV1": {
+    "sourceHash": "4b55aff28d5885624cd51a8296b86ac7fb8426b3d497736056ecabe5b8882484",
+    "revision": 1,
+    "phrases": [
+      {
+        "id": "river-1",
+        "sectionId": "verse",
+        "section": "КУПЛЕТ",
+        "original": "ru",
+        "texts": {
+          "ru": "Свет над рекой\nНовый день настаёт",
+          "kk": "Өзен үстінде\nнұр\nЖаңа күн туады",
+          "en": "Light over the river\nA new day dawns"
+        }
+      },
+      {
+        "id": "river-2",
+        "sectionId": "chorus",
+        "section": "ПРИПЕВ",
+        "original": "ru",
+        "texts": {
+          "ru": "Вместе мы поём",
+          "kk": "Бірге ән саламыз",
+          "en": "Together we sing"
+        }
+      },
+      {
+        "id": "river-2",
+        "sectionId": "chorus",
+        "section": "ПРИПЕВ",
+        "original": "ru",
+        "texts": {
+          "ru": "Вместе мы поём",
+          "kk": "Бірге ән саламыз",
+          "en": "Together we sing"
+        }
+      }
+    ]
+  }
+}

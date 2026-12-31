@@ -1,0 +1,37 @@
+.rail-popup {
+  box-sizing:border-box; position:fixed; inset:auto; margin:0; padding:4px;
+  width:min(302px, calc(100vw - 10px)); max-height:calc(100dvh - 10px);
+  overflow:auto; overscroll-behavior:contain; color:var(--text); background:var(--operator-bar);
+  font:13px/1.4 var(--font-operator); text-align:left; border:1px solid var(--control-line);
+  border-radius:6px; box-shadow:0 10px 28px #0006;
+}
+.rail-popup::backdrop { background:transparent; }
+.rail-popup[data-form=false] { width:min(284px,calc(100vw - 10px)); padding:3px; }
+.rail-popup [role=menu] { position:relative; }
+.rail-popup [role=menu]::before {
+  content:''; position:absolute; inset:0 auto 0 27px; width:1px; background:var(--context-line); pointer-events:none;
+}
+.rail-popup [role=menuitem] {
+  display:flex; align-items:center; gap:13px; width:100%; padding:3px 9px 3px 6px; min-height:25px;
+  background:transparent; color:inherit; font:inherit; text-align:left; border:0; border-radius:2px;
+}
+.rail-popup [role=menuitem] svg { flex:none; width:14px; height:14px; }
+.rail-popup [role=menuitem][data-divide=true] { margin-top:5px; position:relative; }
+.rail-popup [role=menuitem][data-divide=true]::before {
+  content:''; position:absolute; inset:-3px 1px auto 28px; height:1px; background:var(--context-line);
+}
+.rail-popup kbd { margin-left:auto; font:12px var(--font-operator); }
+.rail-popup[data-form=true] button[data-danger=true],.rail-popup [role=alert] { color:var(--editor-danger); }
+.rail-popup [data-danger=true] svg { color:#ffcebf; }
+.rail-popup [role=alert] { padding:8px; overflow-wrap:anywhere; }
+.catalog-rail .rail-target { outline:1px solid var(--toolbar-highlight); outline-offset:-1px; }
+.rail-popup .row-dimensions label { flex:1; }
+.rail-popup[data-form=true] { inset:0; margin:auto; width:min(400px,94vw); padding:18px; background:var(--panel); }
+.rail-popup[data-form=true]::backdrop { background:#0006; }
+.rail-popup form,.rail-popup label { display:flex; flex-direction:column; gap:12px; }
+.rail-popup label { gap:5px; min-width:0; }
+.rail-popup h3 { font-size:16px; margin:0; }
+.rail-popup strong,.rail-popup p { overflow-wrap:anywhere; margin:0; color:var(--toolbar-icon); font-weight:400; }
+.rail-popup footer,.row-dimensions { display:flex; gap:10px; justify-content:flex-end; }
+.rail-popup input,.rail-popup select { width:100%; min-width:0; }
+.rail-popup footer button:last-child:not([data-danger=true]) { color:var(--accent-ink); background:var(--toolbar-highlight); }

@@ -1,0 +1,52 @@
+.draft-dialog[data-loading=true], .draft-dialog[data-loading=true]::backdrop {
+  animation: wait-for-drafts 160ms step-end;
+}
+@keyframes wait-for-drafts { from { opacity: 0; } to { opacity: 1; } }
+.editor-leave.draft-dialog {
+  width: min(740px, 95vw);
+  max-height: 94dvh;
+  font: 14px/1.45 var(--font-operator);
+  overflow-wrap: anywhere;
+  color: var(--text);
+  background: var(--editor-surface);
+  --muted: var(--editor-muted);
+}
+.draft-dialog :focus-visible { outline: 2px solid var(--editor-focus); outline-offset: 2px; }
+.draft-dialog > p { color: var(--muted); margin: 6px 0; }
+.draft-dialog > strong { display: block; }
+.draft-dialog > label { display: grid; gap: 5px; margin-top: 14px; }
+.draft-dialog :is(select, input) { width: 100%; min-width: 0; padding: 7px; }
+.draft-dialog .draft-warning { color: var(--amber); }
+.draft-dialog .draft-lyrics { white-space: pre-wrap; overflow: auto; max-height: 16dvh; }
+.draft-diff {
+  margin-top: 14px;
+  max-height: 42dvh;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  border: 1px solid var(--tool-stroke);
+  border-radius: 6px;
+  background: var(--editor-workspace);
+}
+.draft-row, .draft-head {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+  padding: 10px 12px;
+}
+.draft-head { position: sticky; top: 0; background: var(--editor-field); }
+.draft-head strong:last-child { color: var(--editor-focus); }
+.draft-row + .draft-row { border-top: 1px solid var(--tool-stroke); }
+.draft-row small { grid-column: 1 / -1; }
+.draft-row :is(strong, small, span) { font-size: 12px; color: var(--muted); }
+.draft-row p { margin: 6px 0 0; white-space: pre-wrap; }
+.draft-dialog footer { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .draft-dialog[data-loading=true], .draft-dialog[data-loading=true]::backdrop {
+  animation: wait-for-drafts 160ms step-end;
+}
+@keyframes wait-for-drafts { from { opacity: 0; } to { opacity: 1; } }
+.editor-leave.draft-dialog { padding: 14px; }
+  .draft-dialog footer { flex-direction: column-reverse; align-items: stretch; margin-top: 12px; }
+  .draft-dialog footer .discard { margin: 0; }
+  .draft-head, .draft-row { padding: 8px; gap: 4px 10px; }
+}

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Камера · Эфир</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0 auto;max-width:600px;padding:20px;background:#141618;color:#fff;font:16px/1.4 system-ui}
+h1 {font-size:21px;margin:0 0 15px} video {width:100%;max-height:58vh;background:black;border-radius:8px}
+button {min-height:48px;padding:8px 16px;border:0;background:#9dd5ff;border-radius:7px;font:inherit;color:#12191d}
+button:disabled {opacity:.6} #stop {background:#802e32;color:white} p {min-height:44px}
+#test {display:block;background:#293540;color:#e1ecf4;margin-top:12px}
+#test[hidden] {display:none} button:focus-visible {outline:2px solid white;outline-offset:2px}
+</style></head><body>
+<h1>Камера · Эфир</h1>
+<video autoplay muted playsinline></video>
+<p role="status">Проверьте изображение. Передаётся только видео, без звука.</p>
+<button id="start">Включить камеру</button> <button id="stop" hidden>Отключить</button>
+<button id="test">Проверить без камеры</button>
+<script>
+const token = location.hash.slice(1)
+history.replaceState(null,'','/')
+const video = document.querySelector('video'), statusText = document.querySelector('p')
+const begin = document.querySelector('#start'), end = document.querySelector('#stop')
+const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d')
+const test = document.querySelector('#test')
+let stream, socket, timer, lock, peer, heartbeat, deadline, ticker
+function stopPeer() {
+  clearTimeout(deadline)
+  clearInterval(heartbeat)
+  if (peer) { peer.onconnectionstatechange = null; peer.close(); peer = null }
+}
+function closeCamera(message) {
+  stopPeer()
+  clearTimeout(timer)
+  clearInterval(ticker)
+  test.hidden = true
+  if (socket) {socket.onclose = null; socket.close()}
+  stream?.getTracks().forEach(t => t.stop())
+  lock?.release()
+  video.srcObject = null
+  end.hidden = true
+  begin.hidden = true
+  statusText.textContent = message
+}
+function fallback() {
+  if (!peer) return
+  stopPeer()
+  statusText.textContent = 'Переходим на передачу по HTTPS…'
+  if (socket.readyState === 1) socket.send('fallback')
+}
+async function offerVideo() {
+  statusText.textContent = 'Соединяемся с пультом по Wi-Fi…'
+  try {
+    const pc = peer = new RTCPeerConnection({ iceServers: [] })
+    pc.addTrack(stream.getVideoTracks()[0], stream)
+    await pc.setLocalDescription(await pc.createOffer())
+    if (pc.iceGatheringState !== 'complete') await new Promise(resolve => {
+      pc.onicegatheringstatechange = () => { if (pc.iceGatheringState === 'complete') resolve() }
+      setTimeout(resolve, 2500)
+    })
+    if (pc !== peer) return
+    socket.send(pc.localDescription.sdp)
+  } catch {
+    stopPeer()
+    if (socket.readyState === 1) socket.send('fallback')
+  }
+}
+async function acceptVideo(sdp) {
+  const pc = peer
+  if (!pc) return
+  deadline = setTimeout(fallback, 8000)
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === 'connected') {
+      clearTimeout(deadline)
+      clearInterval(heartbeat)
+      socket.send('connected')
+      heartbeat = setInterval(() => { if (socket.readyState === 1) socket.send('alive') }, 6000)
+      statusText.textContent = 'Видео передаётся. Оставьте страницу открытой.'
+    } else if (pc.connectionState === 'failed') fallback()
+    else if (pc.connectionState === 'disconnected') {
+      clearTimeout(deadline)
+      deadline = setTimeout(fallback, 4000)
+    }
+  }
+  try { await pc.setRemoteDescription({type:'answer',sdp}) } catch { fallback() }
+}
+function sendFrame() {
+  if (!video.videoWidth || video.readyState < 2) {timer = setTimeout(sendFrame,100); return}
+  const scale = Math.min(1,1280/Math.max(video.videoWidth,video.videoHeight))
+  canvas.width = Math.round(video.videoWidth*scale)
+  canvas.height = Math.round(video.videoHeight*scale)
+  ctx.drawImage(video,0,0,canvas.width,canvas.height)
+  canvas.toBlob(blob => {if (blob && socket?.readyState === 1) socket.send(blob)}, 'image/jpeg', .72)
+}
+function connect() {
+  begin.hidden = true
+  statusText.textContent = 'Ожидаем подтверждения оператора…'
+  socket = new WebSocket('wss://' + location.host + '/camera')
+  socket.onopen = () => socket.send(token)
+  socket.onclose = () => closeCamera('Соединение закрыто. Получите новый QR у оператора.')
+  socket.onmessage = event => {
+    if (event.data === 'setup') return void offerVideo()
+    if (event.data.startsWith('answer:')) return void acceptVideo(event.data.slice(7))
+    if (event.data === 'ready') {
+      stopPeer()
+      statusText.textContent = 'Видео передаётся. Оставьте страницу открытой.'
+    }
+    timer = setTimeout(sendFrame,55)
+  }
+}
+function testVideo() {
+  const sample = document.createElement('canvas')
+  sample.width = 960
+  sample.height = 540
+  const pen = sample.getContext('2d')
+  function draw() {
+    pen.fillStyle = '#18364e'
+    pen.fillRect(0,0,960,540)
+    pen.fillStyle = '#ffffff'
+    pen.font = 'bold 48px system-ui'
+    pen.fillText('Эфир · Проверка связи',64,220)
+    pen.font = '40px system-ui'
+    pen.fillText(new Date().toLocaleTimeString('ru-RU'),64,302)
+    pen.fillStyle = '#94d2ff'
+    pen.fillRect(64,370,832*(Date.now()%5000)/5000,16)
+  }
+  draw()
+  ticker = setInterval(draw,100)
+  return sample.captureStream(10)
+}
+async function start(testing) {
+  if (stream) return connect()
+  begin.disabled = true
+  test.hidden = true
+  try {
+    stream = testing ? testVideo() : await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}},audio:false
+    })
+    video.srcObject = stream
+    await video.play()
+    end.hidden = false
+    begin.textContent = 'Передать оператору'
+    statusText.textContent = testing ? 'Передайте рисунок на ПК. Камера и микрофон выключены.' : 'Изображение пока видно только вам.'
+    navigator.wakeLock?.request('screen').then(value => lock=value).catch(()=>{})
+  } catch {
+    stream?.getTracks().forEach(t => t.stop())
+    clearInterval(ticker)
+    test.hidden = false
+    stream = null
+    statusText.textContent = testing ? 'Этот браузер не поддерживает тестовый рисунок.' :
+      'Камера недоступна. Проверьте разрешение камеры и доверие к сертификату.'
+  }
+  begin.disabled = false
+}
+begin.onclick = () => start(false)
+test.onclick = () => start(true)
+end.onclick = () => closeCamera('Камера выключена.')
+window.onpagehide = () => closeCamera('Камера выключена.')
+if (!token) closeCamera('Отсканируйте QR в настройках видеоввода.')
+</script></body></html>

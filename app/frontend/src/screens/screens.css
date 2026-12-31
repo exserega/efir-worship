@@ -1,0 +1,141 @@
+/* Страница «Экраны» и отдельное окно «Настройка экранов».
+   Строки, кнопки и метки берутся из settings/ui/ui.css. */
+dialog.screen-setup {
+  width: min(800px, 96vw);
+  height: fit-content;
+  max-width: none;
+  max-height: min(88vh, 96dvh);
+  margin: max(3dvh, 6vh) auto auto;
+  padding: 0;
+  border: 1px solid var(--pref-line);
+  border-radius: 10px;
+  background: var(--shell);
+  box-shadow: 0 18px 64px #0008;
+  overflow: hidden;
+}
+dialog.screen-setup::backdrop { background: #0006; }
+dialog.screen-setup[open] { display: grid; grid-template-rows: auto minmax(0, 1fr); }
+dialog.screen-setup > header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 8px 16px;
+  border-bottom: 1px solid var(--pref-line);
+  background: var(--pref-nav);
+}
+dialog.screen-setup > header strong { margin-right: auto; font-size: 14px; font-weight: 500; }
+.screen-scroll { min-height: 0; padding: 4px 20px 20px; overflow: auto; }
+.screen-setup .identify { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Схема мониторов. */
+.screen-map-card { margin-top: 12px; }
+.display-map {
+  display: grid;
+  place-items: center;
+  height: clamp(118px, 19vh, 176px);
+  padding: 16px 20px 10px;
+  container-type: size;
+  overflow: hidden;
+}
+.display-map > div { position: relative; }
+.pref-scope .display-map button {
+  position: absolute;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1px;
+  height: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--pref-card);
+  border-radius: 6px;
+  background: var(--pref-off-bg);
+  color: var(--pref-off);
+  text-align: center;
+}
+.pref-scope .display-map button[data-role=audience] { background: var(--pref-current); color: var(--operator-blue); }
+.pref-scope .display-map button[data-role=stage] { background: var(--pref-segment); color: var(--pref-stage); }
+.pref-scope .display-map button[aria-pressed=true] { border-color: var(--text); }
+.pref-scope .display-map button:disabled { opacity: 1; cursor: default; }
+.pref-scope .display-map button:enabled:hover { filter: brightness(1.15); }
+.display-map button b { font-size: clamp(15px, 4.6cqw, 26px); font-weight: 500; line-height: 1.1; }
+.display-map button span { color: var(--text); font-size: 11.5px; }
+.display-map button small { font-size: 11.5px; }
+.screen-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--pref-line);
+  color: var(--muted);
+  font-size: 12px;
+}
+.screen-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.screen-legend small { margin-left: auto; color: var(--muted); font-size: 12px; }
+
+/* Строки выходов: одинаковые колонки метки, монитора и переключателя. */
+.screen-name { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; min-width: 0; }
+.pref-scope .screen-name .screen-row {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+}
+.pref-scope .screen-name .screen-row:enabled:hover { background: transparent; text-decoration: underline; }
+.pref-scope .screen-name .screen-row[aria-pressed=true] { color: var(--operator-blue); }
+.pref-scope button.output-name {
+  gap: 5px;
+  height: 22px;
+  padding: 0 6px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+}
+.pref-scope button.output-name:enabled:hover { border-color: var(--pref-line); background: var(--pref-field); color: var(--text); }
+.pref-scope button.output-name svg { color: var(--pref-help); }
+.pref-scope form.output-name { display: inline-flex; align-items: center; gap: 4px; }
+.pref-scope form.output-name input { width: 150px; height: 24px; }
+.pref-scope form.output-name button { width: 24px; height: 24px; padding: 0; }
+.pref-scope form.output-name small { flex-basis: 100%; color: var(--pref-warn); font-size: 12px; }
+[data-setting="screens.outputs"] .pref-row .pref-control {
+  display: grid;
+  grid-template-columns: 92px 190px 34px;
+  justify-items: end;
+}
+[data-setting="screens.outputs"] .pref-control select { width: 190px; }
+.pref-virtual [data-setting="screens.outputs"] .pref-row .pref-control { display: flex; }
+.screen-add { display: flex; align-items: center; flex: 1; gap: 8px; }
+.screen-add input { flex: 1; }
+.pref-link-icon { display: inline-grid; place-items: center; height: 28px; border-radius: 6px; }
+
+/* Цвет, углы и слои. */
+.screen-advanced { display: grid; gap: 10px; margin-top: 10px; }
+.screen-advanced > .pref-group > h3 { margin-top: 4px; }
+.screen-advanced > .pref-segmented { justify-self: start; }
+.screen-back { display: flex; align-items: center; gap: 8px; }
+.screen-back strong { font-size: 13px; font-weight: 500; }
+.pref-range { display: flex; align-items: center; gap: 10px; }
+.pref-range input { width: 200px; accent-color: var(--pref-switch-on); }
+.pref-range output { width: 46px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; text-align: end; }
+.pref-axis { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.pref-scope .pref-axis input { width: 68px; }
+.pref-scope input[type=color] { width: 44px; height: 28px; padding: 2px; border: 1px solid var(--pref-button-line); border-radius: 6px; background: var(--pref-field); }
+
+@container pref (max-width: 640px) {
+  [data-setting="screens.outputs"] .pref-row { flex-wrap: wrap; row-gap: 6px; }
+  [data-setting="screens.outputs"] .pref-row .pref-control {
+    grid-template-columns: 92px minmax(0, 1fr) 34px;
+    flex-basis: 100%;
+    padding-left: 21px;
+  }
+  [data-setting="screens.outputs"] .pref-control .pref-pill { justify-self: start; }
+  [data-setting="screens.outputs"] .pref-control select { width: 100%; }
+  .screen-legend small { margin-left: 0; flex-basis: 100%; }
+  .pref-range input { width: auto; flex: 1; }
+  .screen-scroll { padding-inline: 12px; }
+}

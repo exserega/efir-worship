@@ -1,0 +1,26 @@
+.plan-media {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 12px;
+  padding: 9px 12px; background: var(--desk-materials); color: var(--text);
+  border-top: 1px solid var(--desk-hairline);
+}
+.plan-media-main { min-width: 0; flex: 1 1 190px; }
+.plan-media-title { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-bottom:3px; font-size:14px; }
+.plan-media-info, .plan-media-buttons, .plan-preview header {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+.plan-media-info { font-size: 13px; font-variant-numeric: tabular-nums; }
+.plan-media-info span { color: var(--desk-caption); }
+.plan-media-info strong { color: var(--toolbar-highlight); }
+.plan-media-buttons { margin-top: 7px; gap: 5px; }
+.plan-media-buttons .button { padding: 4px 9px; font-size: 12px; min-height: 28px; }
+.plan-cover {
+  position: relative; display: grid; place-items: center; width: 114px; height: 64px;
+  padding: 0; background: var(--desk-frame); border: none; color: var(--text);
+}
+.plan-cover :is(img,video) { width: 114px; height: 64px; object-fit: contain; }
+button.plan-cover svg { position: absolute; right: 4px; bottom: 4px; background: #111c; }
+div.plan-cover { color: #98dbbc; }
+.plan-preview { padding: 0; color: var(--text); background: var(--desk-materials); border: 1px solid var(--control-line); }
+.plan-preview::backdrop { background: #000a; }
+.plan-preview header { justify-content: space-between; padding: 5px 10px; }
+.plan-preview :is(video,img) { display: block; width: min(78vw, 960px); max-height: 72vh; object-fit: contain; background: #111; }

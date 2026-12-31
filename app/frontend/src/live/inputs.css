@@ -1,0 +1,37 @@
+.live-inputs { display: grid; gap: 12px; margin-block: 14px; min-width: 0; grid-template-columns: minmax(0,1fr); }
+.live-inputs .live-picker, .live-control, .input-types { display: flex; align-items: center; gap: 6px; }
+.live-control, .input-types { flex-wrap: wrap; }
+.live-control .live-remove { margin-inline-start: auto; }
+.input-types { position: relative; }
+.input-type { display: inline-flex; align-items: center; gap: 4px; }
+.live-inputs label { display: grid; gap: 4px; color: var(--operator-label); }
+.live-inputs :is(select, input), .live-inputs button, .insert-dialog button {
+  min-width: 0; min-height: 32px; padding: 5px 9px; border-radius: 4px;
+  background: var(--well); color: var(--text); border: 1px solid var(--control-line);
+  font: inherit;
+}
+.live-inputs :is(select,input) { width: 100%; }
+.live-inputs button, .insert-dialog button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  white-space: nowrap; background: var(--operator-bar); flex: none;
+}
+.live-inputs button:enabled:hover, .insert-dialog button:enabled:hover { border-color: var(--accent); }
+.live-inputs button:disabled, .insert-dialog button:disabled { opacity: .55; }
+.live-inputs button[aria-pressed=true], .insert-dialog button[aria-pressed=true] {
+  background: var(--stage-selection); box-shadow: inset 0 -2px var(--accent);
+}
+.live-inputs .live-primary, .insert-dialog .live-primary { background: var(--section-verse); color: white; }
+.live-inputs .live-help { color: var(--muted); }
+.live-qr { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.live-qr > div { flex: 1 1 195px; overflow-wrap: anywhere; }
+.live-qr p { margin-block: 6px; }
+.live-qr details { margin-top: 8px; }
+.live-qr summary, .live-network summary { cursor: pointer; color: var(--accent); }
+.live-network label { margin-block: 8px; }
+.live-qr > svg { max-width: 100%; height: auto; }
+.live-sample { height: 180px; background: black; border-radius: 4px; overflow: hidden; }
+.live-inputs [role=alert] { color: var(--amber); }
+.live-control [data-ready=true] { color: var(--output-live); }
+.live-control [data-ready=true]::before { content: '●'; margin-right: 6px; }
+.live-inputs .input-types button[aria-pressed=true]:disabled { opacity: 1; }
+.live-inputs :focus-visible, .insert-dialog :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

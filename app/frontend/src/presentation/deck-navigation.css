@@ -1,0 +1,98 @@
+.presentation-console .deck-panel { container-type: inline-size; }
+.presentation-console .deck-panel .workspace-heading {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 32px;
+  padding: 2px 7px;
+  gap: 2px 5px;
+  flex: none;
+  background: var(--well);
+}
+.deck-navigation, .deck-navigation nav, .deck-navigation button, .deck-navigation form {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 6px;
+}
+.deck-navigation { display: contents; }
+.deck-navigation .deck-title { flex: 1; min-width: 0; flex-wrap: nowrap; gap: 2px; }
+
+.presentation-console .deck-navigation h2 {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  font-size: 13px; font-weight: 550; letter-spacing: -.012em;
+}
+.deck-navigation form input { font-size: 13px; min-width: 0; padding: 4px; width: min(200px, 32cqw); min-height: 25px; }
+.deck-navigation nav {
+  flex: 1; gap: 5px; margin-inline: 4px; overflow-x: auto; scrollbar-width: thin;
+  padding-block: 2px; scroll-padding-inline: 3px;
+}
+.deck-navigation nav button {
+  flex-shrink: 0;
+  height: 28px; padding: 0 8px; gap: 7px;
+  --tint: var(--section-color, var(--operator-rule));
+  --face: color-mix(in srgb, var(--tint) 20%, var(--bar-graphite));
+  color: var(--text);
+  background: linear-gradient(#ffffff0d, #ffffff03 55%, #00000008), var(--face);
+  border: 1px solid #ffffff14; border-bottom-color: #0003; border-radius: 6px;
+  box-shadow: inset 0 1px #ffffff0c, 0 1px 2px #0002;
+  font: 500 12px var(--font-operator); white-space: nowrap; cursor: pointer;
+}
+.deck-navigation nav button span {
+  max-width: min(188px, 45cqw); overflow: hidden; text-overflow: ellipsis;
+}
+.deck-navigation nav button[aria-label]::before {
+  content: ''; width: 8px; height: 8px; border-radius: 3px;
+  background: color-mix(in oklab, var(--tint), white 39%);
+  box-shadow: inset 0 1px #ffffff38, 0 1px 1px #0004;
+}
+.deck-navigation nav button:hover {
+  border-color: color-mix(in srgb, var(--tint) 70%, white);
+  box-shadow: inset 0 1px #ffffff16, 0 1px 3px #0003;
+}
+.deck-navigation nav button:active {
+  background: var(--face); box-shadow: inset 0 1px 3px #0005;
+}
+.deck-navigation nav button:focus-visible { outline: 2px solid var(--operator-blue); outline-offset: -2px; }
+.deck-navigation small {
+  color: var(--toolbar-text); font: 450 12px/14px var(--font-operator); font-variant-numeric: tabular-nums;
+}
+.deck-navigation span + small { padding-left: 7px; border-left: 1px solid #ffffff26; }
+.deck-navigation .deck-filter { font-size: 12px; padding: 3px; max-width: 112px; }
+.deck-panel .mode { white-space: nowrap; }
+.deck-navigation nav { scrollbar-color: var(--control-line) transparent; }
+.presentation-console .deck-lines {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-size)), 1fr));
+  gap: 7px;
+}
+.presentation-console .deck-lines .slide-tile {
+  container-type: inline-size;
+  display: flex; flex-direction: column; align-items: stretch;
+  border: 1px solid var(--operator-rule);
+  background: var(--bar-graphite);
+  padding: 6px 10px 8px;
+}
+.presentation-console .deck-lines .slide-tile:hover { background: var(--operator-hover); }
+.presentation-console .deck-lines .slide-tile[aria-pressed=true] { border-color: var(--operator-blue); }
+.presentation-console .deck-lines .slide-tile.tile-live { background: var(--operator-on); border-color: var(--stage-live); }
+.presentation-console .deck-lines .slide-tile .tile-label {
+  align-self: stretch; margin: -6px -10px 2px; padding: 3px 8px; min-height: 24px;
+}
+.presentation-console .deck-lines .tile-label :is(.tile-number, .on-output) { color: inherit; }
+.deck-lines .tile-label strong { font-size: 13px; font-weight: 600; }
+.deck-lines .slide-tile p {
+  margin: 4px 0 0; line-height: 1.23; font-size: clamp(14px, 5.4cqw, 25px);
+  font-weight: 550; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.presentation-console .deck-lines .slide-tile small {
+  color: var(--muted); font-size: clamp(12px, 3.6cqw, 18px);
+  white-space: pre-wrap; padding: 4px 0 0;
+}
+.presentation-console .deck-panel .slide-tile { scroll-margin-block: 8px; }
+.presentation-console .deck-grid .slide-tile { scroll-margin-block: 12px; }
+.presentation-console .deck-panel .slide-tile:is(:focus-visible,[data-jump]:focus) {
+  outline: 3px solid var(--slide-focus);
+  outline-offset: 0;
+  box-shadow: 0 0 0 1px var(--well);
+}

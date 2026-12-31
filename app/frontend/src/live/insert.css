@@ -1,0 +1,44 @@
+.insert-dialog {
+  padding: 0; width: min(1480px,96vw); height: min(900px,94dvh);
+  max-width: 98vw; max-height: 96dvh; overflow: hidden;
+  border: 1px solid var(--control-line); border-radius: 8px;
+  color: var(--text); background: var(--panel); font: 13px/1.4 var(--font-operator);
+}
+.insert-dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; }
+.insert-dialog::backdrop { background: var(--well); opacity: .76; }
+.insert-dialog > :is(header,footer) { display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--operator-bar); }
+.insert-dialog h2 { font-size: 16px; margin-right: auto; }
+.insert-dialog footer span { margin-right: auto; color: var(--operator-label); }
+.insert-body { display: grid; grid-template-columns: minmax(0,1fr) 350px; min-height: 0; }
+.insert-well { margin: 18px; display: grid; place-items: center; container-type: size; }
+.insert-board { position: relative; background: black; container-type: size; }
+.insert-dialog button.input-box {
+  position: absolute; min-height: 0; padding: 0; z-index: 1100; touch-action: none; cursor: move;
+  border: 0; outline: 1px dashed var(--operator-label); background: transparent; box-shadow: none;
+}
+.insert-dialog button.input-box[aria-pressed=true] { outline: 2px solid var(--accent); z-index: 1101; }
+.input-box i { position: absolute; width: 12px; height: 12px; background: var(--accent); border: 1px solid var(--accent-ink); border-radius: 50%; }
+.input-box i::before { content: ''; position: absolute; inset: -5px; }
+.input-box i[data-edge^=n] { top:-6px; }
+.input-box i[data-edge^=s] { bottom:-6px; }
+.input-box i[data-edge$=w] { left:-6px; }
+.input-box i[data-edge$=e] { right:-6px; }
+.insert-body aside { overflow: auto; padding: 14px; background: var(--rail); }
+.insert-list, .insert-properties { display:grid; gap: 9px; grid-template-columns:minmax(0,1fr); }
+.insert-list { margin-bottom: 16px; }
+.insert-list button { white-space: normal; overflow-wrap: anywhere; justify-content: flex-start; text-align: left; }
+.insert-properties label { display:flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.insert-properties select, .insert-properties input[type=range] { width: 100%; min-height: 28px; accent-color: var(--accent); }
+.insert-properties select { color: var(--text); background: var(--well); }
+.insert-dialog .insert-properties input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+.insert-dialog .insert-properties label:has(input[type=checkbox]) { display: flex; flex-direction: row; align-items: center; }
+.editor-rail:has(.insert-media) { overflow-y: auto; scrollbar-width: thin; }
+.insert-properties p { color: var(--muted); }
+@media (max-width: 800px) {
+  .insert-body { grid-template-columns: minmax(0,1fr); grid-template-rows: 32% minmax(0,1fr); }
+  .insert-dialog > :is(header,footer) { flex-wrap:wrap; padding: 6px; gap: 5px; }
+  .insert-dialog h2 { width:100%; }
+  .insert-dialog footer span { font-size: 11px; }
+  .editor-rail:has(.insert-media) { overflow-x: auto; }
+  .editor-rail .insert-media { min-width: 70px; }
+}

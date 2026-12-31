@@ -1,0 +1,198 @@
+#output-voice .bible-tools {
+  padding: 6px var(--inset);
+  min-width: 0;
+}
+#output-voice .search-form input { min-width: 0; height: 30px; }
+#output-voice .search-form button { flex: none; background: var(--raised); }
+#output-voice .verse-result {
+  display: grid;
+  justify-content: stretch;
+  padding: 7px 4px;
+  gap: 2px;
+  border-bottom: 1px solid var(--menu-divider);
+}
+#output-voice {
+  container-type: inline-size;
+  flex: none;
+  min-width: 0;
+  font: 13px/1.35 var(--font-operator);
+  background: var(--panel);
+  --inset: 10px;
+}
+#output-voice button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 9px;
+  min-height: 30px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+}
+#output-voice button:enabled:hover { background: var(--hover); }
+#output-voice button:enabled:active { background: var(--pressed); }
+#output-voice button:disabled { opacity: .5; }
+#output-voice button:focus-visible, .verse-nav button:focus-visible {
+  outline-offset: -2px;
+}
+.speech-tools, .speech-source, .speech-draft header, .speech-actions, .speech-heard {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.speech-tools {
+  flex-wrap: wrap;
+  padding: 5px var(--inset);
+  background: var(--line);
+}
+.speech-source { flex: 1; min-width: 0; gap: 8px; color: var(--operator-label); }
+.speech-source[data-listening=true] svg { color: var(--output-live); }
+.speech-source[data-listening=true] { color: var(--text); font-weight: 600; }
+.speech-source[data-listening=true] { flex: none; margin-right: 4px; }
+#output-voice .speech-toggle { background: var(--raised); font-size: 12px; font-weight: 600; }
+#output-voice :is(.speech-settings-toggle, .speech-close) {
+  width: 30px;
+  padding: 0;
+  flex: none;
+  color: var(--operator-label);
+}
+#output-voice .speech-settings-toggle[aria-expanded=true] { background: var(--selection); color: var(--text); }
+.speech-settings {
+  display: grid;
+  gap: 6px;
+  padding: 8px var(--inset);
+  background: var(--line);
+  color: var(--operator-label);
+  font-size: 12px;
+}
+.speech-settings label {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+.speech-settings .voice-autostart, .pref-content section > label.voice-autostart {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+  cursor: pointer;
+}
+.voice-autostart input[type=checkbox] { margin: 0; accent-color: var(--song-signal); }
+.speech-settings select {
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 6px;
+  border-radius: 3px;
+  font-size: 12px;
+}
+.speech-heard {
+  flex: 1;
+  min-width: 0;
+  min-height: 20px;
+  color: var(--muted);
+}
+.speech-heard span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#output-voice .speech-heard button { min-height: 24px; font-size: 12px; background: var(--raised); }
+.speech-error { color: var(--amber); padding: 7px var(--inset); }
+.speech-draft { padding: 10px var(--inset); }
+.speech-draft header { flex-wrap: wrap; }
+.speech-draft strong {
+  font-weight: 650;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.speech-versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  background: var(--well);
+  border-radius: 5px;
+}
+#output-voice .speech-versions button {
+  min-height: 26px;
+  padding: 0 9px;
+  font-size: 12px;
+  color: var(--operator-label);
+  overflow-wrap: anywhere;
+  border-radius: 3px;
+}
+#output-voice .speech-versions button[aria-pressed=true] {
+  color: var(--text);
+  background: var(--selection);
+  font-weight: 600;
+}
+.speech-evidence, .speech-version { color: var(--muted); font-size: 12px; }
+.speech-evidence { margin-right: auto; }
+.speech-evidence[data-caution=true] { color: var(--amber); }
+.speech-verse {
+  margin: 7px 0 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  max-height: 7em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-line) transparent;
+}
+.speech-verse:focus-visible { outline: 1px solid var(--selection-line); }
+#output-voice .speech-preview { background: var(--raised); min-height: 44px; width: 44px; flex: none; }
+#output-voice .speech-publish {
+  flex: 1;
+  min-height: 44px;
+  font-size: 16px;
+  font-weight: 650;
+  gap: 10px;
+  color: var(--verse-action-ink);
+  background: var(--verse-action);
+}
+#output-voice .speech-publish:enabled:hover { background: var(--verse-action-hover); }
+#output-voice .speech-publish:enabled:active { background: var(--stage-selection); }
+#output-voice .speech-other {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px var(--inset);
+  border-top: 1px solid var(--operator-rule);
+  border-radius: 0;
+  text-align: left;
+}
+.speech-other span { margin-right: auto; font-size: 12px; color: var(--muted); }
+@container (max-width: 449px) {
+  .speech-evidence { order: 4; flex-basis: 100%; }
+  .speech-draft strong { margin-right: auto; }
+  .speech-draft header { row-gap: 2px; }
+}
+@container (max-width: 365px) {
+  .speech-source[data-listening=true] { flex: 1; }
+  .speech-heard { order: 3; flex-basis: 100%; }
+}
+@container (max-width: 340px) {
+  .speech-draft strong { font-size: 16px; }
+  #output-voice .speech-versions button { padding: 0 6px; }
+  .speech-verse { font-size: 14px; }
+}
+@container (max-width: 305px) {
+  .speech-versions { order: 3; width: 100%; margin-block: 2px; }
+  .speech-versions button { flex: 1; }
+}
+@media (max-height: 850px) {
+  .speech-verse { max-height: 4.2em; margin: 4px 0 8px; }
+  .speech-draft { padding-block: 6px; }
+}
+
+@container (max-width: 242px) {
+  .speech-tools { gap: 3px; padding-inline: 5px; }
+  .speech-source { gap: 3px; font-size: 12px; overflow-wrap: anywhere; }
+  .speech-source svg { display: none; }
+  #output-voice .speech-toggle { gap: 3px; padding-inline: 5px; }
+  #output-voice .speech-settings-toggle { width: 26px; }
+  #output-voice .speech-actions button { padding-inline: 5px; }
+}

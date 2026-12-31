@@ -1,0 +1,20 @@
+[project]
+name = "efir"
+version = "0.1.0"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "brotli>=1.1,<2",
+    "cryptography>=46",
+    "fastapi>=0.135,<1",
+    "fonttools>=4.60,<5",
+    "google-cloud-firestore>=2.21,<3",
+    "ndi-python==6.3.2.6 ; platform_machine == 'AMD64' and sys_platform == 'win32'",
+    "numpy>=2.2 ; platform_machine == 'AMD64' and sys_platform == 'win32'",
+    "pillow>=11,<14",
+    "playwright>=1.55,<2",
+    "python-dotenv>=1.2,<2",
+    "uvicorn[standard]>=0.41,<1",
+]
+
+[tool.uv]
+package = false

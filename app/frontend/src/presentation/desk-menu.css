@@ -1,0 +1,66 @@
+.desk-menu-button .toolbar-symbol { gap: 0; }
+.desk-menu-button[data-protected=true] .toolbar-symbol { background: var(--selection); color: var(--accent); }
+.desk-menu-button[data-protected=true] { color: var(--accent); }
+.service-toggle {
+  display: grid;
+  grid-template-columns: 15px 1fr;
+  align-items: center;
+  gap: 4px 7px;
+  padding: 11px 14px;
+  border-top: 1px solid var(--control-line);
+  cursor: pointer;
+}
+.service-toggle:hover { background: var(--hover); }
+.service-toggle strong { font-weight: 600; }
+.service-toggle span { grid-column: 2; font-size: 12px; color: var(--muted); }
+.desk-menu-button .toolbar-symbol svg:last-child { width: 13px; }
+.desk-menu-button[data-warning=true] .toolbar-symbol { color: var(--amber); }
+.desk-menu {
+  position: fixed;
+  inset: auto;
+  width: min(290px, 100vw - 12px);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--control-line);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 8px 28px #0007;
+  font: 400 14px/1.35 var(--font-operator);
+}
+.desk-menu::backdrop { background: transparent; }
+.desk-menu header, .desk-options button, .desk-visibility, .desk-visibility label {
+  display: flex;
+  align-items: center;
+}
+.desk-menu header {
+  padding: 5px 6px 5px 14px;
+  justify-content: space-between;
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+.desk-options { padding: 5px; }
+.desk-options button {
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  gap: 13px;
+  padding: 6px 10px;
+  width: 100%;
+  text-align: left;
+}
+.desk-options svg:first-child { color: var(--muted); }
+.desk-options button:hover { background: var(--hover); }
+.desk-options button[aria-pressed=true] { background: var(--toolbar-selected); color: white; }
+.desk-options button[aria-pressed=true] svg { color: var(--toolbar-highlight); }
+.desk-options svg + svg { margin-left: auto; }
+.desk-visibility {
+  border-top: 1px solid var(--line);
+  padding: 0 14px;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.desk-visibility label { cursor: pointer; gap: 7px; min-height: 39px; }
+.desk-menu input { margin: 0; accent-color: var(--toolbar-highlight); width: 15px; height: 15px; }
+.desk-menu p { margin: 0; padding: 0 14px 12px; color: var(--muted); font-size: 12px; }
+.desk-menu p[data-warning=true] { color: var(--amber); }
