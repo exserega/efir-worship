@@ -38,6 +38,6 @@ The voice features are optional. Test your microphone, room noise and timing in 
 
 ## Maintaining Efir
 
-The [maintainer](https://github.com/exserega) uses this repository to track the public edition. Contributions are particularly useful for English book abbreviations, display testing at different Windows scaling levels and reproducible reports from other churches. Start with the [test guide](CONTRIBUTING.md) and [release notes](CHANGELOG.md).
+The [maintainer](https://github.com/exserega) uses this repository to track the public edition. Contributions are particularly useful for English book abbreviations, display testing at different Windows scaling levels and reproducible reports from other churches. Start with the [test guide](CONTRIBUTING.md), [Windows verification](https://github.com/exserega/efir-worship/actions/runs/52990590644) and [release notes](CHANGELOG.md).
 
-[Code license](LICENSE) · [Bible sources and other components](NOTICE.md) · [Privacy and security](SECURITY.md)
+[Source status, Bible editions and other components](NOTICE.md) · [Privacy and security](SECURITY.md)

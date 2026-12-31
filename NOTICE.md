@@ -1,6 +1,6 @@
 # Sources and redistribution
 
-The code license applies to original project code. Third-party dependencies, texts, trademarks and imported user content retain their own terms.
+The source is published for review. Selection of an open-source license for the original code is pending. Third-party dependencies, texts, trademarks and imported user content retain their own terms.
 
 ## Included Bible editions
 

@@ -11,7 +11,7 @@ Use the [setup guide](docs/setup.md) and reproduce the problem on the sample ser
 - `app/desktop` hosts the desk and display windows on Windows.
 - `app/tests` contains unit and headless browser scenarios. Some hardware tests need a separate installation.
 
-Keep each pull request focused. For changes to the desk, explain what happens to the live frame during edits, manual overrides and lost connections. Test on a separate database with no live outputs attached.
+Please start with an issue or a test report while code licensing is being finalized. Keep each future pull request focused. For changes to the desk, explain what happens to the live frame during edits, manual overrides and lost connections. Test on a separate database with no live outputs attached.
 
 ## Checks
 
@@ -32,3 +32,16 @@ uv run --locked python tests/run_voice_show.py --dist frontend/dist --shots ../.
 ```
 
 Keep raw screenshots out of commits. Review any proposed documentation image for identifying information before adding it.
+
+## Reproduce the Russian speech check
+
+With the optional speech setup completed, use PowerShell 7 on Windows with the Microsoft Irina Desktop voice installed. Run from the repository root. The fixture contains eleven invented test prompts. It does not record the microphone.
+
+```powershell
+$run = Join-Path (Resolve-Path .local) ([guid]::NewGuid().ToString('N'))
+.\app\asr\new-pilot-audio.ps1 -OutDir $run -CorpusPath app/tests/fixtures/spoken-address-audio.json
+cd app
+& ../.local/asr/venv/Scripts/python.exe -m asr.benchmark --manifest "$run/manifest.json" --model-dir ../.local/models/gigaam --out "$run/score.json"
+```
+
+In the initial Windows CPU run, all seven explicit references and all four negative cases matched their expected results. This small synthetic test checks the audio pipeline and reference parser. It does not measure performance on live sermons or music.
