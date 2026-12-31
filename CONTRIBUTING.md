@@ -11,7 +11,7 @@ Use the [setup guide](docs/setup.md) and reproduce the problem on the sample ser
 - `app/desktop` hosts the desk and display windows on Windows.
 - `app/tests` contains unit and headless browser scenarios. Some hardware tests need a separate installation.
 
-Please start with an issue or a test report while code licensing is being finalized. Keep each future pull request focused. For changes to the desk, explain what happens to the live frame during edits, manual overrides and lost connections. Test on a separate database with no live outputs attached.
+Contributions to Efir's code use the project's [GPL-3.0-only license](LICENSE). Only submit material you have the right to contribute. Keep each pull request focused. For changes to the desk, explain what happens to the live frame during edits, manual overrides and lost connections. Test on a separate database with no live outputs attached.
 
 ## Checks
 

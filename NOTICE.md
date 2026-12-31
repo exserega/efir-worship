@@ -1,6 +1,14 @@
 # Sources and redistribution
 
-The source is published for review. Selection of an open-source license for the original code is pending. Third-party dependencies, texts, trademarks and imported user content retain their own terms.
+Efir · Windows worship presentation software
+
+Copyright © 2026 Efir contributors
+
+You may redistribute and modify the original Efir code under version 3 only of the GNU General Public License as published by the Free Software Foundation. Efir is distributed without any warranty, including the implied warranties of merchantability and fitness for a particular purpose. See [LICENSE](LICENSE) for the full terms.
+
+SPDX-License-Identifier: GPL-3.0-only
+
+Third-party dependencies, texts, trademarks and imported user content retain their own terms.
 
 ## Included Bible editions
 

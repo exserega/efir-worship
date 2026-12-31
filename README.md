@@ -40,4 +40,8 @@ The voice features are optional. Test your microphone, room noise and timing in 
 
 The [maintainer](https://github.com/exserega) uses this repository to track the public edition. Contributions are particularly useful for English book abbreviations, display testing at different Windows scaling levels and reproducible reports from other churches. Start with the [test guide](CONTRIBUTING.md), [Windows verification](https://github.com/exserega/efir-worship/actions/runs/52990590644) and [release notes](CHANGELOG.md).
 
-[Source status, Bible editions and other components](NOTICE.md) · [Privacy and security](SECURITY.md)
+## License
+
+Efir's original code is free software under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). You can run, study, modify and redistribute it under those terms.
+
+[Bible editions and third-party components](NOTICE.md) · [Privacy and security](SECURITY.md)
