@@ -23,7 +23,7 @@ export type Preview = {
 
 export function looksLikeList(text:string) {
   if (!/\d+\D+\d/.test(text)) return false
-  if (/[;\r\n]|\sи\s/iu.test(text)) return true
+  if (/[;\r\n]|\s(?:и|and)\s/iu.test(text)) return true
   const afterWord = text.slice(text.search(/\p{L}/u) + 1)
   return /\d[\s,]+(?:[1-4](?:-е)?\s*)?\p{L}+\.?\s*\d/iu.test(afterWord)
     || /\d\s*[:.,]\s*\d+(?:\s*[-–—]\s*\d+)?\s*,\s*\d/.test(text)

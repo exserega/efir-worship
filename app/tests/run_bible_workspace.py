@@ -30,7 +30,7 @@ def check(page, shots):
                   else f"Радость, и мир! Стих {n}")) for n in range(14, 20 if name == "Первый" else 19)]
         verses.append(dict(reference="Бытие 1:1", text="Начало"))
         assert api.post("/api/bible/import", data=dict(translation=name, verses=verses)).ok
-    english = [dict(reference="John 3:1", text="English sample")]
+    english = [dict(reference=ref, text="English sample " + ref) for ref in ("John 3:1", "Romans 8:28")]
     assert api.post("/api/bible/import", data=dict(translation="English", verses=english)).ok
     prepare(api)
     before = state()
@@ -50,12 +50,15 @@ def check(page, shots):
     version.select_option("English")
     expect(desk.locator(".bw-tile").first).to_contain_text("English sample")
     expect(desk.locator(".bw-tile[aria-pressed=true]")).to_have_count(0)
+    field = desk.locator(".search-form input")
+    field.fill("Jn 3:1 and Rom 8:28")
+    expect(desk.locator(".verse-list-place strong")).to_have_text(["John 3:1", "Romans 8:28"])
+    field.press("Escape")
     version.select_option("Первый")
     expect(desk.locator(".bw-tile").first).to_contain_text("Начало")
     assert state()["program"] == before["program"]
 
     page.route("**/api/bible/search?*", lambda route: route.abort(), times=1)
-    field = desk.locator(".search-form input")
     field.fill("мир")
     expect(desk).to_contain_text("Нет связи с сервером")
     field.press("Escape")

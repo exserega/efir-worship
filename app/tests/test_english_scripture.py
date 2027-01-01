@@ -53,6 +53,10 @@ class EnglishScriptureTest(TestCase):
         self.assertTrue(all(not r["problem"] for r in items[:-1]))
         self.assertTrue(items[-1]["problem"])
 
+    def test_and_can_introduce_another_book(self):
+        items = parse_list("Jn 3:16 AND Rom 8:28")
+        self.assertEqual([(p.book, p.chapter, p.first) for p in items], [("John", 3, 16), ("Romans", 8, 28)])
+
     def test_no_guessing_invalid_or_ambiguous_books(self):
         for query in ("4 John 1:1", "Jo 1:1", "3 Peter 1:1"):
             self.assertFalse(self.store.search(query))
