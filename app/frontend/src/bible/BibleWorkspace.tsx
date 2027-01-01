@@ -47,7 +47,7 @@ export function BibleWorkspace({state,enabled,connected,error,request,prepare,sh
   const larger = Math.floor((available+gap)/columns)-gap+1
   const [anchor, start] = useState(0)
   const [cursor, point] = useState<{number:number; part:number}>()
-  const [pending, seek] = useState<{first:number;last:number;follow?:boolean;show?:boolean}>()
+  const [pending, seek] = useState<{first:number;last:number;follow?:boolean;show?:boolean;origin?:{book:string;chapter:number}}>()
   const [notice, inform] = useState('')
   const [history, update] = useState(recent)
   const [expanded, expand] = useState(false)
@@ -99,6 +99,10 @@ export function BibleWorkspace({state,enabled,connected,error,request,prepare,sh
   },[request])
   useEffect(() => {
     if (!pending || c.loading || !tiles.length) return
+    if (pending.origin && (pending.origin.book !== book || pending.origin.chapter !== number)) {
+      seek(undefined)
+      return
+    }
     const i = tiles.findIndex(t => t.number === pending.last)
     if (i < 0) inform('Этого стиха нет в главе.')
     else if (pending.follow) { start(pending.first); select(i) }
@@ -107,7 +111,7 @@ export function BibleWorkspace({state,enabled,connected,error,request,prepare,sh
       if (pending.show && value) void show(value)
     }
     seek(undefined)
-  },[pending,c.loading,tiles])
+  },[pending,c.loading,tiles,book,number])
 
   // «Дальше» и «Назад» справа меняют программу. Если выбран показанный стих, центр идёт за ней.
   const followed = useRef<string>(undefined)
@@ -187,9 +191,11 @@ export function BibleWorkspace({state,enabled,connected,error,request,prepare,sh
     c.setNumber(n)
   }
   function changeVersion(name:string,other:string) {
-    if (tile) seek({first:anchor,last:tile.number})
+    seek(tile ? {first:anchor,last:tile.number,origin:{book,chapter:number}} : undefined)
     select(-1)
-    c.version(name)
+    start(0)
+    inform('')
+    c.switchEdition(name)
     c.second(other)
   }
   async function save(add_to_plan:boolean) {

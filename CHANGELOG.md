@@ -4,6 +4,7 @@
 
 - Search three English editions offline. Berean Standard Bible and American Standard Version (1901) join World English Bible Updated.
 - Use short book names in searches and passage lists, including `Jn 3:16`, `1 Cor 13:4-7` and `Ps 23:1`. Exact address lookups use a dedicated SQLite index.
+- Switching editions opens a valid chapter even when the new edition uses different book names. A selection never follows a fallback to a different chapter.
 - Verify the English editions against pinned eBible sources with [the offline converter](docs/setup.md#english-bible-data).
 
 ## 0.1.0 · First source preview

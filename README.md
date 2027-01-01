@@ -20,12 +20,12 @@ The first build uses the internet to install locked dependencies and Python 3.12
 
 1. Stay in **Подготовка** (preparation). Select a slide to see its preview.
 2. Press **Ctrl+K** for the Bible. Select **World English Bible Updated (WEBP)** and type `Jn 3:16`. Press Enter once to prepare it. Check the preview before sending anything live.
-3. Choose **Berean Standard Bible (BSB)** and select **American Standard Version 1901 (ASV)** as the second translation. Compare the wording of `Ps 23:1` or search for `God so loved the world`.
+3. Choose **Berean Standard Bible (BSB)**, search for `Ps 23:1` and press Enter once. Now select **American Standard Version 1901 (ASV)** as the second translation to compare the texts. You can also search by phrase, such as `God so loved the world`.
 4. Switch to **Синодальный перевод** for `Ин 3:16`. Each edition keeps its own book names and numbering.
 
 Efir builds its offline index on startup for missing editions. Written passage lists also accept abbreviations and ranges such as `Jn 3:16; 1 Cor 13:4-7; Rom 8:28`. See the [sources and redistribution terms](NOTICE.md#included-bible-editions).
 
-![English Bible passage prepared in the Russian operator interface](docs/scripture.png)
+![John 3:16 in the Berean Standard Bible and American Standard Version side by side](docs/scripture.png)
 
 ## During a service
 

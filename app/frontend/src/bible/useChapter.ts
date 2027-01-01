@@ -63,6 +63,15 @@ export function useChapter(preference:string, connected:boolean) {
     return () => c.abort()
   }, [translation, parallel, book, number, revision, connected])
 
+  function switchEdition(name:string) {
+    if (name === translation) return
+    // Restore the previous chapter only after checking the new edition's shelf.
+    fill([])
+    setBook('')
+    setNumber(0)
+    version(name)
+  }
+
   function open(place:Place) {
     const target = locate(place)
     if (!target) return
@@ -86,7 +95,7 @@ export function useChapter(preference:string, connected:boolean) {
     sessionStorage.setItem('efir.bible.chapter',String(number))
   },[book,number,rows.length])
 
-  return {versions, translation, version, parallel, second, shelf, book, setBook,
+  return {versions, translation, switchEdition, parallel, second, shelf, book, setBook,
     number, setNumber, rows, retry, open, catalogError,
     loading:connected && (loading || (!book && !problem && !catalogError)),
     problem:problem || (!book ? catalogError : ''),
