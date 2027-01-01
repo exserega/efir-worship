@@ -1,4 +1,5 @@
 """Streaming English transducer. Imported only by the optional English worker."""
+from contextlib import chdir
 from pathlib import Path
 
 from .gigaam_adapter import SAMPLE_RATE
@@ -10,13 +11,12 @@ class EnglishRecognizer:
         import sherpa_onnx
 
         self.np = np
-        self.recognizer = sherpa_onnx.OnlineRecognizer.from_transducer(
-            tokens=str(directory / "tokens.txt"),
-            encoder=str(directory / "encoder.onnx"),
-            decoder=str(directory / "decoder.onnx"),
-            joiner=str(directory / "joiner.onnx"),
-            sample_rate=SAMPLE_RATE, num_threads=2, provider="cpu",
-        )
+        # The native reader loses non-English paths such as C:\Users\Сергей and leaves the token table empty.
+        with chdir(directory):
+            self.recognizer = sherpa_onnx.OnlineRecognizer.from_transducer(
+                tokens="tokens.txt", encoder="encoder.onnx", decoder="decoder.onnx", joiner="joiner.onnx",
+                sample_rate=SAMPLE_RATE, num_threads=2, provider="cpu",
+            )
         self.reset()
 
     def reset(self):

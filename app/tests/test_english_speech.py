@@ -1,10 +1,12 @@
 import asyncio
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import IsolatedAsyncioTestCase, TestCase
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
+from asr.english import EnglishRecognizer
 from backend.domain import Translation
 from backend.store import Store
 from backend.voice_engine import VoiceEngine, paths
@@ -108,6 +110,31 @@ class SpokenSearchTest(TestCase):
             paths({"EFIR_ASR_EN_MODEL_DIR": "absent-english-weights"}, "en")
         with self.assertRaises(ValueError):
             paths({}, "other")
+
+
+class EnglishModelTest(TestCase):
+    def test_model_opens_from_a_folder_with_a_russian_name(self):
+        # Native readers of sherpa-onnx lose paths such as C:\Users\Сергей. They must get plain file names.
+        opened = {}
+
+        def from_transducer(**options):
+            for name in ("tokens", "encoder", "decoder", "joiner"):
+                self.assertTrue(options[name].isascii(), options[name])
+                opened[name] = Path(options[name]).read_text(encoding="utf-8")
+            return Mock()
+
+        library = Mock()
+        library.OnlineRecognizer.from_transducer = from_transducer
+        started = Path.cwd()
+        with TemporaryDirectory() as folder, patch.dict(sys.modules, sherpa_onnx=library, numpy=Mock()):
+            model = Path(folder, "Модель речи")
+            model.mkdir()
+            for name in ("tokens.txt", "encoder.onnx", "decoder.onnx", "joiner.onnx"):
+                model.joinpath(name).write_text(name, encoding="utf-8")
+            EnglishRecognizer(model)
+            self.assertEqual(Path.cwd(), started)
+        self.assertEqual(opened, {"tokens": "tokens.txt", "encoder": "encoder.onnx",
+                                  "decoder": "decoder.onnx", "joiner": "joiner.onnx"})
 
 
 class WorkerLanguageTest(IsolatedAsyncioTestCase):
