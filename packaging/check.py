@@ -209,9 +209,19 @@ async def recognize(address, speech):
     raise AssertionError(f"No reference in {heard}")
 
 
+def debugger():
+    try:
+        return read(f"http://127.0.0.1:{DEBUG_PORT}", "/json/version")
+    except OSError:
+        return None
+
+
 def check_page(address, shots, language):
+    # The very first WebView2 start on a slow machine takes longer than the server.
+    wait_for(debugger, "The desk window did not open", 90)
     with sync_playwright() as pw:
         browser = pw.chromium.connect_over_cdp(f"http://127.0.0.1:{DEBUG_PORT}")
+        wait_for(lambda: browser.contexts and browser.contexts[0].pages, "The desk has no page")
         page = browser.contexts[0].pages[0]
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
