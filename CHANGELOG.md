@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Install Efir like any other Windows program, or unpack a portable copy. One icon starts the local server and the desk, closing the desk stops both. Python, Node.js and a terminal are no longer needed. English speech is included.
+- Start in English or Russian, following the language of Windows, with a sample service in the same language.
+- Recognize English speech when the Windows user name or the program folder contains non-English letters.
+- Keep the microphone off until the operator starts it. **Start listening when the desk opens** is now a choice instead of the default.
+- Use port 8772 in the server, the desk and the documentation. Change the address of an OBS Browser Source made with an earlier source version.
+- Install English speech into the desk environment. The separate folder `.local/asr-en` is no longer used.
+
 - Improve [English song following](docs/setup.md#following-english-songs) for contractions, sustained vowels and split words. Keep uncertain matches as hints and distinguish repeated choruses from different lines with a shared ending.
 
 - Switch between English and Russian on the desk, in the Scripture assistant and in the Windows operator menu. The choice stays local to the browser profile. [Interface language](docs/setup.md#interface-language).
