@@ -1,4 +1,4 @@
-"""Рабочий процесс GigaAM. PCM16LE из stdin, события JSON Lines в stdout."""
+"""Рабочий процесс распознавания. PCM16LE из stdin, события JSON Lines в stdout."""
 
 import argparse
 import json
@@ -32,12 +32,18 @@ def configure_live_worker():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", type=Path, required=True)
+    parser.add_argument("--language", choices=("ru", "en"), default="ru")
     parser.add_argument("--framed", action="store_true")
     args = parser.parse_args()
 
     configure_live_worker()
     emit("startup", stage="engine")
-    model = GigaAM(args.model_dir, "cpu", PACKET_MS, on_loading=lambda: emit("startup", stage="weights"))
+    if args.language == "en":
+        from .english import EnglishRecognizer
+        emit("startup", stage="weights")
+        model = EnglishRecognizer(args.model_dir)
+    else:
+        model = GigaAM(args.model_dir, "cpu", PACKET_MS, on_loading=lambda: emit("startup", stage="weights"))
     emit("startup", stage="warmup")
     silence = bytes(PACKET_BYTES)
     for _ in range(3):

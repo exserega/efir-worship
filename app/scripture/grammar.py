@@ -3,6 +3,9 @@ from itertools import permutations
 
 from .books import DISPLAY, KINGDOM_ALIASES, match_book, words
 from .numbers import match_number
+from .english import ENGLISH, ORDER
+
+ENGLISH_NAMES = dict(zip(ORDER, ENGLISH, strict=True))
 
 
 @dataclass(frozen=True)
@@ -10,16 +13,21 @@ class Address:
     book_id: str
     chapter: int
     spans: tuple[tuple[int, int], ...]
+    language: str = "ru"
+
+    @property
+    def book_name(self):
+        return (ENGLISH_NAMES if self.language == "en" else DISPLAY)[self.book_id]
 
     @property
     def reference(self):
         verses = ",".join(str(first) if first == last else f"{first}–{last}" for first, last in self.spans)
-        return f"{DISPLAY[self.book_id]} {self.chapter}:{verses}"
+        return f"{self.book_name} {self.chapter}:{verses}"
 
     @property
     def verses(self):
         return tuple(dict.fromkeys(
-            f"{DISPLAY[self.book_id]} {self.chapter}:{number}"
+            f"{self.book_name} {self.chapter}:{number}"
             for first, last in self.spans for number in range(first, last + 1)
         ))
 

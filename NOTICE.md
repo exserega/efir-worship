@@ -23,6 +23,10 @@ The [WEBP VPL file](https://ebible.org/Scriptures/engwebp_vpl.zip) contains five
 
 The [BSB VPL file](https://ebible.org/Scriptures/engbsb_vpl.zip) has no empty rows. The [ASV VPL file](https://ebible.org/Scriptures/eng-asv_vpl.zip) contains 16 empty rows. Efir preserves each edition's text and verse numbers, skipping empty rows. See [reproduction instructions](docs/setup.md#english-bible-data) for the three English editions.
 
+## Optional English recognition
+
+The [English setup script](app/asr/setup-english.ps1) installs [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and downloads the [streaming English Zipformer model](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/blob/672fbf1b30579d6585301139bb363f42a0ad4a24/README.md) separately. See the upstream model card for its Apache-2.0 license and training sources.
+
 ## Dependencies
 
 See [Python dependencies](app/uv.lock), [web packages](app/frontend/package-lock.json), [Windows host](app/desktop/packages.lock.json) and [optional speech dependencies](app/asr/pilot-win-cpu.txt). The web build collects font notices into `assets/font-licenses.txt`. Model weights, third-party desktop programs, SDK binaries and private song collections are not distributed in the source repository. Review the licenses of external runtimes and model weights before redistributing any assembled package. Product names identify compatibility. The respective vendors do not maintain this repository.

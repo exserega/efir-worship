@@ -1,15 +1,18 @@
 from difflib import SequenceMatcher
 
+from scripture import english_speech
 from scripture.commands import VerseRequest, split_version, verse_request
 from scripture.grammar import Address
-from scripture.quotes import eligible, excerpt, query_groups, rank_quote
+from scripture.quotes import eligible, english_excerpt, excerpt, query_groups, rank_quote
 from scripture.resolve import SpeechContext, interpret
 
 
 class VoiceSuggestions:
-    def __init__(self, store):
+    def __init__(self, store, language="ru"):
+        self.english = language == "en"
+        self.context_factory = english_speech.EnglishContext if self.english else SpeechContext
         self.store = store
-        self.speech = SpeechContext()
+        self.speech = self.context_factory()
         self.active = None
         self.translation = None
         self.active_translation = None
@@ -19,13 +22,13 @@ class VoiceSuggestions:
     def settings(self, reference, translation, *, active_translation=None, active_text=None, context=None):
         if translation and translation not in self.store.translations():
             raise ValueError("Неизвестный перевод")
-        self.speech = SpeechContext()
+        self.speech = self.context_factory()
         self.context = context
         self.translation = translation
         self.active = self.active_translation = None
         if not reference:
             return
-        decision = interpret(reference)
+        decision = english_speech.parse(reference) if self.english else interpret(reference)
         if len(decision.addresses) != 1:
             return
         address = decision.addresses[0]
@@ -66,11 +69,12 @@ class VoiceSuggestions:
 
     def segment(self, heads):
         self.notice = None
-        requests = [verse_request(text) for text in heads.values() if text.strip()]
+        command = english_speech.verse_request if self.english else verse_request
+        requests = [command(text) for text in heads.values() if text.strip()]
         self.is_command = any(requests)
         if self.is_command:
             # Не достраиваем команду фрагментами незаконченного адреса.
-            self.speech = SpeechContext()
+            self.speech = self.context_factory()
             if len(set(requests)) != 1:
                 self.notice = "Команда распознана неоднозначно."
                 return []
@@ -79,7 +83,7 @@ class VoiceSuggestions:
         if decision.expected_action == "dismiss":
             return []
         if decision.addresses:
-            versions = {split_version(text)[1] for text in heads.values() if text.strip()}
+            versions = {None} if self.english else {split_version(text)[1] for text in heads.values() if text.strip()}
             if len(versions) > 1:
                 self.notice = "Не удалось однозначно определить перевод."
                 return []
@@ -117,16 +121,23 @@ class VoiceSuggestions:
         return results
 
     def quote(self, heads):
-        raw = excerpt(heads.get("raw", ""))
-        formatted = excerpt(heads.get("e2e", ""))
+        tokenize = english_excerpt if self.english else excerpt
+        raw = tokenize(heads.get("raw", ""))
+        formatted = tokenize(heads.get("e2e", ""))
         tokens = formatted or raw
+        # A continuous English reading can exceed the quote ranker's 26-word limit.
+        # Use the last complete phrase to keep the live suggestion close to the speaker.
+        if self.english and len(tokens) > 26:
+            tokens = tokens[-12:]
         if not eligible(tokens):
             return []
         if raw and formatted and SequenceMatcher(a=raw, b=formatted, autojunk=False).ratio() < 0.7:
             return []
         rows = self.store.quote_pool(tokens, self.translation, query_groups(tokens))
         matches = {}
-        for verse, stats in rank_quote(tokens, rows):
+        for verse, stats in rank_quote(tokens, rows, tokenize):
+            if self.english and not stats["exact"] and stats["consecutive"] < 4:
+                continue
             reference = verse["reference"]
             if reference not in matches and len(matches) >= 3:
                 continue

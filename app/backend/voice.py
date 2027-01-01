@@ -25,7 +25,7 @@ async def write_audio(pipe, packet):
     try:
         await asyncio.wait_for(pipe.drain(), timeout=5)
     except TimeoutError as exc:
-        raise VoiceTimeout("GigaAM не успевает обработать звук. Проверьте нагрузку на процессор и повторите запуск.") from exc
+        raise VoiceTimeout("Распознавание не успевает обработать звук. Проверьте нагрузку на процессор и повторите запуск.") from exc
 
 
 class VoiceRoute:
@@ -80,7 +80,7 @@ async def relay_results(socket, pipe, ready, suggestions, *, native=False, route
             async with asyncio.timeout_at(None if ready.is_set() else deadline):
                 line = await pipe.readline()
         except TimeoutError as exc:
-            raise VoiceTimeout("GigaAM не запустился за 90 с. Проверьте нагрузку на процессор и повторите запуск.") from exc
+            raise VoiceTimeout("Модуль распознавания не запустился за 90 с. Проверьте нагрузку на процессор и повторите запуск.") from exc
         if not line:
             return
         event = json.loads(line)
@@ -129,7 +129,7 @@ async def relay_dante_audio(reader: AudioSubscription, pipe, ready, socket, *, f
             continue
         if reader.dropped != dropped:
             # У декодера нет команды сброса посреди фразы. Не склеиваем речь через разрыв.
-            raise VoiceTimeout("GigaAM не успевает за звуком. Проверьте нагрузку и запустите микрофон снова.")
+            raise VoiceTimeout("Распознавание не успевает за звуком. Проверьте нагрузку и запустите микрофон снова.")
         now = asyncio.get_running_loop().time()
         if now >= next_meter:
             await socket.send_json({"type": "level", "dbfs": socket.app.state.audio.level})
@@ -139,7 +139,7 @@ async def relay_dante_audio(reader: AudioSubscription, pipe, ready, socket, *, f
 
 async def session(socket, worker, capture=None, *, framed=False, warmed=False):
     ready = asyncio.Event()
-    suggestions = VoiceSuggestions(socket.app.state.store)
+    suggestions = VoiceSuggestions(socket.app.state.store, socket.query_params.get("language", "ru"))
     native = capture is not None
     route = VoiceRoute(socket.query_params.get("mode")) if framed else None
     if warmed:
@@ -180,7 +180,7 @@ async def subscribe_voice(socket, stack):
         raise AudioInputError("Неизвестный канал Dante.")
     subscription = socket.app.state.audio.subscribe(
         named=socket.query_params.get("endpoint") == "efir", channel=int(channel))
-    # Вкладка может закрыться до первого пакета, когда GigaAM ещё не запущен.
+    # Вкладка может закрыться до первого пакета, когда процесс ещё не запущен.
     opening = asyncio.create_task(stack.enter_async_context(subscription))
     receive = asyncio.create_task(socket.receive())
     try:
@@ -211,7 +211,11 @@ async def voice_socket(socket: WebSocket):
         try:
             engine = getattr(socket.app.state, "engine", None)
             try:
-                python, model = paths(os.environ)
+                language = socket.query_params.get("language", "ru")
+                if language not in ("ru", "en"):
+                    await socket.send_json({"type": "error", "message": "Неизвестный язык речи."})
+                    return
+                python, model = paths(os.environ, language)
             except FileNotFoundError as error:
                 await socket.send_json({"type": "error", "message": str(error)})
                 return
@@ -221,9 +225,9 @@ async def voice_socket(socket: WebSocket):
                     return
                 capture = await subscribe_voice(socket, capture_stack)
             if engine:
-                worker, warmed = await engine.take()
+                worker, warmed = await engine.take(language)
             else:
-                worker, warmed = await launch(python, model, framed=False), False
+                worker, warmed = await launch(python, model, framed=False, language=language), False
             await session(socket, worker, capture, framed=bool(engine), warmed=warmed)
         except (WebSocketDisconnect, ConnectionResetError):
             pass

@@ -6,6 +6,11 @@ from .books import normalize
 
 WORD = re.compile(r"[а-я]+")
 INTRO = re.compile(r"^(?:(?:в библии |в писании )?написано|как написано|сказано)\b[\s,:–—-]*")
+ENGLISH_INTRO = re.compile(r"^(?:(?:the )?(?:bible|scripture) says|(?:as )?it is written)\b[\s,:–—-]*")
+
+
+def english_excerpt(text: str):
+    return re.findall(r"[a-z]+", ENGLISH_INTRO.sub("", text.lower().strip()))
 
 
 def excerpt(text: str):
@@ -21,6 +26,8 @@ COMMON = frozenset("""
     мне нас вас вам его ее него нее они она оно тебя тебе меня свои твой мой наш
     своего свою свой своим себе себя который которого потом потому сейчас давайте просто
     друзья братья сестры знаете написано говорится говорит сказал сказано прежде
+    the and nor for but that this those these you your they them their his her him our its
+    are was were has have had who from into with shall will would could not which when there
 """.split())
 ENDING = re.compile(
     r"(иями|ями|ами|ого|его|ому|ему|ыми|ими|ая|яя|ое|ее|ые|ие|ую|юю|ой|ый|ий|ых|их|"
@@ -79,14 +86,14 @@ def _window(keys: set[str], target: list[str], length: int) -> tuple[int, int]:
     return best[0], -best[1]
 
 
-def rank_quote(tokens: list[str], candidates: list[dict]):
+def rank_quote(tokens: list[str], candidates: list[dict], tokenize=excerpt):
     """Сначала дословные фрагменты, затем близкие по составу и порядку слов."""
     if not eligible(tokens):
         return []
     keys = set(keywords(tokens))
     results = []
     for verse in candidates:
-        target = excerpt(verse["text"])
+        target = tokenize(verse["text"])
         blocks = SequenceMatcher(a=tokens, b=target, autojunk=False).get_matching_blocks()
         overlap = [block for block in blocks if block.size]
         longest = max((block.size for block in overlap), default=0)
