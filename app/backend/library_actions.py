@@ -3,6 +3,7 @@ from uuid import uuid4
 
 from pydantic import TypeAdapter, ValidationError
 
+from backend import starter_content
 from backend.library_trash import move_to_trash, restore
 from backend.materials import Slide
 from backend.presentation_versions import revise, snapshot
@@ -129,7 +130,7 @@ def manage(library, state, op):
         db.execute("DELETE FROM service_plans WHERE id=?", (op.id,))
         if active.plan_id == op.id:
             other = next((p.id for p in active.plans if p.id != op.id and not p.archived), None)
-            library.open_plan(state, other or library.create_plan("План собрания"))
+            library.open_plan(state, other or library.create_plan(starter_content.name("plan")))
             return
     elif op.kind == "restore_presentation":
         restore(db, op.entry)

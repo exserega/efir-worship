@@ -3,13 +3,18 @@ import { english } from './i18n/en.ts'
 export const languageKey = 'efir-ui-language'
 export type Language = 'ru' | 'en'
 
+// People with these Windows languages usually read Russian. Everyone else starts in English.
+const russianFirst = ['ru', 'be', 'kk', 'ky', 'tg', 'uz']
+
 function initialLanguage(): Language {
   if (typeof window === 'undefined') return 'ru'
   const query = new URLSearchParams(location.search).get('lang')
   if (query === 'en' || query === 'ru') return query
   try {
-    return localStorage.getItem(languageKey) === 'en' ? 'en' : 'ru'
-  } catch { return 'ru' }
+    const saved = localStorage.getItem(languageKey)
+    if (saved === 'en' || saved === 'ru') return saved
+  } catch { /* A blocked storage only loses the remembered choice. */ }
+  return russianFirst.includes(navigator.language.slice(0, 2).toLowerCase()) ? 'ru' : 'en'
 }
 
 export const language = initialLanguage()

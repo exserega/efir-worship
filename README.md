@@ -40,9 +40,9 @@ Use Windows x64, PowerShell, [uv](https://docs.astral.sh/uv/getting-started/inst
 .\Start-Efir.ps1
 ```
 
-The first build uses the internet to install locked dependencies and Python 3.12 through uv. Once the server is ready, open [the desk](http://127.0.0.1:8765/) in Chrome or Edge on the same computer. Keep the terminal open. Stop with Ctrl+C. After updating the source, run `.\Start-Efir.ps1 -Rebuild`. See [manual setup](docs/setup.md) if scripts are disabled.
+The first build uses the internet to install locked dependencies and Python 3.12 through uv. Once the server is ready, open [the desk](http://127.0.0.1:8772/) in Chrome or Edge on the same computer. Keep the terminal open. Stop with Ctrl+C. After updating the source, run `.\Start-Efir.ps1 -Rebuild`. See [manual setup](docs/setup.md) if scripts are disabled.
 
-The desk starts in Russian. Open **Эфир → English** in the browser, or press **Ctrl+,** and choose **Общее → Язык приложения → English**. Save any edits before confirming the reload. The interface, speech recognition and Bible edition are separate choices. [More about languages](docs/setup.md#interface-language).
+The desk starts in English or Russian, following the language of Windows. To change it, press **Ctrl+,** and choose **General → Language**. The interface, speech recognition and Bible edition are separate choices. [More about languages](docs/setup.md#interface-language).
 
 1. Stay in **Prepare** mode. Select a slide to see its preview.
 2. Press **Ctrl+K** for the Bible. Select **World English Bible Updated (WEBP)** and type `Jn 3:16`. Press Enter once to prepare it. Check the preview before sending anything live.
@@ -57,7 +57,7 @@ Efir builds its offline index on startup for missing editions. Written passage l
 | --- | --- |
 | Prepare the next item | Edit slides, arrange a playlist and rehearse with the outputs disabled. |
 | Run multiple displays | Send separate views to the audience, stage and OBS. The Windows host manages output windows. |
-| Keep the existing setup | Use the [Scripture assistant](http://127.0.0.1:8765/scripture/assistant) with an optional local ProPresenter integration. |
+| Keep the existing setup | Use the [Scripture assistant](http://127.0.0.1:8772/scripture/assistant) with an optional local ProPresenter integration. |
 
 ## Maintaining Efir
 

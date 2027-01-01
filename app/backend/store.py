@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from backend.presentation_versions import SCHEMA as VERSION_SCHEMA
 from backend.library_trash import SCHEMA as TRASH_SCHEMA
-from backend.domain import Publish, Command, Output, ShowLayers, Slide, State, SURFACES, Translation, reference_key
+from backend.domain import Publish, Command, Output, ShowLayers, State, SURFACES, Translation, reference_key
 from backend.database_backup import protect
 from backend.database_lease import DatabaseLease
 from backend.desk_settings import SCHEMA as DESK_SCHEMA
@@ -31,28 +31,12 @@ from backend.media_collections import COLLECTION_SCHEMA, MediaCollections
 from backend.prop_control import sync_props
 from backend.transitions import InvalidCommand, apply_command
 from backend.verse_navigation import neighbors
-from backend import manual_search
+from backend import manual_search, starter_content
 
 
 SCHEMA_VERSION = 15
 # Повтор команды узнаётся по журналу. Старым записям повторяться неоткуда.
 COMMANDS_KEPT = 2000
-
-
-DEMO_PLAN = [
-    Slide(id="welcome", section="Открытие", kind="title", title="Добро пожаловать",
-          text="Рады видеть вас!"),
-    Slide(id="prayer", section="Открытие", kind="text", title="Молитва",
-          text="Начнём наше собрание с молитвы."),
-    Slide(id="verse-1", section="Прославление", kind="song", title="Свет на пути",
-          text="Ты ведёшь нас сквозь тишину,\nДаришь миру надежду и свет.", reference="Куплет 1"),
-    Slide(id="chorus", section="Прославление", kind="song", title="Свет на пути",
-          text="Твой свет горит в наших сердцах,\nИ мы идём за Тобой.", reference="Припев"),
-    Slide(id="genesis", section="Слово", kind="scripture", title="Бытие 1:1",
-          text="В начале сотворил Бог небо и землю.", reference="Бытие 1:1"),
-    Slide(id="closing", section="Завершение", kind="text", title="Благословение",
-          text="Мир вам и до скорой встречи!"),
-]
 
 
 class Conflict(Exception):
@@ -120,7 +104,8 @@ class Store:
                     output.media, output.held_media = None, None
                     output.layers, output.held_layers = ShowLayers(), ShowLayers()
         else:
-            self.state = State(epoch=uuid4().hex, plan=DEMO_PLAN, outputs={name: Output() for name in SURFACES})
+            self.state = State(epoch=uuid4().hex, title=starter_content.name("service"), plan=starter_content.service(),
+                               outputs={name: Output() for name in SURFACES})
         with self.db:
             if version < 3:
                 for statement in COLLECTION_SCHEMA:
