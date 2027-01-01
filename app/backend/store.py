@@ -86,6 +86,7 @@ class Store:
                 translation TEXT NOT NULL, key TEXT NOT NULL, reference TEXT NOT NULL, text TEXT NOT NULL,
                 PRIMARY KEY (translation, key)
             );
+            CREATE INDEX IF NOT EXISTS verses_by_key ON verses(key, translation);
             CREATE VIRTUAL TABLE IF NOT EXISTS verse_search USING fts5(
                 translation UNINDEXED, key UNINDEXED, reference, text, tokenize='unicode61'
             );

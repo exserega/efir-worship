@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import re
 
 from scripture.books import ALIASES, ALIAS_WIDTH, DISPLAY, normalize
+from scripture.english import ENGLISH, ENGLISH_ALIASES
 
 
 @dataclass(frozen=True)
@@ -21,19 +22,22 @@ SPAN = rf"(?P<first>{NUMBER})(?:{SPACE}[-–—]{SPACE}(?P<last>{NUMBER})(?P<cro
 VERSE = re.compile(SPAN)
 CHAPTER = re.compile(rf"(?P<chapter>{NUMBER})(?:(?P<sep>{SPACE}[:.,]{SPACE}){SPAN})?")
 MARKER = re.compile(r"\d+[.)][ \t]+(?=[^\W\d_]|[1-4])")
-SEPARATOR = re.compile(r"\s*(?:[;,\n]|и)\s*", re.I)
+SEPARATOR = re.compile(r"\s*(?:[;,\n]|и|and)\s*", re.I)
+BOOK_WIDTH = max(ALIAS_WIDTH, max(map(len, ENGLISH_ALIASES)))
 
 
 def book_at(tokens, start):
     parts = []
     result = None
-    for i in range(start, min(start + ALIAS_WIDTH, len(tokens))):
+    for i in range(start, min(start + BOOK_WIDTH, len(tokens))):
         word = normalize(tokens[i].group()).removesuffix("-е")
         if not word.isalnum():
             break
         parts.append(word)
         codes = ALIASES.get(tuple(parts))
-        if codes:
+        if english := ENGLISH_ALIASES.get(tuple(parts)):
+            result = (english, i + 1)
+        elif codes:
             result = (DISPLAY[next(iter(codes))] if len(codes) == 1 else None, i + 1)
     return result
 
@@ -52,9 +56,14 @@ def places(text):
             continue
 
         name = book_at(tokens, index)
+        # Never silently read an invalid numbered book (4 John) as the Gospel.
+        if not name and token.group().isdecimal() and index + 1 < len(tokens):
+            following = book_at(tokens, index + 1)
+            if following and following[0] in ENGLISH:
+                name = (None, following[1])
         word = normalize(token.group())
         continuation = False
-        if name or (word.isalpha() and word not in {"и", "в", "к", "с", "до", "на", "после"}):
+        if name or (word.isalpha() and word not in {"и", "and", "в", "к", "с", "до", "на", "после"}):
             candidate, pos = name or (None, index + 1)
             if pos < len(tokens) and tokens[pos].group() == ".":
                 pos += 1

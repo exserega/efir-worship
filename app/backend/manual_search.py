@@ -7,6 +7,7 @@ from itertools import product
 from backend.domain import reference_key
 from backend.verse_navigation import chapter_verses, neighbors
 from scripture.books import ALIASES, DISPLAY, normalize
+from scripture.english import ENGLISH_ALIASES
 
 
 ADDRESS = re.compile(
@@ -37,10 +38,13 @@ def address_rows(db, query, translation):
     if not match:
         return None
     book = reference_key(match["book"])
-    aliases = ALIASES.get(tuple(normalize(book).split()), ())
+    parts = tuple(normalize(book).split())
+    aliases = ALIASES.get(parts, ())
     chapter = int(match["chapter"])
     versions = [translation] if translation else [row[0] for row in db.execute("SELECT DISTINCT translation FROM verses ORDER BY translation")]
     books = [match["book"].strip()]
+    if english := ENGLISH_ALIASES.get(parts):
+        books.append(english)
     if book == "иоана":
         books.append("Иоанна")
     if len(aliases) == 1:

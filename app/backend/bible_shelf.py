@@ -9,15 +9,9 @@ from backend.domain import reference_key
 from backend.stage_control import InvalidCommand
 from backend.verse_navigation import ADDRESS, chapter_verses
 from scripture.books import ALIASES, DISPLAY, normalize
+from scripture.english import ENGLISH, ENGLISH_ALIASES, EN_SHORT, ORDER
 
 
-# Порядок в оглавлении пульта. Соборные послания идут после посланий Павла.
-ORDER = (
-    "GEN EXO LEV NUM DEU JOS JDG RUT 1SA 2SA 1KI 2KI 1CH 2CH EZR NEH EST "
-    "JOB PSA PRO ECC SOL ISA JER LAM EZE DAN HOS JOE AMO OBA JON MIC NAH HAB ZEP HAG ZEC MAL "
-    "MAT MAR LUK JOH ACT ROM 1CO 2CO GAL EPH PHI COL 1TH 2TH 1TI 2TI TIT PHM HEB "
-    "JAM 1PE 2PE 1JO 2JO 3JO JUD REV"
-).split()
 SHORT = (
     "Быт Исх Лев Чис Втор Нав Суд Руф 1Цар 2Цар 3Цар 4Цар 1Пар 2Пар Езд Неем Есф "
     "Иов Пс Прит Екк Пес Ис Иер Плч Иез Дан Ос Иоил Ам Авд Ион Мих Наум Авв Соф Агг Зах Мал "
@@ -26,25 +20,6 @@ SHORT = (
 ).split()
 BOOKS = {DISPLAY[code]: (i, SHORT[i]) for i, code in enumerate(ORDER)}
 
-# English edition uses its own reference keys and verse numbering.
-ENGLISH = (
-    "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua",
-    "Judges", "Ruth", "1 Samuel", "2 Samuel", "1 Kings", "2 Kings",
-    "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther", "Job",
-    "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon", "Isaiah", "Jeremiah",
-    "Lamentations", "Ezekiel", "Daniel", "Hosea", "Joel", "Amos",
-    "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah",
-    "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke",
-    "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians", "Galatians",
-    "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy",
-    "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter",
-    "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation",
-)
-EN_SHORT = (
-    "Gen Ex Lev Num Deut Josh Judg Ruth 1Sam 2Sam 1Kgs 2Kgs 1Chr 2Chr Ezra Neh Esth Job Ps Prov Eccl Song "
-    "Isa Jer Lam Ezek Dan Hos Joel Amos Obad Jonah Mic Nah Hab Zeph Hag Zech Mal Matt Mark Luke John Acts "
-    "Rom 1Cor 2Cor Gal Eph Phil Col 1Th 2Th 1Tim 2Tim Titus Phlm Heb Jas 1Pet 2Pet 1Jn 2Jn 3Jn Jude Rev"
-).split()
 BOOKS.update({name: (i, EN_SHORT[i]) for i, name in enumerate(ENGLISH)})
 
 
@@ -67,7 +42,10 @@ def read_shelf(path, translation, book=None, chapter=None):
 
 
 def canonical_book(name):
-    codes = ALIASES.get(tuple(normalize(reference_key(name)).split()), ())
+    parts = tuple(normalize(reference_key(name)).split())
+    if english := ENGLISH_ALIASES.get(parts):
+        return english
+    codes = ALIASES.get(parts, ())
     return DISPLAY[next(iter(codes))] if len(codes) == 1 else None
 
 
