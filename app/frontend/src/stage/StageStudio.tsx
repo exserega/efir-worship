@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useProtected } from '../presentation/serviceGuard'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Copy, Eye, Plus, Redo2, Save, Trash2, Undo2 } from 'lucide-react'
@@ -18,11 +19,11 @@ interface Props {
 }
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
-export function StageStudio({ backLabel = 'К пульту', templates, assigned, screen, screenName, content, enabled, error, send, close }: Props) {
+export function StageStudio({ backLabel = uiText("К пульту"), templates, assigned, screen, screenName, content, enabled, error, send, close }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const locked = useProtected()
   const [previous, saved] = useState<StageTemplate | undefined>(() => templates.find(t => t.id === assigned?.id) ?? templates[0])
-  const [layout, set] = useState(() => previous ?? starter('Музыканты'))
+  const [layout, set] = useState(() => previous ?? starter(uiText("Музыканты")))
   const [selection, select] = useState(0)
   const [past, undoStack] = useState<StageTemplate[]>([])
   const [future, redoStack] = useState<StageTemplate[]>([])
@@ -91,14 +92,14 @@ export function StageStudio({ backLabel = 'К пульту', templates, assigned
   }
 
   function discard() {
-    return !dirty || confirm('Закрыть макет «' + layout.name + '» без сохранения?')
+    return !dirty || confirm(uiText("Закрыть макет «") + layout.name + uiText("» без сохранения?"))
   }
 
   function open(item?: StageTemplate, copy = false) {
     if (!copy && !discard()) return
-    const fresh = starter(uniqueName(templates,'Новый макет'))
+    const fresh = starter(uniqueName(templates,uiText("Новый макет")))
     saved(copy ? undefined : item)
-    set(copy ? { ...layout, id: fresh.id, name: uniqueName(templates, layout.name.slice(0,68) + ' · копия') }
+    set(copy ? { ...layout, id: fresh.id, name: uniqueName(templates, layout.name.slice(0,68) + uiText(" · копия")) }
       : item ?? { ...fresh, blocks: [] })
     select(0)
     notify('')
@@ -114,15 +115,15 @@ export function StageStudio({ backLabel = 'К пульту', templates, assigned
     saved(template)
     if (apply) {
       if (dirty || await send({ kind: 'assign', screen, template_id: template.id })) close()
-    } else notify('Сохранено · экраны без изменений')
+    } else notify(uiText("Сохранено · экраны без изменений"))
   }
 
   async function erase() {
-    if (!previous || !confirm('Удалить шаблон «' + previous.name + '»?')) return
+    if (!previous || !confirm(uiText("Удалить шаблон «") + previous.name + '»?')) return
     if (await send({ kind: 'delete', template_id: previous.id })) open(templates.find(t => t.id !== previous.id))
   }
 
-  return <dialog ref={dialog} className="stage-studio" aria-label="Редактор сценических макетов"
+  return <dialog ref={dialog} className="stage-studio" aria-label={uiText("Редактор сценических макетов")}
     onCancel={e => { e.preventDefault(); if (preview) show(false); else if (discard()) close() }}
     onKeyDown={e => {
       e.stopPropagation()
@@ -150,28 +151,28 @@ export function StageStudio({ backLabel = 'К пульту', templates, assigned
     }}>
     <header>
       <button onClick={() => { if (discard()) close() }}><ArrowLeft/>{backLabel}</button>
-      <strong>Макеты сцены</strong>
-      <input aria-label="Название макета" maxLength={80} value={layout.name} onChange={e => change({name:e.target.value})}/>
-      <button title="Отменить" disabled={!past.length} onClick={() => travel(true)}><Undo2/></button>
-      <button title="Повторить" disabled={!future.length} onClick={() => travel(false)}><Redo2/></button>
-      <button aria-pressed={preview} onClick={() => show(!preview)}><Eye/>{preview ? 'К правке' : 'Просмотр'}</button>
-      <button data-save disabled={!canSave || !dirty} onClick={() => void save(false)}><Save/>Сохранить</button>
+      <strong>{uiText("Макеты сцены")}</strong>
+      <input aria-label={uiText("Название макета")} maxLength={80} value={layout.name} onChange={e => change({name:e.target.value})}/>
+      <button title={uiText("Отменить")} disabled={!past.length} onClick={() => travel(true)}><Undo2/></button>
+      <button title={uiText("Повторить")} disabled={!future.length} onClick={() => travel(false)}><Redo2/></button>
+      <button aria-pressed={preview} onClick={() => show(!preview)}><Eye/>{preview ? uiText("К правке") : uiText("Просмотр")}</button>
+      <button data-save disabled={!canSave || !dirty} onClick={() => void save(false)}><Save/>{uiText("Сохранить")}</button>
       <button className="stage-apply" disabled={!canSave} onClick={() => void save(true)}>
-        {dirty ? 'Сохранить и применить' : 'Применить'} · {screenName}
+        {dirty ? uiText("Сохранить и применить") : uiText("Применить")} · {screenName}
       </button>
     </header>
     <div className="stage-workspace" data-preview={preview}>
       {!preview && <aside>
-        <h3>Шаблоны</h3>
+        <h3>{uiText("Шаблоны")}</h3>
         <div className="stage-icons">
-          <button onClick={() => open()}><Plus/>Новый</button>
-          <button title="Копировать макет" onClick={() => open(undefined,true)}><Copy/></button>
-          <button title="Удалить макет" disabled={!enabled || locked || !previous || dirty} onClick={() => void erase()}><Trash2/></button>
+          <button onClick={() => open()}><Plus/>{uiText("Новый")}</button>
+          <button title={uiText("Копировать макет")} onClick={() => open(undefined,true)}><Copy/></button>
+          <button title={uiText("Удалить макет")} disabled={!enabled || locked || !previous || dirty} onClick={() => void erase()}><Trash2/></button>
         </div>
         {templates.map(t => <button className="stage-row" key={t.id} aria-pressed={t.id === layout.id}
           onClick={() => { if (layout.id !== t.id) open(t) }}>{t.name}</button>)}
-        {!previous && <button className="stage-row" aria-pressed="true">{layout.name || 'Без названия'} *</button>}
-        <h3>Объекты</h3>
+        {!previous && <button className="stage-row" aria-pressed="true">{layout.name || uiText("Без названия")} *</button>}
+        <h3>{uiText("Объекты")}</h3>
         {layout.blocks.map((b,i) => <button key={b.id} className="stage-row" aria-pressed={i === index}
           onClick={() => select(i)}>{i+1} · {b.source === 'text' ? b.text || sources.text : sources[b.source]}</button>)}
       </aside>}
@@ -186,17 +187,17 @@ export function StageStudio({ backLabel = 'К пульту', templates, assigned
               {!preview && <StageHandles layout={layout} selected={index} select={select} preview={set}
                 commit={start => { if (!same(start,layout)) record(start) }}/>}
             </StageCanvas>
-            {!layout.blocks.length && !preview && <p>Выберите тип блока над холстом</p>}
+            {!layout.blocks.length && !preview && <p>{uiText("Выберите тип блока над холстом")}</p>}
           </div>
         </div>
       </main>
       {!preview && <aside>
-        <label>Фон макета<input type="color" value={layout.background} onChange={e => change({background:e.target.value})}/></label>
+        <label>{uiText("Фон макета")}<input type="color" value={layout.background} onChange={e => change({background:e.target.value})}/></label>
         {current && <StageInspector key={current.id} block={current} index={index} count={layout.blocks.length}
           patch={patch} reorder={reorder} duplicate={duplicate} remove={remove}/>}
       </aside>}
     </div>
-    <footer><span>1920 × 1080</span><span role="status">{error || notice || (dirty ? 'Черновик' : 'Сохранено')}</span>
-      <span>{preview ? 'Данные программы' : 'Стрелки — сдвиг · Shift — 10 пикселей · Alt — без привязки'}</span></footer>
+    <footer><span>1920 × 1080</span><span role="status">{error || notice || (dirty ? uiText("Черновик") : uiText("Сохранено"))}</span>
+      <span>{preview ? uiText("Данные программы") : uiText("Стрелки — сдвиг · Shift — 10 пикселей · Alt — без привязки")}</span></footer>
   </dialog>
 }

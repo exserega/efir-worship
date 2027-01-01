@@ -34,7 +34,7 @@ internal sealed partial class OperatorWindow
             if (_outputs.ContainsKey(slot)) continue;
             if (profile.Route != Audience && profile.Route != Stage && !_extraStages.Contains(profile.Route)) continue;
             var match = DisplayProfile.Resolve(profile.Identity, devices);
-            if (match != null) OpenOutput(slot, profile.Route == Audience ? "Зал" : "Сцена", match, restore:true);
+            if (match != null) OpenOutput(slot, profile.Route == Audience ? DesktopLanguage.T("Зал") : DesktopLanguage.T("Сцена"), match, restore:true);
         }
     }
 
@@ -49,9 +49,9 @@ internal sealed partial class OperatorWindow
             foreach (var screen in Screen.AllScreens.Where(screen => !screen.Primary))
             {
                 if (string.Equals(screen.DeviceName, audience, StringComparison.OrdinalIgnoreCase))
-                    OpenOutput(Audience, "Зал", screen, restore:true);
+                    OpenOutput(Audience, DesktopLanguage.T("Зал"), screen, restore:true);
                 if (string.Equals(screen.DeviceName, stage, StringComparison.OrdinalIgnoreCase))
-                    OpenOutput(Stage, "Сцена", screen, restore:true);
+                    OpenOutput(Stage, DesktopLanguage.T("Сцена"), screen, restore:true);
             }
         }
         RestoreDisplays();
@@ -89,8 +89,8 @@ internal sealed partial class OperatorWindow
                 {
                     var device = message.GetProperty("device").GetString();
                     var monitor = Screen.AllScreens.FirstOrDefault(s => s.DeviceName == device);
-                    if (monitor == null) _displayMessage = "Монитор отключён. Выберите доступный экран.";
-                    else OpenOutput(slot, route == Audience ? "Зал" : "Сцена", monitor);
+                    if (monitor == null) _displayMessage = DesktopLanguage.T("Монитор отключён. Выберите доступный экран.");
+                    else OpenOutput(slot, route == Audience ? DesktopLanguage.T("Зал") : DesktopLanguage.T("Сцена"), monitor);
                 }
                 if (action == "settings" && _outputs.TryGetValue(slot, out var output) && output.Window is OutputWindow window)
                 {
@@ -109,7 +109,7 @@ internal sealed partial class OperatorWindow
         }
         catch (Exception e) when (e is JsonException or KeyNotFoundException or InvalidOperationException)
         {
-            _displayMessage = "Настройки изменились. Обновите список мониторов.";
+            _displayMessage = DesktopLanguage.T("Настройки изменились. Обновите список мониторов.");
             SendStageMonitor();
         }
     }

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import { ChevronRight, Check, Clock3, Minus, Pause, Pencil, Play, Plus, RotateCcw, Snowflake } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -27,12 +28,12 @@ function Adjustment({ id, command, enabled, running, seconds }: Control & {
     : command({ action: 'set_timer_remaining', timer_id: id,
       remaining_seconds: Math.max(0, Math.min(86400, (seconds ?? 0) + amount * direction)) })
   const disabled = !enabled || !valid || (!running && seconds == null)
-  const hint = !valid ? 'Введите от 1 до 999 секунд' : !running && seconds == null ? 'Доступно во время отсчёта' : ''
-  return <div className="timer-adjust" role="group" aria-label="Поправка времени">
-    <button type="button" disabled={disabled || seconds === 0} aria-label="Убавить время" title={hint || 'Убавить ' + amount + ' с'}
+  const hint = !valid ? uiText("Введите от 1 до 999 секунд") : !running && seconds == null ? uiText("Доступно во время отсчёта") : ''
+  return <div className="timer-adjust" role="group" aria-label={uiText("Поправка времени")}>
+    <button type="button" disabled={disabled || seconds === 0} aria-label={uiText("Убавить время")} title={hint || uiText("Убавить ") + amount + uiText(" с")}
       onClick={() => void adjust(-1)}><Minus size={15}/></button>
-    <label title="Шаг от 1 до 999 секунд">
-      <input type="text" inputMode="numeric" aria-label="Шаг в секундах" aria-invalid={!valid}
+    <label title={uiText("Шаг от 1 до 999 секунд")}>
+      <input type="text" inputMode="numeric" aria-label={uiText("Шаг в секундах")} aria-invalid={!valid}
         value={value} maxLength={3} onFocus={e => e.target.select()}
         onChange={e => {
           const text = e.target.value
@@ -47,10 +48,10 @@ function Adjustment({ id, command, enabled, running, seconds }: Control & {
         onKeyDown={e => {
           if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() }
         }}/>
-      с
+      {uiText("с")}
     </label>
     <button type="button" disabled={disabled || (!running && seconds != null && seconds >= 86400)}
-      aria-label="Добавить время" title={hint || 'Добавить ' + amount + ' с'}
+      aria-label={uiText("Добавить время")} title={hint || uiText("Добавить ") + amount + uiText(" с")}
       onClick={() => void adjust(1)}><Plus size={15}/></button>
   </div>
 }
@@ -63,16 +64,16 @@ function destination(state: State, surface: Surface, id: string) {
   const template = surface === 'stage' && output.layers?.template
   const missing = template && !template.blocks.some(b => b.source === 'timer')
   const visible = assigned && state.armed && output.enabled && !output.black && !held && !missing
-  const note = frozen ? 'Кадр удержан' : !assigned ? '' : missing ? 'В макете нет блока таймера' :
-    held ? 'Подготовлен до снятия удержания' : output.black ? 'Экран затемнён' : visible ? 'На выходе' : 'Подготовлен'
+  const note = frozen ? uiText("Кадр удержан") : !assigned ? '' : missing ? uiText("В макете нет блока таймера") :
+    held ? uiText("Подготовлен до снятия удержания") : output.black ? uiText("Экран затемнён") : visible ? uiText("На выходе") : uiText("Подготовлен")
   return { assigned, visible, frozen, note }
 }
 
 function Destinations({ state, enabled, command, id }: Props & { id: string }) {
-  return <div className="timer-destinations" role="group" aria-label="Показать на">
+  return <div className="timer-destinations" role="group" aria-label={uiText("Показать на")}>
     {surfaces.map(surface => {
       const { assigned, visible, frozen, note } = destination(state, surface, id)
-      const action = assigned ? 'Снять таймер' : 'Показать таймер'
+      const action = assigned ? uiText("Снять таймер") : uiText("Показать таймер")
       const Icon = frozen ? Snowflake : visible ? Check : Clock3
       return <button type="button" key={surface} aria-pressed={assigned} data-visible={visible} data-held={frozen}
         aria-description={note} title={[surfaceNames[surface], note, action].filter(Boolean).join(' · ')}
@@ -83,7 +84,7 @@ function Destinations({ state, enabled, command, id }: Props & { id: string }) {
   </div>
 }
 
-const statuses = { running: 'Идёт', paused: 'Пауза', finished: 'Завершён', ready: '' }
+const statuses = { running: uiText("Идёт"), paused: uiText("Пауза"), finished: uiText("Завершён"), ready: '' }
 
 function TimerRow({ timer, now, editing, edit, close, cards, expanded, toggle, ...props }: Props & {
   cards: boolean; expanded: boolean; toggle: () => void
@@ -92,15 +93,15 @@ function TimerRow({ timer, now, editing, edit, close, cards, expanded, toggle, .
   const { enabled, command } = props
   const status = timerStatus(timer, now)
   const running = status === 'running'
-  const action = running ? 'Пауза' : status === 'paused' ? 'Продолжить' : 'Старт'
+  const action = running ? uiText("Пауза") : status === 'paused' ? uiText("Продолжить") : uiText("Старт")
   const control = (operation: 'start' | 'pause' | 'reset') =>
     command({ action: 'timer_control', timer_id: timer.id, operation })
   const text = timerText(timer, now)
-  const time = <output aria-live="off">{status === 'ready' && timer.time_of_day != null && 'До '}{text}</output>
+  const time = <output aria-live="off">{status === 'ready' && timer.time_of_day != null && uiText("До ")}{text}</output>
   const start = <button type="button" className="timer-toggle" title={action} aria-label={action} disabled={!enabled}
     onClick={() => void control(running ? 'pause' : 'start')}>
     {running ? <Pause size={15} fill="currentColor"/> : <Play size={14} fill="currentColor"/>}
-    {(!cards || expanded) && <span>{cards ? action : running ? 'Пауза' : 'Старт'}</span>}
+    {(!cards || expanded) && <span>{cards ? action : running ? uiText("Пауза") : uiText("Старт")}</span>}
   </button>
   const routes = cards ? surfaces.flatMap(surface => {
     const { note } = destination(props.state, surface, timer.id)
@@ -119,18 +120,18 @@ function TimerRow({ timer, now, editing, edit, close, cards, expanded, toggle, .
         <strong>{timer.name}</strong><ChevronRight size={14}/>{!expanded && time}
       </button>}
       <button type="button" className="timer-edit" disabled={!enabled} aria-expanded={editing}
-        aria-label={'Изменить таймер «' + timer.name + '»'} title={timer.name + ' · Время и оформление'}
+        aria-label={uiText("Изменить таймер «") + timer.name + '»'} title={timer.name + uiText(" · Время и оформление")}
         onClick={e => editing ? close() : edit(e.currentTarget)}>
         {!cards && <strong>{timer.name}</strong>}<Pencil size={13}/>
       </button>
       {!cards && <><span>{statuses[status]}</span>{digits}</>}
     </div>
-    {cards && expanded && <div className="timer-readout">{digits}<span>{statuses[status] || 'Готов'}</span></div>}
+    {cards && expanded && <div className="timer-readout">{digits}<span>{statuses[status] || uiText("Готов")}</span></div>}
     {(!cards || expanded) && seconds != null &&
       <TimerSeek {...seek} seconds={seconds} duration={timer.seconds}/>}
     <div className="timer-controls" hidden={cards && !expanded}>
       {(!cards || expanded) && start}
-      <button type="button" className="timer-reset" title="Сбросить отсчёт" aria-label="Сброс" disabled={!enabled}
+      <button type="button" className="timer-reset" title={uiText("Сбросить отсчёт")} aria-label={uiText("Сброс")} disabled={!enabled}
         onClick={() => void control('reset')}><RotateCcw size={16}/></button>
       <Adjustment id={timer.id} running={running} seconds={seconds} enabled={enabled} command={command}/>
       <Destinations {...props} id={timer.id}/>
@@ -160,7 +161,7 @@ export function TimerPanel({ cards = false, ...props }: Props & { cards?: boolea
   }, [running])
 
   function open(id: string, button: HTMLButtonElement) {
-    if (editing && !confirm('Закрыть правку таймера без сохранения?')) return
+    if (editing && !confirm(uiText("Закрыть правку таймера без сохранения?"))) return
     if (id !== 'new') select(id)
     opener.current = button
     edit(id)
@@ -169,18 +170,18 @@ export function TimerPanel({ cards = false, ...props }: Props & { cards?: boolea
     edit(null)
     requestAnimationFrame(() => (opener.current?.isConnected ? opener.current : add.current)?.focus())
   }
-  return <section className="timer-panel" data-cards={cards} aria-label="Таймеры">
+  return <section className="timer-panel" data-cards={cards} aria-label={uiText("Таймеры")}>
     <header>
-      <h3>Таймеры <span>{timers.length}</span></h3>
-      {editing !== 'new' && <button ref={add} type="button" disabled={!enabled} aria-label="Добавить таймер"
-        onClick={e => open('new', e.currentTarget)}><Plus size={16}/>Добавить</button>}
+      <h3>{uiText("Таймеры ")}<span>{timers.length}</span></h3>
+      {editing !== 'new' && <button ref={add} type="button" disabled={!enabled} aria-label={uiText("Добавить таймер")}
+        onClick={e => open('new', e.currentTarget)}><Plus size={16}/>{uiText("Добавить")}</button>}
     </header>
     {editing === 'new' && <TimerForm enabled={enabled} command={command} close={close}/>}
-    {!timers.length && editing !== 'new' && <p>Добавьте таймер и выберите, где показывать время.</p>}
+    {!timers.length && editing !== 'new' && <p>{uiText("Добавьте таймер и выберите, где показывать время.")}</p>}
     {timers.map(timer => <TimerRow key={timer.id} timer={timer} now={now} editing={editing === timer.id}
       cards={cards} expanded={current === timer.id} toggle={() => {
         if (editing !== null) {
-          if (!confirm('Закрыть правку таймера без сохранения?')) return
+          if (!confirm(uiText("Закрыть правку таймера без сохранения?"))) return
           edit(null)
         }
         select(current === timer.id ? null : timer.id)

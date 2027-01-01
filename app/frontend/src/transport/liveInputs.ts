@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useSyncExternalStore } from 'react'
 import { api, json } from './http'
 
@@ -89,7 +90,7 @@ async function streamVideo(item: Source, session: Connection, camera: MediaStrea
     video.srcObject = null
   }
   camera.getVideoTracks()[0].onended = () => {
-    if (active() && item.kind === 'windows') disconnect(item.id, 'Камера отключена. Подключите её снова.')
+    if (active() && item.kind === 'windows') disconnect(item.id, uiText("Камера отключена. Подключите её снова."))
   }
   await video.play()
   function frame() {
@@ -134,13 +135,13 @@ export function connect(item: Source) {
   const session: Connection = { socket }
   const current = () => connections.get(item.id) === session
   connections.set(item.id, session)
-  phases.set(item.id, { status: 'Подключение…' })
+  phases.set(item.id, { status: uiText("Подключение…") })
   notify()
   socket.onopen = () => {
     if (!current()) return
     socket.send(JSON.stringify({ kind:item.kind, ip:item.ip, address:item.address }))
     if (item.kind === 'windows') void streamCamera(item, session).catch(() => {
-      if (current()) disconnect(item.id, 'Камера недоступна. Проверьте разрешение Windows и выбор устройства.')
+      if (current()) disconnect(item.id, uiText("Камера недоступна. Проверьте разрешение Windows и выбор устройства."))
     })
   }
   socket.onmessage = event => {
@@ -157,7 +158,7 @@ export function connect(item: Source) {
     phases.set(item.id, next)
     notify()
   }
-  socket.onclose = () => { if (current()) disconnect(item.id, 'Связь прервана. Повторите подключение.') }
+  socket.onclose = () => { if (current()) disconnect(item.id, uiText("Связь прервана. Повторите подключение.")) }
 }
 
 export function watchInput(id: string, draw: (frame: ImageBitmap | null) => void) {

@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { Link2, Plus, Replace, Search, X } from 'lucide-react'
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type Ref } from 'react'
 import type { Slide } from '../../protocol'
@@ -105,11 +106,11 @@ export function LyricsPanel({ slides, selected, material, saving, ops, go, chang
     requestAnimationFrame(() => place({ id: match.slide, block: match.block, at: match.start, end: match.end }))
   }
 
-  return <section className="design-panel lyrics-panel" aria-label="Текст песни">
-    <header className="studio-pane-heading"><h3>Текст песни <span>{song.length}</span></h3>
-      <button type="button" className="icon-button" aria-label="Найти и заменить" title="Найти и заменить (Ctrl+F)" aria-pressed={searching}
+  return <section className="design-panel lyrics-panel" aria-label={uiText("Текст песни")}>
+    <header className="studio-pane-heading"><h3>{uiText("Текст песни ")}<span>{song.length}</span></h3>
+      <button type="button" className="icon-button" aria-label={uiText("Найти и заменить")} title={uiText("Найти и заменить (Ctrl+F)")} aria-pressed={searching}
         onClick={() => search(!searching)}>{searching ? <Replace size={17}/> : <Search size={17}/>}</button>
-      <button type="button" className="icon-button" aria-label="Закрыть панель" onClick={close}><X size={17}/></button>
+      <button type="button" className="icon-button" aria-label={uiText("Закрыть панель")} onClick={close}><X size={17}/></button>
     </header>
     <FindReplace handle={find} open={searching} search={search} slides={song} saving={saving} show={show} replace={replace}/>
     <div className="lyrics-list" ref={list}>
@@ -123,12 +124,12 @@ export function LyricsPanel({ slides, selected, material, saving, ops, go, chang
           {starts && <div className="lyrics-section" style={colors.get(slide.id) as CSSProperties}>
             <SectionMenu slides={slides} at={at} whole disabled={saving} choose={ops.section}/></div>}
           <div className="lyrics-slide" data-current={current}>
-            <button type="button" className="lyrics-number" tabIndex={-1} title={'Слайд ' + (at + 1)} disabled={saving}
+            <button type="button" className="lyrics-number" tabIndex={-1} title={uiText("Слайд ") + (at + 1)} disabled={saving}
               onClick={() => { go(slide); requestAnimationFrame(() => field(slide.id)?.focus()) }}>{at + 1}
-              {slide.reprise && <Link2 size={12} aria-label="Связанный повтор"/>}</button>
+              {slide.reprise && <Link2 size={12} aria-label={uiText("Связанный повтор")}/>}</button>
             <div>
-              <textarea rows={1} data-lyrics={slide.id} data-part={0} aria-label={'Слова слайда ' + (at + 1)} disabled={saving} maxLength={1600}
-                value={view.text} placeholder="Пустой слайд" onFocus={() => go(slide)} onChange={e => change(e.target.value, 0)}
+              <textarea rows={1} data-lyrics={slide.id} data-part={0} aria-label={uiText("Слова слайда ") + (at + 1)} disabled={saving} maxLength={1600}
+                value={view.text} placeholder={uiText("Пустой слайд")} onFocus={() => go(slide)} onChange={e => change(e.target.value, 0)}
                 onPaste={e => {
                   const text = cleanText(e.clipboardData.getData('text/plain')).trim()
                   if (!/\n[ \t]*\n/.test(text)) return
@@ -138,8 +139,8 @@ export function LyricsPanel({ slides, selected, material, saving, ops, go, chang
                 }}
                 onKeyDown={e => keyboard(e, slide, order, 0)}/>
               {others.map((box, i) => !box.field && <textarea key={i} rows={1} className="lyrics-second" data-lyrics={slide.id} data-part={i + 1}
-                aria-label={'Слайд ' + (at + 1) + ', текст ' + (i + 2)} disabled={saving} maxLength={1600} value={box.text}
-                placeholder="Второй текст" onFocus={() => go(slide)} onChange={e => change(e.target.value, i + 1)}
+                aria-label={uiText("Слайд ") + (at + 1) + uiText(", текст ") + (i + 2)} disabled={saving} maxLength={1600} value={box.text}
+                placeholder={uiText("Второй текст")} onFocus={() => go(slide)} onChange={e => change(e.target.value, i + 1)}
                 onKeyDown={e => keyboard(e, slide, order, i + 1)}/>)}
             </div>
           </div>
@@ -148,9 +149,9 @@ export function LyricsPanel({ slides, selected, material, saving, ops, go, chang
       <button type="button" className="button lyrics-add" disabled={saving || slides.length >= 300} onClick={() => {
         const id = ops.insert(slides.indexOf(song[song.length - 1]))
         if (id) caret.current = { id, block: 0, at: 0 }
-      }}><Plus size={15}/>Слайд в конец</button>
-      <button type="button" className="button lyrics-add" disabled={saving} onClick={insertSong}>Вставить другую песню…</button>
+      }}><Plus size={15}/>{uiText("Слайд в конец")}</button>
+      <button type="button" className="button lyrics-add" disabled={saving} onClick={insertSong}>{uiText("Вставить другую песню…")}</button>
     </div>
-    <small className="lyrics-hint">Пустая строка начинает новый слайд. Backspace в начале соединяет со слайдом выше.</small>
+    <small className="lyrics-hint">{uiText("Пустая строка начинает новый слайд. Backspace в начале соединяет со слайдом выше.")}</small>
   </section>
 }

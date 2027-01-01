@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { BibleSession } from '../bible/BibleSession'
 import { BibleWorkspace } from '../bible/BibleWorkspace'
 import { withPair } from './languages/types'
@@ -100,7 +101,7 @@ export function PresentationConsole() {
     if (!state || !connected || sending.current) return false
     if (service.active && blockedInService(payload, state)) {
       setMessage(payload.action === 'save_deck'
-        ? 'Режим служения защищает от удаления слайдов. Верните удалённые слайды перед сохранением.'
+        ? uiText("Режим служения защищает от удаления слайдов. Верните удалённые слайды перед сохранением.")
         : protectionHint)
       return false
     }
@@ -169,7 +170,7 @@ export function PresentationConsole() {
   async function saveDeck(before: Slide[], slides: Slide[], active: string) {
     const presentation_id = editorPresentation.current
     if (!presentation_id || state?.library_id !== editorLibrary.current || state?.library?.presentation_id !== presentation_id) {
-      setMessage('Открыта другая презентация. Вернитесь к исходной перед сохранением.')
+      setMessage(uiText("Открыта другая презентация. Вернитесь к исходной перед сохранением."))
       return null
     }
     let saved: Slide[] | null = null
@@ -263,9 +264,9 @@ export function PresentationConsole() {
   const step = useShowStep({ state, enabled, slide, overlay, monitor:monitorMode, command, showVerse, onShown:followShow })
   useShowKeys(step, editor === undefined, enabled, connected)
   const systemKeys = useSystemKeys(editor === undefined && !!state?.armed)
-  const busyKeys = systemKeys?.busy.map(keyName).join(' и ')
+  const busyKeys = systemKeys?.busy.map(keyName).join(uiText(" и "))
   useEffect(() => {
-    if (busyKeys) setMessage('Другая программа заняла ' + busyKeys + '. Закройте её или назначьте другую клавишу: Настройки → Общее. В пульте листайте пробелом и стрелками.')
+    if (busyKeys) setMessage(uiText("Другая программа заняла ") + busyKeys + uiText(". Закройте её или назначьте другую клавишу: Настройки → Общее. В пульте листайте пробелом и стрелками."))
   }, [busyKeys])
 
   useEffect(() => {
@@ -299,7 +300,7 @@ export function PresentationConsole() {
       if (!bible && action === 'duplicate' && slide) void command({action:'duplicate',slide_id:slide.id})
       if (!bible && action === 'delete' && slide) {
         if (service.active) setMessage(protectionHint)
-        else if (confirm('Удалить выбранный слайд?')) void command({action:'remove', slide_id:slide.id})
+        else if (confirm(uiText("Удалить выбранный слайд?"))) void command({action:'remove', slide_id:slide.id})
       }
       if (action === 'next' || action === 'previous') step[action]?.run()
       if (action === 'clear_slide' || action === 'dismiss') void command({action, targets:'program'})
@@ -479,7 +480,7 @@ export function PresentationConsole() {
         <QuickSlide presentationId={editorPresentation.current && editorLibrary.current + '/' + editorPresentation.current} initial={editor} slides={state.plan} action={action} enabled={enabled} error={message}
           close={() => { setEditor(undefined); setMessage('') }} save={saveDeck}/> :
         editor !== undefined && <EditorSession state={state} command={command} sending={pending?.startsWith('editor_') || pending === 'cancel_advance'} presentationId={editorPresentation.current} reflow={action === 'reflow'} initial={editor} startSong={startSong} slides={state.plan} presentation={state.title}
-        defaultSection={slide?.section ?? 'Слово'} sections={sections} enabled={enabled}
+        defaultSection={slide?.section ?? uiText("Слово")} sections={sections} enabled={enabled}
         error={message} onClearError={() => setMessage('')} onClose={() => { setEditor(undefined); setMessage('') }} onSave={saveDeck}
         retrying={(before, slides) => !!editorPresentation.current && editorWrite.current.matches({
           action:'save_deck', presentation_id:editorPresentation.current, before, slides:slides.map(alignForSave),

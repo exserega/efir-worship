@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { Globe, Maximize, Plus, Trash2, Video, X } from 'lucide-react'
 import type { Material, InputFrame } from '../protocol'
@@ -76,21 +77,21 @@ export function InsertDialog({ material, kind, close, apply }: Props) {
       height:clamp(bottom-top + (edge.startsWith('s') ? dy : 0),3,100-top) })
   }
 
-  return <dialog ref={dialog} className="insert-dialog" aria-label="Вставка в слайд"
+  return <dialog ref={dialog} className="insert-dialog" aria-label={uiText("Вставка в слайд")}
     onKeyDown={e => e.stopPropagation()} onCancel={e => { e.preventDefault(); e.stopPropagation(); close() }}>
-    <header><h2>Вставка в слайд</h2>
+    <header><h2>{uiText("Вставка в слайд")}</h2>
       <button type="button" disabled={frames.length >= 6} aria-pressed={creating === 'camera'}
-        onClick={() => add('camera')}><Video size={16}/>Видеоввод</button>
+        onClick={() => add('camera')}><Video size={16}/>{uiText("Видеоввод")}</button>
       <button type="button" disabled={frames.length >= 6} aria-pressed={creating === 'web'}
-        onClick={() => add('web')}><Globe size={16}/>Веб-страница</button>
-      <button type="button" aria-label="Закрыть вставку" onClick={close}><X size={16}/></button>
+        onClick={() => add('web')}><Globe size={16}/>{uiText("Веб-страница")}</button>
+      <button type="button" aria-label={uiText("Закрыть вставку")} onClick={close}><X size={16}/></button>
     </header>
     <div className="insert-body">
       <div className="insert-well">
         <div className="insert-board" style={{ aspectRatio:ratio, width:'min(100cqw, ' + 100*ratio + 'cqh)' }}>
           <InputMode.Provider value="preview"><SlideContent material={{ ...material, style }}/></InputMode.Provider>
           {frames.map(item => <button key={item.id} type="button" className="input-box" style={inputBounds(item)}
-            aria-label={'Рамка ' + item.name} aria-pressed={!creating && item.id === selected}
+            aria-label={uiText("Рамка ") + item.name} aria-pressed={!creating && item.id === selected}
             onPointerDown={e => start(e,item)} onPointerMove={move}
             onLostPointerCapture={() => { drag.current = null }}
             onKeyDown={event => {
@@ -115,33 +116,33 @@ export function InsertDialog({ material, kind, close, apply }: Props) {
             {sources.find(s => s.id === item.source)?.name ?? item.name}</button>)}</div>}
         {creating ? <Inputs key={creating} initial={creating === 'web' ? 'web' : 'phone'} onSelect={insert}/> :
           frame ? <div className="insert-properties">
-            <label>Источник<select value={frame.source} onChange={event => {
+            <label>{uiText("Источник")}<select value={frame.source} onChange={event => {
               const source = sources.find(s => s.id === event.target.value)
               if (source) patch(frame, {source:source.id,name:source.name})
             }}>
-              {!sources.some(s => s.id === frame.source) && <option value={frame.source}>{frame.name} · отсутствует</option>}
+              {!sources.some(s => s.id === frame.source) && <option value={frame.source}>{frame.name}{uiText(" · отсутствует")}</option>}
               {sources.filter(s => (s.kind === 'web') === (frame.kind === 'web')).map(s =>
                 <option key={s.id} value={s.id}>{s.name}</option>)}
             </select></label>
-            {!connections.has(frame.source) && <p>Вход отключён. Подключите его в настройках видеоввода.</p>}
-            <label>Заполнение<select value={frame.fit} onChange={e => patch(frame,{fit:e.target.value as InputFrame['fit']})}>
-              <option value="contain">Вписать целиком</option><option value="cover">Заполнить рамку</option>
+            {!connections.has(frame.source) && <p>{uiText("Вход отключён. Подключите его в настройках видеоввода.")}</p>}
+            <label>{uiText("Заполнение")}<select value={frame.fit} onChange={e => patch(frame,{fit:e.target.value as InputFrame['fit']})}>
+              <option value="contain">{uiText("Вписать целиком")}</option><option value="cover">{uiText("Заполнить рамку")}</option>
             </select></label>
-            <label>Масштаб · {Math.round(frame.zoom*100)}%
+            <label>{uiText("Масштаб · ")}{Math.round(frame.zoom*100)}%
               <input type="range" min={1} max={4} step={.05} value={frame.zoom}
                 onChange={e => patch(frame,{zoom:e.target.valueAsNumber})}/></label>
-            <label><input type="checkbox" checked={frame.front} onChange={e => patch(frame,{front:e.target.checked})}/>Поверх текста</label>
+            <label><input type="checkbox" checked={frame.front} onChange={e => patch(frame,{front:e.target.checked})}/>{uiText("Поверх текста")}</label>
             <button type="button" onClick={() => patch(frame,{x:0,y:0,width:100,height:100})}>
-              <Maximize size={16}/>На весь слайд</button>
+              <Maximize size={16}/>{uiText("На весь слайд")}</button>
             <button type="button" onClick={() => { const rest = frames.filter(f => f.id !== selected); set(rest); pick(rest[0]?.id) }}>
-              <Trash2 size={16}/>Убрать со слайда</button>
-            <p>Перетащите рамку или потяните за угол. Стрелки двигают рамку точнее.</p>
-          </div> : <button type="button" onClick={() => add(kind)}><Plus size={15}/>Добавить объект</button>}
+              <Trash2 size={16}/>{uiText("Убрать со слайда")}</button>
+            <p>{uiText("Перетащите рамку или потяните за угол. Стрелки двигают рамку точнее.")}</p>
+          </div> : <button type="button" onClick={() => add(kind)}><Plus size={15}/>{uiText("Добавить объект")}</button>}
       </aside>
     </div>
-    <footer><span>Предпросмотр · {frames.length} из 6</span>
-      <button type="button" onClick={close}>Отмена</button>
-      <button type="button" className="live-primary" onClick={() => apply(frames)}>Применить</button>
+    <footer><span>{uiText("Предпросмотр · ")}{frames.length}{uiText(" из 6")}</span>
+      <button type="button" onClick={close}>{uiText("Отмена")}</button>
+      <button type="button" className="live-primary" onClick={() => apply(frames)}>{uiText("Применить")}</button>
     </footer>
   </dialog>
 }

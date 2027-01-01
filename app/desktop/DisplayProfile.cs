@@ -68,7 +68,7 @@ internal sealed class DisplayProfiles
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
         {
-            Error = "Не удалось прочитать назначения мониторов. Проверьте настройки.";
+            Error = DesktopLanguage.T("Не удалось прочитать назначения мониторов. Проверьте настройки.");
         }
     }
 
@@ -84,7 +84,7 @@ internal sealed class DisplayProfiles
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Error = "Назначения работают только до закрытия пульта. Не удалось сохранить файл настроек.";
+            Error = DesktopLanguage.T("Назначения работают только до закрытия пульта. Не удалось сохранить файл настроек.");
         }
     }
 }

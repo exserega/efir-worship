@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { canLocate } from '../transport/mediaOrigins'
@@ -33,9 +34,9 @@ function usePlanEntries(actions: Actions): Entry[] {
     actions.close()
     void add(file,background)
   }
-  const entries: Entry[] = [{text:'Добавить в план', disabled:!enabled, run:insert(false)}]
+  const entries: Entry[] = [{text:uiText("Добавить в план"), disabled:!enabled, run:insert(false)}]
   if (file.kind !== 'audio') entries.push({
-    text:'Добавить в план как фон', disabled:!enabled, run:insert(true),
+    text:uiText("Добавить в план как фон"), disabled:!enabled, run:insert(true),
   })
   return entries
 }
@@ -51,49 +52,49 @@ export function MediaMenu({ actions, rows, fit }: { actions: Actions; rows: Row[
     choices(labels, String(o[field]), value => actions.quick(target, { [field]: value }))
   const next = rows.findIndex(item => item.key === row.key) + 1
   const menu: Entry[] = [
-    { text: 'Свойства…', run: run('Свойства') },
-    { text: 'Переходы…', run: run('Переходы') },
-    { text: 'Поведение', divider: true, items: choices(
-      { false: 'Фон', true: 'Передний план' }, String(o.foreground),
+    { text: uiText("Свойства…"), run: run('Свойства') },
+    { text: uiText("Переходы…"), run: run('Переходы') },
+    { text: uiText("Поведение"), divider: true, items: choices(
+      { false: uiText("Фон"), true: uiText("Передний план") }, String(o.foreground),
       key => actions.quick(target, { foreground: key === 'true' })) },
-    { text: 'Масштабирование', items: choices(scaling,
+    { text: uiText("Масштабирование"), items: choices(scaling,
       o.fit ?? fit, value => actions.quick(target, { fit: value as MediaFit })) },
     ...video ? [
-      { text: 'Поведение при воспроизведении', divider: true,
+      { text: uiText("Поведение при воспроизведении"), divider: true,
         items: choices(playback, behavior, key => {
           if (key === 'count' || key === 'time') actions.inspect(target, 'Воспроизведение', { playback: key })
           else actions.quick(target, { playback: key })
         }) },
-      { text: 'Поведение в цикле', disabled: behavior === 'once',
-        hint: 'Доступно при повторе', items: [
-          { text: 'Стандартная', selected: !o.soft, run: () => actions.quick(target, { soft: false }) },
-          { text: 'Петля с плавной стыковкой', selected: o.soft, items: [
-            ...[250, 450, 500, 1000, 2000].map(ms => ({ text: ms + ' мс', selected: o.soft && o.soft_ms === ms,
+      { text: uiText("Поведение в цикле"), disabled: behavior === 'once',
+        hint: uiText("Доступно при повторе"), items: [
+          { text: uiText("Стандартная"), selected: !o.soft, run: () => actions.quick(target, { soft: false }) },
+          { text: uiText("Петля с плавной стыковкой"), selected: o.soft, items: [
+            ...[250, 450, 500, 1000, 2000].map(ms => ({ text: ms + uiText(" мс"), selected: o.soft && o.soft_ms === ms,
               run: () => actions.quick(target, { soft: true, soft_ms: ms }) })),
-            { text: 'Задать длительность…', run: () => actions.inspect(target, 'Воспроизведение', { soft: true }) },
+            { text: uiText("Задать длительность…"), run: () => actions.inspect(target, 'Воспроизведение', { soft: true }) },
           ] },
         ] },
-      { text: 'Поведение для окончания', disabled: behavior === 'loop',
-        hint: 'Сначала ограничьте воспроизведение', items: options(endings, 'end') },
-    ] : [{ text: 'Тип альфа-канала', items: options(alpha, 'alpha') }],
-    { text: 'Следующая вставка', items: [
-      { text: 'Без перехода к следующей', selected: !follow, run: () => actions.quick(target, {}, '') },
-      { text: 'Следующая по порядку', selected: follow === 'next', disabled: !rows[next]?.file,
+      { text: uiText("Поведение для окончания"), disabled: behavior === 'loop',
+        hint: uiText("Сначала ограничьте воспроизведение"), items: options(endings, 'end') },
+    ] : [{ text: uiText("Тип альфа-канала"), items: options(alpha, 'alpha') }],
+    { text: uiText("Следующая вставка"), items: [
+      { text: uiText("Без перехода к следующей"), selected: !follow, run: () => actions.quick(target, {}, '') },
+      { text: uiText("Следующая по порядку"), selected: follow === 'next', disabled: !rows[next]?.file,
         run: () => actions.quick(target, {}, 'next') },
-      { text: 'Выбрать материал…', selected: Boolean(follow && follow !== 'next'), run: run('Воспроизведение') },
+      { text: uiText("Выбрать материал…"), selected: Boolean(follow && follow !== 'next'), run: run('Воспроизведение') },
     ] },
     ...usePlanEntries(actions),
-    { text: 'Вырезать', key: 'Ctrl+X', run: run('cut'), divider: true },
-    { text: 'Копировать', key: 'Ctrl+C', run: run('copy') },
-    { text: 'Вставить', key: 'Ctrl+V', run: run('paste'), disabled: !actions.clipboard },
-    { text: 'Дублировать', key: 'Ctrl+D', run: run('duplicate') },
-    { text: 'Переименовать…', key: 'F2', run: run('Переименовать') },
-    { text: 'Удалить…', key: 'Delete', disabled: actions.protectedMode, run: run('Удалить') },
-    { text: 'Открыть расположение файла', divider: true, run: run('reveal') },
-    { text: 'Упорядочить по', items: choices({
-      name: 'Названию', type: 'Типу', ...(canLocate && {path:'Пути'}), layer:'Слою', format:'Формату',
-      duration:'Длительности фрагмента', original:'Исходной длине', size: 'Размеру', newest: 'Дате добавления',
-      reverse: 'Обратный порядок',
+    { text: uiText("Вырезать"), key: 'Ctrl+X', run: run('cut'), divider: true },
+    { text: uiText("Копировать"), key: 'Ctrl+C', run: run('copy') },
+    { text: uiText("Вставить"), key: 'Ctrl+V', run: run('paste'), disabled: !actions.clipboard },
+    { text: uiText("Дублировать"), key: 'Ctrl+D', run: run('duplicate') },
+    { text: uiText("Переименовать…"), key: 'F2', run: run('Переименовать') },
+    { text: uiText("Удалить…"), key: 'Delete', disabled: actions.protectedMode, run: run('Удалить') },
+    { text: uiText("Открыть расположение файла"), divider: true, run: run('reveal') },
+    { text: uiText("Упорядочить по"), items: choices({
+      name: uiText("Названию"), type: uiText("Типу"), ...(canLocate && {path:uiText("Пути")}), layer:uiText("Слою"), format:uiText("Формату"),
+      duration:uiText("Длительности фрагмента"), original:uiText("Исходной длине"), size: uiText("Размеру"), newest: uiText("Дате добавления"),
+      reverse: uiText("Обратный порядок"),
     }, '', key => actions.sort(target,rows,key)) },
   ]
 
@@ -114,21 +115,21 @@ export function AudioMenu({ actions, folders, canMove, transfer }: {
   const effect = options.sound_effect
   const run = (name: string) => () => actions.act(target, name)
   return <CommandMenu actions={actions} menu={[
-    { text: 'Открыть расположение файла', run: run('reveal') },
-    { text: 'Поведение при воспроизведении',
+    { text: uiText("Открыть расположение файла"), run: run('reveal') },
+    { text: uiText("Поведение при воспроизведении"),
       items: choices(effect ? { once: audioPlayback.once, loop: audioPlayback.loop } : audioPlayback,
         effect && options.audio_playback === 'next' ? 'once' : options.audio_playback, value =>
         actions.quick(target, { audio_playback: value as keyof typeof audioPlayback })) },
-    { text: effect ? 'Задать тип «аудиодорожка»' : 'Задать тип «звуковой эффект»',
+    { text: effect ? uiText("Задать тип «аудиодорожка»") : uiText("Задать тип «звуковой эффект»"),
       run: () => actions.quick(target, {
         sound_effect: !effect, audio_playback: 'once',
       }) },
-    { text: 'Свойства…', divider: true, run: run('Свойства') },
-    ...(folders.length ? [{ text: 'Добавить в папку', items: destinations('add') }] : []),
-    ...(canMove && folders.length ? [{ text: 'Переместить в папку', items: destinations('move') }] : []),
+    { text: uiText("Свойства…"), divider: true, run: run('Свойства') },
+    ...(folders.length ? [{ text: uiText("Добавить в папку"), items: destinations('add') }] : []),
+    ...(canMove && folders.length ? [{ text: uiText("Переместить в папку"), items: destinations('move') }] : []),
     ...planEntries,
-    { text: 'Переименовать', key: 'F2', run: run('Переименовать') },
-    { text: 'Удалить', divider: true, key: 'Delete', disabled: actions.protectedMode, run: run('Удалить') },
+    { text: uiText("Переименовать"), key: 'F2', run: run('Переименовать') },
+    { text: uiText("Удалить"), divider: true, key: 'Delete', disabled: actions.protectedMode, run: run('Удалить') },
   ]}/>
 }
 

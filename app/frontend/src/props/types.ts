@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import type { CanvasBlock } from '../stage/types'
 
 export const fallback = '00000000-0000-0000-0000-000000000000'
@@ -11,7 +12,7 @@ export interface QrDesign {
   darkness: number
   caption: string
 }
-export const transitions = { cut:'Мягко', instant:'Без перехода', fade:'Растворение', rise:'Снизу', zoom:'Увеличение' }
+export const transitions = { cut:uiText("Мягко"), instant:uiText("Без перехода"), fade:uiText("Растворение"), rise:uiText("Снизу"), zoom:uiText("Увеличение") }
 export type Collection = { id: string; name: string; single: boolean }
 export type Destination = 'audience' | 'obs'
 export interface PropBlock extends CanvasBlock {

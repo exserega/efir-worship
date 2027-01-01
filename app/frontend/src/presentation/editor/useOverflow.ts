@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useState, type RefObject } from 'react'
 import type { Material } from '../../protocol'
 
@@ -30,8 +31,8 @@ export function useOverflow(canvas: RefObject<HTMLDivElement | null>, material: 
           bounds.right > Math.min(area.right, rect.right) + 1 ? [i + 1] : []
       })
       const plain = root.querySelector<HTMLElement>('.slide-content, .wide-song-canvas')
-      setWarning(outside.length ? 'За рамкой · текст ' + outside.join(', ') :
-        plain && plain.scrollHeight > plain.clientHeight + 1 ? 'Текст выходит за кадр' : '')
+      setWarning(outside.length ? uiText("За рамкой · текст ") + outside.join(', ') :
+        plain && plain.scrollHeight > plain.clientHeight + 1 ? uiText("Текст выходит за кадр") : '')
     }
     const observer = new ResizeObserver(measure)
     const playback = new MutationObserver(measure)

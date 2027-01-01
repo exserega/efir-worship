@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { X } from 'lucide-react'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
@@ -28,7 +29,7 @@ export function EditorToast({ toast, hide, undo }: { toast?: Tip; hide: () => vo
   }, [toast])
   return <div className="editor-toast" role="status" data-open={!!toast}>
     {toast && <><span>{toast.text}</span>
-      {toast.undo && <button type="button" onClick={() => { hide(); undo() }}>Вернуть</button>}
-      <button type="button" aria-label="Скрыть подсказку" onClick={hide}><X size={15}/></button></>}
+      {toast.undo && <button type="button" onClick={() => { hide(); undo() }}>{uiText("Вернуть")}</button>}
+      <button type="button" aria-label={uiText("Скрыть подсказку")} onClick={hide}><X size={15}/></button></>}
   </div>
 }

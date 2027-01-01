@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useRef, useState, type PointerEvent } from 'react'
 import { Flag, RotateCcw, X } from 'lucide-react'
 import type { Marker, Options } from './options'
@@ -6,7 +7,7 @@ import { timecode } from './FileInfo'
 export type ClipEdit = { options:Options; set:(patch:Partial<Options>)=>void }
 type Bounds = ClipEdit & { read:()=>number }
 type Timeline = Bounds & { seek:(time:number)=>void; fps?:number }
-const colors = {blue:'Голубой', gold:'Жёлтый', green:'Зелёный', red:'Красный'}
+const colors = {blue:uiText("Голубой"), gold:uiText("Жёлтый"), green:uiText("Зелёный"), red:uiText("Красный")}
 const ms = (t:number)=> Math.round(t*1000)/1000
 
 function TimeField({value,label,commit}:{value:number;label:string;commit:(at:number)=>void}) {
@@ -20,7 +21,7 @@ function TimeField({value,label,commit}:{value:number;label:string;commit:(at:nu
     commit(ok ? parts.reduce((t,v)=>60*t+Number(v),0) : NaN)
     edit(undefined)
   }
-  return <input aria-label={label} title="Минуты и секунды или время в секундах" type="text"
+  return <input aria-label={label} title={uiText("Минуты и секунды или время в секундах")} type="text"
     value={text ?? timecode(ms(value))} onFocus={e=>e.currentTarget.select()}
     onChange={e=>edit(e.target.value)} onBlur={finish} onKeyDown={e=>{
       if (e.key==='Enter') { e.preventDefault(); e.currentTarget.blur() }
@@ -34,11 +35,11 @@ export function ClipBounds({options:o,set,read}:Bounds) {
   function mark(start:boolean, seconds:number) {
     const at=ms(seconds)
     if (!Number.isFinite(at) || at<0 || at>ms(o.duration)) {
-      report('Укажите время в пределах записи.')
+      report(uiText("Укажите время в пределах записи."))
       return
     }
     if (start ? at>=end : at<=o.start) {
-      report(start?'Выберите позицию до выхода.':'Выберите позицию после входа.')
+      report(start?uiText("Выберите позицию до выхода."):uiText("Выберите позицию после входа."))
       return
     }
     report('')
@@ -46,19 +47,19 @@ export function ClipBounds({options:o,set,read}:Bounds) {
   }
   return <div className="clip-bounds">
     {[true,false].map(start=>{
-      const label=start?'Точка входа':'Точка выхода'
+      const label=start?uiText("Точка входа"):uiText("Точка выхода")
       return <div key={label}>
         <span>{label}</span>
         <TimeField label={label} value={start?o.start:end} commit={at=>mark(start,at)}/>
         <button type="button" disabled={!o.duration} onClick={()=>mark(start,read())}
-          aria-label={start?'Задать точку входа':'Задать точку выхода'}
-          title={label+' по текущей позиции плеера'}>Из плеера</button>
+          aria-label={start?uiText("Задать точку входа"):uiText("Задать точку выхода")}
+          title={label+uiText(" по текущей позиции плеера")}>{uiText("Из плеера")}</button>
       </div>
     })}
     <div className="clip-duration">
-      <span>Длительность</span>
-      <span title="С учётом скорости">{timecode(ms((end-o.start)/(o.rate || 1)))}</span>
-      <button type="button" title="Сбросить границы" aria-label="Сбросить границы" disabled={!o.start && !o.stop}
+      <span>{uiText("Длительность")}</span>
+      <span title={uiText("С учётом скорости")}>{timecode(ms((end-o.start)/(o.rate || 1)))}</span>
+      <button type="button" title={uiText("Сбросить границы")} aria-label={uiText("Сбросить границы")} disabled={!o.start && !o.stop}
         onClick={()=>{set({start:0,stop:0});report('')}}><RotateCcw size={14}/></button>
     </div>
     {note && <p role="alert">{note}</p>}
@@ -72,7 +73,7 @@ export function ClipControls({options:o,set,read,seek,fps}:Timeline) {
   const track=useRef<HTMLDivElement>(null)
   function add() {
     const at=Math.min(o.duration,ms(read()))
-    if (markers.some(m=>m.at===at)) {report('Здесь уже есть метка.');return}
+    if (markers.some(m=>m.at===at)) {report(uiText("Здесь уже есть метка."));return}
     const color=(Object.keys(colors) as Marker['color'][])[markers.length%4]
     set({markers:[...markers,{at,color,label:''}].sort((a,b)=>a.at-b.at)})
     report('')
@@ -89,7 +90,7 @@ export function ClipControls({options:o,set,read,seek,fps}:Timeline) {
       const box=track.current!.getBoundingClientRect()
       adjust(start, (e.clientX-box.left)*o.duration/box.width)
     }
-    const name=start?'Начало фрагмента':'Конец фрагмента'
+    const name=start?uiText("Начало фрагмента"):uiText("Конец фрагмента")
     return <button type="button" className="clip-handle" data-start={start} role="slider" aria-label={name}
       aria-valuemin={start?0:o.start} aria-valuemax={start?end:o.duration} aria-valuenow={value}
       title={name+' · '+timecode(value)} style={{left:value/o.duration*100+'%'}}
@@ -103,15 +104,15 @@ export function ClipControls({options:o,set,read,seek,fps}:Timeline) {
   }
   return <div className="clip-controls">
     <div className="clip-buttons">
-      <span>{note || 'Фрагмент · '+timecode(ms(o.start))+' – '+timecode(ms(end))}</span>
-      <button type="button" disabled={!o.duration || markers.length>=100} title="Добавить метку на текущей позиции"
-        aria-label="Добавить метку" onClick={add}><Flag size={14}/>Метка</button>
+      <span>{note || uiText("Фрагмент · ")+timecode(ms(o.start))+' – '+timecode(ms(end))}</span>
+      <button type="button" disabled={!o.duration || markers.length>=100} title={uiText("Добавить метку на текущей позиции")}
+        aria-label={uiText("Добавить метку")} onClick={add}><Flag size={14}/>{uiText("Метка")}</button>
     </div>
     {!!o.duration && <div className="clip-segment" ref={track}>
       <i style={{left:o.start/o.duration*100+'%',right:100-end/o.duration*100+'%'}}/>
       {handle(true)}{handle(false)}
       {markers.map(m=><button type="button" key={m.at} data-color={m.color}
-        title={m.label || timecode(m.at,fps)} aria-label={'К метке '+timecode(m.at,fps)}
+        title={m.label || timecode(m.at,fps)} aria-label={uiText("К метке ")+timecode(m.at,fps)}
         style={{left:m.at/o.duration*100+'%'}} onClick={()=>seek(m.at)}/>)}
     </div>}
   </div>
@@ -120,19 +121,19 @@ export function ClipControls({options:o,set,read,seek,fps}:Timeline) {
 export function MarkerList({options, set, seek}:ClipEdit & {seek:(at:number)=>void}) {
   const markers = options.markers ?? []
   return <div className="clip-markers">
-    <strong>Метки · {markers.length}</strong>
-    {!markers.length && <p>Выберите позицию на шкале и нажмите «Метка».</p>}
+    <strong>{uiText("Метки · ")}{markers.length}</strong>
+    {!markers.length && <p>{uiText("Выберите позицию на шкале и нажмите «Метка».")}</p>}
     {markers.map((m,i) => {
       const update = (patch:Partial<Marker>) => set({markers:markers.map(v=>v===m?{...v,...patch}:v)})
       return <div key={m.at}>
-        <select aria-label={'Цвет метки ' + (i+1)} data-color={m.color} value={m.color}
+        <select aria-label={uiText("Цвет метки ") + (i+1)} data-color={m.color} value={m.color}
           onChange={e=>update({color:e.target.value as Marker['color']})}>
           {Object.entries(colors).map(([k,name])=><option key={k} value={k}>{name}</option>)}
         </select>
         <button type="button" onClick={()=>seek(m.at)}>{timecode(m.at)}</button>
-        <input aria-label={'Название метки ' + (i+1)} value={m.label} placeholder="Название" maxLength={60}
+        <input aria-label={uiText("Название метки ") + (i+1)} value={m.label} placeholder={uiText("Название")} maxLength={60}
           onChange={e=>update({label:e.target.value})}/>
-        <button type="button" aria-label={'Удалить метку ' + (i+1)} onClick={()=>set({markers:markers.filter(v=>v!==m)})}><X size={14}/></button>
+        <button type="button" aria-label={uiText("Удалить метку ") + (i+1)} onClick={()=>set({markers:markers.filter(v=>v!==m)})}><X size={14}/></button>
       </div>
     })}
   </div>

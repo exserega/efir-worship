@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { TriangleAlert, ChevronDown, FolderPlus, Pencil, Search, Upload } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { bundledFonts, fontLabel, fontName, localFace } from '../../display/fonts'
@@ -23,10 +24,10 @@ export function SongFontButton({ font, apply, disabled }: {
 }) {
   const name = font && fontLabel(fontName(font))
   return <button className="button song-font" type="button" disabled={disabled || !font}
-    aria-label="Шрифт на все слайды песни"
-    title={name ? 'Применить «' + name + '» ко всему тексту этой песни, включая перевод. Размеры и цвета сохранятся.'
-      : 'Сначала выберите шрифт'}
-    onClick={() => font && apply(font)}>Шрифт на все<span> слайды песни</span></button>
+    aria-label={uiText("Шрифт на все слайды песни")}
+    title={name ? uiText("Применить «") + name + uiText("» ко всему тексту этой песни, включая перевод. Размеры и цвета сохранятся.")
+      : uiText("Сначала выберите шрифт")}
+    onClick={() => font && apply(font)}>{uiText("Шрифт на все")}<span>{uiText(" слайды песни")}</span></button>
 }
 
 export function FontPicker({ value, onChange, allowDefault, sample = '', preview = () => {} }: Props) {
@@ -44,7 +45,7 @@ export function FontPicker({ value, onChange, allowDefault, sample = '', preview
   const file = useRef<HTMLInputElement>(null)
   const suggested = useMemo(() => open ? systemSuggestions(system, sample) : [], [open, system, sample])
   const selected = fontName(value ?? '')
-  const label = fontLabel(selected) || 'По типу слайда'
+  const label = fontLabel(selected) || uiText("По типу слайда")
 
   const [missing, setMissing] = useState('')
   useEffect(() => {
@@ -93,19 +94,19 @@ export function FontPicker({ value, onChange, allowDefault, sample = '', preview
   const filter = query.trim().toLocaleLowerCase()
   const available = new Set([...bundledFonts, ...system, ...local])
   const inUse = used.filter(name => available.has(name))
-  const added = { title: 'Добавленные', names: local }
+  const added = { title: uiText("Добавленные"), names: local }
   const groups = (!open || editing ? [] : group ? [
     { title: group.title, names: group.names.filter(n => available.has(n)) },
   ] : scope === 'local' ? [added] : category ? [
     { title: category, names: categories[category as keyof typeof categories] },
   ] : [
-    { title: 'В презентации', names: inUse },
-    { title: 'Рекомендуемые', names: allowDefault ? ['', ...recommended] : recommended },
-    { title: 'Встроенные', names: otherFonts },
-    { title: 'На этом компьютере', names: filter ? system : suggested },
+    { title: uiText("В презентации"), names: inUse },
+    { title: uiText("Рекомендуемые"), names: allowDefault ? ['', ...recommended] : recommended },
+    { title: uiText("Встроенные"), names: otherFonts },
+    { title: uiText("На этом компьютере"), names: filter ? system : suggested },
     added,
   ]).map(g => {
-    const names = scope || category || g === added || g.title === 'В презентации'
+    const names = scope || category || g === added || g.title === uiText("В презентации")
       ? g.names : g.names.filter(name => !inUse.includes(name))
     return { title: g.title, rows: families(names, faces, filter, selected) }
   })
@@ -125,13 +126,13 @@ export function FontPicker({ value, onChange, allowDefault, sample = '', preview
   }
 
   const absent = !!selected && missing === selected && !system.includes(selected)
-  const warning = absent ? 'Шрифт не найден на этом ПК. Используется замена.'
-    : lacksKazakh(selected) && hasKazakh(sample) ? 'В этом шрифте нет казахских букв. Они покажутся другим шрифтом.' : ''
+  const warning = absent ? uiText("Шрифт не найден на этом ПК. Используется замена.")
+    : lacksKazakh(selected) && hasKazakh(sample) ? uiText("В этом шрифте нет казахских букв. Они покажутся другим шрифтом.") : ''
 
   return <div className="font-picker">
-    <span>Шрифт</span>
+    <span>{uiText("Шрифт")}</span>
     <button ref={trigger} type="button" className="font-current" popoverTarget={id}
-      title={warning ? label + '. ' + warning : label} aria-label={'Шрифт · ' + label}>
+      title={warning ? label + '. ' + warning : label} aria-label={uiText("Шрифт · ") + label}>
       <span>{label}</span>
       {warning && <TriangleAlert className="font-warning" size={14} aria-label={warning}/>}
       <ChevronDown size={14} />
@@ -168,20 +169,20 @@ export function FontPicker({ value, onChange, allowDefault, sample = '', preview
         if (id !== undefined) switchScope(id)
         requestAnimationFrame(() => search.current?.focus({ preventScroll: true }))
       }}/> : <>
-        <label className="font-search"><Search size={15} /><input ref={search} aria-label="Поиск шрифта" placeholder="Найти шрифт"
+        <label className="font-search"><Search size={15} /><input ref={search} aria-label={uiText("Поиск шрифта")} placeholder={uiText("Найти шрифт")}
           value={query} onChange={event => { preview(); setCategory(''); setQuery(event.target.value) }} /></label>
         <div className="font-groups">
-          <select aria-label="Группа шрифтов" value={scope} onChange={e => switchScope(e.target.value)}>
-            <option value="">Все шрифты</option>
-            {!!local.length && <option value="local">Добавленные · {familyCount(local, faces)}</option>}
-            {!!collections.length && <optgroup label="Мои группы">
+          <select aria-label={uiText("Группа шрифтов")} value={scope} onChange={e => switchScope(e.target.value)}>
+            <option value="">{uiText("Все шрифты")}</option>
+            {!!local.length && <option value="local">{uiText("Добавленные · ")}{familyCount(local, faces)}</option>}
+            {!!collections.length && <optgroup label={uiText("Мои группы")}>
               {collections.map(g => <option value={g.id} key={g.id}>{g.title} · {familyCount(g.names, faces)}</option>)}
             </optgroup>}
           </select>
-          {group && <button type="button" className="icon-button" title="Изменить группу" aria-label="Изменить группу"
+          {group && <button type="button" className="icon-button" title={uiText("Изменить группу")} aria-label={uiText("Изменить группу")}
             disabled={busy} onClick={() => { preview(); setEditing(group.id) }}><Pencil size={15}/></button>}
           <button type="button" className="button" disabled={busy} onClick={() => { preview(); setEditing('new') }}>
-            <FolderPlus size={15}/>Новая группа
+            <FolderPlus size={15}/>{uiText("Новая группа")}
           </button>
         </div>
         {!scope && <div className="font-categories">
@@ -194,7 +195,7 @@ export function FontPicker({ value, onChange, allowDefault, sample = '', preview
             {rows.map(row => <FontFamilyRow key={row.names[0]} row={row} sample={sample}
               selected={selected} preview={preview} choose={choose}/>)}
           </section>)}
-          {groups.every(group => !group.rows.length) && <p>{group && !filter ? 'Загрузите файлы или выберите шрифты через «Изменить группу».' : 'Шрифт не найден'}</p>}
+          {groups.every(group => !group.rows.length) && <p>{group && !filter ? uiText("Загрузите файлы или выберите шрифты через «Изменить группу».") : uiText("Шрифт не найден")}</p>}
         </div>
         <div className="font-import">
           <input type="file" multiple hidden ref={file} accept=".ttf,.otf,.woff,.woff2" onChange={event => {
@@ -207,11 +208,11 @@ export function FontPicker({ value, onChange, allowDefault, sample = '', preview
             })
           }} />
           <button className="button" type="button" disabled={busy} onClick={() => file.current?.click()}>
-            <Upload size={15} />{busy ? 'Загрузка…' : group ? 'Загрузить в группу' : 'Загрузить шрифты'}
+            <Upload size={15} />{busy ? uiText("Загрузка…") : group ? uiText("Загрузить в группу") : uiText("Загрузить шрифты")}
           </button>
-          <small role="status">{message || 'TTF, OTF, WOFF, WOFF2 · до 12 МиБ на файл'}</small>
+          <small role="status">{message || uiText("TTF, OTF, WOFF, WOFF2 · до 12 МиБ на файл")}</small>
           {!!errors.length && <details open={errors.length === 1}>
-            <summary>Ошибки · {errors.length}</summary>
+            <summary>{uiText("Ошибки · ")}{errors.length}</summary>
             {errors.map((error, i) => <p key={i}>{error}</p>)}
           </details>}
         </div>

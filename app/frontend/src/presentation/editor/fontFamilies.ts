@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { fontLabel } from '../../display/fonts'
 import type { FontFaceInfo } from '../../transport/http'
 
@@ -41,7 +42,7 @@ export function families(names: string[], faces: FaceMap, filter = '', selected?
   const matches = (value: string) => value.toLocaleLowerCase().includes(filter)
   for (const entries of grouped.values()) {
     const first = faces.get(entries[0])
-    const label = entries.length > 1 && first ? first.family : fontLabel(entries[0]) || 'По типу слайда'
+    const label = entries.length > 1 && first ? first.family : fontLabel(entries[0]) || uiText("По типу слайда")
     if (!first || entries.length === 1) {
       if (matches(label) || (first && matches(first.family + ' ' + first.style))) {
         rows.push({ label, names: entries, primary: entries[0], expanded: false })

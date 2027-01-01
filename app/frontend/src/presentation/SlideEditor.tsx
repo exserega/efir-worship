@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useDraftBackup } from './editor/useDraftBackup'
 import { sameDeck } from './editor/DraftDialog'
 import type { Draft } from './editor/draftStore'
@@ -53,7 +54,7 @@ import { defaultStyle } from './SlideAppearance'
 
 // Название нужно библиотеке и поиску. Если его не ввели, берём первую строку текста.
 function named(slide: Slide): Slide {
-  return slide.title.trim() ? slide : { ...slide, title: titleFrom(slide.text) || slide.section.slice(0, 100) || 'Слайд' }
+  return slide.title.trim() ? slide : { ...slide, title: titleFrom(slide.text) || slide.section.slice(0, 100) || uiText("Слайд") }
 }
 
 interface Props {
@@ -220,7 +221,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
       setConfirmation(false)
       go(slide)
       setPane(!slide.section.trim() || slide.title.trim().length > 100 ? 'properties' : 'text')
-      setNotice('Слайд ' + (invalid + 1) + ' — ' + reason)
+      setNotice(uiText("Слайд ") + (invalid + 1) + ' — ' + reason)
       requestAnimationFrame(() => form.current?.reportValidity())
       return
     }
@@ -245,7 +246,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
       if (close) onClose()
       else {
         history.confirm(result)
-        setNotice(many ? 'Слайды сохранены' : 'Слайд сохранён')
+        setNotice(many ? uiText("Слайды сохранены") : uiText("Слайд сохранён"))
       }
     } finally { setSaving(false) }
   }
@@ -289,7 +290,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
   function split() {
     const node = dialog.current?.querySelector<HTMLElement>('.canvas-entry')
     const result = splitFrame(material, index, node ? offsets(node)?.start : undefined)
-    if (typeof result === 'string') return setNotice('Слайд ' + (slides.indexOf(selected) + 1) + ' — ' + result)
+    if (typeof result === 'string') return setNotice(uiText("Слайд ") + (slides.indexOf(selected) + 1) + ' — ' + result)
     node?.blur()
     update({ text: result.text, style: { ...material.style!, composition: result.composition } })
     selectObject(index + 1)
@@ -309,7 +310,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
     ...material, ...(layout ? editObject(material, index, range.patch({ font })) :
       { style: { ...(material.style ?? defaultStyle), font: font || null } }),
   })
-  const applyLabel = 'К выбранным · ' + batchSelection.ids.size
+  const applyLabel = uiText("К выбранным · ") + batchSelection.ids.size
   const historyDisabled = saving || Boolean(confirmation) || preview
   const allFonts = material.kind === 'song' ? (family: string) => {
     const next = applySongFont(slides, selected, family)
@@ -374,38 +375,38 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
       }}>
       <header className="studio-top">
         <button className="button" type="button" disabled={saving} onClick={() => go('close')}>
-          <ArrowLeft size={16} /> К показу
+          <ArrowLeft size={16} />{uiText(" К показу")}
         </button>
-        <div className="studio-title"><h2 id="editor-title">Редактор слайдов</h2>
+        <div className="studio-title"><h2 id="editor-title">{uiText("Редактор слайдов")}</h2>
           {selected.reprise && slides.some(s => s.id !== selected.id && s.reprise === selected.reprise)
-            ? <button type="button" className="unlink" disabled={saving} title="Текст меняется во всех повторах. Нажмите для отделения."
-              onClick={() => actions.detach(selected.id)}><Link2Off size={15}/>Отделить повтор</button>
+            ? <button type="button" className="unlink" disabled={saving} title={uiText("Текст меняется во всех повторах. Нажмите для отделения.")}
+              onClick={() => actions.detach(selected.id)}><Link2Off size={15}/>{uiText("Отделить повтор")}</button>
             : <span title={presentation}>{presentation}</span>}</div>
         {layout && material.kind === 'song' && <SimilarControls history={history} saving={saving}/>}
         {layout && material.kind === 'song' && batchSelection.ids.size > 0 && <button className="button apply-song" type="button" disabled={saving}
-          aria-label={applyLabel} title="Перенести оформление и расположение на другие слайды"
+          aria-label={applyLabel} title={uiText("Перенести оформление и расположение на другие слайды")}
           onClick={() => setPreview(true)}><Paintbrush size={16} /><span>{applyLabel}</span></button>}
         <EditorOutputs state={state} slide={material} command={command} presentationId={presentationId}
           disabled={!sameLibrary || !enabled || historyDisabled}/>
         <div className="studio-history">
-          <button className="icon-button" type="button" aria-label="Отменить" title="Отменить (Ctrl+Z)"
+          <button className="icon-button" type="button" aria-label={uiText("Отменить")} title={uiText("Отменить (Ctrl+Z)")}
             disabled={historyDisabled || !history.canUndo} onClick={() => travel(false)}><Undo2 size={16} /></button>
-          <button className="icon-button" type="button" aria-label="Повторить" title="Повторить (Ctrl+Y)"
+          <button className="icon-button" type="button" aria-label={uiText("Повторить")} title={uiText("Повторить (Ctrl+Y)")}
             disabled={historyDisabled || !history.canRedo} onClick={() => travel(true)}><Redo2 size={16} /></button>
           <span className="studio-save-status" role="status" data-backup={backup.written || undefined}
-            title={backup.written ? 'Черновик на этом ПК · ' + backup.written : undefined}>{many ? 'Изменено · ' + changes.size : dirty ? 'Есть правки' : notice.startsWith('Слайд ') && notice !== 'Слайд сохранён' ? '' : notice}</span>
+            title={backup.written ? uiText("Черновик на этом ПК · ") + backup.written : undefined}>{many ? uiText("Изменено · ") + changes.size : dirty ? uiText("Есть правки") : notice.startsWith(uiText("Слайд ")) && notice !== uiText("Слайд сохранён") ? '' : notice}</span>
         </div>
         <button className="button primary" disabled={saving || !enabled || !sameLibrary || Boolean(confirmation) || !dirty}>
-          <Save size={15} /> {saving ? 'Сохраняем…' : conflict && dirty ? 'Сохранить копию…' : 'Сохранить'}
+          <Save size={15} /> {saving ? uiText("Сохраняем…") : conflict && dirty ? uiText("Сохранить копию…") : uiText("Сохранить")}
         </button>
       </header>
-      {notice.startsWith('Слайд ') && notice !== 'Слайд сохранён' && <p className="studio-notice" role="alert">{notice}</p>}
+      {notice.startsWith(uiText("Слайд ")) && notice !== uiText("Слайд сохранён") && <p className="studio-notice" role="alert">{notice}</p>}
       {(storageWarning || backup.failure) && <p className="studio-notice" role="alert">{backup.failure || storageWarning}</p>}
-      {!sameLibrary && <p className="studio-notice" role="alert">Подключена другая библиотека. Вернитесь к исходной базе, чтобы записать правки.</p>}
+      {!sameLibrary && <p className="studio-notice" role="alert">{uiText("Подключена другая библиотека. Вернитесь к исходной базе, чтобы записать правки.")}</p>}
       {sameLibrary && conflict && dirty && !copy && <p className="studio-notice" role="status">
-        {state.library?.presentation_id === presentationId ? 'Оригинал изменился.' : 'Открыта другая презентация.'} Сохраните правки отдельной копией.</p>}
+        {state.library?.presentation_id === presentationId ? uiText("Оригинал изменился.") : uiText("Открыта другая презентация.")}{uiText(" Сохраните правки отдельной копией.")}</p>}
       {error && !confirmation && !copy && <p className="studio-notice" role="alert">{error}</p>}
-      {!enabled && !saving && !sending && <p className="studio-notice" role="status">Сервер недоступен. Правки сохранятся в редакторе до восстановления связи.</p>}
+      {!enabled && !saving && !sending && <p className="studio-notice" role="status">{uiText("Сервер недоступен. Правки сохранятся в редакторе до восстановления связи.")}</p>}
       <div className="studio-layout" data-panel={panel} data-grid={grid}>
         <EditorRail panel={panel === 'text' && !lyrics ? 'lyrics' : panel} open={openPanel}/>
         {panel === 'lyrics' && <LyricsPanel slides={slides} selected={selected} material={material} saving={saving} ops={ops} go={go}
@@ -414,7 +415,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
         {panel === 'styles' && <StylePanel slides={slides} selected={selected} marked={batchSelection.ids} saving={saving} preview={dress}
           fail={tips.notify} close={() => openPanel('slides')} apply={(next, name, skipped) => {
             history.commit(next)
-            tips.notify('Стиль «' + name + '»' + (skipped.length ? ' применён. Без изменений № ' + skipped.join(', ') : ' применён'), true)
+            tips.notify(uiText("Стиль «") + name + '»' + (skipped.length ? uiText(" применён. Без изменений № ") + skipped.join(', ') : uiText(" применён")), true)
           }}/>}
         {panel === 'check' && <CheckPanel issues={song.issues} slides={slides} saving={saving} go={go} fix={song.fix} close={() => openPanel('slides')}/>}
         {panel === 'insert' && <InsertPanel saving={saving} full={slides.length >= 300} close={() => openPanel('slides')} commands={{
@@ -473,7 +474,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
           backdrop={panel === 'properties' && <SlideBackdrop key={selected.id} slide={selected} first={lyrics ? song.slides[0] : undefined}
             hall={halls.get(selected.id)} saving={saving} change={(slide, media) => {
               history.commit(slides.map(s => s.id === slide.id ? { ...s, actions: { ...s.actions, media: media || undefined } } : s))
-              tips.notify(media ? 'Фон включится со слайдом ' + (slides.indexOf(slide) + 1) : 'Фон снят', true)
+              tips.notify(media ? uiText("Фон включится со слайдом ") + (slides.indexOf(slide) + 1) : uiText("Фон снят"), true)
             }}/>}/>
       </div>
       {actions.menu}
@@ -487,7 +488,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
     {copy && presentationId && <SaveCopyDialog state={state} presentation={presentation} id={presentationId}
       original={history.saved} slides={ready} command={command} error={error} enabled={enabled && sameLibrary}
       cancel={() => { onClearError(); showCopy(false) }} saved={backup.discard} close={onClose}/>}
-    {confirmation && <LeaveDialog conflict={conflict} title={changes.has(selected.id) ? material.title : 'Презентация'} count={changes.has(selected.id) ? others : 0}
+    {confirmation && <LeaveDialog conflict={conflict} title={changes.has(selected.id) ? material.title : uiText("Презентация")} count={changes.has(selected.id) ? others : 0}
       busy={saving} enabled={enabled && sameLibrary} error={error} resume={resume} discard={() => { backup.discard(); onClose() }}
       save={() => void submit(true)} />}
     {reflowing && <ReflowDialog slides={slides} index={number - 1}

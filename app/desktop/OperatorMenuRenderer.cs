@@ -28,7 +28,7 @@ internal sealed class OperatorMenuRenderer : ToolStripProfessionalRenderer
     {
         if (e.ToolStrip is not OperatorTitleMenu) { base.OnRenderButtonBackground(e); return; }
         if (!e.Item.Selected && !e.Item.Pressed) return;
-        using var brush = new SolidBrush(e.Item.AccessibleName == "Закрыть" ? Color.FromArgb(196, 43, 28) : Hover);
+        using var brush = new SolidBrush(e.Item.AccessibleName == DesktopLanguage.T("Закрыть") ? Color.FromArgb(196, 43, 28) : Hover);
         e.Graphics.FillRectangle(brush, new Rectangle(Point.Empty, e.Item.Size));
     }
 

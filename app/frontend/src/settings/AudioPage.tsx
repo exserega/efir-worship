@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import type { useVoice } from '../scripture/useVoice'
 import type { TranslationFeed } from '../translation/useTranslation'
 import type { Devices } from './devices'
@@ -11,11 +12,11 @@ export function AudioPage({ voice, devices, feed, active }: {
   const missing = !devices.outputs.length || (voice.input === 'browser' && !devices.inputs.length)
   // Маршруты звука продолжают работать и на других страницах, поэтому страница только скрывается.
   return <div hidden={!active}>
-    {active && (missing || devices.issue) && <Group title="Доступ к устройствам" error={devices.issue || undefined}>
-      <Row name="audio.access" label="Список устройств"
-        detail="Windows может скрывать устройства. Пульт кратко включит микрофон без записи">
+    {active && (missing || devices.issue) && <Group title={uiText("Доступ к устройствам")} error={devices.issue || undefined}>
+      <Row name="audio.access" label={uiText("Список устройств")}
+        detail={uiText("Windows может скрывать устройства. Пульт кратко включит микрофон без записи")}>
         <button disabled={devices.busy || voice.phase !== 'idle'} onClick={devices.reveal}>
-          {devices.busy ? 'Запрос доступа…' : 'Открыть список устройств'}
+          {devices.busy ? uiText("Запрос доступа…") : uiText("Открыть список устройств")}
         </button>
       </Row>
     </Group>}

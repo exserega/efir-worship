@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { protectionHint, useProtected } from './serviceGuard'
 import { ChevronDown, MessageSquareText, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
@@ -19,8 +20,8 @@ type Props = {
 }
 
 const presets: Record<StageMode, string> = {
-  standard: 'Слайд и подсказка', slides: 'Дублировать слайд',
-  lyrics: 'Пение · текущий и следующий текст', timer: 'Таймер на весь экран',
+  standard: uiText("Слайд и подсказка"), slides: uiText("Дублировать слайд"),
+  lyrics: uiText("Пение · текущий и следующий текст"), timer: uiText("Таймер на весь экран"),
 }
 
 function Thumbnail({ state, layers }: { state: State; layers?: ShowLayers }) {
@@ -46,7 +47,7 @@ export function StagePanel({ studioRequest, onStudioOpen, state, command, enable
   const [drawer, show] = useState<Drawer>()
   const list = useRef<HTMLDivElement>(null)
   const displays = useStageMonitors()
-  const screenName = extra?.name ?? 'Основная сцена'
+  const screenName = extra?.name ?? uiText("Основная сцена")
   const screen = extra?.id
   useLayoutEffect(() => {
     if (!studioRequest) return
@@ -70,7 +71,7 @@ export function StagePanel({ studioRequest, onStudioOpen, state, command, enable
     ? send({kind:'preset', screen, mode:value, next_slide})
     : command({action:'stage_layout',mode:value,next_slide})
   async function remove() {
-    if (!extra || !confirm('Удалить экран «' + extra.name + '»? Шаблоны сохранятся.')) return
+    if (!extra || !confirm(uiText("Удалить экран «") + extra.name + uiText("»? Шаблоны сохранятся."))) return
     if (await send({kind:'remove', screen:extra.id})) {
       stageHost?.postMessage('stage-removed:' + extra.id)
       select('')
@@ -109,81 +110,81 @@ export function StagePanel({ studioRequest, onStudioOpen, state, command, enable
       show(kind === 'create' && devices?.length ? 'monitors' : 'settings')
     }
   }}>
-    <input aria-label="Название экрана" placeholder="Название экрана" required autoFocus maxLength={80}
+    <input aria-label={uiText("Название экрана")} placeholder={uiText("Название экрана")} required autoFocus maxLength={80}
       value={name} onChange={e => setName(e.target.value)}/>
-    <button disabled={!enabled || !name.trim()}>{drawer === 'create' ? 'Создать экран' : 'Сохранить'}</button>
-    <button type="button" title="Отмена" onClick={() => show(adding ? undefined : 'settings')}><X size={14}/></button>
+    <button disabled={!enabled || !name.trim()}>{drawer === 'create' ? uiText("Создать экран") : uiText("Сохранить")}</button>
+    <button type="button" title={uiText("Отмена")} onClick={() => show(adding ? undefined : 'settings')}><X size={14}/></button>
   </form>
   const monitors = !locked && devices?.length ? <StageMonitors devices={devices} screen={screen} name={screenName}
     close={() => show(drawer === 'add' ? undefined : 'settings')}/> : null
   const settings = <div className="stage-settings">
     <div className="stage-target">
-      {locked ? <span title={protectionHint}>Монитор защищён</span> : <MonitorButton displays={displays} screen={screen} expanded={drawer === 'monitors'}
+      {locked ? <span title={protectionHint}>{uiText("Монитор защищён")}</span> : <MonitorButton displays={displays} screen={screen} expanded={drawer === 'monitors'}
         open={() => show(drawer === 'monitors' ? 'settings' : 'monitors')}/>}
       <button disabled={!enabled || locked} aria-pressed={active}
         onClick={() => screen ? void send({kind:'switch',screen,value:!active}) : toggle()}>
-        {screen ? active ? 'Выключить экран' : 'Включить экран' : active ? 'Выключить сцену' : 'Включить сцену'}
+        {screen ? active ? uiText("Выключить экран") : uiText("Включить экран") : active ? uiText("Выключить сцену") : uiText("Включить сцену")}
       </button>
     </div>
     {drawer === 'monitors' && monitors}
-    <label>Макет<select aria-label="Макет сцены" disabled={!enabled} value={template?.id ?? mode} onChange={e => {
+    <label>{uiText("Макет")}<select aria-label={uiText("Макет сцены")} disabled={!enabled} value={template?.id ?? mode} onChange={e => {
       const value = e.target.value
       if (templates.some(t => t.id === value)) void send({kind:'assign',screen,template_id:value})
       else void preset(value as StageMode, value === 'lyrics' || value === 'standard')
     }}>
       {Object.entries(presets).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
-      {templates.length > 0 && <optgroup label="Мои макеты">
+      {templates.length > 0 && <optgroup label={uiText("Мои макеты")}>
         {templates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
       </optgroup>}
     </select></label>
     {template && layers?.hidden && !hasUpdate && <button className="button" disabled={!enabled}
-      onClick={() => void send({kind:'assign',screen,template_id:template.id})}>Вернуть макет после очистки</button>}
+      onClick={() => void send({kind:'assign',screen,template_id:template.id})}>{uiText("Вернуть макет после очистки")}</button>}
     {template && hasUpdate && <button className="button" disabled={!enabled} onClick={() => void send({kind:'assign', screen, template_id:template.id})}>
-      Применить новую версию</button>}
+      {uiText("Применить новую версию")}</button>}
     {!template && (mode === 'standard' || mode === 'lyrics') && <label className="stage-next-toggle">
       <input type="checkbox" disabled={!enabled} checked={layers?.stage_next !== false}
         onChange={e => void preset(mode, e.target.checked)}/>
-      Следующий слайд на сцене
+      {uiText("Следующий слайд на сцене")}
     </label>}
-    <label>Таймер<select aria-label="Таймер сцены" disabled={!enabled} value={follow ? 'follow' : timer?.id ?? ''}
+    <label>{uiText("Таймер")}<select aria-label={uiText("Таймер сцены")} disabled={!enabled} value={follow ? 'follow' : timer?.id ?? ''}
       onChange={e => {
         const value = e.target.value
         const choice = {timer_id: value === 'follow' ? null : value || null, follow_audience:value === 'follow'}
         if (screen) void send({kind:'timer', screen, ...choice})
         else void command({ action:'route_timer', surface:'stage', ...choice })
       }}>
-      <option value="">Без таймера</option>
-      <option value="follow">Как в зале</option>
+      <option value="">{uiText("Без таймера")}</option>
+      <option value="follow">{uiText("Как в зале")}</option>
       {state.timers?.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
     </select></label>
-    {timer && template && !template.blocks.some(b => b.source === 'timer') && <p>Для показа добавьте блок «Таймер» в макет.</p>}
-    {follow && <p>{timer ? 'Из зала · ' + timer.name : 'В зале таймер пока не выбран'}</p>}
-    {!template && mode === 'timer' && !timer && <p>Без таймера экран останется пустым.</p>}
+    {timer && template && !template.blocks.some(b => b.source === 'timer') && <p>{uiText("Для показа добавьте блок «Таймер» в макет.")}</p>}
+    {follow && <p>{timer ? uiText("Из зала · ") + timer.name : uiText("В зале таймер пока не выбран")}</p>}
+    {!template && mode === 'timer' && !timer && <p>{uiText("Без таймера экран останется пустым.")}</p>}
     {extra && (drawer === 'rename' ? naming : <div className="stage-actions">
-      <button disabled={!enabled} onClick={() => startNaming(false)}>Переименовать экран</button>
-      <button title={active ? 'Сначала выключите экран' : 'Удалить экран'}
+      <button disabled={!enabled} onClick={() => startNaming(false)}>{uiText("Переименовать экран")}</button>
+      <button title={active ? uiText("Сначала выключите экран") : uiText("Удалить экран")}
         disabled={!enabled || active || locked} onClick={() => void remove()}><Trash2 size={14}/></button>
     </div>)}
   </div>
-  const screens = [{ id:'', name:'Основная сцена', output:state.outputs.stage }, ...(state.stages ?? [])]
+  const screens = [{ id:'', name:uiText("Основная сцена"), output:state.outputs.stage }, ...(state.stages ?? [])]
   return <div className="stage-panel" onKeyDown={e => {
     if (e.key === 'Escape' && !studio && drawer) { e.stopPropagation(); show(undefined) }
   }}>
     <div className="stage-heading">
-      <h3>Сцена</h3>
-      <button title="Общая подсказка для сцен" aria-expanded={drawer === 'note'}
+      <h3>{uiText("Сцена")}</h3>
+      <button title={uiText("Общая подсказка для сцен")} aria-expanded={drawer === 'note'}
         data-live={!!state.program.layers?.stage_note} onClick={() => show(drawer === 'note' ? undefined : 'note')}>
         <MessageSquareText size={15}/>
       </button>
-      <button title="Редактор макетов" onClick={() => edit({ id:screen, name:screenName })}><Pencil size={14}/></button>
-      <button title="Добавить экран сцены" disabled={!enabled || locked} aria-expanded={adding}
+      <button title={uiText("Редактор макетов")} onClick={() => edit({ id:screen, name:screenName })}><Pencil size={14}/></button>
+      <button title={uiText("Добавить экран сцены")} disabled={!enabled || locked} aria-expanded={adding}
         onClick={() => adding ? show(undefined) : canAttach ? show('add') : startNaming(true)}><Plus size={18}/></button>
     </div>
     <div className="stage-list" ref={list}>
       <div hidden={drawer !== 'note'}><NotePanel stage state={state} enabled={enabled} command={command}/></div>
       {drawer === 'add' && <div className="stage-add">
         {monitors}
-        <button disabled={!enabled} onClick={() => startNaming(true)}><Plus size={14}/>Создать ещё один экран</button>
+        <button disabled={!enabled} onClick={() => startNaming(true)}><Plus size={14}/>{uiText("Создать ещё один экран")}</button>
       </div>}
       {drawer === 'create' && naming}
       {screens.map(({ id, name, output }) => {
@@ -192,7 +193,7 @@ export function StagePanel({ studioRequest, onStudioOpen, state, command, enable
         const data = id ? output.layers : state.program.layers
         const layout = data?.template?.name ?? presets[data?.stage_mode ?? 'standard']
         const live = !!(state.armed && output.enabled)
-        const status = !live ? 'Выход выключен' : output.black ? 'Затемнение' : output.frozen ? 'Кадр удерживается' : 'Выход включён'
+        const status = !live ? uiText("Выход выключен") : output.black ? uiText("Затемнение") : output.frozen ? uiText("Кадр удерживается") : uiText("Выход включён")
         return <div className="stage-entry" key={id}>
           <button className="stage-row" aria-label={name} aria-expanded={open} aria-pressed={selected}
             title={[name, layout, status, displays?.labels[stageUrl(id)]].filter(Boolean).join(' · ')}

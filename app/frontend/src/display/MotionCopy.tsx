@@ -1,12 +1,13 @@
+import { uiText } from '../i18n.ts'
 import type { CSSProperties } from 'react'
 import type { SongLayout, TextBox } from '../protocol'
 import { runStyle, styledRuns } from './textRuns'
 import './text-motion.css'
 
 export const scrollModes = {
-  ticker_left:'Справа налево', ticker_right:'Слева направо', credits:'Титры вверх', crawl:'В перспективу',
+  ticker_left:uiText("Справа налево"), ticker_right:uiText("Слева направо"), credits:uiText("Титры вверх"), crawl:uiText("В перспективу"),
 }
-export const revealModes = { messages:'По строкам', words:'По словам' }
+export const revealModes = { messages:uiText("По строкам"), words:uiText("По словам") }
 export const extended = { ...scrollModes,...revealModes }
 export const isExtended = (box:TextBox) => box.entrance && box.entrance in extended
 export function seconds(box:TextBox) {

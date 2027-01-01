@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useRef } from 'react'
 import { CircleDot } from 'lucide-react'
 import type { VerseTemplates } from '../protocol'
@@ -67,7 +68,7 @@ export function VerseTiles({tiles,index,first,last,reading,zoom,templates,live:s
       const label = verse.reference + (total>1 ? ' · '+(part+1)+'/'+total : '')
       return <button key={label} className="bw-tile" aria-label={label} data-live={live}
         aria-pressed={chosen}
-        title={(missing ? 'Нет пары во втором переводе' : live && removable ? 'Снять с экрана' : 'Показать') + ' · ПКМ — подготовить\n' + verse.text}
+        title={(missing ? uiText("Нет пары во втором переводе") : live && removable ? uiText("Снять с экрана") : uiText("Показать")) + uiText(" · ПКМ — подготовить\n") + verse.text}
         onKeyDown={event => { if (event.repeat && event.key === 'Enter') event.preventDefault() }}
         onContextMenu={event => {
           event.preventDefault()
@@ -82,8 +83,8 @@ export function VerseTiles({tiles,index,first,last,reading,zoom,templates,live:s
         }}>
         {!reading && <div className="bw-frame"><SurfaceContent surface="audience"
           material={{...verseMaterial(verse),verse_templates:templates}}/></div>}
-        <span><strong>{label}</strong>{missing ? 'Нет пары' : live
-          ? <em className="bw-live"><CircleDot size={13}/>{routes.join(' · ') || 'В программе'}</em> : chosen ? 'Выбрано' : ''}</span>
+        <span><strong>{label}</strong>{missing ? uiText("Нет пары") : live
+          ? <em className="bw-live"><CircleDot size={13}/>{routes.join(' · ') || uiText("В программе")}</em> : chosen ? uiText("Выбрано") : ''}</span>
         {reading && <div>{verse.text}{verse.parallel_text && <p>{verse.parallel_text}</p>}</div>}
       </button>
     })}

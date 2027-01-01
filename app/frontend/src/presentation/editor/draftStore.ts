@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import type { Slide } from '../../protocol'
 import type { Cut } from './songBreaks'
 import type { Template } from './songTemplate'
@@ -37,7 +38,7 @@ function database() {
         const table = request.result.createObjectStore(store, { keyPath: 'id' })
         table.createIndex('presentation', 'presentation')
       }
-      request.onerror = request.onblocked = () => reject(new Error('Не удалось открыть черновики'))
+      request.onerror = request.onblocked = () => reject(new Error(uiText("Не удалось открыть черновики")))
       request.onsuccess = () => {
         const db = request.result
         db.onclose = () => { connection = undefined }
@@ -56,7 +57,7 @@ async function write(change: (table: IDBObjectStore) => void) {
   return new Promise<void>((resolve, reject) => {
     const tx = db.transaction(store, 'readwrite', { durability: 'strict' })
     tx.oncomplete = () => resolve()
-    tx.onabort = () => reject(tx.error ?? new Error('Черновик уже открыт в другом окне'))
+    tx.onabort = () => reject(tx.error ?? new Error(uiText("Черновик уже открыт в другом окне")))
     change(tx.objectStore(store))
   })
 }

@@ -1,8 +1,9 @@
+import { uiText } from '../i18n.ts'
 import { useState, useSyncExternalStore } from 'react'
 import { Check, Pencil, X } from 'lucide-react'
 import { surfaceNames, type Surface } from '../protocol'
 
-const defaults = { audience: 'Экран для зала', stage: 'Монитор сцены', obs: 'OBS' }
+const defaults = { audience: uiText("Экран для зала"), stage: uiText("Монитор сцены"), obs: 'OBS' }
 const eventName = 'efir-output-names'
 const key = (id: Surface) => 'efir-output-name-' + id
 
@@ -38,7 +39,7 @@ export function OutputName({ id }: { id: 'stage' | 'audience' }) {
   const names = useOutputNames()
   const [draft, edit] = useState<string | null>(null)
   const [error, report] = useState('')
-  const label = 'Подпись кнопки «' + surfaceNames[id] + '»'
+  const label = uiText("Подпись кнопки «") + surfaceNames[id] + '»'
   if (draft === null) return <button type="button" className="output-name" title={label}
     aria-label={label} onClick={() => { edit(names[id]); report('') }}>
     <Pencil size={13}/>{names[id]}
@@ -50,7 +51,7 @@ export function OutputName({ id }: { id: 'stage' | 'audience' }) {
     e.preventDefault()
     const value = draft.trim().replace(/\s+/g, ' ') || defaults[id]
     if (Object.keys(defaults).some(k => k !== id && read(k as Surface).toLowerCase() === value.toLowerCase())) {
-      report('Подписи выходов должны отличаться.')
+      report(uiText("Подписи выходов должны отличаться."))
       return
     }
     localStorage.setItem(key(id), value)
@@ -59,8 +60,8 @@ export function OutputName({ id }: { id: 'stage' | 'audience' }) {
   }}>
     <input autoFocus maxLength={22} placeholder={defaults[id]} value={draft} aria-label={label}
       onChange={e => { edit(e.target.value); report('') }} onFocus={e => e.target.select()}/>
-    <button type="submit" aria-label="Сохранить подпись"><Check size={15}/></button>
-    <button type="button" aria-label="Отмена подписи" onClick={() => edit(null)}><X size={15}/></button>
+    <button type="submit" aria-label={uiText("Сохранить подпись")}><Check size={15}/></button>
+    <button type="button" aria-label={uiText("Отмена подписи")} onClick={() => edit(null)}><X size={15}/></button>
     {error && <small role="alert">{error}</small>}
   </form>
 }

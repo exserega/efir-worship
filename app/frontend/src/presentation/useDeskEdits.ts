@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import type { Command, Slide, State } from '../protocol'
 import type { LibraryView } from './libraryProtocol'
@@ -78,7 +79,7 @@ export function useDeskEdits(state:State | null | undefined, enabled:boolean, se
 
   function undo(change:Change) {
     if (!library || !state) return
-    const stale = () => report('Состав изменился. Отмена недоступна.')
+    const stale = () => report(uiText("Состав изменился. Отмена недоступна."))
     function done() { changes.current = changes.current.filter(c => c !== change) }
     if (change.kind === 'slides') {
       if (JSON.stringify(change.after) !== JSON.stringify(state.plan)) return stale()

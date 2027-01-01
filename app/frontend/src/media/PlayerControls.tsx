@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { ArrowRightToLine, AudioLines, Monitor, RotateCcw, Square, Volume1, Volume2, VolumeX } from 'lucide-react'
 import { useState } from 'react'
 import { changeRoute, useRoute, type Bus } from '../settings/audioRoutes'
@@ -34,12 +35,12 @@ function VolumeControl({ bus, reason }: { bus: Bus; reason?: string }) {
   const { volume, muted } = useRoute(bus)
   const quiet = !!reason || muted || !volume
   const Icon = quiet ? VolumeX : volume < 50 ? Volume1 : Volume2
-  const label = reason || (muted ? 'Включить' : 'Выключить') + ' звук ' + (bus === 'music' ? 'музыки' : 'роликов')
+  const label = reason || (muted ? uiText("Включить") : uiText("Выключить")) + uiText(" звук ") + (bus === 'music' ? uiText("музыки") : uiText("роликов"))
   return <div className="audio-volume" data-muted={quiet && !reason} title={reason}>
     <button type="button" title={label} aria-label={label} disabled={!!reason}
       onClick={() => changeRoute(bus, { muted: !muted })}><Icon size={17}/></button>
     <input type="range" min={0} max={100} value={reason ? 0 : volume} disabled={!!reason}
-      aria-label={bus === 'music' ? 'Громкость аудио' : 'Громкость роликов'}
+      aria-label={bus === 'music' ? uiText("Громкость аудио") : uiText("Громкость роликов")}
       title={reason || volume + '%'} aria-valuetext={reason || volume + '%'}
       style={{ backgroundSize: (reason ? 0 : volume) + '% 3px, 100% 3px' }}
       onChange={e => changeRoute(bus, { volume: e.currentTarget.valueAsNumber })}/>
@@ -53,9 +54,9 @@ export function PlayerControls(props: Props) {
   const [drag, setDrag] = useState<number>()
   const current = Math.max(0, Math.min(drag ?? position, duration))
   const canSeek = enabled && duration > 0
-  const stopLabel = video ? 'Остановить ролик' : 'Остановить аудио'
-  const restartLabel = video ? 'Начать ролик сначала' : 'Начать дорожку сначала'
-  const finish = 'Последние 10 секунд'
+  const stopLabel = video ? uiText("Остановить ролик") : uiText("Остановить аудио")
+  const restartLabel = video ? uiText("Начать ролик сначала") : uiText("Начать дорожку сначала")
+  const finish = uiText("Последние 10 секунд")
   function seek(value: number) {
     if (canSeek) props.seek(Math.min(duration, Math.max(0, value)))
     setDrag(undefined)
@@ -77,20 +78,20 @@ export function PlayerControls(props: Props) {
   const volume = <VolumeControl bus={bus} reason={props.soundOff}/>
   const restart = <button type="button" disabled={!canSeek} title={restartLabel} aria-label={restartLabel}
     onClick={props.restart}><RotateCcw size={16}/></button>
-  const back = <button type="button" disabled={!canSeek} title="Назад на 15 секунд" aria-label="Назад на 15 секунд"
+  const back = <button type="button" disabled={!canSeek} title={uiText("Назад на 15 секунд")} aria-label={uiText("Назад на 15 секунд")}
     onClick={() => seek(current - 15)}>{props.compact ? '−15' : <Glyph name="back"/>}</button>
-  const slider = <input type="range" aria-label={video ? 'Позиция в ролике' : 'Позиция дорожки'}
-    aria-valuetext={clock(current) + ' из ' + clock(duration)} min={0} max={duration || 1}
+  const slider = <input type="range" aria-label={video ? uiText("Позиция в ролике") : uiText("Позиция дорожки")}
+    aria-valuetext={clock(current) + uiText(" из ") + clock(duration)} min={0} max={duration || 1}
     step={0.1} value={current} disabled={!canSeek}
     style={{ backgroundSize: (duration ? 100 * current / duration : 0) + '% 4px, 100% 4px' }}
     onPointerDown={e => { if (e.button === 0) setDrag(current) }}
     onChange={e => drag === undefined ? seek(e.currentTarget.valueAsNumber) : setDrag(e.currentTarget.valueAsNumber)}
     onPointerUp={e => { if (e.button === 0) seek(e.currentTarget.valueAsNumber) }}
     onPointerCancel={() => setDrag(undefined)} onBlur={() => setDrag(undefined)}/>
-  const forward = <button type="button" disabled={!canSeek} title="Вперёд на 15 секунд" aria-label="Вперёд на 15 секунд"
+  const forward = <button type="button" disabled={!canSeek} title={uiText("Вперёд на 15 секунд")} aria-label={uiText("Вперёд на 15 секунд")}
     onClick={() => seek(current + 15)}>{props.compact ? '+15' : <Glyph name="forward"/>}</button>
-  const elapsed = <span title={'Прошло · ' + clock(current)}>{clock(current)}</span>
-  const left = <span title={'Осталось · ' + clock(duration - current) + ' из ' + clock(duration)}>
+  const elapsed = <span title={uiText("Прошло · ") + clock(current)}>{clock(current)}</span>
+  const left = <span title={uiText("Осталось · ") + clock(duration - current) + uiText(" из ") + clock(duration)}>
     −{clock(Math.max(0, Math.floor(duration) - Math.floor(current)))}
   </span>
 
@@ -101,7 +102,7 @@ export function PlayerControls(props: Props) {
     <div className="audio-controls">
       <TrackIcon className="track-mark" size={17}/>
       {info}
-      <div className="track-duration" title={'Осталось · ' + clock(duration - current)}>{elapsed} / {video ? left : clock(duration)}</div>
+      <div className="track-duration" title={uiText("Осталось · ") + clock(duration - current)}>{elapsed} / {video ? left : clock(duration)}</div>
       {video && skipToEnd}
     </div>
     <div className="audio-scrub">{slider}</div>

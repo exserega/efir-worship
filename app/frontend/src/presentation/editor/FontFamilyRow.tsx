@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { Check, ChevronDown, ChevronRight } from 'lucide-react'
 import { useId, useState } from 'react'
 import { fontFamily, fontLabel } from '../../display/fonts'
@@ -21,7 +22,7 @@ export function FontFamilyRow({ row, selected, sample, preview, choose }: Props)
   const { primary, names, label } = row
   const multiple = names.length > 1 || row.expanded
   const current = faces.get(primary)
-  const text = sample.trim().split('\n')[0].slice(0, 48) || 'Свет · Қала'
+  const text = sample.trim().split('\n')[0].slice(0, 48) || uiText("Свет · Қала")
 
   const compact = text.length <= 18 ? text : text.slice(0, 19).replace(/\s+\S*$/, '') || text
 
@@ -38,7 +39,7 @@ export function FontFamilyRow({ row, selected, sample, preview, choose }: Props)
   }
 
   const main = <button type="button" {...choice(primary)} aria-label={label}>
-    <span>{label}{multiple && <small> · {current?.style}</small>}{lacksKazakh(primary) && <small> · без казахских букв</small>}</span>
+    <span>{label}{multiple && <small> · {current?.style}</small>}{lacksKazakh(primary) && <small>{uiText(" · без казахских букв")}</small>}</span>
     <span style={{ fontFamily: primary ? fontFamily(primary) : undefined }}>{text}</span>
     {selected === primary && <Check size={14}/>}
   </button>
@@ -46,8 +47,8 @@ export function FontFamilyRow({ row, selected, sample, preview, choose }: Props)
   return <div className="font-family" data-expanded={open}>
     <div className="font-family-head">
       {main}
-      <button className="font-disclosure" type="button" aria-label={'Начертания ' + label}
-        aria-expanded={open} aria-controls={id} title="Начертания"
+      <button className="font-disclosure" type="button" aria-label={uiText("Начертания ") + label}
+        aria-expanded={open} aria-controls={id} title={uiText("Начертания")}
         onClick={() => { preview(); setOpen(!open) }}>
         {names.length}
         {open ? <ChevronDown size={15}/> : <ChevronRight size={15}/>}

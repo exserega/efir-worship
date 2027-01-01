@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import type { Slide } from '../../protocol'
 import { checkSong, songStandards, type Issue } from '../editor/songCheck'
 import { songOf } from '../editor/songEdit'
@@ -7,8 +8,8 @@ import { textsOf, withTexts } from '../editor/songText'
 import type { CareSong, SongEdit } from '../libraryProtocol'
 
 export const labels = {
-  spaces: 'Пробелы', letters: 'Буквы', fonts: 'Шрифт', sizes: 'Размер', overflow: 'За краем',
-  translation: 'Перевод', agape: 'Agape', manual: 'Вручную',
+  spaces: uiText("Пробелы"), letters: uiText("Буквы"), fonts: uiText("Шрифт"), sizes: uiText("Размер"), overflow: uiText("За краем"),
+  translation: uiText("Перевод"), agape: 'Agape', manual: uiText("Вручную"),
 }
 export type Kind = keyof typeof labels
 export interface Example { number: number; before: Slide; after?: Slide }
@@ -26,8 +27,8 @@ export interface Review extends Group {
 
 // Латинская i в казахском слове — это «і».
 const doubles: Record<string, string> = {
-  a:'а', c:'с', e:'е', i:'і', o:'о', p:'р', x:'х', y:'у',
-  A:'А', B:'В', C:'С', E:'Е', H:'Н', I:'І', K:'К', M:'М', O:'О', P:'Р', T:'Т', X:'Х', Y:'У',
+  a:uiText("а"), c:uiText("с"), e:'е', i:'і', o:uiText("о"), p:uiText("р"), x:uiText("х"), y:uiText("у"),
+  A:uiText("А"), B:uiText("В"), C:uiText("С"), E:uiText("Е"), H:uiText("Н"), I:'І', K:uiText("К"), M:uiText("М"), O:uiText("О"), P:uiText("Р"), T:uiText("Т"), X:uiText("Х"), Y:uiText("У"),
 }
 const twins = new Set(Object.values(doubles))
 // Буква, которую с латинской не спутать. Строка с ней точно набрана кириллицей.
@@ -101,7 +102,7 @@ const defaults = new Set<Kind>(['spaces', 'letters'])
 
 function letterIssue(slide: Slide) {
   if (textsOf(slide).some(text => correctLetters(text) !== text)) {
-    return { title: 'Латинские буквы в кириллических словах',
+    return { title: uiText("Латинские буквы в кириллических словах"),
       fix: (slides: Slide[]) => slides.map(s => withTexts(s, correctLetters)) }
   }
 }
@@ -127,7 +128,7 @@ export function* inspect(group: Group, selected = defaults): Generator<void, Rev
   const words = song.filter(s => s.text.trim())
   const missing = words.filter(s => !hasTranslation(s))
   if (missing.length < words.length / 2) {
-    for (const before of missing) add('translation', 'Нет второго текста', {
+    for (const before of missing) add('translation', uiText("Нет второго текста"), {
       before, number: group.numbers[song.indexOf(before)],
     })
   }
@@ -140,14 +141,14 @@ export function* inspect(group: Group, selected = defaults): Generator<void, Rev
       const issue = kind === 'letters' ? letterIssue(slide) : issues.find(v => v.kind === kind)
       if (!issue) continue
       if (slide.languages) {
-        add('agape', 'Слова ведутся в Agape', { number, before: slide })
+        add('agape', uiText("Слова ведутся в Agape"), { number, before: slide })
         break
       }
       let after = issue.fix([slide])[0]
       if (kind === 'spaces' || kind === 'letters') after = keepRuns(slide, after)
       const layout = read(after).style?.composition
       if (after === slide || (layout && outsideFrame(layout))) {
-        if (kind === 'overflow') add('manual', 'Текст за краем экрана. Впишите его вручную', { number, before: slide })
+        if (kind === 'overflow') add('manual', uiText("Текст за краем экрана. Впишите его вручную"), { number, before: slide })
         continue
       }
       add(kind, issue.title, { number, before: slide, after })

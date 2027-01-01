@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useState, type DragEvent, type MouseEvent } from 'react'
 import type { CatalogEntry, LibraryCommand, LibraryView, PlanExtra } from '../libraryProtocol'
 import { layoutEntries } from '../catalog/layout'
@@ -96,8 +97,8 @@ export function usePlanDrag(library:LibraryView, enabled:boolean, command:Librar
           }
         }
         if (target.edge === 'replace') {
-          menu.prompt(title,{label:'Заменить позицию?',icon:Replace,input:'confirm',removesItem:true,
-            hint:'Изменится только эта позиция в плане. Оригинал сохранится.',submit:'Заменить',
+          menu.prompt(title,{label:uiText("Заменить позицию?"),icon:Replace,input:'confirm',removesItem:true,
+            hint:uiText("Изменится только эта позиция в плане. Оригинал сохранится."),submit:uiText("Заменить"),
             run:() => apply(id)}, e.currentTarget)
         } else void apply()
       },

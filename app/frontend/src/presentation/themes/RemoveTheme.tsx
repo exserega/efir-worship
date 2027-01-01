@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useRef } from 'react'
 import { Trash2 } from 'lucide-react'
 
@@ -10,11 +11,11 @@ export function RemoveTheme({ name,cancel,remove }:{ name:string; cancel:() => v
   },[])
   return <dialog ref={dialog} className="editor-leave" aria-labelledby="remove-theme"
     onCancel={e => { e.preventDefault(); e.stopPropagation(); cancel() }} onKeyDown={e => e.stopPropagation()}>
-    <h2 id="remove-theme">Удалить тему «{name}»?</h2>
-    <p>Слайды, к которым она уже применена, не изменятся. Вернуть тему после удаления нельзя.</p>
+    <h2 id="remove-theme">{uiText("Удалить тему «")}{name}»?</h2>
+    <p>{uiText("Слайды, к которым она уже применена, не изменятся. Вернуть тему после удаления нельзя.")}</p>
     <footer>
-      <button type="button" className="button" autoFocus onClick={cancel}>Оставить</button>
-      <button type="button" className="button discard" onClick={remove}><Trash2 size={15}/>Удалить тему</button>
+      <button type="button" className="button" autoFocus onClick={cancel}>{uiText("Оставить")}</button>
+      <button type="button" className="button discard" onClick={remove}><Trash2 size={15}/>{uiText("Удалить тему")}</button>
     </footer>
   </dialog>
 }

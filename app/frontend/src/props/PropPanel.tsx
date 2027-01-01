@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import { confirmRemoval } from '../transport/usage'
 import { useProtected } from '../presentation/serviceGuard'
@@ -37,20 +38,20 @@ export function PropPanel({state,enabled,command,error}: Props) {
   const [copied, copy] = useState<{item: Prop; cutFrom?: string}>()
   const groups = state.prop_collections?.filter(c => c.id !== qrCollection) ?? []
   const current = groups.find(c => c.id === group) ?? groups[0]
-  if (!current) return <p>Для оверлеев обновите сервер «Эфира».</p>
+  if (!current) return <p>{uiText("Для оверлеев обновите сервер «Эфира».")}</p>
   const library = state.props ?? []
   const items = library.filter(p => p.collections.includes(current.id))
   const active = state.program.layers?.props ?? []
   const chosen = items.find(p => p.id === selected) ?? items[0]
   const send = (operation: PropOperation) => command({action:'prop_edit',operation})
   function create() {
-    edit({item:{id:crypto.randomUUID(), name:uniqueName(library,'Оверлей'), targets:['audience','obs'],
+    edit({item:{id:crypto.randomUUID(), name:uniqueName(library,uiText("Оверлей")), targets:['audience','obs'],
       collections:[current.id], blocks:[], transition:'cut', duration_ms:300, seconds:0}})
   }
   function open(item: Prop) { edit({item,previous:item}); menu(undefined) }
   async function duplicate(item: Prop) {
     const prop = {...item, id:crypto.randomUUID(), collections:[current.id],
-      name:uniqueName(library,item.name.slice(0,68)+' · копия')}
+      name:uniqueName(library,item.name.slice(0,68)+uiText(" · копия"))}
     if (await send({kind:'save',prop})) select(prop.id)
   }
   async function clipboard(action: string, item?: Prop) {
@@ -69,7 +70,7 @@ export function PropPanel({state,enabled,command,error}: Props) {
     if (action === 'KeyD') await duplicate(item)
     if (action === 'KeyX' || action === 'KeyC') copy({item,cutFrom:action === 'KeyX' ? current.id : undefined})
     if (action === 'Delete' && !locked && !active.some(c => c.prop.id === item.id)
-      && await confirmRemoval('Удалить оверлей «'+item.name+'» из всех коллекций?', 'prop', item.id)) await send({kind:'delete',id:item.id})
+      && await confirmRemoval(uiText("Удалить оверлей «")+item.name+uiText("» из всех коллекций?"), 'prop', item.id)) await send({kind:'delete',id:item.id})
   }
   return <div className="prop-panel" onKeyDown={e => {
     if (draft || popup) return
@@ -80,29 +81,29 @@ export function PropPanel({state,enabled,command,error}: Props) {
     } else if (e.key === 'F2' && chosen) { e.stopPropagation(); open(chosen) }
   }}>
     <div className="prop-bar">
-      <button title="Коллекции оверлеев" onClick={e => {
+      <button title={uiText("Коллекции оверлеев")} onClick={e => {
         const r = e.currentTarget.getBoundingClientRect()
         menu({x:r.left,y:r.bottom,group:true})
       }}><span>{current.name}</span><ChevronDown/></button>
-      {active.length > 0 && <button title="Снять все оверлеи" disabled={!enabled}
+      {active.length > 0 && <button title={uiText("Снять все оверлеи")} disabled={!enabled}
         onClick={() => void command({action:'show_prop',asset_id:null})}><X/></button>}
       {!!items.length && <>
-        <button title={table ? 'Плитки' : 'Список'} onClick={() => mode(!table)}>{table ? <LayoutGrid/> : <List/>}</button>
-        <button aria-pressed={current.single} title={current.single ? 'Показывать несколько' : 'Только один оверлей'}
+        <button title={table ? uiText("Плитки") : uiText("Список")} onClick={() => mode(!table)}>{table ? <LayoutGrid/> : <List/>}</button>
+        <button aria-pressed={current.single} title={current.single ? uiText("Показывать несколько") : uiText("Только один оверлей")}
           disabled={!enabled} onClick={() => void send({kind:'collection',collection:{...current,single:!current.single}})}><Layers/></button>
-        <button title="Править оверлей" disabled={!chosen} onClick={() => open(chosen)}><Pencil/></button>
-        <button title="Добавить оверлей" disabled={!enabled} onClick={create}><Plus/></button>
+        <button title={uiText("Править оверлей")} disabled={!chosen} onClick={() => open(chosen)}><Pencil/></button>
+        <button title={uiText("Добавить оверлей")} disabled={!enabled} onClick={create}><Plus/></button>
       </>}
     </div>
     <div className="prop-library" data-table={table} tabIndex={0} onContextMenu={e => {
       e.preventDefault()
       menu({x:e.clientX, y:e.clientY})
     }}>
-      {!items.length && <button className="prop-empty" disabled={!enabled} onClick={create}><Plus/>Добавить оверлей</button>}
+      {!items.length && <button className="prop-empty" disabled={!enabled} onClick={create}><Plus/>{uiText("Добавить оверлей")}</button>}
       {items.map(item => {
         const cue = active.find(c => c.prop.id === item.id)
-        const targets = item.targets.map(t => t === 'obs' ? 'OBS' : 'Зал').join(' + ')
-        const action = cue ? 'Снять' : item.blocks.length ? 'Показать' : 'Править'
+        const targets = item.targets.map(t => t === 'obs' ? 'OBS' : uiText("Зал")).join(' + ')
+        const action = cue ? uiText("Снять") : item.blocks.length ? uiText("Показать") : uiText("Править")
         return <button className="prop-tile" key={item.id} aria-pressed={!!cue} disabled={!enabled}
           data-selected={item.id === selected} data-cut={item.id === copied?.item.id && !!copied.cutFrom}
           title={action+' · '+item.name+' · '+targets} aria-label={action+' · '+item.name}

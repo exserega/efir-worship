@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { ChevronDown, ChevronRight, Clapperboard, Music2, NotebookPen, Radio } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { DeckTiles, leaveSong, type TileOptions } from './DeckTiles'
@@ -49,17 +50,17 @@ function Neighbors({ row, file, options }: { row:Position; file:Presentation; op
   }, [slides, request.failed, options.enabled])
 
   return <div ref={host} className="flow-neighbor" tabIndex={-1} data-wait={waiting || undefined}
-    role={waiting ? 'group' : undefined} aria-label={waiting ? file.title + ' · слайды загружаются' : undefined}
+    role={waiting ? 'group' : undefined} aria-label={waiting ? file.title + uiText(" · слайды загружаются") : undefined}
     onKeyDown={event => {
       if (!waiting || !['ArrowUp', 'ArrowDown'].includes(event.key)) return
       if (leaveSong(event.currentTarget, event.key === 'ArrowDown')) event.preventDefault()
     }}>
-    {!file.count ? <p className="flow-loading">В презентации пока нет слайдов.</p>
+    {!file.count ? <p className="flow-loading">{uiText("В презентации пока нет слайдов.")}</p>
       : slides ? <DeckTiles {...options} neighbor={row} visibleSlides={slides}/>
-      : request.failed ? <div className="flow-loading">Не удалось загрузить слайды.
-        <button className="button" type="button" disabled={!connected} onClick={request.retry}>Повторить</button>
+      : request.failed ? <div className="flow-loading">{uiText("Не удалось загрузить слайды.")}
+        <button className="button" type="button" disabled={!connected} onClick={request.retry}>{uiText("Повторить")}</button>
       </div>
-      : <div className="flow-loading" style={{ minHeight:height }}>{connected ? 'Загрузка слайдов…' : 'Нет связи'}</div>}
+      : <div className="flow-loading" style={{ minHeight:height }}>{connected ? uiText("Загрузка слайдов…") : uiText("Нет связи")}</div>}
   </div>
 }
 
@@ -201,20 +202,20 @@ export function PlanFlow({ options, filtered, reset, target, children }: Props) 
           {extra ? extra.kind === 'section'
             ? <h3 className="flow-section" style={{ backgroundColor:extra.color }}>{extra.title}</h3>
             : extra.kind === 'note' ? <div className="flow-note"><NotebookPen size={15}/>
-              <span><strong>Оператору</strong> {extra.title}</span></div>
+              <span><strong>{uiText("Оператору")}</strong> {extra.title}</span></div>
             : <PlanMedia extra={extra} itemId={row.id}/>
           : file && <>
             <header className="flow-heading">
-              <button type="button" aria-expanded={!hidden} aria-label={(hidden ? 'Развернуть ' : 'Свернуть ') + file.title}
+              <button type="button" aria-expanded={!hidden} aria-label={(hidden ? uiText("Развернуть ") : uiText("Свернуть ")) + file.title}
                 onClick={() => fold(row.id,!hidden)}><Arrow size={15}/></button>
               <span>{index + 1}</span><Icon size={14}/>
               <strong title={file.title}>{file.title}</strong>
-              <small>{file.count} сл.</small>
-              {open ? <span>Открыто</span> :
-                <button type="button" disabled={!enabled} title="Открыть без показа" onClick={() => {
+              <small>{file.count}{uiText(" сл.")}</small>
+              {open ? <span>{uiText("Открыто")}</span> :
+                <button type="button" disabled={!enabled} title={uiText("Открыть без показа")} onClick={() => {
                   fold(row.id,false)
                   onPlanSelect(row.id, '', 'prepare')
-                }}>Открыть</button>}
+                }}>{uiText("Открыть")}</button>}
             </header>
             {!hidden && (open ? children : <Neighbors row={row} file={file} options={options}/>)}
           </>}
@@ -229,6 +230,6 @@ export function ReturnToProgram({ options }: { options:TileOptions }) {
   if (!options.connected || program.overlay || !program.base_id ||
       !library?.items.some(i => i.id === program.base_item_id && i.presentation_id === program.base_presentation_id)) return null
   return <button type="button" className="flow-return" disabled={!options.enabled}
-    title="Перейти к слайду программы без показа"
-    onClick={() => window.dispatchEvent(new Event('efir-scroll-program'))}><Radio size={14}/>К программе</button>
+    title={uiText("Перейти к слайду программы без показа")}
+    onClick={() => window.dispatchEvent(new Event('efir-scroll-program'))}><Radio size={14}/>{uiText("К программе")}</button>
 }

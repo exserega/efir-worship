@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import './playback-controls.css'
 
 type Control = 'start' | 'previous' | 'next' | 'play' | 'pause' | 'back' | 'forward' | 'end'
@@ -48,14 +49,14 @@ export function PlaybackControls({ playing, enabled, canStep, toggle, step, skip
     return <button type="button" aria-label={title} title={title} data-control={name}
       disabled={!enabled || disabled} onClick={run}><Glyph name={name}/></button>
   }
-  return <div className="cue-controls" role="group" aria-label="Управление предпросмотром">
-    {button('start', 'К началу', first)}
-    {!step && button('back', 'Назад на 15 секунд', () => skip(-15))}
-    {step && button('previous', 'Предыдущий кадр', () => step(-1), !canStep)}
-    {step && button('next', 'Следующий кадр', () => step(1), !canStep)}
-    {button(playing ? 'pause' : 'play', playing ? 'Пауза' : step ? 'Смотреть' : 'Прослушать', toggle)}
-    {step && button('back', 'Назад на 15 секунд', () => skip(-15))}
-    {button('forward', 'Вперёд на 15 секунд', () => skip(15))}
-    {button('end', 'К концу', last)}
+  return <div className="cue-controls" role="group" aria-label={uiText("Управление предпросмотром")}>
+    {button('start', uiText("К началу"), first)}
+    {!step && button('back', uiText("Назад на 15 секунд"), () => skip(-15))}
+    {step && button('previous', uiText("Предыдущий кадр"), () => step(-1), !canStep)}
+    {step && button('next', uiText("Следующий кадр"), () => step(1), !canStep)}
+    {button(playing ? 'pause' : 'play', playing ? uiText("Пауза") : step ? uiText("Смотреть") : uiText("Прослушать"), toggle)}
+    {step && button('back', uiText("Назад на 15 секунд"), () => skip(-15))}
+    {button('forward', uiText("Вперёд на 15 секунд"), () => skip(15))}
+    {button('end', uiText("К концу"), last)}
   </div>
 }

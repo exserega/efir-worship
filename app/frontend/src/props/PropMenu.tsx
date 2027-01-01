@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useProtected } from '../presentation/serviceGuard'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react'
@@ -43,43 +44,43 @@ export function PropMenu({popup,groups,current,cue,close,edit,enabled,send,choos
   function action(text: string, key: string, shortcut: string, disabled = false) {
     return <button disabled={disabled} onClick={() => { close(); clipboard(key) }}>{text}<kbd>{shortcut}</kbd></button>
   }
-  return <dialog className="prop-menu" aria-label="Действия с оверлеями" ref={ref} tabIndex={-1}
+  return <dialog className="prop-menu" aria-label={uiText("Действия с оверлеями")} ref={ref} tabIndex={-1}
     onCancel={close} onKeyDown={e => e.stopPropagation()} onClick={e => {
       const r = e.currentTarget.getBoundingClientRect()
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close()
     }}>
-    {page !== 'root' && <button className="prop-back" onClick={() => go('root')}><ChevronLeft/>Назад</button>}
+    {page !== 'root' && <button className="prop-back" onClick={() => go('root')}><ChevronLeft/>{uiText("Назад")}</button>}
     {page === 'root' && popup.group && <>
       {groups.map(c => <button key={c.id} onClick={() => { choose(c.id); close() }}>{c.name}{current.id === c.id && <Check/>}</button>)}
       <hr/>
-      <button disabled={!enabled} onClick={() => { setName(''); go('new') }}>Новая коллекция…</button>
-      <button disabled={!enabled} onClick={() => go('groupName')}>Переименовать коллекцию…</button>
+      <button disabled={!enabled} onClick={() => { setName(''); go('new') }}>{uiText("Новая коллекция…")}</button>
+      <button disabled={!enabled} onClick={() => go('groupName')}>{uiText("Переименовать коллекцию…")}</button>
       <button disabled={!enabled} onClick={() => void apply({kind:'collection',collection:{...current,single:!current.single}})}>
-        Только один оверлей{current.single && <Check/>}
+        {uiText("Только один оверлей")}{current.single && <Check/>}
       </button>
       {current.id !== fallback && <button disabled={!enabled || locked} onClick={() => {
-        if (confirm('Удалить коллекцию «'+current.name+'»? Оверлеи сохранятся.')) void apply({kind:'delete_collection',id:current.id})
-      }}>Удалить коллекцию</button>}
+        if (confirm(uiText("Удалить коллекцию «")+current.name+uiText("»? Оверлеи сохранятся."))) void apply({kind:'delete_collection',id:current.id})
+      }}>{uiText("Удалить коллекцию")}</button>}
     </>}
     {page === 'root' && !popup.group && <>
       {item && <>
-        {submenu('Добавить в','add')}{submenu('Переместить в','move')}
-        <hr/><button onClick={edit}>Правка…</button>
-        {submenu('Переходы','transition')}{submenu('Автоочистка','seconds')}
+        {submenu(uiText("Добавить в"),'add')}{submenu(uiText("Переместить в"),'move')}
+        <hr/><button onClick={edit}>{uiText("Правка…")}</button>
+        {submenu(uiText("Переходы"),'transition')}{submenu(uiText("Автоочистка"),'seconds')}
         {cue?.prop.seconds ? <button disabled={!enabled} onClick={() => void apply({
           kind:cue.paused_ms == null ? 'pause' : 'resume', id:item.id})}>
-          {cue.paused_ms == null ? 'Приостановить автоочистку' : 'Продолжить автоочистку'}
+          {cue.paused_ms == null ? uiText("Приостановить автоочистку") : uiText("Продолжить автоочистку")}
         </button> : null}
         <hr/>
-        {action('Вырезать','KeyX','Ctrl+X')}{action('Копировать','KeyC','Ctrl+C')}
+        {action(uiText("Вырезать"),'KeyX','Ctrl+X')}{action(uiText("Копировать"),'KeyC','Ctrl+C')}
       </>}
-      {action('Вставить','KeyV','Ctrl+V',!enabled || !canPaste)}
+      {action(uiText("Вставить"),'KeyV','Ctrl+V',!enabled || !canPaste)}
       {item && <>
-        {action('Дублировать','KeyD','Ctrl+D',!enabled)}
-        <button disabled={!enabled} onClick={() => go('rename')}>Переименовать</button>
+        {action(uiText("Дублировать"),'KeyD','Ctrl+D',!enabled)}
+        <button disabled={!enabled} onClick={() => go('rename')}>{uiText("Переименовать")}</button>
         {item.collections.length > 1 && <button disabled={!enabled} onClick={() =>
-          change({collections:item.collections.filter(id => id !== current.id)})}>Убрать из коллекции</button>}
-        <hr/>{action(cue ? 'Сначала снимите с показа' : 'Удалить','Delete','Del',!enabled || locked || !!cue)}
+          change({collections:item.collections.filter(id => id !== current.id)})}>{uiText("Убрать из коллекции")}</button>}
+        <hr/>{action(cue ? uiText("Сначала снимите с показа") : uiText("Удалить"),'Delete','Del',!enabled || locked || !!cue)}
       </>}
     </>}
     {item && (page === 'add' || page === 'move') && groups.map(c =>
@@ -92,10 +93,10 @@ export function PropMenu({popup,groups,current,cue,close,edit,enabled,send,choos
         {label}{item.transition === key && <Check/>}
       </button>)}
     {page === 'seconds' && <form onSubmit={e => { e.preventDefault(); change({seconds}) }}>
-      <label>Автоочистка, сек<input type="number" min={0} max={86400} value={seconds || ''} placeholder="Вручную"
+      <label>{uiText("Автоочистка, сек")}<input type="number" min={0} max={86400} value={seconds || ''} placeholder={uiText("Вручную")}
         onChange={e => setSeconds(+e.target.value)}/></label>
-      <button type="submit" disabled={!enabled}>Применить</button>
-      <button type="button" disabled={!enabled} onClick={() => change({seconds:0})}>Без автоочистки</button>
+      <button type="submit" disabled={!enabled}>{uiText("Применить")}</button>
+      <button type="button" disabled={!enabled} onClick={() => change({seconds:0})}>{uiText("Без автоочистки")}</button>
     </form>}
     {['new','rename','groupName'].includes(page) && <form onSubmit={async e => {
       e.preventDefault()
@@ -105,9 +106,9 @@ export function PropMenu({popup,groups,current,cue,close,edit,enabled,send,choos
         if (await apply({kind:'collection',collection:{...group,name:name.trim()}})) choose(group.id)
       }
     }}>
-      <label>{page === 'rename' ? 'Название оверлея' : 'Название коллекции'}
+      <label>{page === 'rename' ? uiText("Название оверлея") : uiText("Название коллекции")}
         <input maxLength={80} value={name} onChange={e => setName(e.target.value)}/></label>
-      <button type="submit" disabled={!enabled || !name.trim()}>Сохранить</button>
+      <button type="submit" disabled={!enabled || !name.trim()}>{uiText("Сохранить")}</button>
     </form>}
     {error && <p role="alert">{error}</p>}
   </dialog>

@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useRef, useState, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import { alignDrag } from './alignment'
@@ -6,9 +7,9 @@ import { resizeSong } from './songWidth'
 import type { SongLayout } from '../../protocol'
 
 const labels = {
-  w: 'Левый край рамки', e: 'Правый край рамки',
-  nw: 'Верхний левый угол', ne: 'Верхний правый угол',
-  sw: 'Нижний левый угол', se: 'Нижний правый угол',
+  w: uiText("Левый край рамки"), e: uiText("Правый край рамки"),
+  nw: uiText("Верхний левый угол"), ne: uiText("Верхний правый угол"),
+  sw: uiText("Нижний левый угол"), se: uiText("Нижний правый угол"),
 }
 
 interface Props {
@@ -62,7 +63,7 @@ export function GridMove({ layout, block, text, change, move: transfer }: Props)
     {!!(block ? layout.additional[block - 1].text : text) && (['w', 'e', 'nw', 'ne', 'sw', 'se'] as const).map(edge => <button key={edge} data-edge={edge}
       className={edge.length === 1 ? 'grid-width' : 'grid-corner'} style={{ cursor: edge + '-resize' }} type="button"
       aria-label={labels[edge]}
-      title={edge.length === 1 ? 'Ширина текста · Shift сохраняет переносы строк' : 'Масштаб текста'} {...drag}
+      title={edge.length === 1 ? uiText("Ширина текста · Shift сохраняет переносы строк") : uiText("Масштаб текста")} {...drag}
       onKeyDown={e => {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
         e.preventDefault()
@@ -72,7 +73,7 @@ export function GridMove({ layout, block, text, change, move: transfer }: Props)
         change(next.layout, undefined, next.text)
       }}/>)}
     {(['top','bottom'] as const).map(side => <span key={side} className="grid-border" data-side={side}
-      title="Перетащить весь блок" onPointerDown={transfer}/>)}
+      title={uiText("Перетащить весь блок")} onPointerDown={transfer}/>)}
     {feedback && start.current && createPortal(<div className="canvas-objects grid-guides">
       <DragGuides feedback={feedback} layout={layout}/>
     </div>, start.current.frame)}

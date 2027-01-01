@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { AudioLines, Music2, Pause, Repeat, Search, SkipForward, Upload } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { PaneSplit } from '../presentation/PaneSplit'
@@ -103,7 +104,7 @@ export function AudioDock({ split, visible, queue, musicState, stopMusic, onSele
       else if (group && !updated.some(node => node.id === group.id)) choose('all')
       if (edit.target && ['add', 'move'].includes(edit.action)) {
         const destination = updated.find(node => node.id === edit.target)
-        setNotice((edit.action === 'add' ? 'Добавлено' : 'Перемещено') + ' в «' + destination?.name + '»')
+        setNotice((edit.action === 'add' ? uiText("Добавлено") : uiText("Перемещено")) + uiText(" в «") + destination?.name + '»')
       }
       return true
     } catch (failure) {
@@ -174,11 +175,11 @@ export function AudioDock({ split, visible, queue, musicState, stopMusic, onSele
       return
     }
     if (busy.current || actions.saving) {
-      setError('Дождитесь завершения загрузки и перенесите файлы ещё раз.')
+      setError(uiText("Дождитесь завершения загрузки и перенесите файлы ещё раз."))
       return
     }
     if (!files.length) {
-      setError('Перенесите аудиофайлы из папки или выберите их кнопкой импорта.')
+      setError(uiText("Перенесите аудиофайлы из папки или выберите их кнопкой импорта."))
       return
     }
     busy.current = true
@@ -188,7 +189,7 @@ export function AudioDock({ split, visible, queue, musicState, stopMusic, onSele
     const added: MediaAsset[] = []
     try {
       for (const [index, file] of files.entries()) {
-        setProgress('Импорт · ' + (index + 1) + ' из ' + files.length)
+        setProgress(uiText("Импорт · ") + (index + 1) + uiText(" из ") + files.length)
         try {
           const seconds = await checkAudio(file)
           const params = new URLSearchParams({ filename: file.name, scope: 'audio' })
@@ -196,13 +197,13 @@ export function AudioDock({ split, visible, queue, musicState, stopMusic, onSele
           if (group) params.set('playlist', group.id)
           added.push(await uploadMedia(params, file))
         } catch (failure) {
-          const message = failure instanceof TypeError ? 'Нет связи. Повторите импорт.' : (failure as Error).message
+          const message = failure instanceof TypeError ? uiText("Нет связи. Повторите импорт.") : (failure as Error).message
           errors.push(file.name + ' — ' + message)
         }
       }
       if (added.length) {
         setQuery('')
-        setNotice('Добавлено · ' + added.length)
+        setNotice(uiText("Добавлено · ") + added.length)
         setAssets(current => [...added.slice().reverse(), ...current])
         if (group) {
           const entries = added.map(track => ({ key: track.id, name: track.name, asset_id: track.id, issue: null }))
@@ -248,9 +249,9 @@ export function AudioDock({ split, visible, queue, musicState, stopMusic, onSele
     protectedMode={actions.protectedMode} save={updateFolders}/>
   const tracks = <>
     <div className="dock-heading">
-      <h3>{split ? 'Записи' : 'Аудио'}
-        <span>{query.trim() ? filtered.length + ' из ' : ''}{rows.length}</span>
-        {total > 0 && <span title="Общая длительность записей">· {clock(total)}</span>}
+      <h3>{split ? uiText("Записи") : uiText("Аудио")}
+        <span>{query.trim() ? filtered.length + uiText(" из ") : ''}{rows.length}</span>
+        {total > 0 && <span title={uiText("Общая длительность записей")}>· {clock(total)}</span>}
       </h3>
       {!split && folders}
       <input id="import-audio-files" type="file" ref={field} hidden multiple accept={audioAccept}
@@ -259,23 +260,23 @@ export function AudioDock({ split, visible, queue, musicState, stopMusic, onSele
           e.target.value = ''
           if (files.length) void upload(files)
         }}/>
-      <button className="icon-button" aria-label="Импортировать аудио" title={'Добавить дорожки · ' + audioTypes}
+      <button className="icon-button" aria-label={uiText("Импортировать аудио")} title={uiText("Добавить дорожки · ") + audioTypes}
         disabled={loading || !!progress || actions.saving || editing} onClick={() => field.current?.click()}><Upload size={15}/></button>
     </div>
     {(progress || notice || actions.saving) && <div className="audio-list-count" role="status">
-      <span>{progress || (actions.saving ? 'Сохранение…' : notice)}</span>
+      <span>{progress || (actions.saving ? uiText("Сохранение…") : notice)}</span>
     </div>}
     {(error || queue.error) && <p className="audio-import-error" role="alert">{error || queue.error}</p>}
     <div className="audio-tracks" ref={list}>
       {!rows.length && !loading && !error && <div className="audio-drop-hint">
-        <span>Перетащите аудиофайлы сюда</span><small>{audioTypes}</small>
+        <span>{uiText("Перетащите аудиофайлы сюда")}</span><small>{audioTypes}</small>
       </div>}
       {!!rows.length && !filtered.length && <div className="audio-no-match">
-        Ничего не найдено
+        {uiText("Ничего не найдено")}
         <button type="button" onClick={() => {
           setQuery('')
           search.current?.focus()
-        }}>Сбросить фильтр</button>
+        }}>{uiText("Сбросить фильтр")}</button>
       </div>}
       {filtered.map(row => {
         const options = row.file?.options
@@ -295,30 +296,30 @@ export function AudioDock({ split, visible, queue, musicState, stopMusic, onSele
           }}
           {...row.file && actions.handlers(row)} data-target={target?.row.key === row.key}
           title={row.issue ?? row.name}
-          aria-description={starting ? 'Запуск' : playing ? effect ? 'Звучит эффект' : 'Играет' : paused ? 'Пауза' : undefined}
+          aria-description={starting ? uiText("Запуск") : playing ? effect ? uiText("Звучит эффект") : uiText("Играет") : paused ? uiText("Пауза") : undefined}
           aria-pressed={starting || playing || paused} data-playing={playing}
           onClick={() => onSelect(view, rows.slice(rows.indexOf(row)))}>
-          {playing ? <PlayingMark/> : paused ? <Pause size={14} aria-label="Пауза"/> :
-            <Icon size={14} aria-label={options?.sound_effect ? 'Звуковой эффект' : 'Аудиодорожка'}/>}
+          {playing ? <PlayingMark/> : paused ? <Pause size={14} aria-label={uiText("Пауза")}/> :
+            <Icon size={14} aria-label={options?.sound_effect ? uiText("Звуковой эффект") : uiText("Аудиодорожка")}/>}
           <span>{row.name}</span>
-          <small>{options?.audio_playback === 'loop' ? <Repeat size={13} aria-label="Повтор"/> :
-            !options?.sound_effect && options?.audio_playback === 'next' && <SkipForward size={13} aria-label="Следующая дорожка"/>}
+          <small>{options?.audio_playback === 'loop' ? <Repeat size={13} aria-label={uiText("Повтор")}/> :
+            !options?.sound_effect && options?.audio_playback === 'next' && <SkipForward size={13} aria-label={uiText("Следующая дорожка")}/>}
             {duration ? clock(duration) : ''}</small>
         </button>
       })}
     </div>
     <EffectStatus queue={queue}/>
-    <label className="deck-search audio-search"><Search size={13}/><input ref={search} type="search" placeholder="Фильтр"
-      aria-label="Найти дорожку" value={query} onChange={e => setQuery(e.target.value)}/></label>
+    <label className="deck-search audio-search"><Search size={13}/><input ref={search} type="search" placeholder={uiText("Фильтр")}
+      aria-label={uiText("Найти дорожку")} value={query} onChange={e => setQuery(e.target.value)}/></label>
   </>
 
-  return <section className="audio-dock music-library" id="output-audio" aria-label="Аудиотека" hidden={!visible}
+  return <section className="audio-dock music-library" id="output-audio" aria-label={uiText("Аудиотека")} hidden={!visible}
     data-empty={!assets.length && !rows.length && !loading && !error && !queue.error && !stopMusic}
     data-dragging={dragging} onDragEnter={drag} onDragOver={drag} onDrop={drop}
     onDragLeave={event => {
       if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) setDragging(false)
     }}>
-    {split ? <PaneSplit id="audio-navigation" label="Высота папок аудио" className="audio-split"
+    {split ? <PaneSplit id="audio-navigation" label={uiText("Высота папок аудио")} className="audio-split"
       defaultSize={163} minFirst={58} minRest={112} fitFirst first={folders} rest={tracks}/> : tracks}
     {actions.menu && <AudioMenu actions={actions} canMove={!!group && !actions.protectedMode}
       folders={folderPaths(groups).filter(row => row.group.id !== group?.id)}
@@ -330,8 +331,8 @@ export function AudioDock({ split, visible, queue, musicState, stopMusic, onSele
     {actions.dialog && <MediaInspector stopMusic={stopMusic} actions={actions} rows={rows} fit="contain" scope={view}/>}
     {dragging && <div className="audio-drop-target">
       <Upload size={22}/>
-      <strong>{progress ? 'Дождитесь завершения загрузки' : 'Отпустите, чтобы добавить в список'}</strong>
-      <span>{loading ? 'Загрузка аудиотеки…' : group?.name ?? 'Все дорожки'}</span>
+      <strong>{progress ? uiText("Дождитесь завершения загрузки") : uiText("Отпустите, чтобы добавить в список")}</strong>
+      <span>{loading ? uiText("Загрузка аудиотеки…") : group?.name ?? uiText("Все дорожки")}</span>
     </div>}
   </section>
 }

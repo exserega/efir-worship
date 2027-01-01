@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { X } from 'lucide-react'
 import { useState, type Ref } from 'react'
 import type { Command, Verse } from '../protocol'
@@ -59,7 +60,7 @@ export function VerseList({plan,preview,addButton,choose,finish,focus}:Props) {
     }})
     save(false)
     if (done) {
-      plan.inform('Добавлено в план: ' + passages.length)
+      plan.inform(uiText("Добавлено в план: ") + passages.length)
       if (!signal.aborted) finish()
     } else fail(true)
   }
@@ -81,18 +82,18 @@ export function VerseList({plan,preview,addButton,choose,finish,focus}:Props) {
           <strong>{item.reference}</strong>
           <span>{item.problem || item.text}</span>
         </button>
-        <button type="button" disabled={saving} title="Убрать из списка" aria-label="Убрать из списка"
+        <button type="button" disabled={saving} title={uiText("Убрать из списка")} aria-label={uiText("Убрать из списка")}
           onClick={() => remove(item)}><X size={16}/></button>
       </div>)}
     </div>
-    {changed && <p role="alert">Сменился план. Повторите поиск.</p>}
-    {failed && <p role="alert">{plan.error || 'Не удалось добавить. Проверьте связь и повторите.'}</p>}
+    {changed && <p role="alert">{uiText("Сменился план. Повторите поиск.")}</p>}
+    {failed && <p role="alert">{plan.error || uiText("Не удалось добавить. Проверьте связь и повторите.")}</p>}
     <div className="verse-list-actions">
       <button type="button" className="button primary" ref={addButton} onClick={add}
         disabled={changed || !plan.enabled || saving || !passages.length}>
-        {saving ? 'Добавляю…' : 'Добавить в план · ' + passages.length}
+        {saving ? uiText("Добавляю…") : uiText("Добавить в план · ") + passages.length}
       </button>
-      {missing > 0 && <span role="status">Не найдено: {missing}</span>}
+      {missing > 0 && <span role="status">{uiText("Не найдено: ")}{missing}</span>}
     </div>
   </div>
 }

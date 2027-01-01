@@ -10,7 +10,7 @@ internal sealed partial class OperatorWindow
         var screens = Monitors().ToArray();
         var monitors = screens.ToDictionary(pair => pair.Monitor.DeviceName, pair => pair.Text);
         var labels = _outputs.ToDictionary(
-            pair => pair.Key, pair => monitors.GetValueOrDefault(pair.Value.Device, "Просмотр в окне"));
+            pair => pair.Key, pair => monitors.GetValueOrDefault(pair.Value.Device, DesktopLanguage.T("Просмотр в окне")));
         var devices = screens.Where(_ => !_rehearsal).Select(pair => new
         {
             device = pair.Monitor.DeviceName, primary = pair.Monitor.Primary,
@@ -55,7 +55,7 @@ internal sealed partial class OperatorWindow
         }
         var monitor = Screen.AllScreens.FirstOrDefault(screen => screen.DeviceName == parts[1]);
         if (monitor != null)
-            OpenOutput(route, "Сцена", monitor);
+            OpenOutput(route, DesktopLanguage.T("Сцена"), monitor);
         SendStageMonitor();
     }
 
@@ -67,26 +67,26 @@ internal sealed partial class OperatorWindow
         {
             var occupied = _outputs.FirstOrDefault(entry => entry.Key != route && entry.Value.Device == monitor.DeviceName).Key;
             var assigned = _outputs.GetValueOrDefault(route).Device == monitor.DeviceName;
-            var description = occupied is null ? text : text + (RouteFor(occupied) == Audience ? " · занят залом" : " · занят сценой");
+            var description = occupied is null ? text : text + (RouteFor(occupied) == Audience ? DesktopLanguage.T(" · занят залом") : DesktopLanguage.T(" · занят сценой"));
             items.Add(new ToolStripMenuItem(description, null, (_, _) =>
             {
                 if (!_serviceMode) OpenOutput(route, label, monitor);
             }) { Checked = assigned, Enabled = occupied is null });
         }
         if (_outputs.ContainsKey(route) || _profiles.Saved.ContainsKey(route))
-            items.Add("Отключить монитор", null, (_, _) => { if (!_serviceMode) Forget(route); });
+            items.Add(DesktopLanguage.T("Отключить монитор"), null, (_, _) => { if (!_serviceMode) Forget(route); });
     }
 
     private void UpdateAudienceMenu()
     {
         if (_rehearsal)
         {
-            _audienceMenu.Text = "Репетиция · только в окне";
+            _audienceMenu.Text = DesktopLanguage.T("Репетиция · только в окне");
             return;
         }
         var target = _outputs.GetValueOrDefault(Audience).Device;
         var index = Array.FindIndex(Screen.AllScreens, screen => screen.DeviceName == target);
-        _audienceMenu.Text = index < 0 ? "Зал · выбрать монитор" : $"Зал · монитор {index + 1}";
+        _audienceMenu.Text = index < 0 ? DesktopLanguage.T("Зал · выбрать монитор") : (DesktopLanguage.English ? $"Audience · Monitor {index + 1}" : $"Зал · монитор {index + 1}");
     }
 
     private ToolStripMenuItem CreateScreenMenu(string label, string route)
@@ -94,11 +94,11 @@ internal sealed partial class OperatorWindow
         var item = new ToolStripMenuItem(label);
         if (_rehearsal)
         {
-            item.DropDownItems.Add("Просмотр в окне", null, (_, _) => OpenPreview(new Uri(_address, route), label));
+            item.DropDownItems.Add(DesktopLanguage.T("Просмотр в окне"), null, (_, _) => OpenPreview(new Uri(_address, route), label));
             return item;
         }
         item.DropDownOpening += (_, _) => FillMonitors(item.DropDownItems, route, label);
-        item.DropDownItems.Add("Выбрать монитор");
+        item.DropDownItems.Add(DesktopLanguage.T("Выбрать монитор"));
         return item;
     }
 
@@ -115,11 +115,11 @@ internal sealed partial class OperatorWindow
             }
             if (_rehearsal)
             {
-                OpenPreview(uri, route.EndsWith("audience") ? "Зал" : "Сцена");
+                OpenPreview(uri, route.EndsWith("audience") ? DesktopLanguage.T("Зал") : DesktopLanguage.T("Сцена"));
                 return;
             }
             var menu = new ContextMenuStrip { Renderer = new OperatorMenuRenderer() };
-            FillMonitors(menu.Items, route, route == Audience ? "Зал" : "Сцена");
+            FillMonitors(menu.Items, route, route == Audience ? DesktopLanguage.T("Зал") : DesktopLanguage.T("Сцена"));
             menu.Closed += (_, _) => menu.Dispose();
             menu.Show(Cursor.Position);
         }
@@ -132,7 +132,7 @@ internal sealed partial class OperatorWindow
 
     private void OpenLayer(Uri uri, WindowPlacement? placement = null)
     {
-        var window = new ConsoleWindow(uri, "Эфир — просмотр слоя") { MainWindow = this, Size = new Size(850, 510) };
+        var window = new ConsoleWindow(uri, DesktopLanguage.T("Эфир — просмотр слоя")) { MainWindow = this, Size = new Size(850, 510) };
         placement?.Apply(window);
         window.Show(this);
     }
@@ -140,7 +140,7 @@ internal sealed partial class OperatorWindow
     private void OpenPreview(Uri uri, string label, WindowPlacement? placement = null)
     {
         if (_outputs.TryGetValue(uri.PathAndQuery, out var previous)) previous.Window.Close();
-        var window = new ConsoleWindow(uri, $"Эфир — репетиция · {label}") { MainWindow = this, Size = new Size(800, 420), StartPosition = FormStartPosition.CenterParent };
+        var window = new ConsoleWindow(uri, (DesktopLanguage.English ? $"Efir — Rehearsal · {label}" : $"Эфир — репетиция · {label}")) { MainWindow = this, Size = new Size(800, 420), StartPosition = FormStartPosition.CenterParent };
         placement?.Apply(window);
         _outputs[uri.PathAndQuery] = (window, "");
         window.FormClosed += (_, _) => _outputs.Remove(uri.PathAndQuery);
@@ -148,7 +148,7 @@ internal sealed partial class OperatorWindow
     }
 
     private static IEnumerable<(string Text, Screen Monitor)> Monitors() => Screen.AllScreens.Select((monitor, index) =>
-        ($"Монитор {index + 1} · {monitor.Bounds.Width}×{monitor.Bounds.Height}{(monitor.Primary ? " · основной" : "")}", monitor));
+        (DesktopLanguage.T("Монитор") + $" {index + 1} · {monitor.Bounds.Width}×{monitor.Bounds.Height}{(monitor.Primary ? DesktopLanguage.T(" · основной") : "")}", monitor));
 
     private void OpenOutput(string slot, string label, Screen monitor, bool restore = false,
         MonitorAssignment? previousAssignment = null)
@@ -160,15 +160,15 @@ internal sealed partial class OperatorWindow
         if (!Screen.AllScreens.Any(s => s.DeviceName == device) ||
             _outputs.Any(entry => entry.Key != slot && entry.Value.Device == device))
         {
-            _displayMessage = "Монитор занят другим выходом или отключён.";
+            _displayMessage = DesktopLanguage.T("Монитор занят другим выходом или отключён.");
             SendStageMonitor();
             return;
         }
         if (_outputs.TryGetValue(slot, out var previous) && previous.Device == device &&
             previous.Window is OutputWindow { Status: not "error" }) return;
         if (monitor.Primary && previousAssignment == null && (restore || MessageBox.Show(this,
-            "Это основной монитор Windows. Показ может перекрыть пульт. Назначить его только до закрытия пульта?",
-            "Основной монитор", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes))
+            DesktopLanguage.T("Это основной монитор Windows. Показ может перекрыть пульт. Назначить его только до закрытия пульта?"),
+            DesktopLanguage.T("Основной монитор"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes))
             return;
         var identity = DisplayProfile.IdentityFor(device);
         var settings = previousAssignment != null ? previousAssignment.Settings : _profiles.Saved.GetValueOrDefault(slot)?.Settings;

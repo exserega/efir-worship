@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { ChannelSelect, LanguageSelect, ReceiverSelect, SourceSelect, usesVia } from '../scripture/VoiceInputSettings'
 import type { useVoice } from '../scripture/useVoice'
@@ -50,13 +51,13 @@ function useTestMeter(voice: Voice) {
     } catch {
       if (closed) return
       stop.current()
-      report('Не удалось открыть вход. Проверьте устройство, канал и разрешение Windows.')
+      report(uiText("Не удалось открыть вход. Проверьте устройство, канал и разрешение Windows."))
     }
   }
   return { test, level, active, error, stop: () => stop.current() }
 }
 
-const voiceState = { listening: 'Слушает', starting: 'Подключение…', stopping: 'Остановка…' } as Record<string, string>
+const voiceState = { listening: uiText("Слушает"), starting: uiText("Подключение…"), stopping: uiText("Остановка…") } as Record<string, string>
 
 export function InputSettings({ voice, devices, feed }: { voice: Voice; devices: Devices; feed: TranslationFeed }) {
   const { snapshot, connected, accept } = feed
@@ -92,28 +93,28 @@ export function InputSettings({ voice, devices, feed }: { voice: Voice; devices:
       accept(await translationControl(snapshot.epoch, {
         action: 'probe', named: voice.input === 'efir', channel: Number(voice.channel),
       }))
-    } catch { report('Проверка Dante недоступна. Проверьте связь с сервером.') }
+    } catch { report(uiText("Проверка Dante недоступна. Проверьте связь с сервером.")) }
     finally { wait(false) }
   }
 
-  const sourceDetail = unknown ? 'Ждём сведения о входе. Можно выбрать источник вручную' :
-    locked && connected ? 'Сменить вход можно после проверки или остановки захвата' : undefined
+  const sourceDetail = unknown ? uiText("Ждём сведения о входе. Можно выбрать источник вручную") :
+    locked && connected ? uiText("Сменить вход можно после проверки или остановки захвата") : undefined
   const speech = voice.phase === 'listening'
-  const translation = !connected ? 'Нет связи' : snapshot?.phase === 'running' ? 'Переводит' :
-    snapshot?.phase === 'waiting' ? 'Ждёт слушателей' : snapshot?.run_id ? 'Подключение…' :
-    system ? 'Нужен Dante Via' : 'Выключен'
+  const translation = !connected ? uiText("Нет связи") : snapshot?.phase === 'running' ? uiText("Переводит") :
+    snapshot?.phase === 'waiting' ? uiText("Ждёт слушателей") : snapshot?.run_id ? uiText("Подключение…") :
+    system ? uiText("Нужен Dante Via") : uiText("Выключен")
 
-  return <Group title="Речь" note="общий вход для песен, Писания и перевода" label="Речь" error={failure || undefined}>
-    <Row name="speech.language" label="Язык речи" hint="Для смены языка остановите микрофон. Английская модель устанавливается через app/asr/setup-english.ps1.">
+  return <Group title={uiText("Речь")} note={uiText("общий вход для песен, Писания и перевода")} label={uiText("Речь")} error={failure || undefined}>
+    <Row name="speech.language" label={uiText("Язык речи")} hint={uiText("Для смены языка остановите микрофон. Английская модель устанавливается через app/asr/setup-english.ps1.")}>
       <LanguageSelect voice={voice} labelledBy={labelId('speech.language')}/>
     </Row>
     <Row id="speech.source" detail={sourceDetail}>
       <SourceSelect voice={voice} disabled={disabled} labelledBy={labelId('speech.source')}/>
     </Row>
-    {usesVia(voice) && <Row name="speech.receiver" label="Приёмник в Via">
+    {usesVia(voice) && <Row name="speech.receiver" label={uiText("Приёмник в Via")}>
       <ReceiverSelect voice={voice} disabled={disabled} labelledBy={labelId('speech.receiver')}/>
     </Row>}
-    {voice.input !== 'browser' && <Row name="speech.channel" label="Канал Dante">
+    {voice.input !== 'browser' && <Row name="speech.channel" label={uiText("Канал Dante")}>
       <ChannelSelect voice={voice} disabled={disabled} labelledBy={labelId('speech.channel')}/>
     </Row>}
     {system && <>
@@ -121,17 +122,17 @@ export function InputSettings({ voice, devices, feed }: { voice: Voice; devices:
         <select aria-labelledby={labelId('audio.device', 'speech')} disabled={locked} value={voice.device}
           title={devices.inputs.find(d => d.deviceId === voice.device)?.label}
           onChange={e => voice.selectDevice(e.target.value)}>
-          <option value="">По умолчанию в Windows</option>
-          {missing && <option disabled value={voice.device}>Вход скрыт или отключён</option>}
+          <option value="">{uiText("По умолчанию в Windows")}</option>
+          {missing && <option disabled value={voice.device}>{uiText("Вход скрыт или отключён")}</option>}
           {devices.inputs.map(d => <option key={d.deviceId} value={d.deviceId}>{d.label}</option>)}
         </select>
       </Row>
       <Row id="audio.channels" scope="speech">
         <select aria-labelledby={labelId('audio.channels', 'speech')} disabled={locked} value={voice.side}
           onChange={e => voice.selectSide(e.target.value)}>
-          <option value="mix">Моно · общий сигнал</option>
-          <option value="left">Стереопара · левый</option>
-          <option value="right">Стереопара · правый</option>
+          <option value="mix">{uiText("Моно · общий сигнал")}</option>
+          <option value="left">{uiText("Стереопара · левый")}</option>
+          <option value="right">{uiText("Стереопара · правый")}</option>
         </select>
       </Row>
     </>}
@@ -139,19 +140,19 @@ export function InputSettings({ voice, devices, feed }: { voice: Voice; devices:
       <Switch labelledBy={labelId('speech.autostart')} checked={voice.autoStart}
         onChange={value => voice.selectAutoStart(value)}/>
     </Row>}
-    <Row id="speech.level" detail={testing ? <span role="status">Проверка · 10 с</span> : 'Речь: от −40 до −15 дБFS'}>
+    <Row id="speech.level" detail={testing ? <span role="status">{uiText("Проверка · 10 с")}</span> : uiText("Речь: от −40 до −15 дБFS")}>
       <div className="pref-meter">
         <meter aria-labelledby={labelId('speech.level')} min={-90} max={0} low={-40} high={-15} optimum={-25}
           value={level ?? -90}/>
-        <output>{level == null ? '—' : level + ' дБFS'}</output>
+        <output>{level == null ? '—' : level + uiText(" дБFS")}</output>
       </div>
-      {mic.active ? <button onClick={mic.stop}>Остановить</button> :
-        <button disabled={locked || unknown || !!missing || (!!dante && !connected)} onClick={probe}>Проверить</button>}
+      {mic.active ? <button onClick={mic.stop}>{uiText("Остановить")}</button> :
+        <button disabled={locked || unknown || !!missing || (!!dante && !connected)} onClick={probe}>{uiText("Проверить")}</button>}
     </Row>
     <Row id="speech.users">
       <div className="pref-pills">
-        <Pill tone={speech ? 'ok' : 'off'}>Песни и Писание · {voiceState[voice.phase] ?? 'Выключен'}</Pill>
-        <Pill tone={snapshot?.phase === 'running' ? 'ok' : system && connected ? 'warn' : 'off'}>Перевод · {translation}</Pill>
+        <Pill tone={speech ? 'ok' : 'off'}>{uiText("Песни и Писание · ")}{voiceState[voice.phase] ?? uiText("Выключен")}</Pill>
+        <Pill tone={snapshot?.phase === 'running' ? 'ok' : system && connected ? 'warn' : 'off'}>{uiText("Перевод · ")}{translation}</Pill>
       </div>
     </Row>
   </Group>

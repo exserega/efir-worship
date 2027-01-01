@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { songRows } from './songHeading'
 
 export const defaultSongLines = 2
@@ -29,9 +30,9 @@ export function parseSong(input: string, fallback: string, agape = false) {
     if (pending) {
       const repeat = known.get(key)
       if (repeat) {
-        if (lines.length + repeat.length > 3000) error = 'Разделите текст на несколько песен'
+        if (lines.length + repeat.length > 3000) error = uiText("Разделите текст на несколько песен")
         else lines.push(...repeat.map(line => ({ ...line, section })))
-      } else if (!agape && !instrumental.test(section)) error = 'Добавьте текст раздела «' + section + '»'
+      } else if (!agape && !instrumental.test(section)) error = uiText("Добавьте текст раздела «") + section + '»'
     } else if (current.length) known.set(key, current)
     current = []
   }
@@ -52,7 +53,7 @@ export function parseSong(input: string, fallback: string, agape = false) {
     lines.push(line)
     current.push(line)
     hard = false
-    if (lines.length > 3000) return { lines: [], pairs: 0, error: 'Разделите текст на несколько песен' }
+    if (lines.length > 3000) return { lines: [], pairs: 0, error: uiText("Разделите текст на несколько песен") }
   }
   finish()
   return { lines, pairs, error }

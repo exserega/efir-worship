@@ -1,3 +1,4 @@
+import { language, uiText } from '../i18n.ts'
 import { useEffect, useState } from 'react'
 import { books, chapter, translations, type Book, type Line } from '../transport/bible'
 import { locate, type Place } from './passage'
@@ -25,9 +26,9 @@ export function useChapter(preference:string, connected:boolean) {
     translations(c.signal).then(names => {
       if (c.signal.aborted) return
       setVersions(names)
-      version(v => names.includes(v) ? v : names.find(n => n === 'Синодальный перевод') || names[0] || '')
-      if (!names.length) { warn('Нет переводов. Импортируйте перевод из файла.'); busy(false) }
-    }).catch(() => { if (!c.signal.aborted) { warn('Не удалось открыть переводы.'); busy(false) } })
+      version(v => names.includes(v) ? v : names.find(n => n === (language === 'en' ? 'Berean Standard Bible (BSB)' : 'Синодальный перевод')) || names[0] || '')
+      if (!names.length) { warn(uiText("Нет переводов. Импортируйте перевод из файла.")); busy(false) }
+    }).catch(() => { if (!c.signal.aborted) { warn(uiText("Не удалось открыть переводы.")); busy(false) } })
     return () => c.abort()
   }, [revision, connected])
 
@@ -39,8 +40,8 @@ export function useChapter(preference:string, connected:boolean) {
     books(translation,c.signal).then(data => {
       if (c.signal.aborted) return
       fill(data)
-      if (!data.length) fail('В переводе нет книг.')
-    }).catch(() => { if (!c.signal.aborted) fail('Не удалось открыть оглавление.') })
+      if (!data.length) fail(uiText("В переводе нет книг."))
+    }).catch(() => { if (!c.signal.aborted) fail(uiText("Не удалось открыть оглавление.")) })
     return () => c.abort()
   }, [translation,revision,connected])
 
@@ -53,12 +54,12 @@ export function useChapter(preference:string, connected:boolean) {
     async function read() {
       const [lines, other] = await Promise.all([chapter(translation,book,number,c.signal),
         parallel ? chapter(parallel,book,number,c.signal) : Promise.resolve([])])
-      if (!lines.length) throw Error('В этом переводе нет выбранной главы.')
+      if (!lines.length) throw Error(uiText("В этом переводе нет выбранной главы."))
       const matches = new Map(other.map(v => [v.number,v.text]))
       if (!c.signal.aborted) load({key,rows:parallel ? lines.map(v => ({...v,
         parallel_translation:parallel, parallel_text:matches.get(v.number)})) : lines})
     }
-    read().catch(e => { if (!c.signal.aborted) warn(e instanceof TypeError ? 'Нет связи. Проверьте подключение.' : e.message) })
+    read().catch(e => { if (!c.signal.aborted) warn(e instanceof TypeError ? uiText("Нет связи. Проверьте подключение.") : e.message) })
       .finally(() => { if (!c.signal.aborted) busy(false) })
     return () => c.abort()
   }, [translation, parallel, book, number, revision, connected])

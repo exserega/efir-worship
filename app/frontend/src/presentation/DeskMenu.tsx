@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { Check, ChevronDown, PanelsTopLeft, ShieldCheck, X } from 'lucide-react'
 import { useContext, useLayoutEffect, useRef, useState } from 'react'
 import { ServiceMode } from './serviceGuard'
@@ -54,17 +55,17 @@ export function DeskMenu() {
   return <>
     <button ref={trigger} type="button" className="desk-menu-button" aria-haspopup="dialog"
       aria-expanded={open} aria-description={profileNames[active]} data-warning={sessionOnly} onClick={() => setOpen(true)}
-      data-protected={service.active} title={(service.active ? 'Режим служения включён · ' : '') +
-        'Панели · ' + profileNames[active] + (sessionOnly ? ' · Только до перезагрузки' : '')}>
+      data-protected={service.active} title={(service.active ? uiText("Режим служения включён · ") : '') +
+        uiText("Панели · ") + profileNames[active] + (sessionOnly ? uiText(" · Только до перезагрузки") : '')}>
       <span className="toolbar-symbol" aria-hidden="true">{service.active ? <ShieldCheck/> : <PanelsTopLeft/>}<ChevronDown/></span>
-      {service.active ? 'Служение' : 'Панели'}
+      {service.active ? uiText("Служение") : uiText("Панели")}
     </button>
-    {open && createPortal(<dialog ref={dialog} aria-label="Раскладка пульта" className="desk-menu"
+    {open && createPortal(<dialog ref={dialog} aria-label={uiText("Раскладка пульта")} className="desk-menu"
       onCancel={event => { event.preventDefault(); close() }}
       onClick={event => { if (event.target === event.currentTarget) close() }}>
       <div>
-        <header>Раскладка пульта
-          <button type="button" className="icon-button" aria-label="Закрыть" onClick={close}><X size={17}/></button>
+        <header>{uiText("Раскладка пульта")}
+          <button type="button" className="icon-button" aria-label={uiText("Закрыть")} onClick={close}><X size={17}/></button>
         </header>
         <div className="desk-options" onKeyDown={event => {
           const buttons = Array.from(event.currentTarget.querySelectorAll('button'))
@@ -81,20 +82,20 @@ export function DeskMenu() {
         </div>
         <div className="desk-visibility">
           <label><input type="checkbox" checked={current.libraryOpen}
-            onChange={event => update({ libraryOpen: event.target.checked })}/>Библиотека</label>
+            onChange={event => update({ libraryOpen: event.target.checked })}/>{uiText("Библиотека")}</label>
           <label><input type="checkbox" checked={current.mediaOpen}
-            onChange={event => update({ mediaOpen: event.target.checked })}/>Медиатека</label>
+            onChange={event => update({ mediaOpen: event.target.checked })}/>{uiText("Медиатека")}</label>
         </div>
         <p role="status" data-warning={sessionOnly}>{sessionOnly
-          ? 'Сохранить не удалось. Настройки действуют до перезагрузки.'
-          : 'Размеры и видимость панелей сохраняются для каждой раскладки на этом пульте.'}</p>
+          ? uiText("Сохранить не удалось. Настройки действуют до перезагрузки.")
+          : uiText("Размеры и видимость панелей сохраняются для каждой раскладки на этом пульте.")}</p>
         <label className="service-toggle">
           <input type="checkbox" checked={service.active} onChange={e => service.change(e.target.checked)}
-            aria-label="Режим служения" aria-describedby="service-explanation"/>
-          <strong>Режим служения</strong>
-          <span id="service-explanation">Защищает от удаления материалов и смены экранов. Показ и правка доступны.</span>
+            aria-label={uiText("Режим служения")} aria-describedby="service-explanation"/>
+          <strong>{uiText("Режим служения")}</strong>
+          <span id="service-explanation">{uiText("Защищает от удаления материалов и смены экранов. Показ и правка доступны.")}</span>
         </label>
-        {service.temporary && <p role="alert" data-warning="true">После перезагрузки проверьте режим служения.</p>}
+        {service.temporary && <p role="alert" data-warning="true">{uiText("После перезагрузки проверьте режим служения.")}</p>}
       </div>
     </dialog>, document.body)}
   </>

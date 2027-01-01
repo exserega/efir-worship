@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { CatalogSong, Setlist } from '../../transport/catalog'
 import { Highlight } from './Highlight'
@@ -61,96 +62,96 @@ export function CatalogDialog({local,bind,detail,plan,enabled,error,onClose,appl
     else onClose()
   }
   const options = (fresh || frames || detail.kind === 'list' && available.some(s => !s.presentation)) &&
-    <label>{list ? 'Новые песни' : 'Разбивка'}<select disabled={saving} value={count} onChange={e => split(Number(e.target.value))}>
-      {[1,2,3,4].map(n => <option key={n} value={n}>{n} {n === 1 ? 'строка' : 'строки'} на слайде</option>)}
-      <option value={0}>По строфам, до 4 строк</option>
+    <label>{list ? uiText("Новые песни") : uiText("Разбивка")}<select disabled={saving} value={count} onChange={e => split(Number(e.target.value))}>
+      {[1,2,3,4].map(n => <option key={n} value={n}>{n} {n === 1 ? uiText("строка") : uiText("строки")}{uiText(" на слайде")}</option>)}
+      <option value={0}>{uiText("По строфам, до 4 строк")}</option>
     </select></label>
   const backdrop = useBackdrop(() => { if (enabled && !confirm && !creating) close() })
   return <dialog ref={dialog} {...backdrop} className="song-reader" data-kind={detail.kind} aria-labelledby="song-reader-title"
     onCancel={event => { event.preventDefault(); if (confirm) discard(false); else close() }}>
     <div className="song-reader-body">
-      <header><h2 id="song-reader-title">{base?.title || list?.title || 'Новая песня'}</h2>
-        <button type="button" className="button" disabled={saving} onClick={close}>Закрыть</button></header>
+      <header><h2 id="song-reader-title">{base?.title || list?.title || uiText("Новая песня")}</h2>
+        <button type="button" className="button" disabled={saving} onClick={close}>{uiText("Закрыть")}</button></header>
       {fresh && <>
-        <label>Название<input readOnly={saving} maxLength={100} value={name} onChange={e => rename(e.target.value)}/></label>
-        <label className="song-words">Текст по разделам<textarea readOnly={saving} value={text}
-          placeholder={'Куплет 1\nСлова песни…\n\nПрипев\nСлова припева…'} onChange={e => change(e.target.value)}/></label>
+        <label>{uiText("Название")}<input readOnly={saving} maxLength={100} value={name} onChange={e => rename(e.target.value)}/></label>
+        <label className="song-words">{uiText("Текст по разделам")}<textarea readOnly={saving} value={text}
+          placeholder={uiText("Куплет 1\nСлова песни…\n\nПрипев\nСлова припева…")} onChange={e => change(e.target.value)}/></label>
       </>}
       {song && <>
-        {base?.editions && <label className="reader-editions">Версия
-          <select aria-label="Версия песни" value={edition} onChange={e => choose(Number(e.target.value))}>
+        {base?.editions && <label className="reader-editions">{uiText("Версия")}
+          <select aria-label={uiText("Версия песни")} value={edition} onChange={e => choose(Number(e.target.value))}>
             {base.editions.map(({song:row,label},i) => <option key={i} value={i}>
-              {i===0 ? 'Основная' : 'Вариант '+i} · {row.version ? 'Agape' : row.imported ? 'Копия Agape' : 'Местная'}
+              {i===0 ? uiText("Основная") : uiText("Вариант ")+i} · {row.version ? 'Agape' : row.imported ? uiText("Копия Agape") : uiText("Местная")}
               {label && ' · '+label} · {row.title}
             </option>)}
           </select>
         </label>}
-        <small>{song.version ? 'Agape' : 'Местная презентация'}{song.presentation ? ' · В плане используется подготовленная копия' : ''}</small>
+        <small>{song.version ? 'Agape' : uiText("Местная презентация")}{song.presentation ? uiText(" · В плане используется подготовленная копия") : ''}</small>
         {bind && song.version && !song.variant && (song.manual && song.presentation ?
-          <button className="button" disabled={!enabled} onClick={()=>bind(song,song.presentation!)}>Отменить ручную привязку</button>
-          : !song.presentation && local && <details key={song.id}><summary>Сверить с открытой песней «{local.title}»</summary>
+          <button className="button" disabled={!enabled} onClick={()=>bind(song,song.presentation!)}>{uiText("Отменить ручную привязку")}</button>
+          : !song.presentation && local && <details key={song.id}><summary>{uiText("Сверить с открытой песней «")}{local.title}»</summary>
             <div className="setlist-compare">
-              <div>В Agape<pre>{song.text}</pre></div>
-              <div>На пульте<pre>{local.slide_text || local.text}</pre></div>
+              <div>{uiText("В Agape")}<pre>{song.text}</pre></div>
+              <div>{uiText("На пульте")}<pre>{local.slide_text || local.text}</pre></div>
             </div>
             <button type="button" className="button" disabled={!enabled} onClick={()=>bind(song,local.id)}>
-              Использовать оформление «{local.title}» при добавлении</button>
+              {uiText("Использовать оформление «")}{local.title}{uiText("» при добавлении")}</button>
           </details>)}
-        {song.changed && <p>Источник изменился. В плане останется подготовленная копия. Для сверки откройте песню и нажмите «Языки песни».</p>}
+        {song.changed && <p>{uiText("Источник изменился. В плане останется подготовленная копия. Для сверки откройте песню и нажмите «Языки песни».")}</p>}
         {detail.kind==='song' && detail.sample && edition===detail.edition &&
           <div className="song-found"><Highlight text={detail.sample} query={detail.term ?? ''}/></div>}
         <SongPreview key={edition} song={song.slide_text ? {...song,text:song.slide_text} : song} frames={frames}>{options}</SongPreview>
-        {(song.chords || song.key) && <details><summary>Тональность и аккорды</summary>
+        {(song.chords || song.key) && <details><summary>{uiText("Тональность и аккорды")}</summary>
           <pre>{song.key}{"\n"}{song.chords}</pre></details>}
       </>}
       {!song && options}
-      {fresh && frames && <details open={query !== undefined}><summary>Предпросмотр · {frames.length}</summary>
+      {fresh && frames && <details open={query !== undefined}><summary>{uiText("Предпросмотр · ")}{frames.length}</summary>
         <SongFrames frames={frames}/></details>}
       {detail.kind === 'list' && <>
-        <small>{detail.item.events.join(' · ') || 'Без привязки к событию'}</small>
+        <small>{detail.item.events.join(' · ') || uiText("Без привязки к событию")}</small>
         <ol>{detail.rows.map((row,i) => <li key={i}>
-          {row?.title || 'Песня не найдена'}
-          {!row?.text && <strong> · Нет текста</strong>}
-          {row?.changed && <small> · Новая версия Agape</small>}
-          {detail.item.items[i].attachments.map((s,j) => <div key={j}><small>Вставка · {s}</small></div>)}
-          {detail.item.items[i].unresolved && <strong>Проверьте вставку в Agape</strong>}
+          {row?.title || uiText("Песня не найдена")}
+          {!row?.text && <strong>{uiText(" · Нет текста")}</strong>}
+          {row?.changed && <small>{uiText(" · Новая версия Agape")}</small>}
+          {detail.item.items[i].attachments.map((s,j) => <div key={j}><small>{uiText("Вставка · ")}{s}</small></div>)}
+          {detail.item.items[i].unresolved && <strong>{uiText("Проверьте вставку в Agape")}</strong>}
         </li>)}</ol>
         {placeholders && <button className="button" disabled={!enabled}
           onClick={()=>apply(detail.rows.filter((s):s is CatalogSong=>!!s),'append',false,count)}>
-          Добавить все позиции, без слов оставить пустыми</button>}
-        {missing && <><p role="alert">В списке есть недоступный материал.</p>
+          {uiText("Добавить все позиции, без слов оставить пустыми")}</button>}
+        {missing && <><p role="alert">{uiText("В списке есть недоступный материал.")}</p>
           {available.length > 0 && <label><input type="checkbox" checked={partial}
-            onChange={e => allowPartial(e.target.checked)}/>Добавить только доступные песни ({available.length} из {detail.rows.length})</label>}</>}
+            onChange={e => allowPartial(e.target.checked)}/>{uiText("Добавить только доступные песни (")}{available.length}{uiText(" из ")}{detail.rows.length})</label>}</>}
       </>}
-      {creating && <label>Название плейлиста<input autoFocus maxLength={100} value={planTitle}
+      {creating && <label>{uiText("Название плейлиста")}<input autoFocus maxLength={100} value={planTitle}
         onChange={event => changePlan(event.target.value)}/></label>}
-      {!creating && <small className="reader-plan" title={plan}>В план «{plan}»</small>}
+      {!creating && <small className="reader-plan" title={plan}>{uiText("В план «")}{plan}»</small>}
       {(error || warning && (!fresh || name && text)) && <p role="alert">{error || warning}</p>}
       {confirm ? <footer>
-        <button className="button" onClick={() => discard(false)}>Продолжить правку</button>
-        <button className="button" onClick={onClose}>Отбросить правки</button>
+        <button className="button" onClick={() => discard(false)}>{uiText("Продолжить правку")}</button>
+        <button className="button" onClick={onClose}>{uiText("Отбросить правки")}</button>
       </footer> : <footer>
         {list && !missing && list.items.length > 0 && <button className="button"
           disabled={!enabled || creating && !planTitle.trim()}
           onClick={() => creating ? apply(available,'append',false,count,{new_plan:planTitle.trim(),setlist_id:list.id}) : create(true)}>
-          {creating ? 'Создать план' : 'Создать план служения…'}</button>}
-        {creating && <button className="button" onClick={() => create(false)}>Отмена</button>}
+          {creating ? uiText("Создать план") : uiText("Создать план служения…")}</button>}
+        {creating && <button className="button" onClick={() => create(false)}>{uiText("Отмена")}</button>}
         {fresh && <>
           <button className="button" disabled={!enabled || !!warning}
-            onClick={() => apply([draft],'save',false,count)}>Только сохранить</button>
+            onClick={() => apply([draft],'save',false,count)}>{uiText("Только сохранить")}</button>
           <button className="button" disabled={!enabled || !!warning}
-            onClick={() => apply([draft],'open',true,count)}>Сохранить и редактировать</button>
+            onClick={() => apply([draft],'open',true,count)}>{uiText("Сохранить и редактировать")}</button>
         </>}
         {song && <>
           {(song.presentation || !song.version) && <button className="button" disabled={!enabled}
-            onClick={() => apply([song],'open','reflow')}>Изменить разбивку…</button>}
-          <button className="button" disabled={!enabled || !!warning} onClick={() => apply([song],'open',false,count)}>Открыть в сетке</button>
+            onClick={() => apply([song],'open','reflow')}>{uiText("Изменить разбивку…")}</button>}
+          <button className="button" disabled={!enabled || !!warning} onClick={() => apply([song],'open',false,count)}>{uiText("Открыть в сетке")}</button>
           <button className="button" disabled={!enabled || !!warning}
-            onClick={() => apply([song],'open',true,count)}>Редактировать</button>
+            onClick={() => apply([song],'open',true,count)}>{uiText("Редактировать")}</button>
         </>}
         <button hidden={creating} className="button song-primary" disabled={!enabled || !!warning || missing && !partial || list?.items.length === 0}
           onClick={() => apply(detail.kind === 'list' ? available : [song || draft],'append',false,count)}>
-          {fresh ? 'Сохранить и добавить в план' : list ? 'Добавить в конец плана' : 'Добавить в план'}
+          {fresh ? uiText("Сохранить и добавить в план") : list ? uiText("Добавить в конец плана") : uiText("Добавить в план")}
         </button>
       </footer>}
     </div>

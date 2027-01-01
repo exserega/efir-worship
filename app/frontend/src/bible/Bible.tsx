@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { importBible } from '../transport/bible'
@@ -26,27 +27,27 @@ export function Bible({ onSelect, focus, canImport, compact = false, central, pl
   async function importFile(selected: File | undefined) {
     if (!selected) return
     setBusy(true)
-    setFeedback('Импортируем перевод…')
+    setFeedback(uiText("Импортируем перевод…"))
     try {
       const module = /\.(sqlite3|zip)$/i.test(selected.name)
-      if (module && selected.size > 100 * 1024 * 1024) throw new Error('Размер файла превышает 100 МиБ.')
-      if (!module && selected.size > 30_000_000) throw new Error('Файл должен быть меньше 30 МБ.')
+      if (module && selected.size > 100 * 1024 * 1024) throw new Error(uiText("Размер файла превышает 100 МиБ."))
+      if (!module && selected.size > 30_000_000) throw new Error(uiText("Файл должен быть меньше 30 МБ."))
       const data: unknown = module ? selected : JSON.parse(await selected.text())
       let result = await importBible(data)
       if ('exists' in result) {
-        if (!window.confirm(`Перевод «${result.translation}» уже есть. Заменить его?`)) {
-          setFeedback('Импорт отменён.')
+        if (!window.confirm(`${uiText("Перевод «")}${result.translation}${uiText("» уже есть. Заменить его?")}`)) {
+          setFeedback(uiText("Импорт отменён."))
           return
         }
         result = await importBible(data, true)
       }
-      if (!('count' in result)) throw new Error('Не удалось заменить перевод.')
-      setFeedback(`Импорт завершён. ${result.translation}, стихов: ${result.count}`)
+      if (!('count' in result)) throw new Error(uiText("Не удалось заменить перевод."))
+      setFeedback(`${uiText("Импорт завершён. ")}${result.translation}${uiText(", стихов: ")}${result.count}`)
       onImported?.()
       setVersion(value => value + 1)
     } catch (error) {
-      setFeedback(error instanceof SyntaxError ? 'Файл должен содержать корректный JSON.'
-        : error instanceof TypeError ? 'Нет связи с сервером. Проверьте список переводов и повторите импорт.'
+      setFeedback(error instanceof SyntaxError ? uiText("Файл должен содержать корректный JSON.")
+        : error instanceof TypeError ? uiText("Нет связи с сервером. Проверьте список переводов и повторите импорт.")
         : (error as Error).message)
     } finally {
       setBusy(false)
@@ -60,8 +61,8 @@ export function Bible({ onSelect, focus, canImport, compact = false, central, pl
     {!compact && <>
       <input type="file" accept=".json,application/json,.sqlite3,.zip" ref={file} hidden
         onChange={event => void importFile(event.target.files?.[0])}/>
-      <button className="button import-button" title="Импорт перевода" type="button" disabled={busy || !canImport} onClick={() => file.current?.click()}>
-        <Upload size={15}/> Импорт перевода
+      <button className="button import-button" title={uiText("Импорт перевода")} type="button" disabled={busy || !canImport} onClick={() => file.current?.click()}>
+        <Upload size={15}/>{uiText(" Импорт перевода")}
       </button>
       {feedback && <p className="muted" role="status" style={{ flexBasis: '100%', overflowWrap: 'anywhere' }}>{feedback}</p>}
     </>}

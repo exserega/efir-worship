@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { Replace } from 'lucide-react'
 import { api } from '../transport/http'
@@ -60,7 +61,7 @@ export function FileInfo({ file, options, dimensions, details, capture, reset, r
   const poster = options.poster_time
   const replaceButton = (
     <div className="cue-replace">
-          <button type="button" aria-label="Заменить файл" title="Заменить файл…"
+          <button type="button" aria-label={uiText("Заменить файл")} title={uiText("Заменить файл…")}
             className="icon-button" onClick={() => picker.current?.click()}><Replace size={16}/></button>
           <input hidden ref={picker} type="file" accept={audio ? audioAccept : video ? '.mp4,.webm' : '.png,.jpg,.jpeg,.webp'}
             onChange={e => {
@@ -78,35 +79,35 @@ export function FileInfo({ file, options, dimensions, details, capture, reset, r
   )
   return <div className="cue-info">
     {file.previewUrl ? <div className="cue-property">
-      <span>Новый файл</span>
-      <div className="cue-path"><span className="cue-filename">{file.name} (замена после сохранения)</span>
+      <span>{uiText("Новый файл")}</span>
+      <div className="cue-path"><span className="cue-filename">{file.name}{uiText(" (замена после сохранения)")}</span>
         {replaceButton}</div>
     </div> : <OriginalFile key={file.source_id ?? file.id} file={file} replace={replaceButton}/>}
     {error && <p role="alert">{error}</p>}
     {!audio && <div className="cue-property cue-poster">
-      <span>Миниатюра
+      <span>{uiText("Миниатюра")}
         {video && poster != null && <><output>{timecode(poster, fps)}</output>
-          <button type="button" onClick={reset}>Сбросить</button></>}
+          <button type="button" onClick={reset}>{uiText("Сбросить")}</button></>}
       </span>
       <div><MediaPoster file={file} time={poster}/>
         {video && <button type="button" className="button" disabled={!dimensions || !options.duration}
-          onClick={capture}>Установить на текущий кадр</button>}
+          onClick={capture}>{uiText("Установить на текущий кадр")}</button>}
       </div>
     </div>}
     <div className="cue-property">
-      <span>Подробности</span>
+      <span>{uiText("Подробности")}</span>
       <dl>
-        <dt>Тип</dt><dd>{format}</dd>
-        {video && <><dt>Длительность</dt><dd>{timecode(options.duration, fps)}</dd>
-          <dt>Кодек</dt><dd>{details?.codec?.toUpperCase() || '—'}</dd></>}
-        {audio ? <><dt>Длительность</dt><dd>{options.duration ? timecode(options.duration) : '—'}</dd></> :
-          <><dt>Размер</dt><dd>{dimensions || '—'}</dd></>}
-        {video && <><dt>Частота кадров</dt><dd>{fps ? fps.toFixed(2).replace('.', ',') + ' кадр/с' : '—'}</dd></>}
-        {!audio && <><dt>Формат</dt><dd>{details?.dynamic_range || details?.pixel_format?.toUpperCase() || 'Не указан'}</dd></>}
-        <dt>Объём</dt><dd>{(file.size / 1048576).toFixed(2).replace('.', ',')} МиБ</dd>
+        <dt>{uiText("Тип")}</dt><dd>{format}</dd>
+        {video && <><dt>{uiText("Длительность")}</dt><dd>{timecode(options.duration, fps)}</dd>
+          <dt>{uiText("Кодек")}</dt><dd>{details?.codec?.toUpperCase() || '—'}</dd></>}
+        {audio ? <><dt>{uiText("Длительность")}</dt><dd>{options.duration ? timecode(options.duration) : '—'}</dd></> :
+          <><dt>{uiText("Размер")}</dt><dd>{dimensions || '—'}</dd></>}
+        {video && <><dt>{uiText("Частота кадров")}</dt><dd>{fps ? fps.toFixed(2).replace('.', ',') + uiText(" кадр/с") : '—'}</dd></>}
+        {!audio && <><dt>{uiText("Формат")}</dt><dd>{details?.dynamic_range || details?.pixel_format?.toUpperCase() || uiText("Не указан")}</dd></>}
+        <dt>{uiText("Объём")}</dt><dd>{(file.size / 1048576).toFixed(2).replace('.', ',')}{uiText(" МиБ")}</dd>
       </dl>
     </div>
     {video && details && !fps && !details.timestamps &&
-      <p>Нет данных о кадрах. Проверьте доступность ffprobe. Поиск по времени работает.</p>}
+      <p>{uiText("Нет данных о кадрах. Проверьте доступность ffprobe. Поиск по времени работает.")}</p>}
   </div>
 }

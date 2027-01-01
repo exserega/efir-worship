@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ClipBounds, MarkerList } from './ClipControls'
 import { MediaLooks, validLook } from './MediaLooks'
@@ -50,14 +51,14 @@ export function MediaInspector({ actions, rows, fit, scope, stopMusic }: Props) 
   const [cropDraft, setCropDraft] = useState<number[] | null>(null)
   const [dimensions, setDimensions] = useState('')
   const gallery = tab === 'Переходы'
-  const title = small ? panel : gallery ? 'Переходы' : audio ? 'Свойства аудио' : video ? 'Свойства видео' : 'Свойства изображения'
+  const title = small ? uiText(panel) : gallery ? uiText("Переходы") : audio ? uiText("Свойства аудио") : video ? uiText("Свойства видео") : uiText("Свойства изображения")
   const tabs = [
-    { name: 'Свойства', label: 'Файл', Icon: Info },
-    ...audio ? [] : [{ name: 'Настройки', label: 'Показ', Icon: Settings2 }],
-    { name: 'Воспроизведение', label: video || audio ? 'Воспроизведение' : 'Время', Icon: Play },
-    ...audio ? [] : [{ name: 'Коррекция', label: 'Коррекция', Icon: SlidersHorizontal },
-      { name: 'Переходы', label: 'Переходы', Icon: Blend }],
-    ...video || audio ? [{ name:'Метки', label:'Метки', Icon:Flag }] : [],
+    { name: 'Свойства', label: uiText("Файл"), Icon: Info },
+    ...audio ? [] : [{ name: 'Настройки', label: uiText("Показ"), Icon: Settings2 }],
+    { name: 'Воспроизведение', label: video || audio ? uiText("Воспроизведение") : uiText("Время"), Icon: Play },
+    ...audio ? [] : [{ name: 'Коррекция', label: uiText("Коррекция"), Icon: SlidersHorizontal },
+      { name: 'Переходы', label: uiText("Переходы"), Icon: Blend }],
+    ...video || audio ? [{ name:'Метки', label:uiText("Метки"), Icon:Flag }] : [],
   ]
   const section = tabs.find(t=>t.name===tab)?.label
   const [dirty, setDirty] = useState(Boolean(patch))
@@ -118,21 +119,21 @@ export function MediaInspector({ actions, rows, fit, scope, stopMusic }: Props) 
     set(video || audio ? { start: 0, stop: 0, duration: 0, poster_time: null, markers:[] } : {})
   }
 
-  const rename = <label className="cue-rename"><span>{small || audio ? 'Название' : 'Название действия'}</span>
+  const rename = <label className="cue-rename"><span>{small || audio ? uiText("Название") : uiText("Название действия")}</span>
     <input ref={input} title={name} value={name} maxLength={180} required
     onChange={e => { setName(e.target.value); setDirty(true) }}/></label>
   const timed = !video || behavior !== 'loop'
-  const invalid = !small && (broken ? 'Не удалось открыть файл. Проверьте формат и расположение.' :
-    (video || audio) && o.duration && (o.start < 0 || o.start >= (o.stop || o.duration) || o.stop > o.duration) ? 'Проверьте точки входа и выхода.' :
-    follow && (!timed || (!video && !o.duration)) ? 'Для смены материала задайте длительность.' : '')
+  const invalid = !small && (broken ? uiText("Не удалось открыть файл. Проверьте формат и расположение.") :
+    (video || audio) && o.duration && (o.start < 0 || o.start >= (o.stop || o.duration) || o.stop > o.duration) ? uiText("Проверьте точки входа и выхода.") :
+    follow && (!timed || (!video && !o.duration)) ? uiText("Для смены материала задайте длительность.") : '')
   const valid = validLook(o) && o.transition_ms >= 100 && o.transition_ms <= 10000 && o.soft_ms >= 100 && o.soft_ms <= 10000 &&
     Object.values(o).every(v => !Number.isNaN(v)) && o.rate >= .25 && o.rate <= 4 &&
     (!o.crop || o.crop.every((v,i)=>Number.isFinite(v) && v>=0 && v+o.crop![(i+2)%4]<100))
   const timing = <>
-    <label><span>Скорость, ×</span><span className="look-value">
-      <input type="range" aria-label="Регулятор скорости" min=".25" max="4" step=".05"
+    <label><span>{uiText("Скорость, ×")}</span><span className="look-value">
+      <input type="range" aria-label={uiText("Регулятор скорости")} min=".25" max="4" step=".05"
         value={o.rate || 1} onChange={e=>set({rate:e.target.valueAsNumber})}/>
-      <input type="number" aria-label="Скорость, ×" required min=".25" max="4" step=".05"
+      <input type="number" aria-label={uiText("Скорость, ×")} required min=".25" max="4" step=".05"
         value={Number.isNaN(o.rate)?'':o.rate} onChange={e=>set({rate:e.target.valueAsNumber})}/>
     </span></label>
   </>
@@ -150,13 +151,13 @@ export function MediaInspector({ actions, rows, fit, scope, stopMusic }: Props) 
       else void actions.save(row, { name: name.trim(), options: o, follow }, replacement)
     }}>
       <header><h2>{small || gallery ? title : name}</h2>{gallery && <span title={name}>{name}</span>}
-        {!small && <nav aria-label="Свойства материала">{tabs.map(({ name, label, Icon }) =>
+        {!small && <nav aria-label={uiText("Свойства материала")}>{tabs.map(({ name, label, Icon }) =>
             <button key={name} type="button" aria-pressed={name === tab} aria-label={label} title={label}
               disabled={!!cropDraft} onClick={() => setTab(name)}><Icon size={16}/><span>{label}</span></button>)}</nav>}
-        <button type="button" className="icon-button" aria-label="Закрыть" onClick={leave}><X size={17}/></button></header>
+        <button type="button" className="icon-button" aria-label={uiText("Закрыть")} onClick={leave}><X size={17}/></button></header>
       <div className="cue-body" inert={busy}>
-        {small ? deleting ? <p>Убрать «{row.name}» {scope.includes('/') ? 'из этого списка' :
-          audio ? 'из аудиотеки и всех плейлистов' : 'из медиатеки и всех списков'}? Файл останется на диске. {audio ? 'Воспроизведение не прервётся.' : 'Текущий показ сохранится.'} {usage}</p> : rename : <>
+        {small ? deleting ? <p>{uiText("Убрать «")}{row.name}» {scope.includes('/') ? uiText("из этого списка") :
+          audio ? uiText("из аудиотеки и всех плейлистов") : uiText("из медиатеки и всех списков")}{uiText("? Файл останется на диске. ")}{audio ? uiText("Воспроизведение не прервётся.") : uiText("Текущий показ сохранится.")} {usage}</p> : rename : <>
           {gallery ? <TransitionGallery file={file} options={o} fit={fit} set={set}/> : <>
           {audio ? <AudioPreview key={file.previewUrl ?? file.id} file={file} options={previewOptions} set={set} jump={jump}
             capture={capture} stopMusic={stopMusic} leaving={leaving || busy}
@@ -170,10 +171,10 @@ export function MediaInspector({ actions, rows, fit, scope, stopMusic }: Props) 
             duration={seconds => setOptions(prev => prev.duration === seconds ? prev : { ...prev, duration: seconds })}/>}
           <section className="cue-settings">
             {cropDraft ? <>
-              <h3>Обрезка</h3>
-              <p>Тяните за углы или стороны рамки. Чтобы переместить выделение, потяните внутри него.</p>
+              <h3>{uiText("Обрезка")}</h3>
+              <p>{uiText("Тяните за углы или стороны рамки. Чтобы переместить выделение, потяните внутри него.")}</p>
               <div className="crop-result" ref={setCropResult}/>
-              <p>Предпросмотр с выбранным масштабом и поворотом</p>
+              <p>{uiText("Предпросмотр с выбранным масштабом и поворотом")}</p>
             </> : <>
             <h3>{section}</h3>
             {(audio || video) && <ClipBounds options={o} set={set} read={()=>capture.current?.() ?? 0}/>}
@@ -181,8 +182,8 @@ export function MediaInspector({ actions, rows, fit, scope, stopMusic }: Props) 
               <button type="button" className="button" disabled={!dimensions} onClick={()=>{
                 if (video) capture.current?.()
                 setCropDraft(o.crop ?? [0,0,0,0])
-              }}><Crop size={15}/>{o.crop?'Изменить обрезку':'Обрезать'}</button>
-              {o.crop && <button type="button" className="button" onClick={()=>set({crop:null})}>Снять обрезку</button>}
+              }}><Crop size={15}/>{o.crop?uiText("Изменить обрезку"):uiText("Обрезать")}</button>
+              {o.crop && <button type="button" className="button" onClick={()=>set({crop:null})}>{uiText("Снять обрезку")}</button>}
             </div>}
             {tab === 'Свойства' && <>
               {rename}
@@ -191,54 +192,54 @@ export function MediaInspector({ actions, rows, fit, scope, stopMusic }: Props) 
             </>}
             {tab === 'Метки' && <MarkerList options={o} set={set} seek={at=>jump.current?.(at)}/>}
             {audio && tab === 'Свойства' && <>
-              {choice('По окончании', 'audio_playback', o.sound_effect
+              {choice(uiText("По окончании"), 'audio_playback', o.sound_effect
                 ? { once: audioPlayback.once, loop: audioPlayback.loop } : audioPlayback)}
-              <label>Звуковой эффект<input type="checkbox" checked={o.sound_effect}
+              <label>{uiText("Звуковой эффект")}<input type="checkbox" checked={o.sound_effect}
                 onChange={e => set({ sound_effect: e.target.checked, audio_playback: 'once' })}/></label>
-              {field('Громкость, %', 'volume', 0, 100)}
+              {field(uiText("Громкость, %"), 'volume', 0, 100)}
             </>}
             {tab === 'Настройки' && <>
-              {choice('Поведение', 'foreground', { false: 'Фон', true: 'Передний план' })}
-              {choice('Масштаб', 'fit', { '': 'Как на панели', ...shortScaling })}
-              <p>{o.foreground ? 'Передний план заменит слайд.' : 'Фон останется под слайдом.'}
-                {video && (o.foreground ? ' Звук в зале.' : ' Без звука.')}</p>
-              {choice('Выравнивание', 'align', { center: 'По центру', left: 'Слева', right: 'Справа', top: 'Сверху', bottom: 'Снизу' })}
-              {!video && choice('Альфа-канал', 'alpha', alpha)}
-              {choice('Поворот', 'rotation', { 0: '0°', 90: '90°', 180: '180°', 270: '270°' })}
-              {field('Увеличение, ×', 'zoom', 1, 4, 0.01)}
-              {check('Отразить по горизонтали', 'flip_x')}
-              {check('Отразить по вертикали', 'flip_y')}
+              {choice(uiText("Поведение"), 'foreground', { false: uiText("Фон"), true: uiText("Передний план") })}
+              {choice(uiText("Масштаб"), 'fit', { '': uiText("Как на панели"), ...shortScaling })}
+              <p>{o.foreground ? uiText("Передний план заменит слайд.") : uiText("Фон останется под слайдом.")}
+                {video && (o.foreground ? uiText(" Звук в зале.") : uiText(" Без звука."))}</p>
+              {choice(uiText("Выравнивание"), 'align', { center: uiText("По центру"), left: uiText("Слева"), right: uiText("Справа"), top: uiText("Сверху"), bottom: uiText("Снизу") })}
+              {!video && choice(uiText("Альфа-канал"), 'alpha', alpha)}
+              {choice(uiText("Поворот"), 'rotation', { 0: '0°', 90: '90°', 180: '180°', 270: '270°' })}
+              {field(uiText("Увеличение, ×"), 'zoom', 1, 4, 0.01)}
+              {check(uiText("Отразить по горизонтали"), 'flip_x')}
+              {check(uiText("Отразить по вертикали"), 'flip_y')}
             </>}
             {tab === 'Коррекция' && <MediaLooks options={o} set={set}/>}
             {tab === 'Воспроизведение' && audio && <>
               {timing}
-              {field('Задержка, с', 'delay', 0, 3600, .1)}
-              {choice('По окончании', 'audio_playback', o.sound_effect
+              {field(uiText("Задержка, с"), 'delay', 0, 3600, .1)}
+              {choice(uiText("По окончании"), 'audio_playback', o.sound_effect
                 ? { once: audioPlayback.once, loop: audioPlayback.loop } : audioPlayback)}
-              {field('Громкость, %', 'volume', 0, 100)}
+              {field(uiText("Громкость, %"), 'volume', 0, 100)}
             </>}
             {tab === 'Воспроизведение' && !audio && <>
               {video ? <>
-                {choice('Воспроизведение', 'playback', { auto: 'По поведению', ...playback, count: 'По числу показов', time: 'По времени' })}
-                {behavior === 'count' && field('Число показов', 'count', 1, 999)}
-                {behavior === 'time' && field('Время, с', 'seconds', 0.1, 86400, 0.1)}
-                {behavior !== 'once' && check('Петля с плавной стыковкой', 'soft')}
-                {behavior !== 'once' && o.soft && field('Плавная стыковка, мс', 'soft_ms', 100, 10000)}
+                {choice(uiText("Воспроизведение"), 'playback', { auto: uiText("По поведению"), ...playback, count: uiText("По числу показов"), time: uiText("По времени") })}
+                {behavior === 'count' && field(uiText("Число показов"), 'count', 1, 999)}
+                {behavior === 'time' && field(uiText("Время, с"), 'seconds', 0.1, 86400, 0.1)}
+                {behavior !== 'once' && check(uiText("Петля с плавной стыковкой"), 'soft')}
+                {behavior !== 'once' && o.soft && field(uiText("Плавная стыковка, мс"), 'soft_ms', 100, 10000)}
                 {timing}
-                {o.foreground && field('Громкость, %', 'volume', 0, 100)}
-              </> : field('Показ, с (0 — без ограничения)', 'duration', 0, 86400, 0.1)}
-              {field('Задержка, с', 'delay', 0, 3600, 0.1)}
-              {timed && (video || o.duration > 0) && choice('По окончании', 'end', endings)}
-              <label>Следующая вставка<select aria-label="Следующая вставка" value={follow} onChange={e => {
+                {o.foreground && field(uiText("Громкость, %"), 'volume', 0, 100)}
+              </> : field(uiText("Показ, с (0 — без ограничения)"), 'duration', 0, 86400, 0.1)}
+              {field(uiText("Задержка, с"), 'delay', 0, 3600, 0.1)}
+              {timed && (video || o.duration > 0) && choice(uiText("По окончании"), 'end', endings)}
+              <label>{uiText("Следующая вставка")}<select aria-label={uiText("Следующая вставка")} value={follow} onChange={e => {
                 setFollow(e.target.value)
                 set({ ...(!video && e.target.value && !o.duration && { duration: 5 }),
                   ...(video && e.target.value && !timed && { playback: 'once' }) })
               }}>
-                <option value="">Нет</option><option value="next" disabled={!next?.file}>Следующая по порядку</option>
+                <option value="">{uiText("Нет")}</option><option value="next" disabled={!next?.file}>{uiText("Следующая по порядку")}</option>
                 {rows.map((r, i) => r.key !== row.key && r.file &&
                   <option key={r.key} value={r.key}>{i + 1}. {r.name}</option>)}
               </select></label>
-              {follow && <p>Автосмена только в этом списке. Состав фиксируется при запуске.</p>}
+              {follow && <p>{uiText("Автосмена только в этом списке. Состав фиксируется при запуске.")}</p>}
             </>}
             </>}
           </section>
@@ -246,26 +247,26 @@ export function MediaInspector({ actions, rows, fit, scope, stopMusic }: Props) 
         </>}
       </div>
       {(!valid || invalid || actions.failure) && <p role="alert">
-        {!valid ? 'Проверьте значения полей и границы фрагмента.' : invalid || actions.failure}
+        {!valid ? uiText("Проверьте значения полей и границы фрагмента.") : invalid || actions.failure}
       </p>}
       {cropDraft ? <footer key="crop">
-                <button type="button" className="button" onClick={()=>setCropDraft([0,0,0,0])}>Весь кадр</button>
-                <button type="button" className="button" onClick={()=>setCropDraft(null)}>Отмена</button>
+                <button type="button" className="button" onClick={()=>setCropDraft([0,0,0,0])}>{uiText("Весь кадр")}</button>
+                <button type="button" className="button" onClick={()=>setCropDraft(null)}>{uiText("Отмена")}</button>
                 <button type="button" className="button primary" onClick={()=>{
                   set({crop:cropDraft.some(Boolean)?cropDraft:null})
                   setCropDraft(null)
-                }}>Готово</button>
+                }}>{uiText("Готово")}</button>
       </footer> : <footer key="properties">
-        {leaving ? <><span>Сохранить правки?</span>
-          <button type="button" className="button" disabled={busy} onClick={actions.close}>Отбросить правки</button></> :
+        {leaving ? <><span>{uiText("Сохранить правки?")}</span>
+          <button type="button" className="button" disabled={busy} onClick={actions.close}>{uiText("Отбросить правки")}</button></> :
           !small && !gallery && <button type="button" className="button" onClick={() => {
             set({ ...defaults, markers:[], crop:null, blur:0, hue:0, invert:false, duration: video || audio ? o.duration : 0 }); setFollow('')
-          }}>Сбросить настройки</button>}
+          }}>{uiText("Сбросить настройки")}</button>}
         <button type="button" className="button" disabled={busy} onClick={leave}>
-          {leaving ? 'Продолжить правку' : 'Отмена'}</button>
+          {leaving ? uiText("Продолжить правку") : uiText("Отмена")}</button>
         <button className={'button ' + (deleting ? 'cue-danger' : 'primary')} type="submit"
-          disabled={busy || (!small && !gallery && !dirty) || !valid || !!invalid || !name.trim() || (!!replacement && !dimensions)}>{busy ? 'Сохранение…' : deleting ? 'Удалить' :
-            leaving ? 'Сохранить и выйти' : 'Сохранить'}</button>
+          disabled={busy || (!small && !gallery && !dirty) || !valid || !!invalid || !name.trim() || (!!replacement && !dimensions)}>{busy ? uiText("Сохранение…") : deleting ? uiText("Удалить") :
+            leaving ? uiText("Сохранить и выйти") : uiText("Сохранить")}</button>
       </footer>}
     </form>
   </dialog>

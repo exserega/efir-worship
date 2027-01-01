@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { BookOpen, LayoutGrid } from 'lucide-react'
 import type { Verse } from '../protocol'
@@ -28,12 +29,12 @@ export function useManualFields() {
 
 export function ChapterLink({verse}:{verse:Verse}) {
   const session = useContext(Context)
-  return session && <button type="button" className="icon-button" title="Открыть главу в центре"
-    aria-label="Открыть главу в центре" onClick={() => session.open(verse)}><BookOpen size={16}/></button>
+  return session && <button type="button" className="icon-button" title={uiText("Открыть главу в центре")}
+    aria-label={uiText("Открыть главу в центре")} onClick={() => session.open(verse)}><BookOpen size={16}/></button>
 }
 
 export function ContentsLink() {
   const session = useContext(Context)
-  return session && <button type="button" className="icon-button" title="Оглавление Библии"
-    aria-label="Оглавление Библии" onClick={() => session.open()}><LayoutGrid size={16}/></button>
+  return session && <button type="button" className="icon-button" title={uiText("Оглавление Библии")}
+    aria-label={uiText("Оглавление Библии")} onClick={() => session.open()}><LayoutGrid size={16}/></button>
 }

@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import type { Slide, SongLayout, TextBox } from '../../protocol'
 import { fitText } from './textFit'
 import { withBoxes } from './songStack'
@@ -38,19 +39,19 @@ export function makeRoom(layout: SongLayout, added: TextBox, ignore = -1) {
 }
 
 export function placeFrame(source: Slide, block: number, target: Slide, slide: number, point: Point): Placement | string {
-  if (source.reprise && source.reprise === target.reprise) return 'Сначала отделите связанный повтор'
+  if (source.reprise && source.reprise === target.reprise) return uiText("Сначала отделите связанный повтор")
   const origin = source.style?.composition
   const layout = target.style?.composition
   const box = block ? origin?.additional[block - 1] : origin?.primary
   const text = block ? origin?.additional[block - 1]?.text : source.text
-  if (!box || box.pinned || !text || !layout || target.kind !== 'song') return 'Нужен слайд песни с рамками'
-  if (box.width > layout.width || box.height > layout.height) return 'Рамка не помещается на слайде'
+  if (!box || box.pinned || !text || !layout || target.kind !== 'song') return uiText("Нужен слайд песни с рамками")
+  if (box.width > layout.width || box.height > layout.height) return uiText("Рамка не помещается на слайде")
   const added = { ...box, text, layer: undefined, x: clamp(point.x * layout.width - box.width / 2, layout.width - box.width),
     y: clamp(point.y * layout.height - box.height / 2, layout.height - box.height) }
   const reuse = !target.text && !layout.primary.pinned
-  if (!reuse && layout.additional.length >= 20) return 'На слайде уже 20 дополнительных рамок'
+  if (!reuse && layout.additional.length >= 20) return uiText("На слайде уже 20 дополнительных рамок")
   const adjusted = makeRoom(layout, added, reuse ? 0 : -1)
-  if (!adjusted) return 'Нет места для рамки. Переместите её в сторону'
+  if (!adjusted) return uiText("Нет места для рамки. Переместите её в сторону")
   const { text: _, ...primary } = added
   const composition = reuse ? { ...adjusted, primary } : { ...adjusted, additional: [...adjusted.additional, added] }
   return { slide, block: reuse ? 0 : composition.additional.length,

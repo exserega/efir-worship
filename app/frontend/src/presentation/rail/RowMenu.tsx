@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import { useProtected, protectionHint } from '../serviceGuard'
 import { VersionDialog } from '../versions/VersionDialog'
@@ -62,15 +63,15 @@ function SizeFields({initial='1920x1080'}:{initial?:string}) {
   const [size, choose] = useState(presets.includes(initial) ? initial : 'custom')
   const [width,height] = (size === 'custom' ? initial : size).split('x')
   return <>
-    <label>Размер слайдов<select value={size} onChange={e => choose(e.target.value)}>
+    <label>{uiText("Размер слайдов")}<select value={size} onChange={e => choose(e.target.value)}>
       {presets.map(s =>
         <option key={s} value={s}>{s.replace('x',' × ')}</option>)}
-      <option value="custom">Свой размер…</option>
+      <option value="custom">{uiText("Свой размер…")}</option>
     </select></label>
     <div className="row-dimensions" key={size}>
-      <label>Ширина, px<input name="value" type="number" required min={100} max={8192}
+      <label>{uiText("Ширина, px")}<input name="value" type="number" required min={100} max={8192}
         defaultValue={width} readOnly={size !== 'custom'}/></label>
-      <label>Высота, px<input name="height" type="number" required min={100} max={8192}
+      <label>{uiText("Высота, px")}<input name="height" type="number" required min={100} max={8192}
         defaultValue={height} readOnly={size !== 'custom'}/></label>
     </div>
   </>
@@ -117,7 +118,7 @@ function RowMenu({target,error,enabled,close}:{
     wait(true)
     fail('')
     try {
-      if (await option.run(value,height) === false) fail('Изменения не сохранены.')
+      if (await option.run(value,height) === false) fail(uiText("Изменения не сохранены."))
       else close()
     } catch (e) { fail((e as Error).message) }
     finally { wait(false) }
@@ -141,22 +142,22 @@ function RowMenu({target,error,enabled,close}:{
       e.preventDefault()
       const data = new FormData(e.currentTarget)
       const value = String(data.get('value') ?? '').trim()
-      if (action.input === 'title' && !value) {fail('Введите название.');return}
+      if (action.input === 'title' && !value) {fail(uiText("Введите название."));return}
       void submit(action,value,Number(data.get('height')))
     }}>
       <h3>{action.label.replace(/…$/,'')}</h3>
       <strong>{target.title}</strong>
-      {action.input === 'title' && <label>Название<input type="text" name="value" defaultValue={action.initial}
+      {action.input === 'title' && <label>{uiText("Название")}<input type="text" name="value" defaultValue={action.initial}
         required maxLength={100}/></label>}
-      {action.input === 'choice' && <label>Куда<select name="value">
+      {action.input === 'choice' && <label>{uiText("Куда")}<select name="value">
         {action.options?.map(p => <option key={p.id} value={p.id}>{p.title}</option>)}
       </select></label>}
       {action.input === 'size' && <SizeFields initial={action.initial}/>}
       {action.hint && <p>{action.hint}</p>}
       <footer>
-        <button className="button" type="button" onClick={dismiss}>Отмена</button>
+        <button className="button" type="button" onClick={dismiss}>{uiText("Отмена")}</button>
         <button className="button" data-danger={action.danger} disabled={!enabled || busy || action.blocked}>
-          {action.submit ?? (action.danger ? 'Удалить' : 'Сохранить')}</button>
+          {action.submit ?? (action.danger ? uiText("Удалить") : uiText("Сохранить"))}</button>
       </footer>
     </form> : <div role="menu" aria-label={target.title}>
       {target.actions.map(option => <button key={option.label} role="menuitem" type="button"

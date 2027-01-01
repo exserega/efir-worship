@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { Search, X } from 'lucide-react'
 
 export function LocalFilter({ label, value, change, returnTo }: {
@@ -18,7 +19,7 @@ export function LocalFilter({ label, value, change, returnTo }: {
           close()
         }}/>
     </label>
-    <button type="button" className="icon-button" aria-label="Закрыть фильтр" title="Сбросить и закрыть · Esc"
+    <button type="button" className="icon-button" aria-label={uiText("Закрыть фильтр")} title={uiText("Сбросить и закрыть · Esc")}
       onClick={close}><X size={14}/></button>
   </div>
 }

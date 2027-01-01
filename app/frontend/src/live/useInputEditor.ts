@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { connect, findNdi, networkCards, storeInput, useInputs, type Kind, type Source } from '../transport/liveInputs'
 
@@ -7,16 +8,16 @@ export function blank(kind: Kind): Source {
 
 function nextPhoneName(sources: Source[]) {
   const names = new Set(sources.map(source => source.name.toLowerCase()))
-  let name = 'Телефон'
-  for (let i = 2; names.has(name.toLowerCase()); i++) name = 'Телефон ' + i
+  let name = uiText("Телефон")
+  for (let i = 2; names.has(name.toLowerCase()); i++) name = uiText("Телефон ") + i
   return name
 }
 
 export const inputHelp: Record<Kind, string> = {
-  web: 'Страница отображается без звука и управления. Вход в аккаунт не поддерживается.',
-  phone: 'Подключите телефон к Wi-Fi площадки. Отсканируйте QR и подтвердите подключение на ПК. Передаётся только видео.',
-  windows: 'Подходят веб-камеры и карты захвата Windows. Поиск запросит доступ к камере.',
-  ndi: 'Запустите передачу на устройстве. Для другой подсети укажите IP отправителя.',
+  web: uiText("Страница отображается без звука и управления. Вход в аккаунт не поддерживается."),
+  phone: uiText("Подключите телефон к Wi-Fi площадки. Отсканируйте QR и подтвердите подключение на ПК. Передаётся только видео."),
+  windows: uiText("Подходят веб-камеры и карты захвата Windows. Поиск запросит доступ к камере."),
+  ndi: uiText("Запустите передачу на устройстве. Для другой подсети укажите IP отправителя."),
 }
 
 /** Черновик источника видео: общая логика окна вставки и страницы «Видеоввод». */
@@ -66,7 +67,7 @@ export function useInputEditor({ initial, selected, listed, onSaved }: {
     }).catch(() => {
       if (cancelled) return
       setCards([])
-      fail('Не удалось получить адреса ПК. Проверьте связь с пультом.')
+      fail(uiText("Не удалось получить адреса ПК. Проверьте связь с пультом."))
     })
     return () => { cancelled = true }
   }, [kind, id, attempt, connections])
@@ -95,10 +96,10 @@ export function useInputEditor({ initial, selected, listed, onSaved }: {
       } else {
         const items = await findNdi(ip.trim())
         setSenders(items)
-        if (!items.length) fail('В сети нет видимых источников. Запустите передачу NDI и повторите поиск.')
+        if (!items.length) fail(uiText("В сети нет видимых источников. Запустите передачу NDI и повторите поиск."))
       }
     } catch (e) {
-      fail(kind === 'windows' ? 'Проверьте доступ к камере в Windows.' : (e as Error).message)
+      fail(kind === 'windows' ? uiText("Проверьте доступ к камере в Windows.") : (e as Error).message)
     } finally { wait(false) }
   }
 
@@ -109,32 +110,32 @@ export function useInputEditor({ initial, selected, listed, onSaved }: {
         const page = new URL(address)
         if (page.protocol !== 'https:' || page.username || page.password || page.port) throw new Error()
       } catch {
-        fail('Введите адрес HTTPS без пароля и нестандартного порта.')
+        fail(uiText("Введите адрес HTTPS без пароля и нестандартного порта."))
         return
       }
     }
     const item = { ...draft, name, address:address.trim(), ip:ip.trim() }
     if (sources.some(s => s.id !== id && s.name.toLowerCase() === item.name.toLowerCase())) {
-      fail('Это имя уже занято. Введите другое.')
+      fail(uiText("Это имя уже занято. Введите другое."))
       return
     }
     if (start && web && address !== 'efir:clock' &&
-        !confirm('Разрешить «Эфиру» открыть эту страницу и загрузить её ресурсы?\n' + item.address)) return
+        !confirm(uiText("Разрешить «Эфиру» открыть эту страницу и загрузить её ресурсы?\n") + item.address)) return
     try {
       storeInput(item)
       set(item)
       onSaved?.(item)
       fail('')
       if (start) connect(item)
-    } catch { fail('Не удалось сохранить источник в профиле пульта.') }
+    } catch { fail(uiText("Не удалось сохранить источник в профиле пульта.")) }
   }
 
   function remove(afterwards?: () => void) {
-    if (!stored || !confirm('Удалить источник «' + stored.name + '»? Связанные слайды останутся без изображения.')) return
+    if (!stored || !confirm(uiText("Удалить источник «") + stored.name + uiText("»? Связанные слайды останутся без изображения."))) return
     try {
       storeInput(stored, true)
       afterwards?.()
-    } catch { fail('Не удалось удалить источник из профиля пульта.') }
+    } catch { fail(uiText("Не удалось удалить источник из профиля пульта.")) }
   }
 
   return {

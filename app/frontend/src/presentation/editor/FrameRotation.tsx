@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { RotateCw } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type PointerEvent, type RefObject } from 'react'
 import type { TextBox } from '../../protocol'
@@ -25,7 +26,7 @@ export function FrameRotation({ box,change }:{box:TextBox;change:(rotation:numbe
   const drag = useRef<{ x:number;y:number;offset:number;initial:number;id:string } | null>(null)
   const [active,set] = useState(false)
   const value = box.rotation ?? 0
-  return <b className="frame-rotation" data-edge="rotation" title="Повернуть · Shift — шаг 15° · двойной щелчок — сброс"
+  return <b className="frame-rotation" data-edge="rotation" title={uiText("Повернуть · Shift — шаг 15° · двойной щелчок — сброс")}
     onPointerDown={e => {
       e.stopPropagation()
       if (e.button!==0 || !e.isPrimary) return

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useDropdown } from './useDropdown'
 import { ContentsLink, useManualFields, remember } from './BibleSession'
 import { Search, X } from 'lucide-react'
@@ -141,13 +142,13 @@ export function VerseSearch({ central, plan, focus, compact, onSelect, onSearchi
       try {
         const primary = version || plan?.translation
         if (central && plan && primary && !meaning && looksLikeList(source)) {
-          if (source.length > 6000) throw Error('Разделите список на части до 6000 знаков.')
+          if (source.length > 6000) throw Error(uiText("Разделите список на части до 6000 знаков."))
           const parallel = plan.parallel && plan.parallel !== primary ? plan.parallel : undefined
           const {items} = await references(source, primary, parallel, signal)
           if (signal.aborted) return
           if (items.length >= 2) {
             if (pasted.current && source.length > 70) {
-              const summary = 'Места из сообщения'
+              const summary = uiText("Места из сообщения")
               pasted.current = {summary,text:source}
               setQuery(summary)
             }
@@ -161,10 +162,10 @@ export function VerseSearch({ central, plan, focus, compact, onSelect, onSearchi
         if (signal.aborted) return
         setResults(rows)
         if (!rows.length) setMessage(isPassage({ reference: text })
-          ? 'Отрывок доступен, если в переводе есть все его стихи.' : 'Совпадений нет. Проверьте слова или перевод.')
+          ? uiText("Отрывок доступен, если в переводе есть все его стихи.") : uiText("Совпадений нет. Проверьте слова или перевод."))
         if (mode === 'prepare' && rows.length && document.activeElement === input.current) chooseByKey(rows[0])
       } catch (error) {
-        if (!signal.aborted) setMessage(error instanceof TypeError ? 'Нет связи с сервером. Повторите поиск.' : (error as Error).message)
+        if (!signal.aborted) setMessage(error instanceof TypeError ? uiText("Нет связи с сервером. Повторите поиск.") : (error as Error).message)
       } finally {
         if (!signal.aborted) {
           setLoading(false)
@@ -205,8 +206,8 @@ export function VerseSearch({ central, plan, focus, compact, onSelect, onSearchi
       event.preventDefault()
       find(query, translation, 'submit')
     }}>
-      <input ref={input} aria-label={compact ? 'Место Писания или фраза' : 'Ссылка или фраза'}
-        placeholder="Ин 3:16 или слова из стиха" maxLength={180} autoComplete="off"
+      <input ref={input} aria-label={compact ? uiText("Место Писания или фраза") : uiText("Ссылка или фраза")}
+        placeholder={uiText("Ин 3:16 или слова из стиха")} maxLength={180} autoComplete="off"
         aria-controls={opened ? id : undefined} aria-activedescendant={results[active] ? id + active : undefined}
         onPaste={event => {
           if (!central || !plan) return
@@ -224,14 +225,14 @@ export function VerseSearch({ central, plan, focus, compact, onSelect, onSearchi
           setQuery(event.target.value)
           find(event.target.value, translation, 'live')
         }}/>
-      {!opened && chosen === search && onConfirm && <span className="search-again" role="status">Enter — показать</span>}
-      {opened && <button type="button" className="icon-button" aria-label="Закрыть результаты" onClick={close}><X size={16}/></button>}
+      {!opened && chosen === search && onConfirm && <span className="search-again" role="status">{uiText("Enter — показать")}</span>}
+      {opened && <button type="button" className="icon-button" aria-label={uiText("Закрыть результаты")} onClick={close}><X size={16}/></button>}
       {compact && <ContentsLink/>}
-      <button type="submit" className="icon-button" aria-label={compact ? 'Поиск места Писания' : 'Найти стих'}><Search size={17}/></button>
+      <button type="submit" className="icon-button" aria-label={compact ? uiText("Поиск места Писания") : uiText("Найти стих")}><Search size={17}/></button>
     </form>
     {opened && <div ref={panel} className={central ? "bw-results" : undefined} popover={central ? "manual" : undefined}>
       <div className="manual-filter">
-        <select aria-label="Перевод для ручного поиска" title={preview?.translation || translation || 'Все переводы'}
+        <select aria-label={uiText("Перевод для ручного поиска")} title={preview?.translation || translation || uiText("Все переводы")}
           value={preview?.translation || translation} onChange={event => {
           const name = event.target.value
           remember(name)
@@ -239,17 +240,17 @@ export function VerseSearch({ central, plan, focus, compact, onSelect, onSearchi
           find(query, name, 'submit')
           input.current?.focus()
         }}>
-          {!preview && <option value="">Все переводы</option>}
+          {!preview && <option value="">{uiText("Все переводы")}</option>}
           {versions.map(name => <option key={name}>{name}</option>)}
         </select>
-        {canSuggest && !preview && <button type="button" className="button" aria-label="Поиск по смыслу вручную"
+        {canSuggest && !preview && <button type="button" className="button" aria-label={uiText("Поиск по смыслу вручную")}
           aria-pressed={semantic} onClick={() => {
             find(query, translation, semantic ? 'submit' : 'meaning')
             input.current?.focus()
-          }}>{semantic ? 'По словам' : 'По смыслу'}</button>}
+          }}>{semantic ? uiText("По словам") : uiText("По смыслу")}</button>}
       </div>
       {(semantic || message || loading) && <p role="status" className="muted">
-        {message || (loading ? (semantic ? 'Ищу по смыслу на этом компьютере…' : 'Ищу…') : 'Подсказки по смыслу')}
+        {message || (loading ? (semantic ? uiText("Ищу по смыслу на этом компьютере…") : uiText("Ищу…")) : uiText("Подсказки по смыслу"))}
       </p>}
       {preview && plan ? <div id={id}>
         <VerseList {...{preview,plan,addButton,choose,finish}} focus={() => input.current?.focus()}/>
@@ -257,7 +258,7 @@ export function VerseSearch({ central, plan, focus, compact, onSelect, onSearchi
         {results.map((verse, index) => <div key={verse.translation + verse.reference}>
           <button type="button" className="verse-result" id={id + index} data-active={active === index}
             data-range={isPassage(verse)} onClick={() => choose(verse)}>
-            <strong>{verse.reference}{isPassage(verse) && ' · Весь отрывок'}</strong>
+            <strong>{verse.reference}{isPassage(verse) && uiText(" · Весь отрывок")}</strong>
             <small>{verse.translation}</small>
             <span>{highlight(verse.text, words)}</span>
           </button>

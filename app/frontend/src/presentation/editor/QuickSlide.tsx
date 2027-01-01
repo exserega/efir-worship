@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useDraftBackup } from './useDraftBackup'
 import { TextCursorInput, X } from 'lucide-react'
@@ -60,9 +61,9 @@ export function QuickSlide({ presentationId, initial, slides, action, enabled, e
   const [busy, setBusy] = useState(false)
   const [discard, ask] = useState(false)
   const warning = useOverflow(frame, item, 100)
-  const invalid = editing && (problem(selected) || (!fields.length && 'Нет видимых блоков'))
+  const invalid = editing && (problem(selected) || (!fields.length && uiText("Нет видимых блоков")))
   const disabled = busy || !enabled || (editing && (!dirty || !!invalid))
-  const label = editing ? 'Быстрое редактирование' : deleting ? 'Удалить слайд?' : 'Вставить стиль текста'
+  const label = editing ? uiText("Быстрое редактирование") : deleting ? uiText("Удалить слайд?") : uiText("Вставить стиль текста")
   const linked = item.reprise ? saved.filter(s => s.reprise === item.reprise).length : 0
 
   useLayoutEffect(() => {
@@ -126,28 +127,28 @@ export function QuickSlide({ presentationId, initial, slides, action, enabled, e
       }
     }}>
     <header><TextCursorInput size={16}/><strong>{label}</strong><span>{index + 1} · {item.section}</span>
-      <button className="icon-button" aria-label="Закрыть" disabled={busy} onClick={cancel}><X size={16}/></button>
+      <button className="icon-button" aria-label={uiText("Закрыть")} disabled={busy} onClick={cancel}><X size={16}/></button>
     </header>
     <div className="quick-frame" ref={frame} style={{ aspectRatio: slideRatio(item) }}>
       <SlideContent material={item} renderText={editing ? render : undefined}
         renderLabel={editing ? () => render(item[caption], caption) : undefined}/>
     </div>
     {backup.failure && <p role="alert">{backup.failure}</p>}
-    {editing && linked > 1 && <p>Связанных слайдов с этим текстом — {linked}. Исправление затронет все повторы.</p>}
-    {!editing && !deleting && <p>Изменится оформление основного текста. Положение и остальные блоки сохранятся.</p>}
-    {(error || !enabled || invalid || warning) && <p role="alert">{error || (!enabled ? 'Нет связи. Черновик открыт.' : invalid || warning)}</p>}
+    {editing && linked > 1 && <p>{uiText("Связанных слайдов с этим текстом — ")}{linked}{uiText(". Исправление затронет все повторы.")}</p>}
+    {!editing && !deleting && <p>{uiText("Изменится оформление основного текста. Положение и остальные блоки сохранятся.")}</p>}
+    {(error || !enabled || invalid || warning) && <p role="alert">{error || (!enabled ? uiText("Нет связи. Черновик открыт.") : invalid || warning)}</p>}
     <footer>{discard ? <>
-      <strong>Отбросить правки?</strong><button className="button" onClick={finish}>Отбросить</button>
-      <button className="button primary" onClick={() => ask(false)}>Продолжить</button>
+      <strong>{uiText("Отбросить правки?")}</strong><button className="button" onClick={finish}>{uiText("Отбросить")}</button>
+      <button className="button primary" onClick={() => ask(false)}>{uiText("Продолжить")}</button>
     </> : <>
-      {editing && fields.length > 1 && <select aria-label="Что исправить" disabled={busy} value={active}
+      {editing && fields.length > 1 && <select aria-label={uiText("Что исправить")} disabled={busy} value={active}
         onChange={e => { position(null); setActive(fields[e.target.selectedIndex]) }}>
-        {fields.map(f => <option key={f} value={f}>{f === 'title' ? 'Название' : f === 'reference' ? 'Подпись' :
-          f ? 'Текст ' + (f + 1) : 'Основной текст'}</option>)}
+        {fields.map(f => <option key={f} value={f}>{f === 'title' ? uiText("Название") : f === 'reference' ? uiText("Подпись") :
+          f ? uiText("Текст ") + (f + 1) : uiText("Основной текст")}</option>)}
       </select>}
-      <button className="button" disabled={busy} onClick={cancel}>Отмена</button>
+      <button className="button" disabled={busy} onClick={cancel}>{uiText("Отмена")}</button>
       <button className="button primary" disabled={disabled} onClick={submit} title={deleting ? undefined : 'Ctrl+S'}>
-        {busy ? 'Сохраняем…' : deleting ? 'Удалить' : editing ? 'Сохранить' : 'Применить'}</button>
+        {busy ? uiText("Сохраняем…") : deleting ? uiText("Удалить") : editing ? uiText("Сохранить") : uiText("Применить")}</button>
     </>}</footer>
   </dialog>
 }

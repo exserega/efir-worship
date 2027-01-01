@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import './shelf-controls.css'
 import { MediaTile } from './MediaTile'
 import { MediaMenu } from './MediaMenu'
@@ -220,22 +221,22 @@ export function MediaShelf({ visible, canSend, sending, cue, live, destinations,
       file.options?.foreground, scope, key, actions.links[key] ?? '')
   }
   const empty = !files.length && !collections.length && !playlists.length && !canClear && !query && !error
-  const closeShelf = <button type="button" className="icon-button media-collapse" title="Свернуть медиатеку"
-        aria-label="Свернуть медиатеку" onClick={onClose}><X size={16} /></button>
+  const closeShelf = <button type="button" className="icon-button media-collapse" title={uiText("Свернуть медиатеку")}
+        aria-label={uiText("Свернуть медиатеку")} onClick={onClose}><X size={16} /></button>
   const shelfBar = (
     <div className="media-shelf-bar">
-      <h2 id="media-heading">Мультимедиа</h2>
+      <h2 id="media-heading">{uiText("Мультимедиа")}</h2>
       <div className="media-shelf-tools">
         <input id="import-visual-files" ref={field} type="file" multiple hidden
           accept="image/png,image/jpeg,image/webp,video/mp4,video/webm,.png,.jpg,.jpeg,.webp,.mp4,.webm"
           onChange={(event) => void upload(event.currentTarget.files)} />
         <button type="button" className="icon-button media-import" disabled={uploading || loading}
-          aria-label={uploading ? 'Загрузка…' : 'Добавить файлы'} title="Добавить файлы" onClick={() => field.current?.click()}>
-          <Upload size={15} /> {uploading ? 'Загрузка…' : <span>Добавить файлы</span>}
+          aria-label={uploading ? uiText("Загрузка…") : uiText("Добавить файлы")} title={uiText("Добавить файлы")} onClick={() => field.current?.click()}>
+          <Upload size={15} /> {uploading ? uiText("Загрузка…") : <span>{uiText("Добавить файлы")}</span>}
         </button>
         {empty && <button className="button media-expand" type="button" aria-expanded={expanded}
           onClick={() => setExpanded(value => !value)}>
-          {expanded ? 'Свернуть до строки' : 'Развернуть медиатеку'}
+          {expanded ? uiText("Свернуть до строки") : uiText("Развернуть медиатеку")}
         </button>}
       </div>
       {empty && closeShelf}
@@ -261,19 +262,19 @@ export function MediaShelf({ visible, canSend, sending, cue, live, destinations,
     {empty && shelfBar}
 
     {error && <p className="media-feedback" role="alert">{error}</p>}
-    <PaneSplit className="media-split" id="media-navigation" label="Ширина коллекций медиатеки"
+    <PaneSplit className="media-split" id="media-navigation" label={uiText("Ширина коллекций медиатеки")}
       columns defaultSize={libraryWidth} minFirst={154} minRest={230}
       first={<>{!empty && shelfBar}<MediaCollections playlists={playlists} files={files} collections={collections} view={view} busy={actions.saving || editingCollections || uploading || loading}
         onView={(next) => { if (!actions.saving) { setView(next); setQuery('') } }} onCreate={createCollection} /></>}
       rest={<div className="media-results">
-    <div className="media-files-heading">{playlist && <span>Плейлисты ›</span>}<h3>{playlist?.name ?? activeCollection?.name ?? mediaViews.find((item) => item.id === view)?.label ?? 'Файлы'}</h3>
-      <span className="media-destinations">{destinations ? 'Выходы: ' + destinations : 'Предпросмотр'}{selected && ' | Выбрано: ' + selected.name}</span>
+    <div className="media-files-heading">{playlist && <span>{uiText("Плейлисты ›")}</span>}<h3>{playlist?.name ?? activeCollection?.name ?? mediaViews.find((item) => item.id === view)?.label ?? uiText("Файлы")}</h3>
+      <span className="media-destinations">{destinations ? uiText("Выходы: ") + destinations : uiText("Предпросмотр")}{selected && uiText(" | Выбрано: ") + selected.name}</span>
       <span>{filtered.length}</span>
       {actions.clipboard && <>
         <button className="button media-paste" type="button" disabled={actions.saving || sending}
-          title={'Вставить в конец · ' + actions.clipboard.name} onClick={actions.paste}>
-          <ClipboardPaste size={14}/><span>Вставить в конец</span></button>
-        <button type="button" className="icon-button" aria-label="Очистить буфер медиатеки"
+          title={uiText("Вставить в конец · ") + actions.clipboard.name} onClick={actions.paste}>
+          <ClipboardPaste size={14}/><span>{uiText("Вставить в конец")}</span></button>
+        <button type="button" className="icon-button" aria-label={uiText("Очистить буфер медиатеки")}
           onClick={actions.cancelCut}><X size={14}/></button>
       </>}
       {!empty && closeShelf}
@@ -284,22 +285,22 @@ export function MediaShelf({ visible, canSend, sending, cue, live, destinations,
         actions.paste()
       }
       moveTileFocus(e)
-    }} className={'media-strip' + (listView ? ' media-list' : '')} style={{ '--thumb-width': thumbWidth + 'px' } as CSSProperties} aria-label="Медиафайлы">
+    }} className={'media-strip' + (listView ? ' media-list' : '')} style={{ '--thumb-width': thumbWidth + 'px' } as CSSProperties} aria-label={uiText("Медиафайлы")}>
       {filtered.map(({ file, name, key, number, issue }) => file ? <MediaTile key={key} {...{file,name,number}}
         fit={chosen === key ? currentFit : file.options?.fit ?? fit} list={listView} follows={Boolean(actions.links[key])}
         selected={chosen === key} active={cue?.asset.id === file.id} removes={removes(file, key)} routes={live?.get(file.id)}
         disabled={sending || actions.saving} take={() => take(file, key)}
         handlers={{ ...tileDrag(key, !sending && !editingCollections && !uploading, data => dragMedia(data,file)),
           ...actions.handlers({ key, name, file }) }}/>
-        : <div key={key} {...tileDrag(key, !editingCollections && !uploading)} className="media-tile media-missing" title={issue ?? 'Файл недоступен'}>
-          <span className="media-thumb">Недоступно</span><span className="media-name"><b>{number}</b>{name}</span></div>)}
-      {!filtered.length && <p className="muted media-empty">{loading ? 'Загружаем медиатеку…' : query.trim()
-        ? 'Нет файлов по этому запросу.' : activeCollection ? 'Добавьте файлы в эту коллекцию.' : 'Здесь появятся импортированные файлы.'}</p>}
+        : <div key={key} {...tileDrag(key, !editingCollections && !uploading)} className="media-tile media-missing" title={issue ?? uiText("Файл недоступен")}>
+          <span className="media-thumb">{uiText("Недоступно")}</span><span className="media-name"><b>{number}</b>{name}</span></div>)}
+      {!filtered.length && <p className="muted media-empty">{loading ? uiText("Загружаем медиатеку…") : query.trim()
+        ? uiText("Нет файлов по этому запросу.") : activeCollection ? uiText("Добавьте файлы в эту коллекцию.") : uiText("Здесь появятся импортированные файлы.")}</p>}
     </div></div>} />
     <div className="media-shelf-footer">
       <div className="media-send-actions">
         {selected && collections.length > 0 && <details className="media-memberships" key={selected.id}>
-          <summary className="button"><FolderPlus size={14} /> Коллекции</summary>
+          <summary className="button"><FolderPlus size={14} />{uiText(" Коллекции")}</summary>
           <div className="media-membership-list">
             {collections.map((collection) => <label key={collection.id}>
               <input type="checkbox" checked={collection.asset_ids.includes(selected.id)} disabled={editingCollections || uploading}
@@ -307,7 +308,7 @@ export function MediaShelf({ visible, canSend, sending, cue, live, destinations,
             </label>)}
           </div>
         </details>}
-        <label className="media-fit">Масштаб <select aria-label="Масштаб фона" value={currentFit}
+        <label className="media-fit">{uiText("Масштаб ")}<select aria-label={uiText("Масштаб фона")} value={currentFit}
           onChange={(event) => {
             setFit(event.currentTarget.value as MediaFit)
             setOverride(event.currentTarget.value as MediaFit)
@@ -315,31 +316,31 @@ export function MediaShelf({ visible, canSend, sending, cue, live, destinations,
           {Object.entries(shortScaling).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
         <button className="button" type="button" disabled={!selected || !canSend || sending}
-          onClick={() => selected && onBackground(selected.id, currentFit, false, scope, chosen!, actions.links[chosen!] ?? '')}><Layers size={15} /> Показать фоном</button>
+          onClick={() => selected && onBackground(selected.id, currentFit, false, scope, chosen!, actions.links[chosen!] ?? '')}><Layers size={15} />{uiText(" Показать фоном")}</button>
         {selected?.kind === 'video' && <button className="button" type="button" disabled={!canSend || sending}
-          title="Показать вместо слайда с настройками видео."
-          onClick={() => onBackground(selected.id, currentFit, true, scope, chosen!, actions.links[chosen!] ?? '')}><Film size={15} /> Показать ролик</button>}
+          title={uiText("Показать вместо слайда с настройками видео.")}
+          onClick={() => onBackground(selected.id, currentFit, true, scope, chosen!, actions.links[chosen!] ?? '')}><Film size={15} />{uiText(" Показать ролик")}</button>}
         <button className="button" type="button" disabled={!canClear || sending}
-          onClick={() => onBackground(null)}><Layers2 size={15} /> {cue?.clip ? cue.asset.kind === 'video' ? 'Снять ролик' : 'Снять кадр' : 'Снять фон'}</button>
+          onClick={() => onBackground(null)}><Layers2 size={15} /> {cue?.clip ? cue.asset.kind === 'video' ? uiText("Снять ролик") : uiText("Снять кадр") : uiText("Снять фон")}</button>
       </div>
         <label className="deck-search media-search">
           <Search size={14} />
-          <input type="search" aria-label="Найти медиафайл" placeholder="Фильтр" title="Найти файл" value={query}
+          <input type="search" aria-label={uiText("Найти медиафайл")} placeholder={uiText("Фильтр")} title={uiText("Найти файл")} value={query}
             onChange={(event) => setQuery(event.currentTarget.value)} />
         </label>
       <div className="media-view-controls">
       {!listView && <button className="icon-button media-pattern" type="button"
-        aria-label="Полосы под миниатюрами медиа" aria-pressed={striped}
-        title={striped ? 'Фон миниатюр · Полосы. Включить шахматку' : 'Фон миниатюр · Шахматка. Включить полосы'}
+        aria-label={uiText("Полосы под миниатюрами медиа")} aria-pressed={striped}
+        title={striped ? uiText("Фон миниатюр · Полосы. Включить шахматку") : uiText("Фон миниатюр · Шахматка. Включить полосы")}
         onClick={() => {
           setStriped(!striped)
           localStorage.setItem('efir-media-pattern', striped ? 'checker' : 'stripes')
         }} />}
-      <button className="icon-button" type="button" title="Плитки медиа" aria-label="Плитки медиа" aria-pressed={!listView}
+      <button className="icon-button" type="button" title={uiText("Плитки медиа")} aria-label={uiText("Плитки медиа")} aria-pressed={!listView}
         onClick={() => setListView(false)}><Grid2X2 size={14} /></button>
-      <button className="icon-button" type="button" title="Список медиа" aria-label="Список медиа" aria-pressed={listView}
+      <button className="icon-button" type="button" title={uiText("Список медиа")} aria-label={uiText("Список медиа")} aria-pressed={listView}
         onClick={() => setListView(true)}><List size={15} /></button>
-      {!listView && <input type="range" className="thumbnail-zoom" aria-label="Размер миниатюр медиа" min="100" max="260" value={thumbWidth} onChange={(event) => { setThumbWidth(Number(event.target.value)); localStorage.setItem('efir-media-width', event.target.value) }} />}
+      {!listView && <input type="range" className="thumbnail-zoom" aria-label={uiText("Размер миниатюр медиа")} min="100" max="260" value={thumbWidth} onChange={(event) => { setThumbWidth(Number(event.target.value)); localStorage.setItem('efir-media-width', event.target.value) }} />}
       </div>
     </div>
   </section>

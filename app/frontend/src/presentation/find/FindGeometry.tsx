@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Maximize2, Minimize2 } from 'lucide-react'
 import { PaneDivider } from '../PaneDivider'
@@ -121,17 +122,17 @@ export function useFindGeometry(split:boolean) {
     else update({ height:clamp(height + (e.key === 'ArrowUp' ? -step : step),minimum.height,bounds.height) })
   }
 
-  const label = maximized ? 'Восстановить размер поиска' : 'Развернуть поиск'
+  const label = maximized ? uiText("Восстановить размер поиска") : uiText("Развернуть поиск")
   const divided = split && !narrow
   return {
     frame, narrow, cancel,
     toggle:!narrow && <button type="button" className="find-maximize" aria-label={label}
-      title={maximized ? label : label + ' · Стрелки меняют размер, Home возвращает исходный'}
+      title={maximized ? label : label + uiText(" · Стрелки меняют размер, Home возвращает исходный")}
       onKeyDown={sizeWithKeys} onClick={() => update({ maximized:!maximized })}>
       {maximized ? <Minimize2 size={16}/> : <Maximize2 size={16}/>}
     </button>,
     columns:divided ? first + 'px 1px minmax(0,1fr)' : 'minmax(0,1fr)',
-    divider:divided && <PaneDivider pane="find" label="Ширина списка результатов" controls="find-results"
+    divider:divided && <PaneDivider pane="find" label={uiText("Ширина списка результатов")} controls="find-results"
       value={first} min={250} max={available-280} defaultValue={normal}
       onResize={(size,done) => update({ ratio:size === normal ? initial.ratio : size/available },done)}/>,
     edges:!maximized && !narrow && bounds.height >= minimum.height && sides.map(edge =>

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { ChevronLeft } from 'lucide-react'
 import { useState } from 'react'
 import { Group, Row, Segmented, Switch, labelId } from '../settings/ui'
@@ -27,27 +28,27 @@ export function useOutputDraft(output?: Slot) {
 
 export function DraftActions({ draft }: { draft: OutputDraft }) {
   return <>
-    <span>{draft.dirty ? 'Изменения ещё не на экране' : ''}</span>
-    {draft.dirty && <button onClick={draft.cancel}>Отмена</button>}
-    <button className="pref-primary apply-screen" disabled={!draft.dirty} onClick={draft.apply}>Применить к экрану</button>
+    <span>{draft.dirty ? uiText("Изменения ещё не на экране") : ''}</span>
+    {draft.dirty && <button onClick={draft.cancel}>{uiText("Отмена")}</button>}
+    <button className="pref-primary apply-screen" disabled={!draft.dirty} onClick={draft.apply}>{uiText("Применить к экрану")}</button>
   </>
 }
 
 /** Краткое описание коррекции для строки «Цвет, углы и слои». */
 export function correction(options: Settings) {
   const parts = []
-  if (options.color !== defaults.color) parts.push('цвет')
-  if (options.brightness !== 100 || options.contrast !== 100 || options.saturation !== 100) parts.push('яркость')
-  if (options.corners.some(Boolean)) parts.push('углы')
+  if (options.color !== defaults.color) parts.push(uiText("цвет"))
+  if (options.brightness !== 100 || options.contrast !== 100 || options.saturation !== 100) parts.push(uiText("яркость"))
+  if (options.corners.some(Boolean)) parts.push(uiText("углы"))
   const hidden = (Object.keys(layerNames) as (keyof typeof layerNames)[]).filter(key => !options[key]).length
-  if (hidden) parts.push('скрыто слоёв: ' + hidden)
-  return parts.length ? 'Изменено: ' + parts.join(', ') : 'Без коррекции'
+  if (hidden) parts.push(uiText("скрыто слоёв: ") + hidden)
+  return parts.length ? uiText("Изменено: ") + parts.join(', ') : uiText("Без коррекции")
 }
 
-const tabs = [{ value: 'color', label: 'Цвет' }, { value: 'corners', label: 'Углы' }, { value: 'layers', label: 'Слои' }] as const
+const tabs = [{ value: 'color', label: uiText("Цвет") }, { value: 'corners', label: uiText("Углы") }, { value: 'layers', label: uiText("Слои") }] as const
 type Tab = typeof tabs[number]['value']
-const corners = ['Верх слева', 'Верх справа', 'Низ справа', 'Низ слева']
-const tones = [['brightness', 'Яркость'], ['contrast', 'Контраст'], ['saturation', 'Насыщенность']] as const
+const corners = [uiText("Верх слева"), uiText("Верх справа"), uiText("Низ справа"), uiText("Низ слева")]
+const tones = [['brightness', uiText("Яркость")], ['contrast', uiText("Контраст")], ['saturation', uiText("Насыщенность")]] as const
 
 /** Прежние вкладки «Цвет», «Углы», «Слои» внутри страницы с возвратом назад. */
 export function AdvancedOptions({ output, name, draft, back }: {
@@ -58,17 +59,17 @@ export function AdvancedOptions({ output, name, draft, back }: {
   const choices = tabs.filter(item => item.value !== 'layers' || output.route === audience)
   return <div className="screen-advanced">
     <div className="screen-back">
-      <button className="pref-ghost pref-ghost-text" onClick={back}><ChevronLeft size={15} aria-hidden="true"/>Назад</button>
-      <strong>{name} · цвет, углы и слои</strong>
+      <button className="pref-ghost pref-ghost-text" onClick={back}><ChevronLeft size={15} aria-hidden="true"/>{uiText("Назад")}</button>
+      <strong>{name}{uiText(" · цвет, углы и слои")}</strong>
     </div>
-    <Segmented label="Раздел коррекции" options={[...choices]} value={tab} onChange={setTab}/>
-    <Group title={output.label} label={name + ' · коррекция'}
+    <Segmented label={uiText("Раздел коррекции")} options={[...choices]} value={tab} onChange={setTab}/>
+    <Group title={output.label} label={name + uiText(" · коррекция")}
       footer={<>
-        <button className="pref-ghost pref-ghost-text" onClick={draft.reset}>Сбросить</button>
+        <button className="pref-ghost pref-ghost-text" onClick={draft.reset}>{uiText("Сбросить")}</button>
         <DraftActions draft={draft}/>
       </>}>
       {tab === 'color' && <>
-        <Row name="screen.color" label="Цвет экрана" detail="Фон под содержимым выхода">
+        <Row name="screen.color" label={uiText("Цвет экрана")} detail={uiText("Фон под содержимым выхода")}>
           <input type="color" aria-labelledby={labelId('screen.color')} value={options.color}
             onChange={e => change({ color: e.target.value })}/>
         </Row>
@@ -81,7 +82,7 @@ export function AdvancedOptions({ output, name, draft, back }: {
         </Row>)}
       </>}
       {tab === 'corners' && corners.map((label, i) => <Row key={label} name={'screen.corner' + i} label={label}
-        detail="Сдвиг угла внутрь, % ширины и высоты">
+        detail={uiText("Сдвиг угла внутрь, % ширины и высоты")}>
         {['X', 'Y'].map((axis, j) => {
           const n = i * 2 + j
           return <label key={axis} className="pref-axis">{axis}

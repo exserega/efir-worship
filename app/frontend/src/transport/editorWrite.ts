@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import type { Command, State } from '../protocol'
 import { api, json } from './http'
 
@@ -14,7 +15,7 @@ export class EditorWrite {
   async send(state: State, command: Write) {
     const { epoch, revision } = state
     if (this.pending && !this.matches(command)) {
-      throw new Error('Предыдущая запись не подтверждена. Скопируйте правки и проверьте слайд в библиотеке.')
+      throw new Error(uiText("Предыдущая запись не подтверждена. Скопируйте правки и проверьте слайд в библиотеке."))
     }
     const attempt = this.pending ?? {
       key: JSON.stringify(command), epoch, revision,
@@ -26,14 +27,14 @@ export class EditorWrite {
     } catch (error) {
       if (error instanceof TypeError || error instanceof SyntaxError) {
         this.pending = attempt
-        throw new Error('Ответ не получен. Повторите сохранение без изменения текста или проверьте библиотеку.')
+        throw new Error(uiText("Ответ не получен. Повторите сохранение без изменения текста или проверьте библиотеку."))
       }
       throw error
     }
     // При повторе журнал возвращает текущее состояние. Последний слайд уже может быть другим.
     if (attempt.epoch !== next.epoch || next.revision !== attempt.revision + 1) {
       this.pending = attempt
-      throw new Error('Запись подтверждена, но материал уже изменился. Сверьте слайд в библиотеке.')
+      throw new Error(uiText("Запись подтверждена, но материал уже изменился. Сверьте слайд в библиотеке."))
     }
     this.pending = undefined
     return next

@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import type { LineAccent, SceneObject, Slide, SlideStyle, TextAccent, TextBox, TextEffects } from '../../protocol'
 import { defaults } from '../editor/Effects'
 import { standard } from '../editor/songTemplate'
@@ -18,38 +19,38 @@ export interface Look extends Partial<TextBox> {
 }
 
 export const looks:Look[] = [
-  { name:'Мараната', font:'Oswald', size:98, caps:true, tracking:2, line_height:1.18,
+  { name:uiText("Мараната"), font:'Oswald', size:98, caps:true, tracking:2, line_height:1.18,
     line_accent:line('even','Playfair Display','#ffe4ae',96,true), translation:'#ffe4ae' },
-  { name:'Дыхание', font:'Manrope', size:82, tracking:-1.6, line_height:1.16,
+  { name:uiText("Дыхание"), font:'Manrope', size:82, tracking:-1.6, line_height:1.16,
     line_accent:line('word','Caveat','#9effec',142), translation:'#baffef' },
-  { name:'Импульс', font:'Unbounded', size:69, caps:true, tracking:-2, line_height:1.16,
+  { name:uiText("Импульс"), font:'Unbounded', size:69, caps:true, tracking:-2, line_height:1.16,
     effects:accent('echo','#6454ff',42), translation:'#d7cdff' },
-  { name:'Села', font:'Lora', size:87, italic:true, bold:false, line_height:1.24, color:'#fff8e7',
+  { name:uiText("Села"), font:'Lora', size:87, italic:true, bold:false, line_height:1.24, color:'#fff8e7',
     line_accent:line('first','Montserrat','#ffe5b6',69), translation:'#ffe5b6' },
-  { name:'Пульс', font:'Roboto Condensed', size:100, caps:true, italic:true, tracking:-1,
+  { name:uiText("Пульс"), font:'Roboto Condensed', size:100, caps:true, italic:true, tracking:-1,
     effects:accent('split','#ff495e',23), translation:'#abfff7' },
-  { name:'Свет', font:'Onest', size:78, caps:true, tracking:6, bold:false,
+  { name:uiText("Свет"), font:'Onest', size:78, caps:true, tracking:6, bold:false,
     effects:accent('neon','#62beff',50), translation:'#c6eeff' },
-  { name:'Горизонт', font:'Golos Text', size:74, align:'left', center:.72, tracking:-1,
+  { name:uiText("Горизонт"), font:'Golos Text', size:74, align:'left', center:.72, tracking:-1,
     line_accent:line('even','Golos Text','#e2f0ff',90), translation:'#a9d9ff' },
-  { name:'Голос', font:'Oswald', size:96, caps:true, tracking:3, effects:accent('offset','#ffffff',30),
+  { name:uiText("Голос"), font:'Oswald', size:96, caps:true, tracking:3, effects:accent('offset','#ffffff',30),
     color:'#ff8a52', translation:'#ffc6a8' },
-  { name:'В эфире', font:'Montserrat', size:62, center:.8, line_height:1.22,
+  { name:uiText("В эфире"), font:'Montserrat', size:62, center:.8, line_height:1.22,
     effects:{ ...shadow, background:{ enabled:true, color:'#080a10', amount:76, spread:36, radius:6 } },
     translation:'#ffe0a7' },
-  { name:'Начало', font:'Sofia Sans Extra Condensed', size:115, caps:true, tracking:1.4,
+  { name:uiText("Начало"), font:'Sofia Sans Extra Condensed', size:115, caps:true, tracking:1.4,
     align:'left', anchor:0, center:.19, line_height:1.04, entrance:'messages', translation:'#ffdda6',
     line_accent:line('even','Sofia Sans','#ffdda6',58) },
-  { name:'Письмо', font:'Noto Serif Display', size:79, italic:true, bold:false, center:.33,
+  { name:uiText("Письмо"), font:'Noto Serif Display', size:79, italic:true, bold:false, center:.33,
     align:'left', line_accent:line('word','Bad Script','#f8cc86',123), translation:'#f8cc86' },
-  { name:'Вестник', font:'Commissioner', size:67, center:.77, align:'left', entrance:'messages',
+  { name:uiText("Вестник"), font:'Commissioner', size:67, center:.77, align:'left', entrance:'messages',
     motion_seconds:3, effects:{ ...shadow, background:{ enabled:true, color:'#101728',amount:87,spread:60,radius:20 } },
     translation:'#82ebce' },
-  { name:'Ритм', font:'Yanone Kaffeesatz', size:107, tracking:3, caps:true, entrance:'words',
+  { name:uiText("Ритм"), font:'Yanone Kaffeesatz', size:107, tracking:3, caps:true, entrance:'words',
     color:'#fff7d3', translation:'#d8fae5' },
-  { name:'Бегущая строка', font:'Finlandica', size:66, center:.86, entrance:'ticker_left', motion_loop:true,
+  { name:uiText("Бегущая строка"), font:'Finlandica', size:66, center:.86, entrance:'ticker_left', motion_loop:true,
     motion_seconds:14, translation:'#b5f4fa' },
-  { name:'Перспектива', font:'Zen Kaku Gothic New', size:76, color:'#ffe29a', entrance:'crawl',
+  { name:uiText("Перспектива"), font:'Zen Kaku Gothic New', size:76, color:'#ffe29a', entrance:'crawl',
     motion_seconds:20, motion_loop:true, translation:'#fff0bf' },
 ]
 
@@ -63,7 +64,7 @@ export function decoration(kind:SceneObject['kind'], width:number, height:number
   const round = kind === 'ellipse' || kind === 'ring'
   const w = round ? height*.25 : width*(text ? .65 : .32)
   const h = kind === 'line' ? 6 : round ? w : height*.12
-  return { ...standard(height,false).primary, sizing:undefined, kind, caption:text ? 'Надпись' : '',
+  return { ...standard(height,false).primary, sizing:undefined, kind, caption:text ? uiText("Надпись") : '',
     rotation:0, stroke:5, radius:0, font:'Manrope', size:width/38, tracking:2,
     width:w, height:h, x:(width-w)/2, y:height*.18-h/2 }
 }
@@ -82,7 +83,7 @@ export function worshipStyle(slide:Slide, look:Look) {
   const second = { ...base, x:primary.x, width:primary.width, y:y+size*1.6, height:size*.88, text:'',
     font:'Manrope', bold:false, size:Math.round(size*.72), color:look.translation, align:primary.align, effects:shadow }
   const objects:SceneObject[] = []
-  if (look.name === 'Горизонт') objects.push({ ...decoration('rect',width,height), x:width*.055,
+  if (look.name === uiText("Горизонт")) objects.push({ ...decoration('rect',width,height), x:width*.055,
     y:height*.58, width:width*.005, height:height*.28, color:look.translation })
   return { ...defaultStyle, scene:{ objects }, composition:{ width,height,primary,additional:paired ? [second] : [] } }
 }

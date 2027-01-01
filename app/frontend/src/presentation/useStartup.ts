@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import type { Command, State, Surface } from '../protocol'
 import type { Displays } from '../screens/outputs'
@@ -6,7 +7,7 @@ import { stageHost } from './StageMonitors'
 const key = 'efir-startup-applied'
 const outputs = ['audience', 'stage'] as const
 const waitLimitMs = 10000
-const surfaceNames: Record<(typeof outputs)[number], string> = { audience: 'Зал', stage: 'Сцена' }
+const surfaceNames: Record<(typeof outputs)[number], string> = { audience: uiText("Зал"), stage: uiText("Сцена") }
 
 // Готовность монитора Windows для выхода: true — окно вышло из «Подключение…»,
 // false — ещё грузится, null — монитор для этого выхода не назначен вовсе.
@@ -72,7 +73,7 @@ export function useStartup(
           const timer = setTimeout(() => retry(x => x + 1), 300)
           return () => clearTimeout(timer)
         }
-        setMessage('Монитор для вывода «' + surfaceNames[surface] + '» не успел подключиться. Включите выход вручную.')
+        setMessage(uiText("Монитор для вывода «") + surfaceNames[surface] + uiText("» не успел подключиться. Включите выход вручную."))
         delete waitSince.current[surface]
         setStep(step + 1)
         return

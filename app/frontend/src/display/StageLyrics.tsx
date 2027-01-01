@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useLayoutEffect, useRef } from 'react'
 import type { Material, Slide } from '../protocol'
 import './stage-lyrics.css'
@@ -47,7 +48,7 @@ export function StageLyrics({ material, next, header }: { material: Material; ne
   }, [current, upcoming, header])
 
   return <div className="stage-lyrics" data-header={header}>
-    <div ref={main} aria-label="Сейчас"><p>{current}</p></div>
-    {upcoming && <div ref={below} aria-label="Далее"><p>{upcoming}</p></div>}
+    <div ref={main} aria-label={uiText("Сейчас")}><p>{current}</p></div>
+    {upcoming && <div ref={below} aria-label={uiText("Далее")}><p>{upcoming}</p></div>}
   </div>
 }

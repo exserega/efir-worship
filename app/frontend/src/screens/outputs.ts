@@ -1,11 +1,12 @@
+import { uiText } from '../i18n.ts'
 import type { CSSProperties } from 'react'
 import type { ShowLayers } from '../protocol'
 
 export const audience = '/display/audience'
 export const stage = '/display/stage'
 export const labels = {
-  ready:'Готов', loading:'Подключение…', live:'Кадр получен', lost:'Нет связи',
-  missing:'Нет монитора', error:'Сбой окна', preview:'Репетиция',
+  ready:uiText("Готов"), loading:uiText("Подключение…"), live:uiText("Кадр получен"), lost:uiText("Нет связи"),
+  missing:uiText("Нет монитора"), error:uiText("Сбой окна"), preview:uiText("Репетиция"),
 }
 export type Slot = {
   slot: string; route: string; device?: string; label: string; saved: boolean
@@ -19,10 +20,10 @@ export type Displays = {
   rehearsal: boolean; devices?: Device[]; labels: Record<string,string>; slots?: Slot[]; message?: string
 }
 
-export const zones = { full:'Весь экран', left:'Левая половина', right:'Правая половина',
-  top:'Верхняя половина', bottom:'Нижняя половина' }
+export const zones = { full:uiText("Весь экран"), left:uiText("Левая половина"), right:uiText("Правая половина"),
+  top:uiText("Верхняя половина"), bottom:uiText("Нижняя половина") }
 export const layerNames = {
-  media:'Фон и видео', slides:'Слайды и стихи', props:'Оверлеи', message:'Сообщения', timer:'Таймер',
+  media:uiText("Фон и видео"), slides:uiText("Слайды и стихи"), props:uiText("Оверлеи"), message:uiText("Сообщения"), timer:uiText("Таймер"),
 }
 export const defaults = {
   zone:'full' as keyof typeof zones, color:'#000000', brightness:100, contrast:100, saturation:100,

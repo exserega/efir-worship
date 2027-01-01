@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useAudioClip } from './useAudioClip'
 import { Square } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -12,16 +13,16 @@ type Queue = ReturnType<typeof useAudioQueue>
 export function EffectStatus({ queue }: { queue: Queue }) {
   const { effects, pending } = queue
   if (pending) return <div className="effect-status">
-    <span role="status">Отложенный запуск · {pending.asset.name}</span>
-    <button type="button" onClick={queue.cancelPending}>Отменить</button>
+    <span role="status">{uiText("Отложенный запуск · ")}{pending.asset.name}</span>
+    <button type="button" onClick={queue.cancelPending}>{uiText("Отменить")}</button>
   </div>
   if (!effects.length) return null
   const names = effects.map(e => e.asset.name).join(', ')
   return <div className="effect-status">
     <PlayingMark/>
-    <span role="status" title={names}>{effects.length === 1 ? 'Эффект' : 'Эффекты · ' + effects.length} — {names}</span>
-    <button type="button" title="Остановить эффекты" aria-label="Остановить эффекты" onClick={queue.stopEffects}>
-      <Square size={12} fill="currentColor"/> Стоп
+    <span role="status" title={names}>{effects.length === 1 ? uiText("Эффект") : uiText("Эффекты · ") + effects.length} — {names}</span>
+    <button type="button" title={uiText("Остановить эффекты")} aria-label={uiText("Остановить эффекты")} onClick={queue.stopEffects}>
+      <Square size={12} fill="currentColor"/>{uiText(" Стоп")}
     </button>
   </div>
 }
@@ -50,9 +51,9 @@ export function AudioPlayer({ compact, cue, state, onState, onElement, onEnded, 
   const auto = track?.options?.audio_playback === 'next'
   const next = auto && cue?.rest[0]?.file ? cue.rest[0].name : ''
   const quiet = muted || !volume || track?.options?.volume === 0
-  const status = !track ? 'Выберите дорожку' : starting ? 'Запуск…' : playing ? quiet ? 'Без звука' : 'Играет' :
-    offset >= length && length ? 'Завершено' : offset ? 'Пауза' : 'Остановлено'
-  const detail = next ? 'Далее · ' + next : auto ? 'Конец списка' : loop ? 'Повтор' : track ? 'Музыка' : ''
+  const status = !track ? uiText("Выберите дорожку") : starting ? uiText("Запуск…") : playing ? quiet ? uiText("Без звука") : uiText("Играет") :
+    offset >= length && length ? uiText("Завершено") : offset ? uiText("Пауза") : uiText("Остановлено")
+  const detail = next ? uiText("Далее · ") + next : auto ? uiText("Конец списка") : loop ? uiText("Повтор") : track ? uiText("Музыка") : ''
 
   useAudioClip(player,track?.options,()=>{updatePlaying(false); onEnded()})
   const connection = usePlayback(player, 'music', true, (track?.options?.volume ?? 100) / 100, 'metered')
@@ -75,7 +76,7 @@ export function AudioPlayer({ compact, cue, state, onState, onElement, onEnded, 
     if (!audio || !starting || connection === 'opening') return
     if (connection === 'failed') {
       onState('stopped')
-      setError('Аудиовыход недоступен. Проверьте устройство в настройках.')
+      setError(uiText("Аудиовыход недоступен. Проверьте устройство в настройках."))
       return
     }
     let active = true
@@ -83,7 +84,7 @@ export function AudioPlayer({ compact, cue, state, onState, onElement, onEnded, 
     void audio.play().catch((failure: Error) => {
       if (!active || failure.name === 'AbortError') return
       onState('stopped')
-      setError('Не удалось запустить дорожку.')
+      setError(uiText("Не удалось запустить дорожку."))
     })
     return () => { active = false }
   }, [cue?.id, starting, connection, onState])
@@ -115,8 +116,8 @@ export function AudioPlayer({ compact, cue, state, onState, onElement, onEnded, 
     setPosition(player.current.currentTime)
   }
 
-  const action = playing || starting ? 'Пауза' : 'Играть'
-  return <div className="audio-player" role="group" aria-label="Управление музыкой на пульте">
+  const action = playing || starting ? uiText("Пауза") : uiText("Играть")
+  return <div className="audio-player" role="group" aria-label={uiText("Управление музыкой на пульте")}>
     {track && <audio ref={player} muted src={mediaUrl(track)} preload="auto"
       onDurationChange={event => {
         const seconds = event.currentTarget.duration
@@ -124,8 +125,8 @@ export function AudioPlayer({ compact, cue, state, onState, onElement, onEnded, 
       }} onTimeUpdate={event => setPosition(event.currentTarget.currentTime)}
       onSeeked={e => { if (!starting && e.currentTarget.paused) updatePlaying(false) }}
       onPlaying={e => { if (!e.currentTarget.paused) updatePlaying(true) }} onPause={e => { if (e.currentTarget.paused) updatePlaying(false) }}
-      onError={() => { updatePlaying(false); setError('Дорожка недоступна. Проверьте файл в медиатеке.') }}/>}
-    <PlayerControls compact={compact} bus="music" title={track?.name ?? 'Музыка'} status={status} detail={detail}
+      onError={() => { updatePlaying(false); setError(uiText("Дорожка недоступна. Проверьте файл в медиатеке.")) }}/>}
+    <PlayerControls compact={compact} bus="music" title={track?.name ?? uiText("Музыка")} status={status} detail={detail}
       playing={playing || starting} enabled={!!track} position={offset} duration={length}
       toggleLabel={action} toggle={() => void toggle()} stop={onStop} seek={seek} restart={() => seek(0)}/>
     {error && <p className="audio-error" role="alert">{error}</p>}

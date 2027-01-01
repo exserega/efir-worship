@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { verseMaterial } from './VerseNavigator'
 import { useEffect, useRef, useState } from 'react'
 import { api, json, sendCommand } from '../transport/http'
@@ -49,7 +50,7 @@ export function usePresenter() {
       if (!connected || !snapshot) return
       return run(async () => {
         accept(await sendCommand(snapshot, verse ? {action:'overlay', targets:'program', material: verseMaterial(verse) } : {action:'dismiss',targets:'program'}))
-        setNotice({text:verse ? (snapshot.armed ? 'Стих на включённых выходах «Эфира».' : 'Стих в предпросмотре «Эфира».') : 'Стих снят.'})
+        setNotice({text:verse ? (snapshot.armed ? uiText("Стих на включённых выходах «Эфира».") : uiText("Стих в предпросмотре «Эфира».")) : uiText("Стих снят.")})
       })
     }
     if (!configured || (verse && configured.template !== 'ready')) return
@@ -60,7 +61,7 @@ export function usePresenter() {
       } } : target))
       setBridge({ ...configured, active: Boolean(verse) })
       setActive(verse)
-      setNotice({ text: verse ? `${verse.reference} отправлен в ProPresenter` : 'Слой Писания скрыт' })
+      setNotice({ text: verse ? `${verse.reference}${uiText(" отправлен в ProPresenter")}` : uiText("Слой Писания скрыт") })
     })
   }
 

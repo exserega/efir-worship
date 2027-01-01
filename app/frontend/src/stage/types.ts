@@ -1,12 +1,13 @@
+import { uiText } from '../i18n.ts'
 import type { Output, StageMode, TextBox } from '../protocol'
 
 export const sources = {
-  current: 'Текущий текст', next: 'Следующий текст', clock: 'Часы', timer: 'Таймер',
-  note: 'Подсказка', text: 'Надпись', slide: 'Текущий слайд', next_slide: 'Следующий слайд',
-  title: 'Название', reference: 'Ссылка или раздел',
+  current: uiText("Текущий текст"), next: uiText("Следующий текст"), clock: uiText("Часы"), timer: uiText("Таймер"),
+  note: uiText("Подсказка"), text: uiText("Надпись"), slide: uiText("Текущий слайд"), next_slide: uiText("Следующий слайд"),
+  title: uiText("Название"), reference: uiText("Ссылка или раздел"),
 }
 export type Source = keyof typeof sources
-export const objectNames = { ...sources, image: 'Изображение', video: 'Видео', rectangle: 'Прямоугольник', ellipse: 'Эллипс' }
+export const objectNames = { ...sources, image: uiText("Изображение"), video: uiText("Видео"), rectangle: uiText("Прямоугольник"), ellipse: uiText("Эллипс") }
 export interface CanvasBlock extends Pick<TextBox, 'x'|'y'|'width'|'height'|'color'|'font'|'size'|'align'|'bold'> {
   id: string; source: keyof typeof objectNames; text: string
 }

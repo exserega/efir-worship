@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { useAudioClip } from './useAudioClip'
 import { usePlayback } from '../settings/usePlayback'
@@ -40,7 +41,7 @@ export function useAudioQueue() {
 
   function ended(cue: Cue, failed = false) {
     setEffects(current => current.filter(effect => effect.id !== cue.id))
-    if (failed) setError('Не удалось воспроизвести «' + cue.asset.name + '». Проверьте файл.')
+    if (failed) setError(uiText("Не удалось воспроизвести «") + cue.asset.name + uiText("». Проверьте файл."))
     else if (!cue.effect && cue.asset.options?.audio_playback === 'next') play(cue.view, cue.rest)
   }
 

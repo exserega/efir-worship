@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { clearOverrides, rebaseRuns } from '../../display/textRuns'
 import type { Material, SlideStyle, SongLayout, TextBox } from '../../protocol'
 import { retainSpacing } from './songStack'
@@ -67,9 +68,9 @@ export function appendObject(layout: SongLayout): SongLayout {
   const h = height / 5
   const box = fitText({
     ...layout.primary, runs: undefined, layer: undefined, hidden: undefined, pinned: undefined, x: width * .1, width: width * .8, height: h,
-    y: height * (.65 - .1 * (additional.length % 6)), text: 'Новый текст',
+    y: height * (.65 - .1 * (additional.length % 6)), text: uiText("Новый текст"),
     size: Math.min(layout.primary.size, h / 2), vertical: 'center' as const,
     sizing: 'auto' as const, align: 'center' as const,
-  }, 'Новый текст', width)
+  }, uiText("Новый текст"), width)
   return { ...layout, additional: [...additional, box] }
 }

@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { ChevronDown, ChevronUp } from 'lucide-react'
 import { flushSync } from 'react-dom'
 import { useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
@@ -42,16 +43,16 @@ export function FindReplace({ handle, open, search, slides, saving, show, replac
     search(false)
   }}>
     <div>
-      <input ref={field} autoFocus aria-label="Найти в песне" placeholder="Найти" value={query} maxLength={200}
+      <input ref={field} autoFocus aria-label={uiText("Найти в песне")} placeholder={uiText("Найти")} value={query} maxLength={200}
         onChange={e => { setQuery(e.target.value); move(-1) }}
         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); step(e.shiftKey ? -1 : 1) } }}/>
-      <output aria-label="Совпадений">{query ? (at >= 0 ? at + 1 + ' из ' : '') + matches.length : ''}</output>
-      <button type="button" className="icon-button" aria-label="Предыдущее совпадение" disabled={!matches.length} onClick={() => step(-1)}><ChevronUp size={16}/></button>
-      <button type="button" className="icon-button" aria-label="Следующее совпадение" disabled={!matches.length} onClick={() => step(1)}><ChevronDown size={16}/></button>
+      <output aria-label={uiText("Совпадений")}>{query ? (at >= 0 ? at + 1 + uiText(" из ") : '') + matches.length : ''}</output>
+      <button type="button" className="icon-button" aria-label={uiText("Предыдущее совпадение")} disabled={!matches.length} onClick={() => step(-1)}><ChevronUp size={16}/></button>
+      <button type="button" className="icon-button" aria-label={uiText("Следующее совпадение")} disabled={!matches.length} onClick={() => step(1)}><ChevronDown size={16}/></button>
     </div>
     <div>
-      <input aria-label="Заменить на" placeholder="Заменить на" value={value} maxLength={200} onChange={e => setValue(e.target.value)}/>
-      <button type="button" className="button" disabled={saving || !matches.length} onClick={() => { move(-1); replace(query, value) }}>Заменить все</button>
+      <input aria-label={uiText("Заменить на")} placeholder={uiText("Заменить на")} value={value} maxLength={200} onChange={e => setValue(e.target.value)}/>
+      <button type="button" className="button" disabled={saving || !matches.length} onClick={() => { move(-1); replace(query, value) }}>{uiText("Заменить все")}</button>
     </div>
   </div>
 }

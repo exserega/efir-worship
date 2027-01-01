@@ -1,10 +1,11 @@
+import { uiText } from '../i18n.ts'
 import { frame } from './types'
 import type { CanvasBlock, Source, StageBlock, StageTemplate } from './types'
 
 export function block(source: Source, index = 0, changes: Partial<StageBlock> = {}): StageBlock {
   const offset = (index % 9) * 38
   return {
-    id: crypto.randomUUID(), source, text: source === 'text' ? 'Надпись' : '',
+    id: crypto.randomUUID(), source, text: source === 'text' ? uiText("Надпись") : '',
     x: 320 + offset, y: 260 + offset, width: 920, height: 270,
     font: 'Montserrat', color: '#ffffff', size: 104, align: 'center', bold: true, ...changes,
   }

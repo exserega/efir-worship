@@ -16,13 +16,13 @@ internal sealed class OperatorTitleMenu : MenuStrip
         Height = 30;
         Padding = new Padding(5, 0, 0, 0);
         ShowItemToolTips = true;
-        _sizeButton = CaptionButton("Восстановить", "\uE923", () =>
+        _sizeButton = CaptionButton(DesktopLanguage.T("Восстановить"), "\uE923", () =>
             owner.WindowState = owner.WindowState == FormWindowState.Maximized
                 ? FormWindowState.Normal : FormWindowState.Maximized);
         if (!CustomFrame) return;
-        Items.Add(CaptionButton("Закрыть", "\uE8BB", () => owner.BeginInvoke(owner.Close)));
+        Items.Add(CaptionButton(DesktopLanguage.T("Закрыть"), "\uE8BB", () => owner.BeginInvoke(owner.Close)));
         Items.Add(_sizeButton);
-        Items.Add(CaptionButton("Свернуть", "\uE921", () => owner.WindowState = FormWindowState.Minimized));
+        Items.Add(CaptionButton(DesktopLanguage.T("Свернуть"), "\uE921", () => owner.WindowState = FormWindowState.Minimized));
         owner.Resize += UpdateSizeButton;
         UpdateSizeButton(owner, EventArgs.Empty);
     }
@@ -38,11 +38,13 @@ internal sealed class OperatorTitleMenu : MenuStrip
         };
     }
 
+    internal void RefreshCaption() => UpdateSizeButton(_owner, EventArgs.Empty);
+
     private void UpdateSizeButton(object? sender, EventArgs args)
     {
         var maximized = _owner.WindowState == FormWindowState.Maximized;
         _sizeButton.Text = maximized ? "\uE923" : "\uE922";
-        _sizeButton.AccessibleName = _sizeButton.ToolTipText = maximized ? "Восстановить" : "Развернуть";
+        _sizeButton.AccessibleName = _sizeButton.ToolTipText = maximized ? DesktopLanguage.T("Восстановить") : DesktopLanguage.T("Развернуть");
     }
 
     internal bool IsCaption(Point point) => GetItemAt(point) is null or ToolStripLabel;

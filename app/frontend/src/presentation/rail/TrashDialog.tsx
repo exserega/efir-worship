@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from '../../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { RefreshCw, RotateCcw, Search, Trash2, X } from 'lucide-react'
@@ -7,7 +8,7 @@ import { useProtected } from '../serviceGuard'
 import './trash.css'
 
 type Props = { command: LibraryCommand; enabled: boolean; error: string }
-const stamp = new Intl.DateTimeFormat('ru-RU', { dateStyle:'short', timeStyle:'short' })
+const stamp = new Intl.DateTimeFormat(uiLocale, { dateStyle:'short', timeStyle:'short' })
 
 const plural = new Intl.PluralRules('ru')
 function count(value: number, one: string, few: string, many: string) {
@@ -19,8 +20,8 @@ export function TrashButton(props: Props) {
   const [open, show] = useState(false)
   return <>
     <button type="button" onClick={() => show(true)}
-      aria-haspopup="dialog" aria-label="Корзина" title="Корзина · Посмотреть удалённые материалы">
-      <Trash2 size={15}/>Корзина
+      aria-haspopup="dialog" aria-label={uiText("Корзина")} title={uiText("Корзина · Посмотреть удалённые материалы")}>
+      <Trash2 size={15}/>{uiText("Корзина")}
     </button>
     {open && <TrashDialog {...props} close={() => show(false)}/>}
   </>
@@ -66,7 +67,7 @@ function TrashDialog({ command, enabled, error, close }: Props & { close: () => 
         return
       }
       setItems(rows => rows.filter(row => row.entry !== item.entry))
-      inform('«' + item.title + '» снова в библиотеке. План остался прежним.')
+      inform('«' + item.title + uiText("» снова в библиотеке. План остался прежним."))
       search.current?.focus()
     } catch {
       report('restore')
@@ -76,7 +77,7 @@ function TrashDialog({ command, enabled, error, close }: Props & { close: () => 
   }
 
   const key = query.trim().toLowerCase().replaceAll('ё','е')
-  const found = items.filter(row => [row.title, row.preview, row.folder ?? 'Без папки'].some(
+  const found = items.filter(row => [row.title, row.preview, row.folder ?? uiText("Без папки")].some(
     value => value.toLowerCase().replaceAll('ё','е').includes(key)))
   return createPortal(<dialog ref={modal} className="trash-dialog" aria-labelledby="trash-heading"
     onCancel={e => { e.preventDefault(); if (!pending) close() }}
@@ -88,38 +89,38 @@ function TrashDialog({ command, enabled, error, close }: Props & { close: () => 
       }
     }}>
     <header>
-      <h2 id="trash-heading">Корзина</h2>
-      <button className="icon-button" aria-label="Обновить корзину" title="Обновить корзину"
+      <h2 id="trash-heading">{uiText("Корзина")}</h2>
+      <button className="icon-button" aria-label={uiText("Обновить корзину")} title={uiText("Обновить корзину")}
         disabled={loading || !!pending} onClick={() => {
           report(undefined); inform(''); wait(true); reload(n => n + 1)
         }}><RefreshCw size={16}/></button>
-      <button className="icon-button" aria-label="Закрыть корзину" disabled={!!pending}
+      <button className="icon-button" aria-label={uiText("Закрыть корзину")} disabled={!!pending}
         onClick={close}><X size={19}/></button>
     </header>
-    <label><Search size={16}/><input type="search" ref={search} aria-label="Поиск в корзине"
-      placeholder="Название, начало текста или папка" value={query}
+    <label><Search size={16}/><input type="search" ref={search} aria-label={uiText("Поиск в корзине")}
+      placeholder={uiText("Название, начало текста или папка")} value={query}
       onChange={e => filter(e.currentTarget.value)}/></label>
-    {failure && <p role="alert">{failure === 'load' ? 'Не удалось открыть корзину. Проверьте связь и обновите список.'
-      : error || 'Не удалось вернуть материал. Обновите список.'}</p>}
+    {failure && <p role="alert">{failure === 'load' ? uiText("Не удалось открыть корзину. Проверьте связь и обновите список.")
+      : error || uiText("Не удалось вернуть материал. Обновите список.")}</p>}
     {notice && <p role="status">{notice}</p>}
-    {loading ? <p role="status">Открываем корзину…</p> : failure !== 'load' && (
-      !found.length ? <p className="trash-empty">{items.length ? 'Совпадений нет. Измените запрос.' :
-        'Корзина пуста. Здесь появятся удалённые из библиотеки песни и презентации.'}</p> :
-      <ul aria-label="Удалённые материалы">{found.map(item =>
+    {loading ? <p role="status">{uiText("Открываем корзину…")}</p> : failure !== 'load' && (
+      !found.length ? <p className="trash-empty">{items.length ? uiText("Совпадений нет. Измените запрос.") :
+        uiText("Корзина пуста. Здесь появятся удалённые из библиотеки песни и презентации.")}</p> :
+      <ul aria-label={uiText("Удалённые материалы")}>{found.map(item =>
         <li key={item.entry}>
           <div>
             <strong>{item.title}</strong>
             {item.preview && <p title={item.preview}>{item.preview}</p>}
-            <small>{stamp.format(item.deleted_ms)} · {item.folder ?? 'Без папки'} · {count(item.slides,'слайд','слайда','слайдов')}
-              {item.versions > 0 && ' · ' + count(item.versions,'версия','версии','версий')}</small>
+            <small>{stamp.format(item.deleted_ms)} · {item.folder ?? uiText("Без папки")} · {count(item.slides,uiText("слайд"),uiText("слайда"),uiText("слайдов"))}
+              {item.versions > 0 && ' · ' + count(item.versions,uiText("версия"),uiText("версии"),uiText("версий"))}</small>
           </div>
           <button className="button" disabled={!enabled || locked || !!pending}
-            aria-label={'Вернуть «' + item.title + '»'} onClick={() => void restore(item)}>
-            <RotateCcw size={15}/>{pending === item.entry ? 'Возвращаем…' : 'Вернуть'}
+            aria-label={uiText("Вернуть «") + item.title + '»'} onClick={() => void restore(item)}>
+            <RotateCcw size={15}/>{pending === item.entry ? uiText("Возвращаем…") : uiText("Вернуть")}
           </button>
         </li>)}</ul>
     )}
-    <footer>{locked ? 'В режиме служения корзина доступна только для просмотра.' :
-      'Материал вернётся в библиотеку вместе с историей. В план его можно добавить отдельно.'}</footer>
+    <footer>{locked ? uiText("В режиме служения корзина доступна только для просмотра.") :
+      uiText("Материал вернётся в библиотеку вместе с историей. В план его можно добавить отдельно.")}</footer>
   </dialog>, document.body)
 }

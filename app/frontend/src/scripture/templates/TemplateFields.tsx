@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { AlignCenter, AlignLeft, AlignRight, AlignVerticalJustifyCenter, AlignVerticalJustifyEnd,
   AlignVerticalJustifyStart, Bold, Eye, EyeOff } from 'lucide-react'
 import { useState } from 'react'
@@ -31,23 +32,23 @@ export function TemplateFields({ layout: t, change, address }: Props) {
   const background = t.background_enabled !== false
   const minHeight = address ? 6 : 15
   const align = [
-    ['left', 'По левому краю', AlignLeft], ['center', 'По центру', AlignCenter], ['right', 'По правому краю', AlignRight],
+    ['left', uiText("По левому краю"), AlignLeft], ['center', uiText("По центру"), AlignCenter], ['right', uiText("По правому краю"), AlignRight],
   ] as const
   const vertical = [
-    ['top', 'Сверху', AlignVerticalJustifyStart], ['center', 'По вертикальному центру', AlignVerticalJustifyCenter],
-    ['bottom', 'Снизу', AlignVerticalJustifyEnd],
+    ['top', uiText("Сверху"), AlignVerticalJustifyStart], ['center', uiText("По вертикальному центру"), AlignVerticalJustifyCenter],
+    ['bottom', uiText("Снизу"), AlignVerticalJustifyEnd],
   ] as const
 
   return <>
     <section>
       <div className="vt-row vt-font">
         <FontPicker value={t.font} onChange={font => change({font})}/>
-        <NumberField label="Размер" value={t.size} min={address ? 14 : 18} max={address ? 112 : 160} set={size => change({size})}/>
-        <label>Цвет<input type="color" aria-label="Цвет текста" value={t.color}
+        <NumberField label={uiText("Размер")} value={t.size} min={address ? 14 : 18} max={address ? 112 : 160} set={size => change({size})}/>
+        <label>{uiText("Цвет")}<input type="color" aria-label={uiText("Цвет текста")} value={t.color}
           onChange={event => change({color: event.target.value})}/></label>
       </div>
       <div className="vt-row vt-icons">
-        <button type="button" title="Жирный" aria-label="Жирный" aria-pressed={t.bold}
+        <button type="button" title={uiText("Жирный")} aria-label={uiText("Жирный")} aria-pressed={t.bold}
           onClick={() => change({bold: !t.bold})}><Bold size={16}/></button>
         <div className="vt-group">
           {align.map(([key, title, Icon]) => <button type="button" key={key} aria-label={title}
@@ -60,27 +61,27 @@ export function TemplateFields({ layout: t, change, address }: Props) {
       </div>
     </section>
     <section>
-      <h3>Положение и размер <small>% экрана</small></h3>
+      <h3>{uiText("Положение и размер ")}<small>{uiText("% экрана")}</small></h3>
       <div className="vt-row vt-rect">
         <NumberField label="X" min={0} max={80} value={t.x} set={x => change({x, width:Math.min(t.width,100-x)})}/>
         <NumberField label="Y" min={0} max={100-minHeight} value={t.y} set={y => change({y, height:Math.min(t.height,100-y)})}/>
-        <NumberField label="Ширина" min={20} max={100} value={t.width}
+        <NumberField label={uiText("Ширина")} min={20} max={100} value={t.width}
           set={width => change({width, x:Math.min(t.x,100-width)})}/>
-        <NumberField label="Высота" min={minHeight} max={100} value={t.height}
+        <NumberField label={uiText("Высота")} min={minHeight} max={100} value={t.height}
           set={height => change({height, y:Math.min(t.y,100-height)})}/>
       </div>
     </section>
     <section>
       <button type="button" className="vt-toggle" aria-pressed={background}
-        aria-label="Фон блока" title={background ? 'Выключить фон' : 'Включить фон'}
+        aria-label={uiText("Фон блока")} title={background ? uiText("Выключить фон") : uiText("Включить фон")}
         onClick={() => change({background_enabled:!background})}>
-        {background ? <Eye size={16}/> : <EyeOff size={16}/>} Фон блока
-        <span>{background ? 'Включён' : 'Выключен'}</span>
+        {background ? <Eye size={16}/> : <EyeOff size={16}/>}{uiText(" Фон блока")}
+        <span>{background ? uiText("Включён") : uiText("Выключен")}</span>
       </button>
       <div className="vt-row vt-bg">
-        <input type="color" disabled={!background} aria-label="Цвет фона" value={t.background}
+        <input type="color" disabled={!background} aria-label={uiText("Цвет фона")} value={t.background}
           onChange={e => change({background:e.target.value})}/>
-        <input type="range" disabled={!background} aria-label="Непрозрачность фона" min={0} max={100} value={t.opacity}
+        <input type="range" disabled={!background} aria-label={uiText("Непрозрачность фона")} min={0} max={100} value={t.opacity}
           onChange={e => change({opacity:e.target.valueAsNumber})}/>
         <output>{t.opacity}%</output>
       </div>

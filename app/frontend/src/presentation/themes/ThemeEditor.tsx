@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { ArrowLeft, CopyPlus, GalleryHorizontalEnd, Image, Layers, MonitorPlay, MoreHorizontal, Pause, Play, Plus, Redo2, Save, SwatchBook, Trash2, Undo2 } from 'lucide-react'
 import type { SceneObject, Slide, SongLayout } from '../../protocol'
@@ -32,8 +33,8 @@ interface Props {
   slide:Slide; slides:Slide[]; presets:Presets; store:(p:Presets)=>boolean
   back:(saved?:string)=>void; theme?:Theme; media?:MediaAsset; fonts:number
 }
-const rail = [['layouts','Макеты',GalleryHorizontalEnd],['styles','Стили',SwatchBook],['insert','Вставка',Plus],
-  ['layers','Слои',Layers],['backdrop','Фон',Image]] as const
+const rail = [['layouts',uiText("Макеты"),GalleryHorizontalEnd],['styles',uiText("Стили"),SwatchBook],['insert',uiText("Вставка"),Plus],
+  ['layers',uiText("Слои"),Layers],['backdrop',uiText("Фон"),Image]] as const
 type Panel = typeof rail[number][0] | 'effects' | 'motion' | 'place' | 'closed'
 const maxShapes = 32
 
@@ -47,7 +48,7 @@ function Studio({ slide,slides,presets,store,back,theme,media,fonts }:Props) {
   const entry = useRef<(index:number) => void>(null)
   const own = !!theme && presets.theme.includes(theme)
   const [saved,keep] = useState(() => ({ key:own ? theme!.name : undefined as string | undefined,
-    name:own ? theme!.name : freeName(presets,theme ? theme.name+' · копия' : 'Новая тема'), folder:theme?.folder ?? '' }))
+    name:own ? theme!.name : freeName(presets,theme ? theme.name+uiText(" · копия") : uiText("Новая тема")), folder:theme?.folder ?? '' }))
   const [name,rename] = useState(saved.name)
   const [folder,group] = useState(saved.folder)
   const history = useThemeDraft(() => start(theme,slide,slides))
@@ -159,21 +160,21 @@ function Studio({ slide,slides,presets,store,back,theme,media,fonts }:Props) {
     select([0],match ? items.indexOf(match) : active)
   }
   function commit(copy=false) {
-    const value = copy ? freeName(presets,name.trim()+' · копия') : name.trim()
+    const value = copy ? freeName(presets,name.trim()+uiText(" · копия")) : name.trim()
     if (!value || !copy && conflict) {
-      tell(value ? 'Это название уже занято. Введите другое.' : 'Введите название темы.')
+      tell(value ? uiText("Это название уже занято. Введите другое.") : uiText("Введите название темы."))
       title.current?.focus()
       return false
     }
     const next:Theme = { name:value,folder:folder.trim(),...items[0],variants:items.slice(1) }
     if (!store(saveTheme(presets,next,copy ? undefined : saved.key))) {
-      tell('Не удалось сохранить тему. Черновик открыт, повторите сохранение.')
+      tell(uiText("Не удалось сохранить тему. Черновик открыт, повторите сохранение."))
       return false
     }
     keep({ key:value,name:value,folder:next.folder! })
     rename(value)
     mark(items)
-    tell(copy ? 'Копия сохранена' : 'Тема сохранена')
+    tell(copy ? uiText("Копия сохранена") : uiText("Тема сохранена"))
     return true
   }
   const leave = () => dirty ? ask('leave') : back(saved.key)
@@ -192,8 +193,8 @@ function Studio({ slide,slides,presets,store,back,theme,media,fonts }:Props) {
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); commands.remove() }
   }
 
-  const failed = !!notice && !notice.includes('сохранена')
-  const alert = failed ? notice : conflict ? 'Это название уже занято. Введите другое.' : ''
+  const failed = !!notice && !notice.includes(uiText("сохранена"))
+  const alert = failed ? notice : conflict ? uiText("Это название уже занято. Введите другое.") : ''
   const motionTarget = shape ? 'art'+(index-texts) : String(index)
   const preview = painter.preview?.style?.composition
   const shown = preview && all ? sceneSlide(withFrames(item,all,preview),reference) : current
@@ -208,7 +209,7 @@ function Studio({ slide,slides,presets,store,back,theme,media,fonts }:Props) {
         text={box && { key:active+'-'+index,previewFont:() => {},box,readOnlyText:true,painting:!!painter.brush,copy:() => painter.toggle(index),
           text,change,disabled:false }}
         mode={panel === 'effects' || panel === 'motion' ? panel : undefined} animated={!!box?.entrance} tool={tool} arrange={place} canSplit={false}
-        add={() => insert('caption')} addLabel="Надпись" canAdd={!full}/>}
+        add={() => insert('caption')} addLabel={uiText("Надпись")} canAdd={!full}/>}
     {shape && <LayerTools first={index === texts} last={index === blocks.length-1} full={full} commands={commands}/>}
   </>
   const ready = trials.flatMap(t => t.dressed ?? [])
@@ -225,28 +226,28 @@ function Studio({ slide,slides,presets,store,back,theme,media,fonts }:Props) {
     }}>
     <form noValidate onSubmit={e => { e.preventDefault(); commit() }}>
       <header className="studio-top">
-        <button className="button" type="button" onClick={leave}><ArrowLeft size={16}/>Темы</button>
-        <div className="studio-title"><h2 id="theme-title">Редактор тем</h2>
-          <input ref={title} aria-label="Название" placeholder="Название темы" maxLength={100} value={name} aria-invalid={conflict}
+        <button className="button" type="button" onClick={leave}><ArrowLeft size={16}/>{uiText("Темы")}</button>
+        <div className="studio-title"><h2 id="theme-title">{uiText("Редактор тем")}</h2>
+          <input ref={title} aria-label={uiText("Название")} placeholder={uiText("Название темы")} maxLength={100} value={name} aria-invalid={conflict}
             onChange={e => { rename(e.target.value); tell('') }}/>
-          <input aria-label="Папка" title="Папка в списке тем" list="theme-folders" placeholder="Папка · Мои темы" maxLength={42}
+          <input aria-label={uiText("Папка")} title={uiText("Папка в списке тем")} list="theme-folders" placeholder={uiText("Папка · Мои темы")} maxLength={42}
             value={folder} onChange={e => group(e.target.value)}/>
           <datalist id="theme-folders">{[...new Set(presets.theme.flatMap(t => t.folder || []))].map(n => <option key={n} value={n}/>)}</datalist>
         </div>
         <div className="studio-history">
-          <button className="icon-button" type="button" aria-label="Отменить" title="Отменить (Ctrl+Z)" disabled={!history.canUndo} onClick={() => history.travel(false)}><Undo2 size={16}/></button>
-          <button className="icon-button" type="button" aria-label="Повторить" title="Повторить (Ctrl+Y)" disabled={!history.canRedo} onClick={() => history.travel(true)}><Redo2 size={16}/></button>
-          {!fresh && <ToolMenu label="Действия с темой" icon={<MoreHorizontal size={17}/>}>
-            <button type="button" onClick={() => commit(true)}><CopyPlus size={15}/>Сохранить копией</button>
-            <button type="button" onClick={() => ask('delete')}><Trash2 size={15}/>Удалить тему…</button>
+          <button className="icon-button" type="button" aria-label={uiText("Отменить")} title={uiText("Отменить (Ctrl+Z)")} disabled={!history.canUndo} onClick={() => history.travel(false)}><Undo2 size={16}/></button>
+          <button className="icon-button" type="button" aria-label={uiText("Повторить")} title={uiText("Повторить (Ctrl+Y)")} disabled={!history.canRedo} onClick={() => history.travel(true)}><Redo2 size={16}/></button>
+          {!fresh && <ToolMenu label={uiText("Действия с темой")} icon={<MoreHorizontal size={17}/>}>
+            <button type="button" onClick={() => commit(true)}><CopyPlus size={15}/>{uiText("Сохранить копией")}</button>
+            <button type="button" onClick={() => ask('delete')}><Trash2 size={15}/>{uiText("Удалить тему…")}</button>
           </ToolMenu>}
-          <span className="studio-save-status" role="status">{dirty ? 'Есть правки' : failed ? '' : notice}</span>
+          <span className="studio-save-status" role="status">{dirty ? uiText("Есть правки") : failed ? '' : notice}</span>
         </div>
-        <button className="button primary" disabled={!dirty && !fresh}><Save size={15}/>Сохранить</button>
+        <button className="button primary" disabled={!dirty && !fresh}><Save size={15}/>{uiText("Сохранить")}</button>
       </header>
       {alert && <p className="studio-notice" role="alert">{alert}</p>}
       <div className="studio-layout" data-panel={panel === 'place' ? 'text' : panel}>
-        <nav className="editor-rail" aria-label="Инструменты темы">
+        <nav className="editor-rail" aria-label={uiText("Инструменты темы")}>
           {rail.map(([id,label,Icon]) => <button key={id} type="button" aria-pressed={panel === id}
             onClick={() => open(panel === id ? 'closed' : id)}><Icon size={22} strokeWidth={1.65}/>{label}</button>)}
         </nav>
@@ -265,25 +266,25 @@ function Studio({ slide,slides,presets,store,back,theme,media,fonts }:Props) {
           adopt={source.kind === 'scripture' ? undefined : () => record({ indices:[0],active:same < 0 ? items.length : same,
             items:same < 0 ? [...items,{ ...target,media:item.media }] : items.map((m,i) => i === same ? { ...target,media:m.media } : m) })}/>
         {all ? <EditorCanvas material={shown} frames={frames(shown.style!.composition!,shapes)} backdrop={footage.picture}
-          hint="Двойной щелчок · свои слова для примерки　 Alt · без привязки" startEntry={entry} tools={tools} range={() => {}} remember={() => {}} disabled={false}
+          hint={uiText("Двойной щелчок · свои слова для примерки　 Alt · без привязки")} startEntry={entry} tools={tools} range={() => {}} remember={() => {}} disabled={false}
           clear={() => { painter.cancel(); select([]) }} changeText={(value,at) => { if (typeof at === 'number') speak(value,at) }}
           controls={{ indices,brush:painter.brush,text:current.text,labels:blocks.map(labelOf),autoHeight,fixedSize:!!shape && shape.kind !== 'caption',
             select:next => { painter.cancel(); select(next) },fit:() => change({ sizing:'auto' }),change:apply }}
           extras={<div className="stage-tools">
-            {footage.file?.kind === 'video' && <button type="button" className="button" aria-label={footage.playing ? 'Остановить фон' : 'Запустить фон'} onClick={footage.toggle}>
-              {footage.playing ? <Pause size={16}/> : <Play size={16}/>}<span>Фон</span></button>}
-            <button type="button" className="button" aria-label="Прогон" disabled={!ready.length} title="Пролистать слайды с этой темой на весь экран. В зал ничего не выводится"
-              onClick={() => rehearse(true)}><MonitorPlay size={16}/><span>Прогон</span></button></div>}/>
-          : <section className="studio-stage theme-plain"><p>Для Писания используйте редактор шаблонов стиха.</p></section>}
+            {footage.file?.kind === 'video' && <button type="button" className="button" aria-label={footage.playing ? uiText("Остановить фон") : uiText("Запустить фон")} onClick={footage.toggle}>
+              {footage.playing ? <Pause size={16}/> : <Play size={16}/>}<span>{uiText("Фон")}</span></button>}
+            <button type="button" className="button" aria-label={uiText("Прогон")} disabled={!ready.length} title={uiText("Пролистать слайды с этой темой на весь экран. В зал ничего не выводится")}
+              onClick={() => rehearse(true)}><MonitorPlay size={16}/><span>{uiText("Прогон")}</span></button></div>}/>
+          : <section className="studio-stage theme-plain"><p>{uiText("Для Писания используйте редактор шаблонов стиха.")}</p></section>}
       </div>
     </form>
     {rehearsing && <Rehearsal slides={ready} start={source.id} halls={new Map(ready.map(s => [s.id,{ file:footage.file }]))} close={() => rehearse(false)}/>}
-    {asking === 'leave' && <LeaveDialog conflict={false} title={name.trim() || 'Новая тема'} count={0} busy={false} enabled error={alert}
-      note="Тема хранится на этом пульте. Слайды и кадр в зале не изменятся." resume={() => ask(undefined)} discard={() => back(saved.key)}
+    {asking === 'leave' && <LeaveDialog conflict={false} title={name.trim() || uiText("Новая тема")} count={0} busy={false} enabled error={alert}
+      note={uiText("Тема хранится на этом пульте. Слайды и кадр в зале не изменятся.")} resume={() => ask(undefined)} discard={() => back(saved.key)}
       save={() => { if (commit()) back(name.trim()) }}/>}
     {asking === 'delete' && <RemoveTheme name={saved.name} cancel={() => ask(undefined)} remove={() => {
       if (store(saveTheme(presets,undefined,saved.key))) back()
-      else { ask(undefined); tell('Не удалось удалить тему. Повторите.') }
+      else { ask(undefined); tell(uiText("Не удалось удалить тему. Повторите.")) }
     }}/>}
   </dialog>
 }

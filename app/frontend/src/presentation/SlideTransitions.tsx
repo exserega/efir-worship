@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useState } from 'react'
 import { RotateCcw, Star } from 'lucide-react'
 import { SlideContent } from '../display/SlideContent'
@@ -28,9 +29,9 @@ export function SlideTransitions({ item, change, all, scope }: {
   const view = item.view ?? basicView
   const [hover, point] = useState<Effect>()
   const [stars, setStars] = useState(() => read(favorites))
-  const [tab, select] = useState('Все')
+  const [tab, select] = useState(uiText("Все"))
   const [replay, repeat] = useState(0)
-  const visible = tab === 'Избранные' ? stars : tab === 'Недавние' ? read(recent) : effects
+  const visible = tab === uiText("Избранные") ? stars : tab === uiText("Недавние") ? read(recent) : effects
   const sample = hover ?? view.transition
   function update(patch:Partial<SlideView>) {
     change({ ...item, view:{ ...view, ...patch } })
@@ -38,7 +39,7 @@ export function SlideTransitions({ item, change, all, scope }: {
   }
   return <div className="transition-gallery">
     <div>
-      <nav>{['Все','Избранные','Недавние'].map(name => <button key={name} type="button"
+      <nav>{[uiText("Все"),uiText("Избранные"),uiText("Недавние")].map(name => <button key={name} type="button"
         aria-pressed={tab === name} onClick={() => select(name)}>{name}</button>)}</nav>
       <div className="transition-grid">
         {visible.map(key => <div key={key} className="transition-example">
@@ -53,7 +54,7 @@ export function SlideTransitions({ item, change, all, scope }: {
             </span>
             <span>{transitions[key]}</span>
           </button>
-          <button type="button" className="favorite-effect" aria-label={'В избранном · ' + transitions[key]}
+          <button type="button" className="favorite-effect" aria-label={uiText("В избранном · ") + transitions[key]}
             aria-pressed={stars.includes(key)} onClick={() => {
               const next = stars.includes(key) ? stars.filter(k => k !== key) : [...stars,key]
               setStars(next)
@@ -61,7 +62,7 @@ export function SlideTransitions({ item, change, all, scope }: {
             }}><Star size={13} fill={stars.includes(key) ? 'currentColor' : 'none'}/></button>
         </div>)}
       </div>
-      {!visible.length && <p>{tab === 'Избранные' ? 'Отметьте переход звёздочкой во вкладке «Все».' : 'Здесь появятся сохранённые переходы.'}</p>}
+      {!visible.length && <p>{tab === uiText("Избранные") ? uiText("Отметьте переход звёздочкой во вкладке «Все».") : uiText("Здесь появятся сохранённые переходы.")}</p>}
     </div>
     <section>
       <strong>{transitions[sample]}</strong>
@@ -69,13 +70,13 @@ export function SlideTransitions({ item, change, all, scope }: {
         <div key={sample+replay} className="cue-in slide-entrance" data-transition={sample}
           style={{ animationDuration:(view.duration || 500)+'ms' }}><SlideContent material={item}/></div>
       </div>
-      <button className="button" type="button" onClick={() => repeat(n => n + 1)}><RotateCcw size={14}/>Повторить</button>
-      <label>Длительность, мс<input type="number" min={100} max={10000} step={50} required disabled={view.transition === 'cut' || view.transition === 'instant'}
+      <button className="button" type="button" onClick={() => repeat(n => n + 1)}><RotateCcw size={14}/>{uiText("Повторить")}</button>
+      <label>{uiText("Длительность, мс")}<input type="number" min={100} max={10000} step={50} required disabled={view.transition === 'cut' || view.transition === 'instant'}
         value={view.duration || ''} onChange={e => update({ duration:Number(e.target.value) })}/></label>
-      <label>Применить<select value={all ? 'all' : 'one'} onChange={e => scope(e.target.value === 'all')}>
-        <option value="one">Только этот слайд</option><option value="all">Вся презентация</option>
+      <label>{uiText("Применить")}<select value={all ? 'all' : 'one'} onChange={e => scope(e.target.value === 'all')}>
+        <option value="one">{uiText("Только этот слайд")}</option><option value="all">{uiText("Вся презентация")}</option>
       </select></label>
-      <small>Выбрано · {transitions[view.transition]}</small>
+      <small>{uiText("Выбрано · ")}{transitions[view.transition]}</small>
     </section>
   </div>
 }

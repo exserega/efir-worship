@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { Eye, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Verse } from '../protocol'
@@ -40,7 +41,7 @@ export function MeaningSearch({ last, translation, preferred, onPreview }: Props
       if (!controller.signal.aborted) setSearch({ phrase, matches })
     } catch (err) {
       if (!controller.signal.aborted) {
-        setSearch({ phrase, error: err instanceof Error ? err.message : 'Не удалось выполнить поиск.' })
+        setSearch({ phrase, error: err instanceof Error ? err.message : uiText("Не удалось выполнить поиск.") })
       }
     }
   }
@@ -58,24 +59,24 @@ export function MeaningSearch({ last, translation, preferred, onPreview }: Props
     <div className="meaning-query">
       {last && <button type="button" className="meaning-find" disabled={!!loading}
         title={last} onClick={() => void find()}>
-        <Search size={15}/> {loading ? 'Ищу…' : 'Найти по смыслу'}
+        <Search size={15}/> {loading ? uiText("Ищу…") : uiText("Найти по смыслу")}
       </button>}
       <span title={last || search?.phrase}>{last || search?.phrase}</span>
-      {search && <button type="button" className="meaning-close" aria-label="Закрыть поиск по смыслу"
+      {search && <button type="button" className="meaning-close" aria-label={uiText("Закрыть поиск по смыслу")}
         onClick={close}><X size={15}/></button>}
     </div>
-    {last && search && search.phrase !== last && <p className="meaning-snapshot">По запросу «{search.phrase}»</p>}
-    {loading && <p role="status">При первом поиске загружается локальная модель.</p>}
+    {last && search && search.phrase !== last && <p className="meaning-snapshot">{uiText("По запросу «")}{search.phrase}»</p>}
+    {loading && <p role="status">{uiText("При первом поиске загружается локальная модель.")}</p>}
     {search?.error && <p role="alert" className="speech-error">{search.error}</p>}
-    {search?.matches?.length === 0 && <p role="status">Подходящих стихов нет. Проверьте перевод или адрес.</p>}
+    {search?.matches?.length === 0 && <p role="status">{uiText("Подходящих стихов нет. Проверьте перевод или адрес.")}</p>}
     {search?.matches?.map(match => {
       const verse = match.verses.find(v => v.translation === preferred) ?? match.verses[0]
       if (!verse) return null
       return <button type="button" className="meaning-hit" key={match.reference}
-        aria-label={'В предпросмотр · ' + match.reference + ' · ' + verse.translation}
+        aria-label={uiText("В предпросмотр · ") + match.reference + ' · ' + verse.translation}
         onClick={() => choose(verse, match)}>
         <strong>{match.reference}</strong>
-        <small>{match.evidence === 'exact' ? 'Явная ссылка · ' : ''}{verse.translation}</small>
+        <small>{match.evidence === 'exact' ? uiText("Явная ссылка · ") : ''}{verse.translation}</small>
         <Eye size={15}/>
         <span>{verse.text}</span>
       </button>

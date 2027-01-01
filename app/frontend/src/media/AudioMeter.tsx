@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useRef } from 'react'
 import { musicLevels } from './musicLevels'
 
@@ -24,5 +25,5 @@ export function AudioMeter({ audio, playing }: { audio: HTMLAudioElement | null;
       host.style.removeProperty('--right')
     }
   }, [audio,playing])
-  return <div className="stereo-meter" ref={meter} role="img" aria-label="Уровень дорожки аудиотеки" title="Аудиотека · уровни левого и правого каналов"><i/><i/></div>
+  return <div className="stereo-meter" ref={meter} role="img" aria-label={uiText("Уровень дорожки аудиотеки")} title={uiText("Аудиотека · уровни левого и правого каналов")}><i/><i/></div>
 }

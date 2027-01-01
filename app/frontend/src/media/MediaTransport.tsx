@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import type { MusicState } from './types'
 import { Monitor, Music2 } from 'lucide-react'
@@ -22,7 +23,7 @@ interface Props {
   onOperation: (action: 'pause' | 'resume' | 'restart' | 'stop') => void
 }
 
-const musicLabels = { starting:'Запуск…', playing:'Играет', paused:'Пауза', stopped:'Стоп' }
+const musicLabels = { starting:uiText("Запуск…"), playing:uiText("Играет"), paused:uiText("Пауза"), stopped:uiText("Стоп") }
 
 export function MediaTransport({ compact, cue, duration, enabled, destination, unavailable, soundOff, music, useMusic,
   select, onOperation, onSeek }: Props) {
@@ -42,22 +43,22 @@ export function MediaTransport({ compact, cue, duration, enabled, destination, u
     return () => window.clearInterval(interval)
   }, [paused, cue.start_ms, cue.finished])
 
-  const toggle = ended ? 'Повторить ролик' : paused ? 'Продолжить ролик' : 'Приостановить ролик'
-  const status = unavailable ?? (ended ? 'Завершено' : paused ? 'Пауза' : now < cue.start_ms ? 'Ожидание' : 'Идёт')
-  const quiet = soundOff ?? (options.volume === 0 ? 'Звук отключён в свойствах' : undefined)
-  const detail = [destination, !cue.clip && 'Фон', quiet ?? ((muted || !volume) && 'Без звука')]
+  const toggle = ended ? uiText("Повторить ролик") : paused ? uiText("Продолжить ролик") : uiText("Приостановить ролик")
+  const status = unavailable ?? (ended ? uiText("Завершено") : paused ? uiText("Пауза") : now < cue.start_ms ? uiText("Ожидание") : uiText("Идёт"))
+  const quiet = soundOff ?? (options.volume === 0 ? uiText("Звук отключён в свойствах") : undefined)
+  const detail = [destination, !cue.clip && uiText("Фон"), quiet ?? ((muted || !volume) && uiText("Без звука"))]
     .filter(Boolean).join(' · ')
 
   return <>
-    {music && <div className="transport-choice" role="group" aria-label="Проигрыватель">
-      <button type="button" aria-label="Управление музыкой" aria-pressed={useMusic} onClick={() => select('audio')}>
-        <Music2 size={14}/>Музыка<span>{musicLabels[music]}</span>
+    {music && <div className="transport-choice" role="group" aria-label={uiText("Проигрыватель")}>
+      <button type="button" aria-label={uiText("Управление музыкой")} aria-pressed={useMusic} onClick={() => select('audio')}>
+        <Music2 size={14}/>{uiText("Музыка")}<span>{musicLabels[music]}</span>
       </button>
-      <button type="button" aria-label="Управление видео" aria-pressed={!useMusic} onClick={() => select('video')}>
-        <Monitor size={14}/>Видео<span>{status}</span>
+      <button type="button" aria-label={uiText("Управление видео")} aria-pressed={!useMusic} onClick={() => select('video')}>
+        <Monitor size={14}/>{uiText("Видео")}<span>{status}</span>
       </button>
     </div>}
-    {!useMusic && <div className="media-transport" role="group" aria-label="Управление роликом на выбранном выходе">
+    {!useMusic && <div className="media-transport" role="group" aria-label={uiText("Управление роликом на выбранном выходе")}>
       <PlayerControls compact={compact} bus="video" title={cue.asset.name} status={status} detail={detail}
         soundOff={unavailable ?? quiet}
         playing={!unavailable && !ended && !paused} enabled={enabled} duration={limit} position={position}

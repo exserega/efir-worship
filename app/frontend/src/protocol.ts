@@ -1,3 +1,4 @@
+import { uiText } from './i18n.ts'
 import type { Prop, Collection, ActiveProp, PropOperation } from './props/types'
 import type { StageOperation, StageScreen, StageTemplate } from './stage/types'
 import type { LibraryOperation, LibraryView } from './presentation/libraryProtocol'
@@ -6,9 +7,9 @@ import type { MediaAsset, MediaCue, MediaFit } from './media/types'
 export const surfaces = ['audience', 'stage', 'obs'] as const
 export type Surface = typeof surfaces[number]
 export type Display = Surface | 'scripture'
-export const surfaceNames: Record<Surface, string> = { audience: 'Зал', stage: 'Сцена', obs: 'OBS' }
+export const surfaceNames: Record<Surface, string> = { audience: uiText("Зал"), stage: uiText("Сцена"), obs: 'OBS' }
 export type Kind = 'title' | 'song' | 'scripture' | 'text'
-export const kindNames: Record<Kind, string> = { title: 'Заставка', song: 'Песня', scripture: 'Писание', text: 'Текст' }
+export const kindNames: Record<Kind, string> = { title: uiText("Заставка"), song: uiText("Песня"), scripture: uiText("Писание"), text: uiText("Текст") }
 
 export type TextEffect = { enabled: boolean; color: string; amount: number }
 export type TextAccent = { kind: 'glow' | 'echo' | 'hollow' | 'offset' | 'neon' | 'split'; color: string; amount: number }

@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { sliceRuns } from '../../display/textRuns'
 import type { Slide, TextBox } from '../../protocol'
 import { join, rows } from './reflowSong'
@@ -7,7 +8,7 @@ import { songScope } from './songStyles'
 import { fitText } from './textFit'
 
 export type Pair = { slides: Slide[]; active: string }
-const linked = 'Слайд связан с построчным переводом. Измените фразы в окне «Языки песни».'
+const linked = uiText("Слайд связан с построчным переводом. Измените фразы в окне «Языки песни».")
 
 export function songOf(slides: Slide[], selected: Slide) {
   return selected.kind === 'song' ? slides.filter(songScope(slides, selected)) : [selected]
@@ -59,11 +60,11 @@ function cut(text: string, box: TextBox | undefined, from: number, to: number): 
 export function splitSlide(slides: Slide[], at: number, offset = middle(slides[at].text), blank = false): Pair | string {
   const slide = slides[at].kind === 'song' ? editorFrame(slides[at]) : slides[at]
   if (slide.languages) return linked
-  if (slides.length >= 300) return 'В презентации уже 300 слайдов'
+  if (slides.length >= 300) return uiText("В презентации уже 300 слайдов")
   const layout = slide.style?.composition
   const first = cut(slide.text, layout?.primary, 0, offset)
   const second = cut(slide.text, layout?.primary, offset, slide.text.length)
-  if (!blank && (!first.text || !second.text)) return 'Одну короткую строку делить не нужно'
+  if (!blank && (!first.text || !second.text)) return uiText("Одну короткую строку делить не нужно")
   const count = (text: string) => text ? text.split('\n').length : 0
   const kept = count(first.text)
   // Внутри одной строки перевод делить не по чему. Он целиком остаётся на первом слайде.
@@ -88,7 +89,7 @@ export function canMerge(a?: Slide, b?: Slide) {
 
 export function mergeSlides(slides: Slide[], at: number): Pair | string {
   const first = editorFrame(slides[at]), second = slides[at + 1] && editorFrame(slides[at + 1])
-  if (!canMerge(first, second)) return first.languages || second?.languages ? linked : 'Объединять можно соседние слайды одной песни'
+  if (!canMerge(first, second)) return first.languages || second?.languages ? linked : uiText("Объединять можно соседние слайды одной песни")
   const layout = first.style?.composition, other = second.style?.composition
   function glue(a: string, x: TextBox | undefined, b: string, y: TextBox | undefined) {
     return join([...a ? rows(a, x?.runs) : [], ...b ? rows(b, y?.runs) : []])
@@ -98,16 +99,16 @@ export function mergeSlides(slides: Slide[], at: number): Pair | string {
     const pair = other?.additional[i]
     return glue(box.text, box, pair?.text ?? '', pair)
   })
-  if ([main, ...boxes].some(p => p.text.length > 1600)) return 'После объединения текст будет длиннее 1600 символов'
+  if ([main, ...boxes].some(p => p.text.length > 1600)) return uiText("После объединения текст будет длиннее 1600 символов")
   const lost = other?.additional.slice(boxes.length).some(box => box.text.trim())
-  if (lost) return 'На втором слайде больше текстовых блоков. Перенесите их вручную'
+  if (lost) return uiText("На втором слайде больше текстовых блоков. Перенесите их вручную")
   const result = rebuilt(first, main, boxes)
   return { slides: [...slides.slice(0, at), result, ...slides.slice(at + 2)], active: result.id }
 }
 
 // Новый слайд продолжает песню. Рамки и шрифты берём у соседнего, слова не копируем.
 export function insertAfter(slides: Slide[], at: number): Pair | string {
-  if (slides.length >= 300) return 'В презентации уже 300 слайдов'
+  if (slides.length >= 300) return uiText("В презентации уже 300 слайдов")
   const source = editorFrame(slides[at])
   const base = { ...fresh(source), title: '', reference: '', languages: undefined,
     style: source.style && { ...source.style, feeds: undefined } }

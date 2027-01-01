@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { ClipControls, type ClipEdit } from './ClipControls'
 import { useAudioClip } from './useAudioClip'
 import { useEffect, useImperativeHandle, useRef, useState, type RefObject } from 'react'
@@ -93,7 +94,7 @@ export function AudioPreview({ file, options, set, failed, duration, stopMusic, 
         ref.current?.pause()
         return ref.current?.currentTime ?? position
       }}/>
-      <input type="range" aria-label="Позиция прослушивания" min="0" max={end} step="any" disabled={!end}
+      <input type="range" aria-label={uiText("Позиция прослушивания")} min="0" max={end} step="any" disabled={!end}
         style={{ backgroundSize: percent + ' 5px, 100% 5px' }} value={position} aria-valuetext={timecode(position)}
         onChange={e => seek(e.target.valueAsNumber)}
         onKeyDown={e => { if (e.code === 'Space') { e.preventDefault(); toggle() } }}/>

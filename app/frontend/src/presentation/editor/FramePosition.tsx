@@ -1,7 +1,8 @@
+import { uiText } from '../../i18n.ts'
 import type { SongLayout, TextBox } from '../../protocol'
 
-const positions = ['Слева сверху','Сверху по центру','Справа сверху',
-  'Слева по центру','В центре кадра','Справа по центру','Слева снизу','Снизу по центру','Справа снизу']
+const positions = [uiText("Слева сверху"),uiText("Сверху по центру"),uiText("Справа сверху"),
+  uiText("Слева по центру"),uiText("В центре кадра"),uiText("Справа по центру"),uiText("Слева снизу"),uiText("Снизу по центру"),uiText("Справа снизу")]
 
 export function FramePosition({ layout,box,change }:{
   layout:SongLayout;box:TextBox;change:(patch:Partial<TextBox>)=>void
@@ -16,9 +17,9 @@ export function FramePosition({ layout,box,change }:{
     const align = (['left','center','right'] as const)[col]
     change({ x,y,align,...(width===box.width ? {} : {width,sizing:'wrap'}) })
   }
-  return <select className="frame-position" aria-label="Расположение в кадре" value=""
+  return <select className="frame-position" aria-label={uiText("Расположение в кадре")} value=""
     onChange={e => place(Number(e.target.value))}>
-    <option value="" disabled>Расположить в кадре…</option>
+    <option value="" disabled>{uiText("Расположить в кадре…")}</option>
     {positions.map((name,i) => <option key={name} value={i}>{name}</option>)}
   </select>
 }

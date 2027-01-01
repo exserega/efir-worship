@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { ChapterLink } from '../bible/BibleSession'
 import { Bible } from '../bible/Bible'
 import { ArrowRight, AudioLines, Eye, Mic, Settings2, Square, X } from 'lucide-react'
@@ -28,8 +29,8 @@ type Props = {
 }
 
 function shortName(name: string) {
-  if (name === 'Синодальный перевод') return 'Синодальный'
-  if (name === 'НРП 2023') return 'НРП'
+  if (name === 'Синодальный перевод') return uiText("Синодальный")
+  if (name === 'НРП 2023') return uiText("НРП")
   return name.match(/\((ASV|BSB|WEBP)\)$/)?.[1] ?? name
 }
 
@@ -43,37 +44,37 @@ function Microphone({ voice, designer, inputLocked }: Pick<Props, 'voice' | 'des
     <div className="speech-tools">
       <div className="speech-source" data-listening={listening} title={voice.source || undefined}>
         {listening ? <AudioLines size={17}/> : <Mic size={16}/>}
-        <span role="status">{idle ? (voice.language === 'en' ? 'Микрофон выключен · EN' : 'Микрофон выключен')
-          : listening ? (voice.language === 'en' ? 'Слушаю EN' : 'Слушаю')
-          : phase === 'stopping' ? 'Останавливаем…' : voice.startup + '…'}</span>
+        <span role="status">{idle ? (voice.language === 'en' ? uiText("Микрофон выключен · EN") : uiText("Микрофон выключен"))
+          : listening ? (voice.language === 'en' ? uiText("Слушаю EN") : uiText("Слушаю"))
+          : phase === 'stopping' ? uiText("Останавливаем…") : voice.startup + '…'}</span>
       </div>
       {listening && <div className="speech-heard" title={last}>
         <span>{voice.language === 'en' ? last || 'John chapter three verse sixteen' :
-          voice.isCommand ? last : last ? voice.source : 'Назовите книгу, главу и стих'}</span>
-        {translation && <button type="button" title="Искать во всех переводах"
+          voice.isCommand ? last : last ? voice.source : uiText("Назовите книгу, главу и стих")}</span>
+        {translation && <button type="button" title={uiText("Искать во всех переводах")}
           onClick={() => selectTranslation('')}>{shortName(translation)} <X size={12}/></button>}
       </div>}
       <button type="button" className="speech-toggle" disabled={phase === 'stopping'}
-        aria-label={idle ? 'Включить микрофон' : 'Остановить микрофон'}
-        title={idle ? 'Включить общий вход песен и Писания' : 'Остановить общий вход до следующего запуска'}
+        aria-label={idle ? uiText("Включить микрофон") : uiText("Остановить микрофон")}
+        title={idle ? uiText("Включить общий вход песен и Писания") : uiText("Остановить общий вход до следующего запуска")}
         onClick={() => idle ? void voice.start() : voice.stop()}>
         {!idle && <Square size={10} fill="currentColor"/>}
-        {idle ? 'Включить' : phase === 'starting' ? 'Отмена' : 'Стоп'}
+        {idle ? uiText("Включить") : phase === 'starting' ? uiText("Отмена") : uiText("Стоп")}
       </button>
       <VerseDesigner {...designer}/>
       <button type="button" className="speech-settings-toggle" aria-expanded={settings}
-        aria-label="Настройки распознавания" title="Звуковой вход и фильтр переводов"
+        aria-label={uiText("Настройки распознавания")} title={uiText("Звуковой вход и фильтр переводов")}
         onClick={() => configure(!settings)}><Settings2 size={17}/></button>
     </div>
     {settings && <div className="speech-settings">
       <VoiceInputFields voice={voice} locked={inputLocked}/>
-      {translations.length > 1 && <label>Искать в
+      {translations.length > 1 && <label>{uiText("Искать в")}
         <select value={translation} onChange={event => selectTranslation(event.target.value)}>
-          <option value="">Все переводы</option>
+          <option value="">{uiText("Все переводы")}</option>
           {translations.map(name => <option key={name}>{name}</option>)}
         </select>
       </label>}
-      {listening && <p>{voice.source}{voice.level !== null && ' · ' + voice.level + ' дБFS'}</p>}
+      {listening && <p>{voice.source}{voice.level !== null && ' · ' + voice.level + uiText(" дБFS")}</p>}
     </div>}
     {error && <p role="alert" className="speech-error">{error}</p>}
     {!error && voice.notice && <p role="status" className="speech-error">{voice.notice}</p>}
@@ -86,9 +87,9 @@ function DraftTranslations({ verses, selected, choose }: {
   choose: (verse: Verse) => void
 }) {
   if (verses.length === 1) return <span className="speech-version">{shortName(selected.translation)}</span>
-  return <div className="speech-versions" role="group" aria-label="Перевод для предпросмотра">
+  return <div className="speech-versions" role="group" aria-label={uiText("Перевод для предпросмотра")}>
     {verses.map(verse => <button key={verse.translation} type="button" title={verse.translation}
-      aria-label={'В предпросмотр · ' + verse.translation} aria-pressed={verse.translation === selected.translation}
+      aria-label={uiText("В предпросмотр · ") + verse.translation} aria-pressed={verse.translation === selected.translation}
       onClick={() => choose(verse)}>{shortName(verse.translation)}</button>)}
   </div>
 }
@@ -125,10 +126,10 @@ export function VoiceDock({ visible, current, prepared, enabled, onPreview, onSh
     setPinned(undefined)
   }
 
-  return <section id="output-voice" hidden={!visible} aria-label="Голосовые подсказки">
+  return <section id="output-voice" hidden={!visible} aria-label={uiText("Голосовые подсказки")}>
     <Microphone voice={voice} inputLocked={inputLocked} designer={{...designer, verse:selected ?? designer.verse}}/>
-    <AutoSwitch label="Показывать названный стих" checked={named.on} onChange={named.set}
-      title="Стих выходит на экран, когда проповедник ясно назвал книгу, главу и стих. Цитаты и пересказ остаются подсказкой."/>
+    <AutoSwitch label={uiText("Показывать названный стих")} checked={named.on} onChange={named.set}
+      title={uiText("Стих выходит на экран, когда проповедник ясно назвал книгу, главу и стих. Цитаты и пересказ остаются подсказкой.")}/>
     <Bible onSearching={setManual} onConfirm={pending && enabled ? () => void take(pending) : undefined} compact canImport={false} focus={false} onSelect={verse => preview(verse)}/>
     {selected && <div className="speech-draft">
       <header>
@@ -136,10 +137,10 @@ export function VoiceDock({ visible, current, prepared, enabled, onPreview, onSh
         <ChapterLink verse={selected}/>
         <span className="speech-evidence" data-caution={candidate?.evidence === 'semantic' || candidate?.evidence === 'single' ||
           candidate?.quote_stats?.[selected.translation]?.exact === false}>
-          {candidate ? evidenceLabel(candidate, selected.translation) : 'В предпросмотре'}
+          {candidate ? evidenceLabel(candidate, selected.translation) : uiText("В предпросмотре")}
         </span>
         <DraftTranslations verses={variants} selected={selected} choose={verse => preview(verse, candidate)}/>
-        <button type="button" className="speech-close" title="Убрать из подготовки" aria-label="Убрать из подготовки"
+        <button type="button" className="speech-close" title={uiText("Убрать из подготовки")} aria-label={uiText("Убрать из подготовки")}
           onClick={() => {
             if (pending) onCancel()
             setPinned(undefined)
@@ -153,10 +154,10 @@ export function VoiceDock({ visible, current, prepared, enabled, onPreview, onSh
         }}/>}
       <p className="speech-verse" tabIndex={0}>{selected.text}</p>
       <div className="speech-actions">
-        <button type="button" className="speech-preview" aria-label="Предпросмотр на мониторе"
-          title="Предпросмотр на мониторе" onClick={() => preview(selected, candidate)}><Eye size={19}/></button>
+        <button type="button" className="speech-preview" aria-label={uiText("Предпросмотр на мониторе")}
+          title={uiText("Предпросмотр на мониторе")} onClick={() => preview(selected, candidate)}><Eye size={19}/></button>
         <button key={selected.reference + selected.translation + selected.text} type="button" className="speech-publish"
-          disabled={!enabled} onClick={() => void take(selected)}>{isPassage(selected) ? 'Показать отрывок' : 'Показать стих'} <ArrowRight size={19}/></button>
+          disabled={!enabled} onClick={() => void take(selected)}>{isPassage(selected) ? uiText("Показать отрывок") : uiText("Показать стих")} <ArrowRight size={19}/></button>
       </div>
     </div>}
     {!manual && voice.language === 'ru' && last && <MeaningSearch key={voice.translation} last={voice.isCommand ? '' : last} translation={voice.translation}
@@ -164,7 +165,7 @@ export function VoiceDock({ visible, current, prepared, enabled, onPreview, onSh
     {remaining.map(match => {
       const variant = match.verses.find(v => v.translation === selected?.translation) ?? match.verses[0]
       if (!variant) return <p key={match.reference} className="speech-error">
-        {match.reference} · Текст недоступен в выбранном переводе.
+        {match.reference}{uiText(" · Текст недоступен в выбранном переводе.")}
       </p>
       return <button className="speech-other" type="button" key={match.reference}
         onClick={() => preview(variant, match)}>

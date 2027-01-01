@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { visibleSlide, stageShowsSlide } from '../../display/frame'
 import { protectionHint, useProtected } from '../serviceGuard'
 import { Advance } from '../SlideIndicators'
@@ -41,12 +42,12 @@ export function EditorOutputs({ state, slide, presentationId, disabled, command 
   const names = useOutputNames()
   const locked = useProtected()
   const draft = useMemo(() => alignForSave(slide), [slide])
-  const invalid = problem(draft) || (draft.disabled && 'Слайд отключён')
-  return <div className="editor-outputs" role="group" aria-label="Показ выбранного слайда">
+  const invalid = problem(draft) || (draft.disabled && uiText("Слайд отключён"))
+  return <div className="editor-outputs" role="group" aria-label={uiText("Показ выбранного слайда")}>
     {state.advance_ms && <Advance deadline={state.advance_ms} disabled={disabled}
       cancel={() => void command({ action: 'cancel_advance' })}/>}
     {(['audience', 'stage'] as const).map(surface => {
-      const label = surface === 'audience' ? 'в зале' : 'на сцене'
+      const label = surface === 'audience' ? uiText("в зале") : uiText("на сцене")
       const out = state.outputs[surface]
       const active = state.armed && out.enabled
       const route = active ? out : state.program
@@ -57,7 +58,7 @@ export function EditorOutputs({ state, slide, presentationId, disabled, command 
         shown?.id === draft.id && shown.presentation === presentationId)
       const changed = current && !sameSlide(snapshot(draft), editorFrame(snapshot(out.base!)))
       const reason = (locked && !active && protectionHint) || invalid ||
-        (timer && 'Выберите макет сцены с текущим слайдом.') || (blocked && 'Снимите затемнение или удержание на пульте')
+        (timer && uiText("Выберите макет сцены с текущим слайдом.")) || (blocked && uiText("Снимите затемнение или удержание на пульте"))
       const remove = current && surface === 'audience'
       const stop = remove && Boolean(state.advance_ms)
       const send = (refresh: boolean) => {
@@ -68,16 +69,16 @@ export function EditorOutputs({ state, slide, presentationId, disabled, command 
           void command({ action: 'editor_take', presentation_id: presentationId, slide: draft, surface, refresh })
         }
       }
-      const title = stop ? 'Остановить автопереход и снять слайд в зале' : remove ? 'Снять слайд в зале' : current ? 'Этот слайд ' + label : (active ? 'Показать выбранный слайд ' :
-        'Включить выход и показать выбранный слайд ') + label
+      const title = stop ? uiText("Остановить автопереход и снять слайд в зале") : remove ? uiText("Снять слайд в зале") : current ? uiText("Этот слайд ") + label : (active ? uiText("Показать выбранный слайд ") :
+        uiText("Включить выход и показать выбранный слайд ")) + label
       return <div key={surface} data-surface={surface}>
         <button type="button" title={remove ? title : reason || title} aria-pressed={current} aria-label={stop ? title : names[surface]} aria-description={title}
           disabled={disabled || !presentationId || (!remove && (!!reason || current))} onClick={() => send(false)}>
-          <ToolbarIcon name={surface}/><span>{stop ? 'Стоп и снять в зале' : names[surface]}</span>
+          <ToolbarIcon name={surface}/><span>{stop ? uiText("Стоп и снять в зале") : names[surface]}</span>
         </button>
-        {changed && <button type="button" className="refresh-slide" title={'Обновить слайд ' + label}
-          aria-label={'Обновить слайд ' + label} disabled={disabled || !!reason} onClick={() => send(true)}>
-          <RefreshCw size={17}/><span>Обновить</span>
+        {changed && <button type="button" className="refresh-slide" title={uiText("Обновить слайд ") + label}
+          aria-label={uiText("Обновить слайд ") + label} disabled={disabled || !!reason} onClick={() => send(true)}>
+          <RefreshCw size={17}/><span>{uiText("Обновить")}</span>
         </button>}
       </div>
     })}

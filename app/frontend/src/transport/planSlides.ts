@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useState } from 'react'
 import type { Slide } from '../protocol'
 import { api } from './http'
@@ -15,7 +16,7 @@ function page(id:string, key:string, version:number) {
   let current = pages.get(key)
   if (!current) {
     current = readSlides(id).then(result => {
-      if (result.catalog_version !== version) throw new Error('Каталог изменился.')
+      if (result.catalog_version !== version) throw new Error(uiText("Каталог изменился."))
       return result
     })
     pages.set(key, current)

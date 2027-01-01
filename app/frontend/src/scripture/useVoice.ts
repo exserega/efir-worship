@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ScriptureText, Verse } from '../protocol'
 import { microphoneSource, openVoiceInput, usesDesktopDante } from './voiceInput'
@@ -127,7 +128,7 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
     current.current = session
     setLyrics(undefined)
     setPhase('starting')
-    setStartup('Подключаем звуковой вход')
+    setStartup(uiText("Подключаем звуковой вход"))
     setSuggestion(undefined)
     setLevel(null)
     setSource('')
@@ -147,15 +148,15 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
       session.input = native ? (input === 'efir' ? 'efir' : 'python') : 'browser'
       if (native && input === 'efir' && !sharing) {
         const available = await fetch('/api/voice/input', {cache:'no-store'}).then(r => r.json())
-        if (!available.named || available.capture !== 'dante') throw new Error('Вход Efir.Audio или устройство Dante Via Receive недоступны.')
+        if (!available.named || available.capture !== 'dante') throw new Error(uiText("Вход Efir.Audio или устройство Dante Via Receive недоступны."))
       }
-      setSource(native ? (input === 'efir' ? 'Efir.Audio' : 'Python') + ' · Dante Via Receive · ' + (channel === '1' ? 'правый' : 'левый') : 'Микрофон Windows')
+      setSource(native ? (input === 'efir' ? 'Efir.Audio' : 'Python') + ' · Dante Via Receive · ' + (channel === '1' ? uiText("правый") : uiText("левый")) : uiText("Микрофон Windows"))
       if (current.current !== session) return
       if (!native) {
-        if (!navigator.mediaDevices?.getUserMedia) throw new Error('Откройте «Эфир» по локальному адресу в Edge или Chrome.')
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error(uiText("Откройте «Эфир» по локальному адресу в Edge или Chrome."))
         const audio = new AudioContext({ sampleRate: 16000 })
         session.audio = audio
-        if (audio.sampleRate !== 16000 || !audio.audioWorklet) throw new Error('Браузер не поддерживает захват для распознавания. Попробуйте Edge или Chrome.')
+        if (audio.sampleRate !== 16000 || !audio.audioWorklet) throw new Error(uiText("Браузер не поддерживает захват для распознавания. Попробуйте Edge или Chrome."))
         const side = input === 'browser' ? choice.side : 'mix'
         const mic = await openVoiceInput(navigator.mediaDevices, input === 'browser' ? choice.device : '', side)
         if (current.current !== session) {
@@ -163,7 +164,7 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
           return
         }
         session.mic = mic
-        mic.getTracks().forEach((track) => { track.onended = () => fail('Микрофон отключился.') })
+        mic.getTracks().forEach((track) => { track.onended = () => fail(uiText("Микрофон отключился.")) })
         // WebView2 может ждать разрешения на захват до запуска AudioContext.
         await audio.resume()
         if (current.current !== session) return
@@ -172,7 +173,7 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
         const node = new AudioWorkletNode(audio, 'efir-voice-capture', { channelCount: 1, channelCountMode: 'explicit' })
         session.node = node
         session.source = microphoneSource(audio, mic, side)
-        setSource(mic.getAudioTracks()[0]?.label || 'Микрофон Windows')
+        setSource(mic.getAudioTracks()[0]?.label || uiText("Микрофон Windows"))
       }
       const address = new URL('/ws/voice', location.href)
       address.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
@@ -186,24 +187,24 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
       address.searchParams.set('mode', settings.current.mode)
       const socket = new WebSocket(address)
       session.socket = socket
-      setStartup('Запускаем процесс распознавания')
-      session.timer = window.setTimeout(() => fail('Нет ответа от распознавания. Проверьте нагрузку и повторите запуск.'), 105000)
+      setStartup(uiText("Запускаем процесс распознавания"))
+      session.timer = window.setTimeout(() => fail(uiText("Нет ответа от распознавания. Проверьте нагрузку и повторите запуск.")), 105000)
 
       const { node, audio } = session
       if (node) {
         node.port.onmessage = ({ data }) => {
           if (session.stopping || current.current !== session || socket.readyState !== WebSocket.OPEN) return
-          if (data === 'overflow') fail('Распознавание не успевает за звуком. Запустите микрофон снова.')
+          if (data === 'overflow') fail(uiText("Распознавание не успевает за звуком. Запустите микрофон снова."))
           else socket.send(data as ArrayBuffer)
         }
-        node.onprocessorerror = () => fail('Захват звука прервался. Запустите микрофон снова.')
+        node.onprocessorerror = () => fail(uiText("Захват звука прервался. Запустите микрофон снова."))
       }
       socket.onmessage = ({ data }) => {
         if (current.current !== session) return
         const event = JSON.parse(data) as VoiceEvent
         if (event.type === 'startup') {
-          setStartup({ engine: 'Готовим движок речи', weights: language === 'en' ? 'Загружаем Zipformer' : 'Загружаем модель GigaAM',
-            warmup: 'Проверяем обработку звука' }[event.stage])
+          setStartup({ engine: uiText("Готовим движок речи"), weights: language === 'en' ? uiText("Загружаем Zipformer") : uiText("Загружаем модель GigaAM"),
+            warmup: uiText("Проверяем обработку звука") }[event.stage])
         } else if (event.type === 'ready' && !session.stopping) {
           clearTimeout(session.timer)
           setTranslations(event.translations)
@@ -232,27 +233,27 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
           setCommand(Boolean(event.command))
           setTranscript((recent) => [...recent.slice(-5), event.text])
         } else if (event.type === 'error') {
-          fail(event.message)
+          fail(uiText(event.message))
         }
       }
-      socket.onerror = () => fail('Связь с распознаванием прервалась.')
+      socket.onerror = () => fail(uiText("Связь с распознаванием прервалась."))
       socket.onclose = () => {
         if (current.current !== session) return
         if (session.stopping) {
           release(session)
           setPhase('idle')
-        } else fail('Связь с распознаванием закрылась.')
+        } else fail(uiText("Связь с распознаванием закрылась."))
       }
     } catch (failure) {
       if (failure instanceof DOMException && failure.name === 'NotAllowedError') {
         fail(choice.autoStart === undefined
-          ? 'Разрешите доступ к микрофону для «Эфира».'
-          : 'Проверьте «Эфир → Доступ к микрофону» и разрешение в Windows. Затем нажмите «Включить».')
+          ? uiText("Разрешите доступ к микрофону для «Эфира».")
+          : uiText("Проверьте «Эфир → Доступ к микрофону» и разрешение в Windows. Затем нажмите «Включить»."))
       } else if (failure instanceof DOMException && failure.name === 'OverconstrainedError') {
-        fail('Проверьте выбранное устройство и канал в настройках аудиовхода.')
+        fail(uiText("Проверьте выбранное устройство и канал в настройках аудиовхода."))
       } else if (failure instanceof DOMException && failure.name === 'NotFoundError') {
-        fail('В системе не найден микрофон.')
-      } else fail(failure instanceof Error ? failure.message : 'Не удалось открыть микрофон.')
+        fail(uiText("В системе не найден микрофон."))
+      } else fail(failure instanceof Error ? failure.message : uiText("Не удалось открыть микрофон."))
     }
   }
 

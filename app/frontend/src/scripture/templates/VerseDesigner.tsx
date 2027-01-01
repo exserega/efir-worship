@@ -1,3 +1,4 @@
+import { language, uiText } from '../../i18n.ts'
 import type { MediaCue } from '../../media/types'
 import { center, initialTheme, presets } from './versePresets'
 import { VerseStudio } from './VerseStudio'
@@ -12,7 +13,9 @@ import { separate, type BlockKey } from './blocks'
 import { TemplatePreview } from './TemplatePreview'
 import './designer.css'
 
-const sample = {reference:'Бытие 1:1', text:'В начале сотворил Бог небо и землю.', translation:'Синодальный перевод'}
+const sample = language === 'en'
+  ? {reference:'Genesis 1:1', text:'In the beginning God created the heavens and the earth.', translation:'Berean Standard Bible (BSB)'}
+  : {reference:'Бытие 1:1', text:'В начале сотворил Бог небо и землю.', translation:'Синодальный перевод'}
 const icons = { audience:Monitor, stage:Presentation, obs:Radio }
 export interface DesignerProps {
   templates: VerseTemplates
@@ -27,8 +30,8 @@ export interface DesignerProps {
 export function VerseDesigner(props: DesignerProps) {
   const [open, show] = useState(false)
   return <>
-    <button className="icon-button verse-design-button" type="button" title="Оформление Писания"
-      aria-label="Оформление Писания" onClick={() => show(true)}><Palette size={17}/></button>
+    <button className="icon-button verse-design-button" type="button" title={uiText("Оформление Писания")}
+      aria-label={uiText("Оформление Писания")} onClick={() => show(true)}><Palette size={17}/></button>
     {open && createPortal(<DesignerDialog {...props} close={() => show(false)}/>, document.body)}
   </>
 }
@@ -71,10 +74,10 @@ function DesignerDialog({ templates, initial, verse, media, enabled, save, error
     else { setFailed(true); setSaving(false) }
   }
 
-  return <dialog ref={dialog} className="verse-designer" aria-label="Оформление Писания"
+  return <dialog ref={dialog} className="verse-designer" aria-label={uiText("Оформление Писания")}
     onCancel={e => { e.preventDefault(); if (!saving) close() }}>
     <header>
-      <h2>Оформление Писания</h2>
+      <h2>{uiText("Оформление Писания")}</h2>
       <div className="vt-group">
         {surfaces.map(key => {
           const Icon = icons[key]
@@ -83,7 +86,7 @@ function DesignerDialog({ templates, initial, verse, media, enabled, save, error
           </button>
         })}
       </div>
-      <button type="button" aria-label="Закрыть без сохранения" disabled={saving} onClick={close}><X size={17}/></button>
+      <button type="button" aria-label={uiText("Закрыть без сохранения")} disabled={saving} onClick={close}><X size={17}/></button>
     </header>
     <div className="vt-body" inert={saving}>
     {!simple ? <EditorFonts><VerseStudio key={surface} surface={surface}
@@ -97,7 +100,7 @@ function DesignerDialog({ templates, initial, verse, media, enabled, save, error
       <TemplatePreview layout={layout} verse={example} change={change} active={active} select={focusBlock}/>
       <div className="vt-fields" key={surface}>
         <section>
-          <button type="button" onClick={() => setSimple(false)}>Редактор слайдов</button>
+          <button type="button" onClick={() => setSimple(false)}>{uiText("Редактор слайдов")}</button>
           <label className="vt-check"><input type="checkbox" checked={!!draft[surface]}
             onChange={event => {
               focusBlock('text')
@@ -107,18 +110,18 @@ function DesignerDialog({ templates, initial, verse, media, enabled, save, error
                 delete next[surface]
                 update(next)
               }
-            }}/> Свой шаблон · {surfaceNames[surface]}</label>
+            }}/>{uiText(" Свой шаблон · ")}{surfaceNames[surface]}</label>
           <div className="vt-row vt-presets">
-            <button type="button" onClick={() => preset(separate({...layout, vertical:'bottom'}, true))}>Адрес сверху</button>
-            <button type="button" onClick={() => preset(separate({...layout, vertical:'top'}, false))}>Адрес снизу</button>
-            <select aria-label="Другие макеты" value="" onChange={e => {
+            <button type="button" onClick={() => preset(separate({...layout, vertical:'bottom'}, true))}>{uiText("Адрес сверху")}</button>
+            <button type="button" onClick={() => preset(separate({...layout, vertical:'top'}, false))}>{uiText("Адрес снизу")}</button>
+            <select aria-label={uiText("Другие макеты")} value="" onChange={e => {
               const name = e.target.value
               preset(name === 'center' ? center : name === 'obs' ? presets.obs : presets.stage)
             }}>
-              <option value="" disabled>Ещё</option>
-              <option value="center">По центру</option>
-              <option value="obs">Нижняя треть</option>
-              <option value="stage">Крупно</option>
+              <option value="" disabled>{uiText("Ещё")}</option>
+              <option value="center">{uiText("По центру")}</option>
+              <option value="obs">{uiText("Нижняя треть")}</option>
+              <option value="stage">{uiText("Крупно")}</option>
             </select>
           </div>
         </section>
@@ -128,14 +131,14 @@ function DesignerDialog({ templates, initial, verse, media, enabled, save, error
     </div>
     <footer>
       {failed || (conflict && !saving)
-        ? <p role="alert">{conflict ? 'Шаблоны изменены в другом окне. Откройте редактор заново.' : error || 'Не удалось сохранить шаблоны.'}</p>
-        : <p>{!enabled && !saving ? 'Сохранение недоступно. Проверьте связь.' : !draft[surface]
-          ? 'Показан пример. Любая правка включит свой шаблон.' : surface === 'stage'
-            ? 'Для обычной сцены и блока «Текущий слайд». Пение и таймер сохраняют свой макет.'
-            : 'Изменения применятся при следующем показе стиха.'}</p>}
-      <button type="button" disabled={saving} onClick={close}>Отмена</button>
+        ? <p role="alert">{conflict ? uiText("Шаблоны изменены в другом окне. Откройте редактор заново.") : error || uiText("Не удалось сохранить шаблоны.")}</p>
+        : <p>{!enabled && !saving ? uiText("Сохранение недоступно. Проверьте связь.") : !draft[surface]
+          ? uiText("Показан пример. Любая правка включит свой шаблон.") : surface === 'stage'
+            ? uiText("Для обычной сцены и блока «Текущий слайд». Пение и таймер сохраняют свой макет.")
+            : uiText("Изменения применятся при следующем показе стиха.")}</p>}
+      <button type="button" disabled={saving} onClick={close}>{uiText("Отмена")}</button>
       <button type="button" className="vt-save" disabled={!changed || !enabled || saving || conflict}
-        onClick={commit}>Сохранить</button>
+        onClick={commit}>{uiText("Сохранить")}</button>
     </footer>
   </dialog>
 }

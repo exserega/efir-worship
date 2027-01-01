@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useProtected } from '../presentation/serviceGuard'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -25,15 +26,15 @@ export function ScreenSettings({ state, enabled, error, command, displays, targe
   const outputs = <BrowserOutputs state={state} enabled={enabled} targets={targets}
     onScreen={onScreen} command={command} onNotice={report}/>
   if (useProtected()) return <div className="pref-virtual">
-    <PageHead title="Экраны"/>
+    <PageHead title={uiText("Экраны")}/>
     {outputs}
     {notice && <p className="pref-note-line" role="status">{notice}</p>}
   </div>
   if (!displays?.slots || displays.rehearsal !== false) return <div className="pref-virtual">
-    <PageHead title={displays?.rehearsal ? 'Экраны · репетиция' : 'Экраны'}/>
+    <PageHead title={displays?.rehearsal ? uiText("Экраны · репетиция") : uiText("Экраны")}/>
     <p className="pref-banner" role="status">{displays?.rehearsal
-      ? 'В режиме репетиции физические мониторы скрыты. Для работы с ними откройте «Эфир — пульт оператора» и выберите «Экраны → Настроить экраны…» (Ctrl+Alt+1).'
-      : 'Назначение физических мониторов доступно в пульте Windows. Здесь выходы открываются в окнах браузера.'}</p>
+      ? uiText("В режиме репетиции физические мониторы скрыты. Для работы с ними откройте «Эфир — пульт оператора» и выберите «Экраны → Настроить экраны…» (Ctrl+Alt+1).")
+      : uiText("Назначение физических мониторов доступно в пульте Windows. Здесь выходы открываются в окнах браузера.")}</p>
     {outputs}
     {error && <p className="pref-banner" role="alert">{error}</p>}
     {notice && <p className="pref-note-line" role="status">{notice}</p>}
@@ -45,8 +46,8 @@ export function ScreenSettings({ state, enabled, error, command, displays, targe
     <ScreenSetup embedded state={state} displays={displays} initial={audience} enabled={enabled}
       error={error} command={command} layouts={edit}/>
     {route && (route === stageUrl() || extra) && createPortal(
-      <StageStudio backLabel="К настройкам" templates={state.stage_templates ?? []} assigned={layers?.template}
-        screen={extra?.id} screenName={extra?.name ?? 'Основная сцена'} enabled={enabled}
+      <StageStudio backLabel={uiText("К настройкам")} templates={state.stage_templates ?? []} assigned={layers?.template}
+        screen={extra?.id} screenName={extra?.name ?? uiText("Основная сцена")} enabled={enabled}
         error={error} send={operation => command({action:'stage_edit',operation})} close={() => edit('')}
         content={{material:state.program.overlay ?? state.program.base, next:state.program.base_next,
           layers:{...layers!,stage_note:state.program.layers?.stage_note ?? ''}}}/>, document.body)}

@@ -1,7 +1,8 @@
+import { uiText } from '../../i18n.ts'
 import type { State } from '../../protocol'
 
 /** Команда открывает окно со словами на всех языках песни. */
-export const askLanguage = 'Языки песни'
+export const askLanguage = uiText("Языки песни")
 
 export function openLanguages(id:string | undefined, label=askLanguage) {
   window.dispatchEvent(new CustomEvent('efir-language',{ detail:{ id,label } }))

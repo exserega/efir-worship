@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import type { TranslationPhase } from '../transport/translation'
 import type { useVoice } from '../scripture/useVoice'
 
@@ -8,10 +9,10 @@ export type ServiceStatus = {
 }
 
 export const summaries = {
-  found:'Найдена', silent:'Нет сигнала',
-  idle:'Выключен', starting:'Запуск…', listening:'Слушает', error:'Ошибка',
-  off:'Выключен', connecting:'Связь…', waiting:'Ожидание', opening:'Ждём звук',
-  running:'Идёт', stopping:'Остановка…', offline:'Нет связи', warning:'Проверьте',
+  found:uiText("Найдена"), silent:uiText("Нет сигнала"),
+  idle:uiText("Выключен"), starting:uiText("Запуск…"), listening:uiText("Слушает"), error:uiText("Ошибка"),
+  off:uiText("Выключен"), connecting:uiText("Связь…"), waiting:uiText("Ожидание"), opening:uiText("Ждём звук"),
+  running:uiText("Идёт"), stopping:uiText("Остановка…"), offline:uiText("Нет связи"), warning:uiText("Проверьте"),
 }
 
 export function indicator(phase: keyof typeof summaries) {

@@ -21,10 +21,10 @@ internal sealed class MicrophoneAccess
     }
 
     private DialogResult Ask() => MessageBox.Show(_window,
-        "Разрешить «Эфиру» использовать микрофон для распознавания песен и Писания?\n\n" +
-        "Звук обрабатывается на этом компьютере. Выбор сохранится для " + _origin +
-        ".\nИзменить его можно в меню «Эфир → Доступ к микрофону».",
-        "Доступ к микрофону", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question,
+        DesktopLanguage.T("Разрешить «Эфиру» использовать микрофон для распознавания песен и Писания?\n\n") +
+        DesktopLanguage.T("Звук обрабатывается на этом компьютере. Выбор сохранится для ") + _origin +
+        DesktopLanguage.T(".\nИзменить его можно в меню «Эфир → Доступ к микрофону»."),
+        DesktopLanguage.T("Доступ к микрофону"), MessageBoxButtons.YesNoCancel, MessageBoxIcon.Question,
         MessageBoxDefaultButton.Button3);
 
     private State Choose() => Confirm() switch
@@ -61,8 +61,8 @@ internal sealed class MicrophoneAccess
                                       or System.Runtime.InteropServices.COMException)
         {
             if (!_window.IsDisposed && !_window.Disposing)
-                MessageBox.Show(_window, "Не удалось сохранить доступ к микрофону. Проверьте профиль WebView2.",
-                    "Эфир", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(_window, DesktopLanguage.T("Не удалось сохранить доступ к микрофону. Проверьте профиль WebView2."),
+                    DesktopLanguage.T("Эфир"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }

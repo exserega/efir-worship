@@ -34,6 +34,12 @@ uv run --locked python tests/run_voice_show.py --dist frontend/dist --shots ../.
 
 Keep raw screenshots out of commits. Review any proposed documentation image for identifying information before adding it.
 
+## Check the English interface
+
+Run `uv run --locked python tests/run_english_interface.py` from `app` after building the desk. It needs Chrome and uses a temporary demonstration library. It checks language switching, settings, speech selection, verse themes, Bible search and program state.
+
+Wrap interface labels in `uiText("…")` and add the English copy to `app/frontend/src/i18n/en.ts`. Keep command IDs, saved keys, template tokens and user content independent of the interface language.
+
 ## Check English speech with a WAV file
 
 Build the desk and [install English speech](docs/setup.md#english-speech). Use Chrome and a short mono PCM16 WAV at 16 kHz saying “John chapter three verse sixteen”. Use a test recording you can share or synthesize it locally. From the root run

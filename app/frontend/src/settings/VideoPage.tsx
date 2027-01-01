@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { Camera, Globe, Plus, Radio, Smartphone } from 'lucide-react'
 import { useState } from 'react'
 import { useInputs, type Kind } from '../transport/liveInputs'
@@ -16,14 +17,14 @@ export function VideoPage() {
   const editing = selected !== null || creating
 
   return <>
-    <Group title="Источники" id="video.sources" hint={entry('video.sources').hint}>
-      <nav aria-label="Источники видео" className="pref-list">
+    <Group title={uiText("Источники")} id="video.sources" hint={entry('video.sources').hint}>
+      <nav aria-label={uiText("Источники видео")} className="pref-list">
         {sources.map(source => {
           const active = connections.has(source.id)
           const phase = phases.get(source.id)
-          const [tone, status]: [Tone, string] = !active ? ['off', 'Отключён'] : phase?.url || phase?.pending ? ['warn', 'Ожидание'] :
-            phase?.status === 'Подключение…' || (source.kind === 'phone' && !phase?.transport) ?
-              ['off', 'Подключение…'] : ['ok', 'Подключён']
+          const [tone, status]: [Tone, string] = !active ? ['off', uiText("Отключён")] : phase?.url || phase?.pending ? ['warn', uiText("Ожидание")] :
+            phase?.status === uiText("Подключение…") || (source.kind === 'phone' && !phase?.transport) ?
+              ['off', uiText("Подключение…")] : ['ok', uiText("Подключён")]
           const Icon = icons[source.kind]
           return <button key={source.id} className="pref-row pref-pick" aria-current={source.id === selected ? 'true' : undefined}
             onClick={() => { select(source.id); create(false) }}>
@@ -35,13 +36,13 @@ export function VideoPage() {
         })}
         {!!sources.length && <div className="pref-actions">
           <button aria-current={editing && selected === null ? 'true' : undefined}
-            onClick={() => { select(null); create(true) }}><Plus size={14} aria-hidden="true"/>Новый источник</button>
+            onClick={() => { select(null); create(true) }}><Plus size={14} aria-hidden="true"/>{uiText("Новый источник")}</button>
         </div>}
         {!sources.length && <div className="pref-empty">
-          <strong>Добавьте первый источник</strong>
-          <span>Телефон по QR, камера Windows, NDI или веб-страница</span>
+          <strong>{uiText("Добавьте первый источник")}</strong>
+          <span>{uiText("Телефон по QR, камера Windows, NDI или веб-страница")}</span>
           <button className="pref-primary" aria-current={creating ? 'true' : undefined} onClick={() => create(true)}>
-            <Plus size={14} aria-hidden="true"/>Новый источник</button>
+            <Plus size={14} aria-hidden="true"/>{uiText("Новый источник")}</button>
         </div>}
       </nav>
     </Group>

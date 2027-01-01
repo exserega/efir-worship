@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useState } from 'react'
 import { api } from './http'
 
@@ -37,7 +38,7 @@ export function useCatalogStatus(connected: boolean) {
 }
 
 export function formatBytes(value: number) {
-  const units = ['Б', 'КБ', 'МБ', 'ГБ', 'ТБ']
+  const units = [uiText("Б"), uiText("КБ"), uiText("МБ"), uiText("ГБ"), uiText("ТБ")]
   let size = value
   let unit = 0
   while (size >= 1024 && unit < units.length - 1) {

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Circle, Clock, Eye, Image, Redo2, Save, Square, Type, Undo2 } from 'lucide-react'
@@ -61,7 +62,7 @@ export function PropStudio({ initial, enabled, error, close, save }: Props) {
   }
   function add(source: PropBlock['source'], file?: MediaAsset) {
     const size = file ? {x:0,y:0,width:1920,height:1080} : {}
-    append({...block('text',blocks.length,size), source, text:source === 'text' ? 'Надпись' : '',
+    append({...block('text',blocks.length,size), source, text:source === 'text' ? uiText("Надпись") : '',
       opacity:100, fit:'contain', asset_id:file?.id ?? null})
   }
   function duplicate() {
@@ -75,9 +76,9 @@ export function PropStudio({ initial, enabled, error, close, save }: Props) {
     select(index+delta)
   }
   function remove() { change({blocks:blocks.filter(b => b !== current)}) }
-  function leave() { if (!dirty || confirm('Закрыть оверлей без сохранения?')) close() }
+  function leave() { if (!dirty || confirm(uiText("Закрыть оверлей без сохранения?"))) close() }
 
-  return <dialog ref={dialog} className="stage-studio prop-studio" aria-label="Редактор оверлея"
+  return <dialog ref={dialog} className="stage-studio prop-studio" aria-label={uiText("Редактор оверлея")}
     onCancel={e => { e.preventDefault(); if (preview) show(undefined); else if (media) browse(false); else leave() }}
     onKeyDown={e => {
       e.stopPropagation()
@@ -102,29 +103,29 @@ export function PropStudio({ initial, enabled, error, close, save }: Props) {
       }
     }}>
     <header>
-      <button onClick={leave}><ArrowLeft/>К пульту</button>
-      <strong>Оверлей</strong>
-      <input aria-label="Название оверлея" maxLength={80} value={item.name} onChange={e => change({name:e.target.value})}/>
-      <button title="Отменить" disabled={!past.length} onClick={() => travel(true)}><Undo2/></button>
-      <button title="Повторить" disabled={!future.length} onClick={() => travel(false)}><Redo2/></button>
-      <button aria-pressed={!!preview} onClick={() => show(preview ? undefined : showNow())}><Eye/>{preview ? 'К правке' : 'Просмотр'}</button>
+      <button onClick={leave}><ArrowLeft/>{uiText("К пульту")}</button>
+      <strong>{uiText("Оверлей")}</strong>
+      <input aria-label={uiText("Название оверлея")} maxLength={80} value={item.name} onChange={e => change({name:e.target.value})}/>
+      <button title={uiText("Отменить")} disabled={!past.length} onClick={() => travel(true)}><Undo2/></button>
+      <button title={uiText("Повторить")} disabled={!future.length} onClick={() => travel(false)}><Redo2/></button>
+      <button aria-pressed={!!preview} onClick={() => show(preview ? undefined : showNow())}><Eye/>{preview ? uiText("К правке") : uiText("Просмотр")}</button>
       <button data-save className="stage-apply" disabled={!enabled || !item.name.trim()}
-        onClick={() => void save({...item,name:item.name.trim()})}><Save/>Сохранить</button>
+        onClick={() => void save({...item,name:item.name.trim()})}><Save/>{uiText("Сохранить")}</button>
     </header>
     <div className="stage-workspace" data-preview={!!preview}>
       {!preview && <aside>
-        <h3>Объекты</h3>
+        <h3>{uiText("Объекты")}</h3>
         {blocks.map((b,i) => <button key={b.id} className="stage-row" aria-pressed={i === index}
           onClick={() => select(i)}>{i+1} · {b.text || objectNames[b.source]}</button>)}
         <PropSettings item={item} update={change}/>
       </aside>}
       <main>
         {!preview && <div className="stage-tools">
-          <button disabled={full} onClick={() => add('text')}><Type/>Текст</button>
-          <button disabled={full} aria-pressed={media} onClick={() => browse(!media)}><Image/>Изображение и видео</button>
-          <button disabled={full} onClick={() => add('rectangle')}><Square/>Прямоугольник</button>
-          <button disabled={full} onClick={() => add('ellipse')}><Circle/>Эллипс</button>
-          <button disabled={full} onClick={() => add('clock')}><Clock/>Часы</button>
+          <button disabled={full} onClick={() => add('text')}><Type/>{uiText("Текст")}</button>
+          <button disabled={full} aria-pressed={media} onClick={() => browse(!media)}><Image/>{uiText("Изображение и видео")}</button>
+          <button disabled={full} onClick={() => add('rectangle')}><Square/>{uiText("Прямоугольник")}</button>
+          <button disabled={full} onClick={() => add('ellipse')}><Circle/>{uiText("Эллипс")}</button>
+          <button disabled={full} onClick={() => add('clock')}><Clock/>{uiText("Часы")}</button>
         </div>}
         <div className="stage-canvas-space">
           <div className="stage-canvas-size">
@@ -134,26 +135,26 @@ export function PropStudio({ initial, enabled, error, close, save }: Props) {
                   commit={before => { if (before !== item) record(before) }}/>}
               </PropCanvas>
             </div>
-            {!preview && !blocks.length && <p>Добавьте объект над холстом</p>}
+            {!preview && !blocks.length && <p>{uiText("Добавьте объект над холстом")}</p>}
           </div>
         </div>
       </main>
       {!preview && <aside>
-        {media ? <><h3>Медиатека</h3><PropMedia choose={f => add(f.kind === 'image' ? 'image' : 'video', f)}/></>
+        {media ? <><h3>{uiText("Медиатека")}</h3><PropMedia choose={f => add(f.kind === 'image' ? 'image' : 'video', f)}/></>
           : current && <>
             <StageInspector key={current.id} block={current} index={index} count={blocks.length}
               patch={patch} reorder={reorder} duplicate={duplicate} remove={remove}/>
-            {current.asset_id && <label>Масштаб<select value={current.fit} onChange={e => patch({fit:e.target.value as PropBlock['fit']})}>
-              <option value="contain">Вписать</option><option value="cover">Заполнить</option><option value="fill">Растянуть</option>
+            {current.asset_id && <label>{uiText("Масштаб")}<select value={current.fit} onChange={e => patch({fit:e.target.value as PropBlock['fit']})}>
+              <option value="contain">{uiText("Вписать")}</option><option value="cover">{uiText("Заполнить")}</option><option value="fill">{uiText("Растянуть")}</option>
             </select></label>}
-            {['rectangle','ellipse'].includes(current.source) && <label>Заливка<input type="color" value={current.color}
+            {['rectangle','ellipse'].includes(current.source) && <label>{uiText("Заливка")}<input type="color" value={current.color}
               onChange={e => patch({color:e.target.value})}/></label>}
-            <label>Непрозрачность · {current.opacity}%<input type="range" min={0} max={100} value={current.opacity}
+            <label>{uiText("Непрозрачность · ")}{current.opacity}%<input type="range" min={0} max={100} value={current.opacity}
               onChange={e => patch({opacity:+e.target.value})}/></label>
           </>}
       </aside>}
     </div>
-    <footer><span>1920 × 1080</span><span role="status">{error || 'Сохранение не меняет показ'}</span>
-      <span>Стрелки — сдвиг · Alt — без привязки</span></footer>
+    <footer><span>1920 × 1080</span><span role="status">{error || uiText("Сохранение не меняет показ")}</span>
+      <span>{uiText("Стрелки — сдвиг · Alt — без привязки")}</span></footer>
   </dialog>
 }

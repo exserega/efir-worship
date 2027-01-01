@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import type { Catalog, CatalogSong } from '../../transport/catalog'
 import { normalizer, near } from '../pageSongIndex'
 import { label } from '../languages/types'
@@ -50,7 +51,7 @@ function fields(song:CatalogSong) {
   const first = lines.find(line => normalized(line) !== title.key) ?? lines[0]
   const numbered = /^\d+$/.test(song.title.trim()) && !!first && normalized(first) !== title.key
   const heading = numbered ? first : song.title
-  const subtitle = numbered ? '№ ' + song.title : first || 'Нет текста'
+  const subtitle = numbered ? '№ ' + song.title : first || uiText("Нет текста")
   const tracks = Object.entries(song.search_texts ?? {}).map(([code,value]) =>
     field(lyrics(value).join('\n'), code.startsWith('box') ? '' : code))
   if (!tracks.length) {

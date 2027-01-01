@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import { useEffect, useRef, useState } from 'react'
 import { AlignLeft, AudioLines, BookOpen, Ellipsis, Images, Languages, Layers3, Monitor, Presentation,
@@ -11,22 +12,22 @@ import './dock-navigation.css'
 import './side-dock.css'
 
 const tools = [
-  { id: 'audio', label: 'Аудио', Icon: AudioLines },
-  { id: 'timers', label: 'Таймеры', Icon: Timer },
-  { id: 'songs', label: 'Тексты', Icon: AlignLeft },
-  { id: 'voice', label: 'Писание', Icon: BookOpen },
-  { id: 'stage', label: 'Сцена', Icon: Presentation },
-  { id: 'messages', label: 'Сообщения', Icon: Send },
-  { id: 'props', label: 'Оверлеи', Icon: Layers3 },
-  { id: 'macros', label: 'Макросы', Icon: Workflow },
-  { id: 'translation', label: 'Устный перевод', Icon: Languages },
-  { id: 'show', label: 'Показ', Icon: SlidersHorizontal },
-  { id: 'layers', label: 'Слои', Icon: SquareStack },
-  { id: 'media', label: 'Фон и видео', Icon: Images },
-  { id: 'outputs', label: 'Выходы', Icon: Monitor },
+  { id: 'audio', label: uiText("Аудио"), Icon: AudioLines },
+  { id: 'timers', label: uiText("Таймеры"), Icon: Timer },
+  { id: 'songs', label: uiText("Тексты"), Icon: AlignLeft },
+  { id: 'voice', label: uiText("Писание"), Icon: BookOpen },
+  { id: 'stage', label: uiText("Сцена"), Icon: Presentation },
+  { id: 'messages', label: uiText("Сообщения"), Icon: Send },
+  { id: 'props', label: uiText("Оверлеи"), Icon: Layers3 },
+  { id: 'macros', label: uiText("Макросы"), Icon: Workflow },
+  { id: 'translation', label: uiText("Устный перевод"), Icon: Languages },
+  { id: 'show', label: uiText("Показ"), Icon: SlidersHorizontal },
+  { id: 'layers', label: uiText("Слои"), Icon: SquareStack },
+  { id: 'media', label: uiText("Фон и видео"), Icon: Images },
+  { id: 'outputs', label: uiText("Выходы"), Icon: Monitor },
 ] as const
 
-const layers = { stage_note: 'Подсказка сцене', props: 'Оверлеи', message: 'Сообщение' }
+const layers = { stage_note: uiText("Подсказка сцене"), props: uiText("Оверлеи"), message: uiText("Сообщение") }
 type Side = 'side' | 'classic'
 type Layout = { tabs: DockPane[]; hidden: string[] }
 const key = 'efir.dock.navigation.v1'
@@ -92,28 +93,28 @@ function ConfigureDock({ view, layout, save, close }: Omit<Preferences, 'switchV
   const dialog = useRef<HTMLDialogElement>(null)
   const [draft, set] = useState(layout)
   useEffect(() => { dialog.current?.showModal() }, [])
-  return <dialog className="dock-settings" ref={dialog} aria-label="Настроить панель" onClose={close}>
-    <header>Настроить панель<button type="button" className="icon-button" aria-label="Закрыть"
+  return <dialog className="dock-settings" ref={dialog} aria-label={uiText("Настроить панель")} onClose={close}>
+    <header>{uiText("Настроить панель")}<button type="button" className="icon-button" aria-label={uiText("Закрыть")}
       onClick={() => dialog.current?.close()}><X size={17}/></button></header>
-    <fieldset><legend>Вкладки под монитором</legend>
+    <fieldset><legend>{uiText("Вкладки под монитором")}</legend>
       {tools.map(({ id, label }) => <label key={id}><input type="checkbox" checked={draft.tabs.includes(id)}
         disabled={draft.tabs.length === 1 && draft.tabs.includes(id)}
         onChange={e => set({ ...draft, tabs: e.target.checked ? [...draft.tabs, id] : draft.tabs.filter(t => t !== id) })}/>
         {label}</label>)}
     </fieldset>
-    <fieldset><legend>Кнопки снятия слоёв</legend>
+    <fieldset><legend>{uiText("Кнопки снятия слоёв")}</legend>
       {Object.entries(layers).map(([id, label]) => <label key={id}><input type="checkbox" checked={!draft.hidden.includes(id)}
         onChange={e => set({ ...draft, hidden: e.target.checked ? draft.hidden.filter(v => v !== id) : [...draft.hidden, id] })}/>
         {label}</label>)}
     </fieldset>
-    <p>Внизу видны до двух выбранных кнопок по порядку списка. Активные слои всегда доступны для снятия.</p>
+    <p>{uiText("Внизу видны до двух выбранных кнопок по порядку списка. Активные слои всегда доступны для снятия.")}</p>
     <footer>
-      <button className="button" type="button" onClick={() => set(readLayout(view, true))}>По умолчанию</button>
-      <button className="button" type="button" onClick={() => dialog.current?.close()}>Отмена</button>
+      <button className="button" type="button" onClick={() => set(readLayout(view, true))}>{uiText("По умолчанию")}</button>
+      <button className="button" type="button" onClick={() => dialog.current?.close()}>{uiText("Отмена")}</button>
       <button className="button primary" type="button" onClick={() => {
         save(draft)
         dialog.current?.close()
-      }}>Сохранить</button>
+      }}>{uiText("Сохранить")}</button>
     </footer>
   </dialog>
 }
@@ -128,7 +129,7 @@ function Countdown({ timers }: { timers: ShowTimer[] }) {
     const id = setInterval(() => refresh(n => n + 1), 500)
     return () => clearInterval(id)
   }, [next?.id])
-  return next ? <time title={next.name}>{timerText(next, now)}</time> : <span>Таймеры</span>
+  return next ? <time title={next.name}>{timerText(next, now)}</time> : <span>{uiText("Таймеры")}</span>
 }
 
 type Props = Preferences & {
@@ -151,17 +152,17 @@ export function DockNavigation({ view, switchView, layout, save, pane, choose, s
     const phase = id === 'voice' ? status.voice : id === 'songs' ? status.songs :
       id === 'translation' ? status.translation : undefined
     const signal = phase === 'found' ? 'active' : phase ? indicator(phase) : id === 'audio' && playing ? 'active' : 'off'
-    const description = phase ? summaries[phase] : id === 'audio' && playing ? 'Воспроизведение' : undefined
-    const title = id === 'voice' ? 'Стих по речи и ручной поиск' : id === 'songs' ? 'Тексты песен · Поиск по словам и вокалу'
-      : id === 'audio' ? 'Аудио · Дорожки и эффекты' : label
-    const short: Partial<Record<DockPane, string>> = { translation: 'Перевод', media: 'Фон', messages: 'Сообщ.' }
+    const description = phase ? summaries[phase] : id === 'audio' && playing ? uiText("Воспроизведение") : undefined
+    const title = id === 'voice' ? uiText("Стих по речи и ручной поиск") : id === 'songs' ? uiText("Тексты песен · Поиск по словам и вокалу")
+      : id === 'audio' ? uiText("Аудио · Дорожки и эффекты") : label
+    const short: Partial<Record<DockPane, string>> = { translation: uiText("Перевод"), media: uiText("Фон"), messages: uiText("Сообщ.") }
     const caption = side && layout.tabs.includes(id) ? short[id] ?? label : label
     return <button key={id} type="button" title={description && phase && signal !== 'off' ? title + ' · ' + description : title}
       aria-label={label} aria-description={description}
       aria-pressed={pane === id} data-signal={signal} onClick={() => {
         choose(id)
         if (id === 'voice' || id === 'songs') requestAnimationFrame(() => {
-          const selector = id === 'songs' ? '#output-songs input[aria-label="Слова песни"]' : '#output-voice .search-form input'
+          const selector = id === 'songs' ? '#output-songs input[aria-label="' + uiText("Слова песни") + '"]' : '#output-voice .search-form input'
           document.querySelector<HTMLInputElement>(selector)?.focus({ preventScroll: true })
         })
       }}>
@@ -171,7 +172,7 @@ export function DockNavigation({ view, switchView, layout, save, pane, choose, s
   }
 
   return <div className="dock-navigation" ref={bar}>
-    <nav className="dock-tabs" aria-label="Настройки под монитором"
+    <nav className="dock-tabs" aria-label={uiText("Настройки под монитором")}
       data-many={pinned.length > 4}
       onKeyDown={event => {
         if (!side || !['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(event.key)) return
@@ -189,14 +190,14 @@ export function DockNavigation({ view, switchView, layout, save, pane, choose, s
         configure(true)
       }}>
       {pinned.map(item)}
-      <DockMenu label="Ещё инструменты" title={other?.label ?? 'Ещё инструменты'} active={!!other}
-        trigger={<><Ellipsis size={18}/>{side && <span>Ещё</span>}</>}>
+      <DockMenu label={uiText("Ещё инструменты")} title={other?.label ?? uiText("Ещё инструменты")} active={!!other}
+        trigger={<><Ellipsis size={18}/>{side && <span>{uiText("Ещё")}</span>}</>}>
         {more.map(item)}
         {more.length > 0 && <hr/>}
         <button type="button" onClick={() => switchView(side ? 'classic' : 'side')}>
-          <SlidersHorizontal size={16}/>{side ? 'Вид · вкладки сверху' : 'Вид · вкладки слева'}
+          <SlidersHorizontal size={16}/>{side ? uiText("Вид · вкладки сверху") : uiText("Вид · вкладки слева")}
         </button>
-        <button type="button" onClick={() => configure(true)}><Settings2 size={16}/>Настроить панель</button>
+        <button type="button" onClick={() => configure(true)}><Settings2 size={16}/>{uiText("Настроить панель")}</button>
       </DockMenu>
     </nav>
     {settings && <ConfigureDock view={view} layout={layout} save={save} close={() => {

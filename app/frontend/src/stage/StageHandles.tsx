@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { alignDrag } from '../presentation/editor/alignment'
@@ -63,7 +64,7 @@ export function StageHandles<T extends {blocks: CanvasBlock[]}>({ layout, select
   return <>
     {layout.blocks.map((b: CanvasBlock, index) =>
       <div key={b.id} style={bounds(b)} className="stage-handle" data-selected={selected === index}
-        role="button" tabIndex={0} aria-label={'Блок ' + (index + 1) + ' · ' + objectNames[b.source]}
+        role="button" tabIndex={0} aria-label={uiText("Блок ") + (index + 1) + ' · ' + objectNames[b.source]}
         onKeyDown={e => { if (e.key === 'Enter') select(index) }}
         onPointerDown={e => start(e, index)} onPointerMove={move}
         onPointerUp={() => end(false)} onPointerCancel={() => end(true)} onLostPointerCapture={() => end(true)}>

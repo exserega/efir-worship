@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { CatalogSong } from '../../transport/catalog'
 import { readSlides } from '../../transport/planSlides'
@@ -21,7 +22,7 @@ function verses(song:CatalogSong) {
     result.push({title, lines:[]})
   }
   function append(text:string) {
-    if (!result.length) begin('Куплет 1')
+    if (!result.length) begin(uiText("Куплет 1"))
     result[result.length-1].lines.push(text)
   }
   if (song.version) {
@@ -42,7 +43,7 @@ function verses(song:CatalogSong) {
 
 export function SongText({song,render}:{song:CatalogSong;render?:(text:string)=>ReactNode}) {
   const sections = verses(song)
-  if (!sections.length) return <p>{song.text || 'Текст недоступен'}</p>
+  if (!sections.length) return <p>{song.text || uiText("Текст недоступен")}</p>
   return <div className="song-verses">
     {sections.map(({title,lines},i) => {
       const text = lines.join('\n').trim()
@@ -70,7 +71,7 @@ export function SongFrames({frames,phrasesV1}:{frames:Frames;phrasesV1?:CatalogS
   const [ready,set] = useState<{source:Frames;slides?:Slide[]}>()
   useEffect(() => {
     let active = true
-    layoutEntries([{frames,phrasesV1,title:"Песня"}]).then(([entry]) => {
+    layoutEntries([{frames,phrasesV1,title:uiText("Песня")}]).then(([entry]) => {
       if (!active) return
       const {style,width,height} = standard(1080,false)
       const slides = entry.slides ?? entry.frames!.map(({section,text,primary},i):Slide => ({
@@ -81,8 +82,8 @@ export function SongFrames({frames,phrasesV1}:{frames:Frames;phrasesV1?:CatalogS
     }).catch(() => { if (active) set({source:frames}) })
     return () => { active = false }
   },[frames])
-  if (ready?.source !== frames) return <p role="status">Подготовка слайдов…</p>
-  if (!ready.slides) return <p role="alert">Не удалось разместить текст. Проверьте длину строк.</p>
+  if (ready?.source !== frames) return <p role="status">{uiText("Подготовка слайдов…")}</p>
+  if (!ready.slides) return <p role="alert">{uiText("Не удалось разместить текст. Проверьте длину строк.")}</p>
   return <Thumbnails slides={ready.slides}/>
 }
 
@@ -96,8 +97,8 @@ function SavedFrames({id}:{id:string}) {
     }).catch(() => { if (!controller.signal.aborted) fail(true) })
     return () => controller.abort()
   }, [id])
-  if (failed) return <p role="alert">Не удалось загрузить слайды. Откройте предпросмотр ещё раз.</p>
-  if (!frames) return <p role="status">Загрузка слайдов…</p>
+  if (failed) return <p role="alert">{uiText("Не удалось загрузить слайды. Откройте предпросмотр ещё раз.")}</p>
+  if (!frames) return <p role="status">{uiText("Загрузка слайдов…")}</p>
   return <Thumbnails slides={frames}/>
 }
 
@@ -109,15 +110,15 @@ export function SongPreview({song,frames,children}:{
   const preview = slides && !!(frames || saved)
   return <>
     <div className="reader-switch">
-      <button aria-pressed={!preview} onClick={() => show(false)}>Текст</button>
+      <button aria-pressed={!preview} onClick={() => show(false)}>{uiText("Текст")}</button>
       <button aria-pressed={preview} disabled={!frames && !saved} onClick={() => show(true)}>
-        Слайды{frames && ' · ' + frames.length}
+        {uiText("Слайды")}{frames && ' · ' + frames.length}
       </button>
       {children}
-      {saved && preview && <small>Сохранённая разбивка</small>}
+      {saved && preview && <small>{uiText("Сохранённая разбивка")}</small>}
     </div>
     <div className="reader-content" key={preview ? 'frames' : 'lyrics'} tabIndex={0}
-      aria-label={preview ? 'Предпросмотр слайдов' : 'Текст песни'} role="region">
+      aria-label={preview ? uiText("Предпросмотр слайдов") : uiText("Текст песни")} role="region">
       {preview ? frames ? <SongFrames frames={frames} phrasesV1={song.stale_phrases?undefined:song.phrasesV1}/> : <SavedFrames id={saved}/> : <SongText song={song}/>}
     </div>
   </>

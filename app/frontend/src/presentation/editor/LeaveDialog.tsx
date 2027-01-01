@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useRef } from 'react'
 import { Save } from 'lucide-react'
 
@@ -37,17 +38,17 @@ export function LeaveDialog({ note, conflict, title, count, busy, enabled, error
         buttons[(current + buttons.length + (e.shiftKey ? -1 : 1)) % buttons.length]?.focus()
       }
     }}>
-    <h2 id="leave-title">Сохранить изменения перед выходом?</h2>
+    <h2 id="leave-title">{uiText("Сохранить изменения перед выходом?")}</h2>
     <div id="leave-info">
-      <strong>{title || 'Новый слайд'}{count > 0 && ' и ещё ' + count}</strong>
-      <p>{conflict ? 'Оригинал изменился или закрыт. Правки можно сохранить отдельной копией.' : note ?? 'Изменится оригинал в библиотеке. Кадр в зале останется прежним.'}</p>
+      <strong>{title || uiText("Новый слайд")}{count > 0 && uiText(" и ещё ") + count}</strong>
+      <p>{conflict ? uiText("Оригинал изменился или закрыт. Правки можно сохранить отдельной копией.") : note ?? uiText("Изменится оригинал в библиотеке. Кадр в зале останется прежним.")}</p>
     </div>
-    {(error || (!enabled && !busy)) && <p role="alert">{error || 'Нет связи с сервером. Продолжите правку или дождитесь подключения.'}</p>}
+    {(error || (!enabled && !busy)) && <p role="alert">{error || uiText("Нет связи с сервером. Продолжите правку или дождитесь подключения.")}</p>}
     <footer>
-      <button type="button" className="button discard" disabled={busy} onClick={discard}>Отбросить правки</button>
-      <button type="button" ref={keep} className="button" disabled={busy} onClick={resume}>Продолжить правку</button>
+      <button type="button" className="button discard" disabled={busy} onClick={discard}>{uiText("Отбросить правки")}</button>
+      <button type="button" ref={keep} className="button" disabled={busy} onClick={resume}>{uiText("Продолжить правку")}</button>
       <button type="button" className="button primary" disabled={!enabled || busy} onClick={save}>
-        <Save size={15}/>{busy ? 'Сохраняем…' : conflict ? 'Сохранить копию…' : 'Сохранить и выйти'}
+        <Save size={15}/>{busy ? uiText("Сохраняем…") : conflict ? uiText("Сохранить копию…") : uiText("Сохранить и выйти")}
       </button>
     </footer>
   </dialog>

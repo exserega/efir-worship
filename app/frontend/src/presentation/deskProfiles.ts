@@ -1,7 +1,8 @@
+import { uiText } from '../i18n.ts'
 import { createContext, useContext, useState } from 'react'
 
 export const profileNames = {
-  usual: 'Обычная', prepare: 'Подготовка', singing: 'Пение', sermon: 'Проповедь', media: 'Мультимедиа',
+  usual: uiText("Обычная"), prepare: uiText("Подготовка"), singing: uiText("Пение"), sermon: uiText("Проповедь"), media: uiText("Мультимедиа"),
 }
 export type ProfileId = keyof typeof profileNames
 export const profileIds = Object.keys(profileNames) as ProfileId[]
@@ -91,6 +92,6 @@ export function useDeskProfiles() {
 export const DeskProfiles = createContext<ReturnType<typeof useDeskProfiles> | null>(null)
 export function useDesk() {
   const desk = useContext(DeskProfiles)
-  if (!desk) throw new Error('Нет настроек панелей пульта')
+  if (!desk) throw new Error(uiText("Нет настроек панелей пульта"))
   return desk
 }

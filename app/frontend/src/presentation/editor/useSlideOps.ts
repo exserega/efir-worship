@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { protectionHint, useProtected } from '../serviceGuard'
 import type { Slide } from '../../protocol'
 import type { useEditorHistory } from './useEditorHistory'
@@ -26,25 +27,25 @@ export function useSlideOps(history: ReturnType<typeof useEditorHistory>, busy: 
 
   return {
     split: (at: number, offset?: number, blank?: boolean) => busy ? undefined :
-      apply(splitSlide(slides, at, offset, blank), blank ? '' : 'Слайд ' + (at + 1) + ' разделён'),
+      apply(splitSlide(slides, at, offset, blank), blank ? '' : uiText("Слайд ") + (at + 1) + uiText(" разделён")),
     merge: (at: number) => busy ? undefined :
-      apply(saved(slides[at + 1]) ? protectionHint : mergeSlides(slides, at), 'Слайды ' + (at + 1) + ' и ' + (at + 2) + ' объединены'),
+      apply(saved(slides[at + 1]) ? protectionHint : mergeSlides(slides, at), uiText("Слайды ") + (at + 1) + uiText(" и ") + (at + 2) + uiText(" объединены")),
     insert: (at: number) => busy ? undefined : apply(insertAfter(slides, at), ''),
     // Первый абзац остаётся на этом слайде, следующие продолжают песню.
     paste(at: number, value: string) {
       if (busy) return
       const [first, ...rest] = value.split(/\n[ \t]*\n+/).map(part => part.trim()).filter(Boolean)
       const slide = slides[at]
-      if ([first, ...rest].some(part => part.length > 1600)) return notify('В одном слайде помещается до 1600 символов')
+      if ([first, ...rest].some(part => part.length > 1600)) return notify(uiText("В одном слайде помещается до 1600 символов"))
       const filled = { ...slide, title: slide.title === titleFrom(slide.text) ? titleFrom(first) : slide.title, reprise: undefined,
         ...(slide.style?.composition ? editObject(slide, 0, { text: first }) : { text: first }) }
-      apply(insertTexts(slides.map(s => s === slide ? filled : s), at, rest), 'Добавлено слайдов · ' + rest.length)
+      apply(insertTexts(slides.map(s => s === slide ? filled : s), at, rest), uiText("Добавлено слайдов · ") + rest.length)
     },
     section(ids: Set<string>, name: string) {
       const next = busy ? slides : setSection(slides, ids, name)
       if (next === slides) return
       commit(next)
-      notify(ids.size > 1 ? 'Раздел «' + name.trim() + '» · слайдов ' + ids.size : '', true)
+      notify(ids.size > 1 ? uiText("Раздел «") + name.trim() + uiText("» · слайдов ") + ids.size : '', true)
     },
   }
 }

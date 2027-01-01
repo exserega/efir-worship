@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { Crosshair } from 'lucide-react'
 import type { SongLayout } from '../../protocol'
 import { intervals, stack } from './songStack'
@@ -18,10 +19,10 @@ export function GridPosition({ layout, change }: {
       (layout.height - bounds.height) / 2 - bounds.y), 'grid-center')
   }
   return <div className="grid-position">
-    <button type="button" className="button" title="Центрировать видимые блоки вместе по X и Y" onClick={center}>
-      <Crosshair size={15}/>В центр
+    <button type="button" className="button" title={uiText("Центрировать видимые блоки вместе по X и Y")} onClick={center}>
+      <Crosshair size={15}/>{uiText("В центр")}
     </button>
-    {gap !== undefined && <Metric label={ids.length > 2 ? 'Равный интервал' : 'Между блоками'} value={gap} min={Math.min(0, gap)} max={layout.height}
+    {gap !== undefined && <Metric label={ids.length > 2 ? uiText("Равный интервал") : uiText("Между блоками")} value={gap} min={Math.min(0, gap)} max={layout.height}
       onChange={value => {
         change(stack(layout, layout, value), 'grid-gap')
       }}/>}

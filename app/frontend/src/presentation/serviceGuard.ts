@@ -1,8 +1,9 @@
+import { uiText } from '../i18n.ts'
 import { createContext, useContext, useLayoutEffect, useState } from 'react'
 import type { Command, Slide, State } from '../protocol'
 import { stageHost } from './StageMonitors'
 
-export const protectionHint = 'Сначала выключите режим служения в меню «Служение».'
+export const protectionHint = uiText("Сначала выключите режим служения в меню «Служение».")
 const key = 'efir-service-mode'
 
 // Только это окно оператора. Перезагрузка страницы не должна случайно снять защиту.

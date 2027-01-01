@@ -53,7 +53,7 @@ internal sealed partial class OperatorWindow : ConsoleWindow
         }
         var app = new ToolStripMenuItem("Эфир") { Font = new Font(menu.Font, FontStyle.Bold) };
         app.DropDownItems.Add("О приложении", null, (_, _) => MessageBox.Show(this,
-            "Эфир · Пульт служения\n" + _address, "О приложении"));
+            DesktopLanguage.T("Эфир · Пульт служения\n") + _address, DesktopLanguage.T("О приложении")));
         app.DropDownItems.Add(new ToolStripSeparator());
         var settings = new ToolStripMenuItem("Настройки…", null,
             (_, _) => View.CoreWebView2?.PostWebMessageAsString("settings")) { ShortcutKeyDisplayString = "Ctrl+," };
@@ -99,8 +99,8 @@ internal sealed partial class OperatorWindow : ConsoleWindow
         var closeOutputs = screens.DropDownItems.Add("Закрыть окна вывода", null, (_, _) =>
         {
             if (_serviceMode) return;
-            if (_rehearsal || MessageBox.Show(this, "Закрыть все выходы и снять сохранённые назначения мониторов?",
-                "Экраны", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+            if (_rehearsal || MessageBox.Show(this, DesktopLanguage.T("Закрыть все выходы и снять сохранённые назначения мониторов?"),
+                DesktopLanguage.T("Экраны"), MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                 CloseOutputs();
         });
         var view = Commands("Вид", ("Показ", "show"), ("Библия", "bible"), ("Мультимедиа", "media"),
@@ -119,14 +119,14 @@ internal sealed partial class OperatorWindow : ConsoleWindow
         window.DropDownItems.Add("Просмотр OBS", null, (_, _) => FollowLink(new Uri(_address, "/display/obs")));
         var help = new ToolStripMenuItem("Справка");
         help.DropDownItems.Add("Управление показом", null, (_, _) => MessageBox.Show(this,
-            (_rehearsal ? "Репетиция. Выходы доступны только в окне.\n" :
-                "Назначьте монитор в «Экраны → Настроить экраны» (Ctrl+Alt+1). Дождитесь готовности окна.\n") +
-            "Выберите слайд и фон. Кнопки «Зрительный зал» и «Сцена» включают показ на сервере.\n" +
-            "Вкладка «Таймеры»: выберите экран и нажмите «Старт».\n" +
-            "/ — поиск слайда, F2 — редактор, Ctrl+K — Библия, B — затемнение, F — удержание, L — снять до логотипа.\n" +
-            "F9 — дальше, F8 — назад. При включённых экранах работают и из других программ.\n" +
-            "Другие клавиши назначьте в «Эфир → Настройки → Общее».",
-            "Управление показом"));
+            (_rehearsal ? DesktopLanguage.T("Репетиция. Выходы доступны только в окне.\n") :
+                DesktopLanguage.T("Назначьте монитор в «Экраны → Настроить экраны» (Ctrl+Alt+1). Дождитесь готовности окна.\n")) +
+            DesktopLanguage.T("Выберите слайд и фон. Кнопки «Зрительный зал» и «Сцена» включают показ на сервере.\n") +
+            DesktopLanguage.T("Вкладка «Таймеры»: выберите экран и нажмите «Старт».\n") +
+            DesktopLanguage.T("/ — поиск слайда, F2 — редактор, Ctrl+K — Библия, B — затемнение, F — удержание, L — снять до логотипа.\n") +
+            DesktopLanguage.T("F9 — дальше, F8 — назад. При включённых экранах работают и из других программ.\n") +
+            DesktopLanguage.T("Другие клавиши назначьте в «Эфир → Настройки → Общее»."),
+            DesktopLanguage.T("Управление показом")));
         menu.Items.AddRange([file, edit, presentation, screens, view, window, help]);
         _audienceMenu = CreateScreenMenu("Зал", Audience);
         _audienceMenu.Alignment = ToolStripItemAlignment.Right;
@@ -136,6 +136,7 @@ internal sealed partial class OperatorWindow : ConsoleWindow
         menu.ForeColor = Color.WhiteSmoke;
         Controls.Add(menu);
         MainMenuStrip = menu;
+        var setLanguage = DesktopLanguage.Bind(this, menu);
         var mark = new OperatorHeaderMark();
         Controls.Add(mark);
         int rowHeight = 0;
@@ -163,6 +164,12 @@ internal sealed partial class OperatorWindow : ConsoleWindow
                     source.GetLeftPart(UriPartial.Authority) != _address.GetLeftPart(UriPartial.Authority) ||
                     source.AbsolutePath is not ("/" or "/scripture") || !message.WebMessageAsJson.StartsWith('"')) return;
                 var command = message.TryGetWebMessageAsString();
+                if (command is "ui-language:en" or "ui-language:ru")
+                {
+                    setLanguage(command == "ui-language:en");
+                    UpdateAudienceMenu();
+                    return;
+                }
                 if (command == "header:ready")
                 {
                     View.CoreWebView2.PostWebMessageAsString("header:native");
@@ -226,8 +233,8 @@ internal sealed partial class OperatorWindow : ConsoleWindow
         using var dialog = new OpenFileDialog
         {
             Multiselect = true,
-            Title = audio ? "Импорт музыки" : "Импорт мультимедиа",
-            Filter = audio ? "Аудиофайлы|*.mp3;*.wav;*.m4a;*.flac;*.ogg;*.opus" : "Изображения и видео|*.png;*.jpg;*.jpeg;*.webp;*.mp4;*.webm",
+            Title = audio ? DesktopLanguage.T("Импорт музыки") : DesktopLanguage.T("Импорт мультимедиа"),
+            Filter = audio ? DesktopLanguage.T("Аудиофайлы|*.mp3;*.wav;*.m4a;*.flac;*.ogg;*.opus") : DesktopLanguage.T("Изображения и видео|*.png;*.jpg;*.jpeg;*.webp;*.mp4;*.webm"),
         };
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         try
@@ -239,13 +246,13 @@ internal sealed partial class OperatorWindow : ConsoleWindow
             var query = JsonSerializer.Serialize(new { nodeId = document.RootElement.GetProperty("root").GetProperty("nodeId").GetInt32(), selector });
             using var input = JsonDocument.Parse(await browser.CallDevToolsProtocolMethodAsync("DOM.querySelector", query));
             var nodeId = input.RootElement.GetProperty("nodeId").GetInt32();
-            if (nodeId == 0) throw new InvalidOperationException("Откройте пульт презентации.");
+            if (nodeId == 0) throw new InvalidOperationException(DesktopLanguage.T("Откройте пульт презентации."));
             await browser.CallDevToolsProtocolMethodAsync("DOM.setFileInputFiles",
                 JsonSerializer.Serialize(new { nodeId, files = dialog.FileNames }));
         }
         catch (Exception error) when (!IsDisposed)
         {
-            MessageBox.Show(this, error.Message, "Импорт файлов");
+            MessageBox.Show(this, error.Message, DesktopLanguage.T("Импорт файлов"));
         }
     }
 
@@ -263,7 +270,7 @@ internal sealed partial class OperatorWindow : ConsoleWindow
         _assistant.Show(this);
     }
 
-    internal static ConsoleWindow CreateAssistant(Uri address, ConsoleWindow? mainWindow = null) => new(address, "Эфир — помощник Писания")
+    internal static ConsoleWindow CreateAssistant(Uri address, ConsoleWindow? mainWindow = null) => new(address, DesktopLanguage.T("Эфир — помощник Писания"))
     {
         MainWindow = mainWindow,
         ClientSize = new Size(410, 535),

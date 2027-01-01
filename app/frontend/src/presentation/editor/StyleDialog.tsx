@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SlideContent } from '../../display/SlideContent'
 import type { Slide, SongLayout } from '../../protocol'
@@ -62,46 +63,46 @@ export function StyleDialog({ width, separate, marked, slides, selected, layout,
   for (const { slide, preview, overlap, outside } of previews) {
     if (preview && !outside && !excluded.has(slide.id) && (!overlap || allowed.has(slide.id))) batch.set(slide.id, { before: slide, after: preview })
   }
-  return <dialog ref={dialog} className="style-dialog" aria-label="Оформление песни"
+  return <dialog ref={dialog} className="style-dialog" aria-label={uiText("Оформление песни")}
     onKeyDown={event => {
       event.stopPropagation()
       if ((event.ctrlKey || event.metaKey) && event.code === 'KeyS') event.preventDefault()
     }} onCancel={event => { event.preventDefault(); event.stopPropagation(); close() }}>
-    <header><h3>Оформление песни</h3><span>Образец №{slides.findIndex(s => s.id === selected) + 1} · Предпросмотр</span></header>
-    <div className="style-scope" role="group" aria-label="Какие слайды оформить">
+    <header><h3>{uiText("Оформление песни")}</h3><span>{uiText("Образец №")}{slides.findIndex(s => s.id === selected) + 1}{uiText(" · Предпросмотр")}</span></header>
+    <div className="style-scope" role="group" aria-label={uiText("Какие слайды оформить")}>
       <button className="button" type="button" aria-pressed={!similar} onClick={() => setSimilar(false)}>
-        {marked.size ? 'Выбранные' : 'Вся песня'} · {candidates.length}
+        {marked.size ? uiText("Выбранные") : uiText("Вся песня")} · {candidates.length}
       </button>
       <button className="button" type="button" aria-pressed={similar} onClick={() => setSimilar(true)}
-        title="Столько же строк в каждом блоке по порядку">
-        К подобным · {matches.length}
+        title={uiText("Столько же строк в каждом блоке по порядку")}>
+        {uiText("К подобным · ")}{matches.length}
       </button>
-      <span>Строк по блокам у образца <b>{pattern}</b></span>
+      <span>{uiText("Строк по блокам у образца ")}<b>{pattern}</b></span>
     </div>
     <div className="style-options">
-      <select aria-label="Какие блоки оформить" value={mode} onChange={e => { setMode(e.target.value as typeof mode); allow(new Set()) }}>
-        <option value="matching">Совпадающие блоки</option>
-        <option value="selected">Только блок «Текст {index + 1}»</option>
-        <option value="all">Все блоки по порядку</option>
+      <select aria-label={uiText("Какие блоки оформить")} value={mode} onChange={e => { setMode(e.target.value as typeof mode); allow(new Set()) }}>
+        <option value="matching">{uiText("Совпадающие блоки")}</option>
+        <option value="selected">{uiText("Только блок «Текст ")}{index + 1}»</option>
+        <option value="all">{uiText("Все блоки по порядку")}</option>
       </select>
       <label><input type="checkbox" checked={position} onChange={e => {
         setPosition(e.target.checked)
         if (!e.target.checked) setFormatting(true)
         allow(new Set())
-      }} />Положение и размер</label>
+      }} />{uiText("Положение и размер")}</label>
       <label><input type="checkbox" checked={formatting} onChange={e => {
         setFormatting(e.target.checked)
         if (!e.target.checked) setPosition(true)
         allow(new Set())
-      }} />Оформление текста</label>
+      }} />{uiText("Оформление текста")}</label>
       {position && mode !== 'selected' && <label><input type="checkbox" checked={adaptive} onChange={e => {
         setAdaptive(e.target.checked)
         allow(new Set())
-      }}/>По высоте текста</label>}
+      }}/>{uiText("По высоте текста")}</label>}
     </div>
-    <p>{auto ? 'Сохраняем центр группы и расстояния между блоками. Высота зависит от строк каждого слайда.' :
-      mode === 'matching' ? 'Блоки сопоставляются по порядку. Лишние останутся на месте, недостающие не добавятся.' :
-      mode === 'all' ? 'Только слайды с таким же числом блоков.' : 'На каждом слайде изменится блок с этим номером.'} Текст сохранится.</p>
+    <p>{auto ? uiText("Сохраняем центр группы и расстояния между блоками. Высота зависит от строк каждого слайда.") :
+      mode === 'matching' ? uiText("Блоки сопоставляются по порядку. Лишние останутся на месте, недостающие не добавятся.") :
+      mode === 'all' ? uiText("Только слайды с таким же числом блоков.") : uiText("На каждом слайде изменится блок с этим номером.")}{uiText(" Текст сохранится.")}</p>
     <div className="style-select">
       <label><input type="checkbox" checked={safe.length > 0 && safe.every(item => batch.has(item.slide.id))}
         disabled={!safe.length} onChange={e => {
@@ -112,11 +113,11 @@ export function StyleDialog({ width, separate, marked, slides, selected, layout,
           }
           exclude(next)
         }} />
-        {safe.length !== compatible.length ? 'Все без предупреждений' : similar ? 'Подобные слайды' : marked.size ? 'Выбранные слайды' : 'Вся песня'} · {batch.size} из {targets.length}</label>
-      {compatible.length < targets.length && <span>Пропущены слайды с другим макетом</span>}
+        {safe.length !== compatible.length ? uiText("Все без предупреждений") : similar ? uiText("Подобные слайды") : marked.size ? uiText("Выбранные слайды") : uiText("Вся песня")} · {batch.size}{uiText(" из ")}{targets.length}</label>
+      {compatible.length < targets.length && <span>{uiText("Пропущены слайды с другим макетом")}</span>}
     </div>
     <div className="style-previews" key={String(similar)}>
-      {!targets.length && <p>{similar ? 'Других слайдов с таким числом строк в каждом блоке нет.' : 'В этой группе нет других слайдов песни.'}</p>}
+      {!targets.length && <p>{similar ? uiText("Других слайдов с таким числом строк в каждом блоке нет.") : uiText("В этой группе нет других слайдов песни.")}</p>}
       {previews.map(({ slide, preview, number, overlap, outside, lines, after }) => <label key={slide.id} data-checked={batch.has(slide.id)}>
         <span><input type="checkbox" disabled={!preview || outside} checked={batch.has(slide.id)}
           onChange={e => {
@@ -125,22 +126,22 @@ export function StyleDialog({ width, separate, marked, slides, selected, layout,
             else next.add(slide.id)
             if (overlap && e.target.checked) allow(new Set(allowed).add(slide.id))
             exclude(next)
-          }} />{number}. {slide.title}{separate.has(slide.id) && ' · Отдельно'}</span>
+          }} />{number}. {slide.title}{separate.has(slide.id) && uiText(" · Отдельно")}</span>
         <div className="studio-slide-preview" style={{ aspectRatio: slideRatio(slide) }}>
           <SlideContent material={preview && (batch.has(slide.id) || overlap || outside) ? preview : slide} />
         </div>
-        {!preview && <small>{slide.style?.composition ? 'Другой макет' : 'Слайд без текстовых блоков'}</small>}
-        {outside && <small className="overlap-warning">За краем кадра. Уменьшите шрифт или интервал.</small>}
-        {overlap && !outside && <small className="overlap-warning">Рамки перекрываются. Проверьте перед выбором.</small>}
-        {preview && lines && <small>Строки {lines}{after !== lines && <strong> → {after}</strong>}</small>}
-        {preview && mode === 'matching' && !similar && <small> · Совпало {1 + Math.min(layout.additional.length, preview.style!.composition!.additional.length)}
-          {' из '}{1 + preview.style!.composition!.additional.length}</small>}
+        {!preview && <small>{slide.style?.composition ? uiText("Другой макет") : uiText("Слайд без текстовых блоков")}</small>}
+        {outside && <small className="overlap-warning">{uiText("За краем кадра. Уменьшите шрифт или интервал.")}</small>}
+        {overlap && !outside && <small className="overlap-warning">{uiText("Рамки перекрываются. Проверьте перед выбором.")}</small>}
+        {preview && lines && <small>{uiText("Строки ")}{lines}{after !== lines && <strong> → {after}</strong>}</small>}
+        {preview && mode === 'matching' && !similar && <small>{uiText(" · Совпало ")}{1 + Math.min(layout.additional.length, preview.style!.composition!.additional.length)}
+          {uiText(" из ")}{1 + preview.style!.composition!.additional.length}</small>}
       </label>)}
     </div>
     <footer>
-      <button type="button" className="button" onClick={close}>Отмена</button>
+      <button type="button" className="button" onClick={close}>{uiText("Отмена")}</button>
       <button type="button" className="button primary" disabled={!batch.size} onClick={() => apply(batch)}>
-        Применить в черновике · {batch.size}
+        {uiText("Применить в черновике · ")}{batch.size}
       </button>
     </footer>
   </dialog>

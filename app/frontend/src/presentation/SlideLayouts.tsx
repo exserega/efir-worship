@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useMemo, useState } from 'react'
 import type { Slide, SongLayout, TextBox } from '../protocol'
 import { SlideContent } from '../display/SlideContent'
@@ -22,13 +23,13 @@ function variants(count:number):SavedLayout[] {
     ({x:.05,y,width:.9,height,align,vertical:'center'})
   const stack = (top:number,space:number) => Array.from({length:count},(_,i) => row(top+i*space/count, space/count))
   return [
-    {name:'По центру',positions:stack(.10,.80)},
-    {name:'Вверху',positions:stack(.04,.52)},
-    {name:'Внизу',positions:stack(.44,.52)},
-    {name:'Слева',positions:stack(.08,.84).map(p => ({...p,align:'left' as const}))},
+    {name:uiText("По центру"),positions:stack(.10,.80)},
+    {name:uiText("Вверху"),positions:stack(.04,.52)},
+    {name:uiText("Внизу"),positions:stack(.44,.52)},
+    {name:uiText("Слева"),positions:stack(.08,.84).map(p => ({...p,align:'left' as const}))},
     ...(count === 2 ? [
-      {name:'Две колонки',positions:[{...row(.06,.88),width:.43},{...row(.06,.88),x:.52,width:.43}]},
-      {name:'Заголовок и текст',positions:[row(.31,.62),row(.04,.25)]},
+      {name:uiText("Две колонки"),positions:[{...row(.06,.88),width:.43},{...row(.06,.88),x:.52,width:.43}]},
+      {name:uiText("Заголовок и текст"),positions:[row(.31,.62),row(.04,.25)]},
     ] : []),
   ]
 }
@@ -67,37 +68,37 @@ export function SlideLayouts({ original, item, change, presets, store }: {
     <div>
       <div className="layout-grid">
         {[...choices,...presets.layouts].map(p => <button type="button" key={p.name} disabled={p.positions.length !== count}
-          title={p.positions.length !== count ? 'Нужно блоков текста · ' + p.positions.length : p.name}
+          title={p.positions.length !== count ? uiText("Нужно блоков текста · ") + p.positions.length : p.name}
           aria-pressed={chosen === p.name} onClick={() => { choose(p.name); change(apply(p.positions)) }}>
           {p.positions.length === count && <span aria-hidden="true" className="theme-sample" style={{aspectRatio:slideRatio(item)}}>
             <SlideContent material={apply(p.positions)}/></span>}
           {p.name}
         </button>)}
       </div>
-      <label>Сохранить расположение блоков<input placeholder="Название макета" maxLength={60} value={name}
+      <label>{uiText("Сохранить расположение блоков")}<input placeholder={uiText("Название макета")} maxLength={60} value={name}
         onChange={e => rename(e.target.value)}/></label>
-      {taken && <small>Название уже используется</small>}
+      {taken && <small>{uiText("Название уже используется")}</small>}
       <button type="button" className="button" disabled={!name.trim() || taken} onClick={() => {
         const saved = { name:name.trim(), positions:capture(style.composition ?? layout) }
         if (store({...presets,layouts:[...presets.layouts,saved]})) { choose(saved.name); rename('') }
-      }}>Добавить в мои макеты</button>
+      }}>{uiText("Добавить в мои макеты")}</button>
       {presets.layouts.map(p => <button key={p.name} className="remove-layout" type="button" onClick={() => {
         store({...presets,layouts:presets.layouts.filter(x => x !== p)})
-      }}>Удалить макет «{p.name}»</button>)}
+      }}>{uiText("Удалить макет «")}{p.name}»</button>)}
     </div>
     <section>
-      <label>Тема<select value={themeIndex} onChange={e => {
+      <label>{uiText("Тема")}<select value={themeIndex} onChange={e => {
         const index = Number(e.target.value)
         select(index)
         const source = chosen ? { ...original,style:{...original.style ?? defaultStyle,composition:style.composition} } : original
         change(index < 0 ? source : themeFor(source,themes[index],index >= builtins.length,presets.withMedia))
       }}>
-        <option value={-1}>Исходная</option>
+        <option value={-1}>{uiText("Исходная")}</option>
         {themes.map((theme,i) => <option value={i} key={i}>{theme.name}</option>)}
       </select></label>
       <div className="theme-sample" style={{aspectRatio:slideRatio(item)}}><SlideContent material={item}/></div>
-      <small>Макет меняет расположение блоков. Текст сохраняется. Для двух колонок нужен второй блок, например перевод.</small>
-      <button type="button" className="button" onClick={() => { change(original); choose(''); select(-1) }}>Вернуть исходный вид</button>
+      <small>{uiText("Макет меняет расположение блоков. Текст сохраняется. Для двух колонок нужен второй блок, например перевод.")}</small>
+      <button type="button" className="button" onClick={() => { change(original); choose(''); select(-1) }}>{uiText("Вернуть исходный вид")}</button>
     </section>
   </div>
 }

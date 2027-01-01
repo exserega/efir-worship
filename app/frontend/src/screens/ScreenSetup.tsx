@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { RefreshCw, X } from 'lucide-react'
 import { stageUrl } from '../stage/types'
@@ -15,7 +16,7 @@ type Props = {
   command:(command:Command)=>Promise<boolean>; layouts:(route:string)=>void
 } & ({embedded:true; close?:never} | {embedded?:false; close:()=>void})
 
-const testHint = 'На выбранном мониторе появится тестовое изображение на 10 секунд. Оно временно закроет показ.'
+const testHint = uiText("На выбранном мониторе появится тестовое изображение на 10 секунд. Оно временно закроет показ.")
 
 export function ScreenSetup({ embedded, state, displays, initial, enabled, error, close, command, layouts }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
@@ -30,9 +31,9 @@ export function ScreenSetup({ embedded, state, displays, initial, enabled, error
     if (mirror && displays.slots?.some(s => s.slot === mirror)) addMirror('')
   }, [mirror,displays.slots])
   const entries: Entry[] = [
-    {slot:audience,route:audience,name:'Зал',output:state.outputs.audience},
-    ...mirrors.map((slot,i) => ({slot,route:audience,name:'Копия зала '+(i+1),output:state.outputs.audience})),
-    {slot:stage,route:stage,name:'Основная сцена',output:state.outputs.stage},
+    {slot:audience,route:audience,name:uiText("Зал"),output:state.outputs.audience},
+    ...mirrors.map((slot,i) => ({slot,route:audience,name:uiText("Копия зала ")+(i+1),output:state.outputs.audience})),
+    {slot:stage,route:stage,name:uiText("Основная сцена"),output:state.outputs.stage},
     ...(state.stages ?? []).map(s => ({slot:stageUrl(s.id),route:stageUrl(s.id),name:s.name,output:s.output})),
   ]
   const entry = entries.find(e => e.slot === selection) ?? entries[0]
@@ -54,13 +55,13 @@ export function ScreenSetup({ embedded, state, displays, initial, enabled, error
     const on = target === slot ? active : !!(state.armed && entries.find(e => e.slot === target)?.output.enabled)
     if (device.route && device.route !== target) return
     if (device.route === target && current?.status !== 'error') return
-    if (on && !confirm('Выход включён. Показать текущий кадр на устройстве «'+device.label+'»?')) return
+    if (on && !confirm(uiText("Выход включён. Показать текущий кадр на устройстве «")+device.label+'»?')) return
     screenCommand('assign',{slot:target,device:device.device})
   }
   function test(pattern:string) {
-    const text = pattern === 'identify' ? 'На всех мониторах появятся номера на 3 секунды.' :
-      'На выбранном мониторе появится тестовое изображение на 10 секунд.'
-    if (confirm(text+' Оно временно закроет показ. Продолжить?')) screenCommand(pattern,{slot})
+    const text = pattern === 'identify' ? uiText("На всех мониторах появятся номера на 3 секунды.") :
+      uiText("На выбранном мониторе появится тестовое изображение на 10 секунд.")
+    if (confirm(text+uiText(" Оно временно закроет показ. Продолжить?"))) screenCommand(pattern,{slot})
   }
   function toggle(item:Entry) {
     const on = !!(state.armed && item.output.enabled)
@@ -71,19 +72,19 @@ export function ScreenSetup({ embedded, state, displays, initial, enabled, error
 
   const actions = <>
     <span className="identify">
-      <button onClick={() => test('identify')}>Определить экраны</button>
-      <Hint text="На всех мониторах появятся номера на 3 секунды. Номера временно закроют показ."/>
+      <button onClick={() => test('identify')}>{uiText("Определить экраны")}</button>
+      <Hint text={uiText("На всех мониторах появятся номера на 3 секунды. Номера временно закроют показ.")}/>
     </span>
-    <IconButton label="Обновить мониторы" onClick={() => screenCommand('refresh')}><RefreshCw size={15} aria-hidden="true"/></IconButton>
+    <IconButton label={uiText("Обновить мониторы")} onClick={() => screenCommand('refresh')}><RefreshCw size={15} aria-hidden="true"/></IconButton>
   </>
-  const monitorDetail = !assigned ? 'Не назначен · выберите монитор на схеме или в строке выхода' :
-    (assigned.saved ? 'Назначение запомнено на этом ПК' : 'Временное назначение до закрытия пульта') +
-    (isMirror ? ' · включение зала действует и на копии' : '')
-  const problem = error || displays.message || (warn ? 'Выход включён на сервере. Нет подтверждения от окна монитора.' : '')
+  const monitorDetail = !assigned ? uiText("Не назначен · выберите монитор на схеме или в строке выхода") :
+    (assigned.saved ? uiText("Назначение запомнено на этом ПК") : uiText("Временное назначение до закрытия пульта")) +
+    (isMirror ? uiText(" · включение зала действует и на копии") : '')
+  const problem = error || displays.message || (warn ? uiText("Выход включён на сервере. Нет подтверждения от окна монитора.") : '')
 
   const body = advanced && assigned?.device ?
     <AdvancedOptions output={assigned} name={entry.name} draft={draft} back={() => openAdvanced(false)}/> : <>
-    <section aria-label="Мониторы" data-setting="screens.setup">
+    <section aria-label={uiText("Мониторы")} data-setting="screens.setup">
       <MonitorMap devices={devices} slots={slots} slot={slot} names={names} target={entry.name}
         assign={device => assign(slot, device)}/>
     </section>
@@ -97,45 +98,45 @@ export function ScreenSetup({ embedded, state, displays, initial, enabled, error
         select(stageUrl(screen))
         return true
       }}/>
-    <Group title={entry.name + ' · вывод'} error={problem || undefined}
+    <Group title={entry.name + uiText(" · вывод")} error={problem || undefined}
       footer={draft.dirty ? <DraftActions draft={draft}/> : undefined}>
-      <Row name="screen.monitor" label="Монитор" detail={monitorDetail} warn={!assigned}>
+      <Row name="screen.monitor" label={uiText("Монитор")} detail={monitorDetail} warn={!assigned}>
         {(assigned || isMirror) && <button onClick={() => {
-          if (active && assigned?.device && !confirm('Отключить монитор от показа?')) return
+          if (active && assigned?.device && !confirm(uiText("Отключить монитор от показа?"))) return
           if (assigned) screenCommand('detach',{slot})
           if (isMirror) { addMirror(''); select(audience) }
-        }}>{isMirror ? 'Убрать копию' : 'Отключить'}</button>}
+        }}>{isMirror ? uiText("Убрать копию") : uiText("Отключить")}</button>}
       </Row>
       {assigned?.device && <>
-        <Row name="screen.zone" label="Область вывода">
+        <Row name="screen.zone" label={uiText("Область вывода")}>
           <select aria-labelledby="pref-screen.zone" value={draft.options.zone}
             onChange={e => draft.change({zone:e.target.value as Settings['zone']})}>
             {Object.entries(zones).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
           </select>
         </Row>
-        <Row name="screen.test" label="Проверка изображения" hint={testHint}>
-          <button onClick={() => test('grid')}>Сетка</button>
-          <button onClick={() => test('bars')}>Полосы</button>
-          <button onClick={() => screenCommand('stop-test')}>Снять тест</button>
+        <Row name="screen.test" label={uiText("Проверка изображения")} hint={testHint}>
+          <button onClick={() => test('grid')}>{uiText("Сетка")}</button>
+          <button onClick={() => test('bars')}>{uiText("Полосы")}</button>
+          <button onClick={() => screenCommand('stop-test')}>{uiText("Снять тест")}</button>
         </Row>
-        <Row name="screen.correction" label="Цвет, углы и слои" detail={correction(draft.options)}>
-          <button onClick={() => openAdvanced(true)}>Настроить ›</button>
+        <Row name="screen.correction" label={uiText("Цвет, углы и слои")} detail={correction(draft.options)}>
+          <button onClick={() => openAdvanced(true)}>{uiText("Настроить ›")}</button>
         </Row>
       </>}
-      {route !== audience && <Row name="screen.layouts" label="Макеты сцены" detail="Что видят музыканты на этом экране">
-        <button onClick={() => layouts(route)}>Изменить…</button>
+      {route !== audience && <Row name="screen.layouts" label={uiText("Макеты сцены")} detail={uiText("Что видят музыканты на этом экране")}>
+        <button onClick={() => layouts(route)}>{uiText("Изменить…")}</button>
       </Row>}
     </Group>
   </>
 
   if (embedded) return <div className="screen-setup embedded-screens">
-    <PageHead title="Экраны">{actions}</PageHead>
+    <PageHead title={uiText("Экраны")}>{actions}</PageHead>
     {body}
   </div>
-  return <dialog className="screen-setup pref-scope" ref={dialog} aria-label="Настройка экранов"
+  return <dialog className="screen-setup pref-scope" ref={dialog} aria-label={uiText("Настройка экранов")}
     onCancel={close} onKeyDown={e => { e.stopPropagation(); if (e.ctrlKey && e.altKey && e.code === 'Digit1') close() }}>
-    <header className="pref-toolbar"><strong>Настройка экранов</strong>{actions}
-      <IconButton label="Закрыть настройки экранов" onClick={close}><X size={17} aria-hidden="true"/></IconButton></header>
+    <header className="pref-toolbar"><strong>{uiText("Настройка экранов")}</strong>{actions}
+      <IconButton label={uiText("Закрыть настройки экранов")} onClick={close}><X size={17} aria-hidden="true"/></IconButton></header>
     <div className="screen-scroll pref-content"><div className="pref-page pref-wide">{body}</div></div>
   </dialog>
 }

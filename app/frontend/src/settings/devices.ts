@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 export function useDevices() {
@@ -12,7 +13,7 @@ export function useDevices() {
       if (current !== generation.current) return
       setDevices(list.filter(d => d.deviceId && d.label))
       report('')
-    } catch { report('Windows не вернула список аудиоустройств.') }
+    } catch { report(uiText("Windows не вернула список аудиоустройств.")) }
   }, [])
 
   useEffect(() => {
@@ -31,7 +32,7 @@ export function useDevices() {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       try { await refresh() }
       finally { stream.getTracks().forEach(t => t.stop()) }
-    } catch { report('Доступ к микрофону закрыт. Проверьте разрешения Windows и пульта.') }
+    } catch { report(uiText("Доступ к микрофону закрыт. Проверьте разрешения Windows и пульта.")) }
     finally { setBusy(false) }
   }
 

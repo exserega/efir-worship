@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { Upload } from 'lucide-react'
 import { api } from '../transport/http'
@@ -38,10 +39,10 @@ export function PropMedia({ choose }: { choose: (file: MediaAsset) => void }) {
   return <div className="prop-media">
     <input hidden type="file" ref={field} accept=".png,.jpg,.jpeg,.webp,.webm,.mp4"
       onChange={e => { void upload(e.target.files?.[0]); e.target.value = '' }}/>
-    <button disabled={busy} onClick={() => field.current?.click()}><Upload/>{busy ? 'Импорт…' : 'Добавить файл'}</button>
+    <button disabled={busy} onClick={() => field.current?.click()}><Upload/>{busy ? uiText("Импорт…") : uiText("Добавить файл")}</button>
     {error && <p role="alert">{error}</p>}
     {files.filter(f => f.kind !== 'audio').map(f => <button key={f.id} title={f.name} disabled={busy} onClick={() => choose(f)}>
-      {f.kind === 'image' ? <img src={mediaUrl(f)} alt="" loading="lazy"/> : <span>Видео</span>}
+      {f.kind === 'image' ? <img src={mediaUrl(f)} alt="" loading="lazy"/> : <span>{uiText("Видео")}</span>}
       <span>{f.name}</span>
     </button>)}
   </div>

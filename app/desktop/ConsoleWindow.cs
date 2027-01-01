@@ -99,7 +99,7 @@ internal class ConsoleWindow : Form
                 if (eventArgs.WebErrorStatus == CoreWebView2WebErrorStatus.OperationCanceled) return;
                 _startup?.Dispose();
                 if (!eventArgs.IsSuccess && !_output && !RestartRequested)
-                    MessageBox.Show(this, $"Пульт недоступен по адресу {_address}. После запуска сервера выберите «Вид → Обновить пульт».", "Эфир");
+                    MessageBox.Show(this, (DesktopLanguage.English ? $"The desk at {_address} is unavailable. Once the server starts, choose View → Reload desk." : $"Пульт недоступен по адресу {_address}. После запуска сервера выберите «Вид → Обновить пульт»."), DesktopLanguage.T("Эфир"));
             };
             if (_output)
                 View.KeyDown += (_, eventArgs) =>
@@ -116,7 +116,7 @@ internal class ConsoleWindow : Form
         catch (Exception error) when (!IsDisposed)
         {
             _startup?.Dispose();
-            MessageBox.Show(this, $"Не удалось открыть пульт.\n{error.Message}", "Эфир");
+            MessageBox.Show(this, (DesktopLanguage.English ? $"Could not open the desk.\n{error.Message}" : $"Не удалось открыть пульт.\n{error.Message}"), DesktopLanguage.T("Эфир"));
         }
         catch (Exception) when (IsDisposed) { }
     }

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent } from 'react'
 
@@ -67,8 +68,8 @@ export function PaneDivider({ pane, label, controls, value, min, max, defaultVal
 
   return <div className={'pane-divider divider-' + pane} data-dragging={dragging} tabIndex={0}
     role="separator" aria-orientation={horizontal ? 'horizontal' : 'vertical'} aria-controls={controls}
-    aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={`${value} пикселей`}
-    title={label + ' · Потяните границу. Двойной щелчок — сброс'}
+    aria-label={label} aria-valuemin={min} aria-valuemax={max} aria-valuenow={value} aria-valuetext={`${value}${uiText(" пикселей")}`}
+    title={label + uiText(" · Потяните границу. Двойной щелчок — сброс")}
     onPointerDown={start} onPointerMove={move} onPointerUp={(event) => move(event, true)}
     onPointerCancel={cancel} onLostPointerCapture={cancel} onKeyDown={keyDown}
     onDoubleClick={() => resize(defaultValue, true)} />

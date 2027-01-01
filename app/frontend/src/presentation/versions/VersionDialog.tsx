@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from '../../i18n.ts'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Copy, History, RefreshCw, RotateCcw, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
@@ -17,7 +18,7 @@ type Props = {
   close: () => void
 }
 
-const stamp = new Intl.DateTimeFormat('ru-RU', {dateStyle:'short', timeStyle:'medium'})
+const stamp = new Intl.DateTimeFormat(uiLocale, {dateStyle:'short', timeStyle:'medium'})
 
 export function VersionDialog({id, command, enabled, error, close}: Props) {
   const modal = useRef<HTMLDialogElement>(null)
@@ -81,12 +82,12 @@ export function VersionDialog({id, command, enabled, error, close}: Props) {
         : {kind:'save_draft_copy', id, title:title.trim(), slides:data.slides})
       if (!ok) { reject(true); return }
       if (action === 'restore') {
-        inform('Версия № ' + selected.number + ' восстановлена. Предыдущая доступна в истории.')
+        inform(uiText("Версия № ") + selected.number + uiText(" восстановлена. Предыдущая доступна в истории."))
         compare(false)
         refresh()
       } else {
         ask(undefined)
-        inform('В библиотеке создана копия «' + title.trim() + '».')
+        inform(uiText("В библиотеке создана копия «") + title.trim() + '».')
       }
     } finally { sending(false) }
   }
@@ -96,13 +97,13 @@ export function VersionDialog({id, command, enabled, error, close}: Props) {
     onKeyDown={e => { e.stopPropagation(); if (e.ctrlKey && e.code === 'KeyS') e.preventDefault() }}>
     <header>
       <History size={21}/>
-      <div><h2 id="versions-title">История изменений</h2><p>{head?.title}</p></div>
-      <button className="icon-button" aria-label="Обновить историю" disabled={busy || loading}
+      <div><h2 id="versions-title">{uiText("История изменений")}</h2><p>{head?.title}</p></div>
+      <button className="icon-button" aria-label={uiText("Обновить историю")} disabled={busy || loading}
         onClick={() => { inform(''); refresh() }}><RefreshCw size={16}/></button>
-      <button autoFocus className="icon-button" aria-label="Закрыть историю" disabled={busy} onClick={close}><X size={19}/></button>
+      <button autoFocus className="icon-button" aria-label={uiText("Закрыть историю")} disabled={busy} onClick={close}><X size={19}/></button>
     </header>
     {data && head && selected && <div className="version-body">
-      <nav aria-label="Сохранённые версии" onKeyDown={e => {
+      <nav aria-label={uiText("Сохранённые версии")} onKeyDown={e => {
         if (!['ArrowUp','ArrowDown','Home','End'].includes(e.key)) return
         const buttons = Array.from(e.currentTarget.querySelectorAll('button'))
         const index = buttons.indexOf(e.target as HTMLButtonElement)
@@ -114,40 +115,40 @@ export function VersionDialog({id, command, enabled, error, close}: Props) {
         {data.versions.map((row, i) => <button key={row.number} disabled={busy || !!action}
           aria-pressed={row.number === (loading ? request.number ?? data.selected : data.selected)}
           onClick={() => { inform(''); compare(!i); refresh(row.number) }}>
-          <span>№ {row.number} · {row.saved_ms ? stamp.format(row.saved_ms) : 'Без даты'}</span>
-          {!i && <b>Текущая</b>}
+          <span>№ {row.number} · {row.saved_ms ? stamp.format(row.saved_ms) : uiText("Без даты")}</span>
+          {!i && <b>{uiText("Текущая")}</b>}
           <strong>{row.summary}</strong>
         </button>)}
       </nav>
       <div className="version-details" aria-busy={loading}>
-        {data.versions.length === 1 && <p>Предыдущих версий пока нет. Они появятся после правки.</p>}
+        {data.versions.length === 1 && <p>{uiText("Предыдущих версий пока нет. Они появятся после правки.")}</p>}
         {!current && data.previous && <div className="version-switch">
-          <button aria-pressed={!previous} disabled={!!action} onClick={() => compare(false)}>Сравнить с текущей</button>
-          <button aria-pressed={previous} disabled={!!action} onClick={() => compare(true)}>Что изменилось</button>
+          <button aria-pressed={!previous} disabled={!!action} onClick={() => compare(false)}>{uiText("Сравнить с текущей")}</button>
+          <button aria-pressed={previous} disabled={!!action} onClick={() => compare(true)}>{uiText("Что изменилось")}</button>
         </div>}
-        {loading ? <p role="status">Загружаем версию…</p> : <VersionComparison key={selected.number + ':' + previous} data={data} previous={current || previous}/>}
+        {loading ? <p role="status">{uiText("Загружаем версию…")}</p> : <VersionComparison key={selected.number + ':' + previous} data={data} previous={current || previous}/>}
       </div>
     </div>}
-    {(failure || failed) && <p role="alert">{failure || error || 'Не удалось сохранить. Обновите историю.'}</p>}
-    {loading && !data && <p role="status">Загружаем историю…</p>}
+    {(failure || failed) && <p role="alert">{failure || error || uiText("Не удалось сохранить. Обновите историю.")}</p>}
+    {loading && !data && <p role="status">{uiText("Загружаем историю…")}</p>}
     {notice && <p role="status">{notice}</p>}
     {data && selected && <footer>
-      {action === 'copy' ? <label>Название копии<input value={title} maxLength={100} disabled={busy}
+      {action === 'copy' ? <label>{uiText("Название копии")}<input value={title} maxLength={100} disabled={busy}
         onChange={e => rename(e.target.value)}/></label> :
-        <p>{action === 'restore' ? 'Вернуть № ' + selected.number + ' во всех планах? Текущая версия останется в истории.' :
-          locked ? 'Режим служения защищает оригинал. Можно сохранить копию.' :
-          'До 30 версий. Кадр в зале останется прежним.'}</p>}
+        <p>{action === 'restore' ? uiText("Вернуть № ") + selected.number + uiText(" во всех планах? Текущая версия останется в истории.") :
+          locked ? uiText("Режим служения защищает оригинал. Можно сохранить копию.") :
+          uiText("До 30 версий. Кадр в зале останется прежним.")}</p>}
       {action ? <>
-        <button className="button version-cancel" disabled={busy} onClick={cancel}>Отмена</button>
+        <button className="button version-cancel" disabled={busy} onClick={cancel}>{uiText("Отмена")}</button>
         <button className="button primary" disabled={unavailable || (action === 'copy' ? !title.trim() : locked)}
-          onClick={() => void apply()}>{action === 'copy' ? 'Создать копию' : 'Да, восстановить'}</button>
+          onClick={() => void apply()}>{action === 'copy' ? uiText("Создать копию") : uiText("Да, восстановить")}</button>
       </> : <>
         <button className="button" disabled={unavailable || !data.slides.length}
           onClick={() => { inform(''); rename(copyName(selected.title)); ask('copy') }}>
-          <Copy size={15}/>Сохранить копию…</button>
+          <Copy size={15}/>{uiText("Сохранить копию…")}</button>
         <button className="button primary" disabled={unavailable || locked || identical}
           onClick={() => { inform(''); compare(false); ask('restore') }}>
-          <RotateCcw size={15}/>Восстановить…</button>
+          <RotateCcw size={15}/>{uiText("Восстановить…")}</button>
       </>}
     </footer>}
   </dialog>, document.body)

@@ -15,7 +15,7 @@ internal sealed class OutputWindow : ConsoleWindow
     internal string Status { get; private set; } = "loading";
 
     internal OutputWindow(Uri address, string label, Rectangle bounds, JsonElement? settings)
-        : base(address, $"Эфир — {label}", output: true)
+        : base(address, (DesktopLanguage.English ? $"Efir — {label}" : $"Эфир — {label}"), output: true)
     {
         _address = address;
         _settings = settings;

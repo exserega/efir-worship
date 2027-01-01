@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { SurfaceContent } from '../../display/SlideContent'
@@ -16,7 +17,7 @@ export function Rehearsal({ slides, start, halls, close }: { slides: Slide[]; st
     return () => node.close()
   }, [])
   const hall = halls.get(slide.id)
-  return <dialog ref={dialog} className="rehearsal" aria-label="Прогон песни" onCancel={e => { e.preventDefault(); close(slide.id) }}
+  return <dialog ref={dialog} className="rehearsal" aria-label={uiText("Прогон песни")} onCancel={e => { e.preventDefault(); close(slide.id) }}
     onKeyDown={e => {
       e.stopPropagation()
       if (e.ctrlKey || e.metaKey || e.altKey) return
@@ -34,11 +35,11 @@ export function Rehearsal({ slides, start, halls, close }: { slides: Slide[]; st
       </div>
     </div>
     <footer className="rehearsal-bar">
-      <button type="button" className="icon-button" aria-label="Предыдущий слайд" disabled={!at} onClick={() => step(-1)}><ChevronLeft size={20}/></button>
-      <button type="button" className="icon-button" aria-label="Следующий слайд" disabled={at === slides.length - 1} onClick={() => step(1)}><ChevronRight size={20}/></button>
-      <strong>{at + 1} из {slides.length}</strong><span>{slide.section}</span>
-      <em>Прогон. В зал не выводится</em>
-      <button type="button" className="button" onClick={() => close(slide.id)}><X size={16}/>Закрыть (Esc)</button>
+      <button type="button" className="icon-button" aria-label={uiText("Предыдущий слайд")} disabled={!at} onClick={() => step(-1)}><ChevronLeft size={20}/></button>
+      <button type="button" className="icon-button" aria-label={uiText("Следующий слайд")} disabled={at === slides.length - 1} onClick={() => step(1)}><ChevronRight size={20}/></button>
+      <strong>{at + 1}{uiText(" из ")}{slides.length}</strong><span>{slide.section}</span>
+      <em>{uiText("Прогон. В зал не выводится")}</em>
+      <button type="button" className="button" onClick={() => close(slide.id)}><X size={16}/>{uiText("Закрыть (Esc)")}</button>
     </footer>
   </dialog>
 }

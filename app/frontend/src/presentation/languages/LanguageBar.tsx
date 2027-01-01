@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDownUp } from 'lucide-react'
 import type { Command, Output, State } from '../../protocol'
@@ -12,20 +13,20 @@ function Picker({pair, codes, name, change, disabled, target}:{
   pair:string; codes:string[]; name:string; change:(value:string)=>void; disabled:boolean; target:string
 }) {
   const [top,bottom] = pair.split('-')
-  const select = (first:boolean) => <select aria-label={first?'Основной язык':'Второй язык'}
+  const select = (first:boolean) => <select aria-label={first?uiText("Основной язык"):uiText("Второй язык")}
     data-language={target+(first?'1':'2')} value={first?top:bottom||''}
     onChange={e=>change((first?[e.target.value,bottom]:[top,e.target.value]).filter(Boolean).join('-'))}>
-    {!first && <option value="">Нет</option>}
+    {!first && <option value="">{uiText("Нет")}</option>}
     {codes.map(c=><option key={c} value={c} disabled={c===(first?bottom:top)}>{label(c)}</option>)}
   </select>
   return <fieldset disabled={disabled} className="language-picker" aria-label={name} data-target={target}>
     <strong>{name}</strong>
     {select(true)}
-    <button type="button" aria-label="Поменять местами" disabled={!bottom}
-      title={bottom ? 'Поменять местами'+(target==='program'?' · Alt+J':'') : 'Выберите второй язык'}
+    <button type="button" aria-label={uiText("Поменять местами")} disabled={!bottom}
+      title={bottom ? uiText("Поменять местами")+(target==='program'?' · Alt+J':'') : uiText("Выберите второй язык")}
       onClick={()=>change(bottom+'-'+top)}><ArrowDownUp size={16}/></button>
     {select(false)}
-    {bottom && <button type="button" onClick={()=>change(top)}>Скрыть перевод</button>}
+    {bottom && <button type="button" onClick={()=>change(top)}>{uiText("Скрыть перевод")}</button>}
   </fieldset>
 }
 
@@ -59,12 +60,12 @@ export function LanguageBar({state, enabled, command, error}:Props) {
       const request = (e as CustomEvent).detail
       if (request.id!==item?.id) return
       if (!several || request.label===askLanguage) {open(true); return}
-      if (request.label==='Без перевода') prepare(pair.split('-')[0])
-      else if (request.label==='Поменять местами') {
+      if (request.label===uiText("Без перевода")) prepare(pair.split('-')[0])
+      else if (request.label===uiText("Поменять местами")) {
         if (pair.includes('-')) prepare(pair.split('-').reverse().join('-'))
-        else warn('Сначала выберите второй язык')
+        else warn(uiText("Сначала выберите второй язык"))
       } else {
-        const index = request.label==='Основной язык'?1:2
+        const index = request.label===uiText("Основной язык")?1:2
         const select = root.current?.querySelector<HTMLSelectElement>('[data-language="item'+index+'"]')
         select?.focus()
         try { select?.showPicker?.() } catch { /* При потере активации остаётся фокус. */ }
@@ -86,11 +87,11 @@ export function LanguageBar({state, enabled, command, error}:Props) {
     return <>
       <Picker pair={desired} codes={available} target={target} name={name} disabled={!enabled}
         change={value=>apply(target,output,value)}/>
-      {actual!==desired && <span role="status">Неполная фраза · {actual && label(actual)}</span>}
+      {actual!==desired && <span role="status">{uiText("Неполная фраза · ")}{actual && label(actual)}</span>}
     </>
   }
   return <div className="language-bar" ref={root}>
-    {live && outputPicker('program',program,state.armed?'В эфире':'Программа')}
+    {live && outputPicker('program',program,state.armed?uiText("В эфире"):uiText("Программа"))}
     {live && state.armed && state.outputs.obs.enabled && state.outputs.obs.base?.languages &&
       <button type="button" aria-expanded={obs} onClick={()=>showObs(!obs)}>OBS</button>}
     {obs && state.armed && state.outputs.obs.enabled && outputPicker('obs',state.outputs.obs,'OBS')}

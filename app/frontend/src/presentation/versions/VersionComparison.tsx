@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useMemo } from 'react'
 import type { Slide } from '../../protocol'
 import type { VersionHistory } from '../../transport/versions'
@@ -17,10 +18,10 @@ function difference(text: string, other?: string) {
 }
 
 function Sample({ slide, other, index }: { slide?: Slide; other?: Slide; index: number }) {
-  if (!slide) return <div className="version-missing">Нет слайда</div>
+  if (!slide) return <div className="version-missing">{uiText("Нет слайда")}</div>
   const box = slide.style?.composition
-  const ctrl = [slide.hotkey && 'Клавиша ' + slide.hotkey, slide.disabled && 'Отключён',
-    slide.label, slide.actions && 'Есть действия', slide.reprise && 'Связанный повтор']
+  const ctrl = [slide.hotkey && uiText("Клавиша ") + slide.hotkey, slide.disabled && uiText("Отключён"),
+    slide.label, slide.actions && uiText("Есть действия"), slide.reprise && uiText("Связанный повтор")]
   return <div className="version-sample">
     <strong>№ {index + 1} · {slide.section}</strong>
     <div className="song-sample" style={{aspectRatio:slideRatio(slide)}}><SlideContent material={slide}/></div>
@@ -31,7 +32,7 @@ function Sample({ slide, other, index }: { slide?: Slide; other?: Slide; index: 
     </p>)}
     {slide.reference && <small>{slide.reference}</small>}
     {box && <small>{[box.primary, ...box.additional].map(b =>
-      b.font + ' ' + +b.size.toFixed(1) + (b.hidden ? ' (скрыт)' : '')).join(' · ')}</small>}
+      b.font + ' ' + +b.size.toFixed(1) + (b.hidden ? uiText(" (скрыт)") : '')).join(' · ')}</small>}
     {ctrl.some(Boolean) && <small>{ctrl.filter(Boolean).join(' · ')}</small>}
   </div>
 }
@@ -55,14 +56,14 @@ export function VersionComparison({ data, previous }: { data: VersionHistory; pr
       </div>]
     })
   }, [left, slides, first])
-  return <section className="version-pages" tabIndex={0} data-single={first} aria-label="Сравнение версий">
+  return <section className="version-pages" tabIndex={0} data-single={first} aria-label={uiText("Сравнение версий")}>
     <div className="version-columns">
-      {!first && <div><strong>{previous ? 'До правки' : 'Текущая'} · № {before.number}</strong>
-        <span>{before.title} · Слайдов {left.length}</span></div>}
-      <div><strong>{first ? 'Слайды' : previous ? 'После правки' : 'Выбранная'} · № {selected}</strong>
-        <span>{version.title} · Слайдов {slides.length}</span></div>
+      {!first && <div><strong>{previous ? uiText("До правки") : uiText("Текущая")} · № {before.number}</strong>
+        <span>{before.title}{uiText(" · Слайдов ")}{left.length}</span></div>}
+      <div><strong>{first ? uiText("Слайды") : previous ? uiText("После правки") : uiText("Выбранная")} · № {selected}</strong>
+        <span>{version.title}{uiText(" · Слайдов ")}{slides.length}</span></div>
     </div>
-    {rows.length ? rows : <p>{first ? 'В этой версии нет слайдов.' :
-      before.title !== version.title ? 'Изменилось только название.' : 'Слайды и название совпадают.'}</p>}
+    {rows.length ? rows : <p>{first ? uiText("В этой версии нет слайдов.") :
+      before.title !== version.title ? uiText("Изменилось только название.") : uiText("Слайды и название совпадают.")}</p>}
   </section>
 }

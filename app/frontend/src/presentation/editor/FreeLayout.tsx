@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useRef } from 'react'
 import { SlideContent } from '../../display/SlideContent'
 import type { Material, SlideStyle, SongLayout } from '../../protocol'
@@ -33,12 +34,12 @@ export function FreeLayout({ material, style, close, apply }: {
     return () => node.close()
   }, [])
   const composition = freeLayout(material, style)
-  return <dialog className="free-dialog" ref={dialog} aria-label="Свободная компоновка"
+  return <dialog className="free-dialog" ref={dialog} aria-label={uiText("Свободная компоновка")}
     onCancel={e => { e.preventDefault(); e.stopPropagation(); close() }}>
-    <h2>Свободная компоновка</h2>
-    <p>Текст и подписи станут отдельными блоками. Декор шаблона исчезнет. Изменение можно отменить.</p>
+    <h2>{uiText("Свободная компоновка")}</h2>
+    <p>{uiText("Текст и подписи станут отдельными блоками. Декор шаблона исчезнет. Изменение можно отменить.")}</p>
     <div className="free-preview"><SlideContent material={{ ...material, style: { ...style, composition } }} /></div>
-    <footer><button className="button" type="button" onClick={close}>Отмена</button>
-      <button className="button primary" type="button" onClick={() => apply(composition)}>Создать объекты</button></footer>
+    <footer><button className="button" type="button" onClick={close}>{uiText("Отмена")}</button>
+      <button className="button primary" type="button" onClick={() => apply(composition)}>{uiText("Создать объекты")}</button></footer>
   </dialog>
 }

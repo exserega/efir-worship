@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { Copy, ExternalLink, Lock } from 'lucide-react'
 import { surfaceNames, surfaces, type Command, type State, type Surface } from '../protocol'
 import { protectionHint, useProtected } from '../presentation/serviceGuard'
@@ -17,43 +18,43 @@ export function BrowserOutputs({ state, enabled, targets, command, onScreen, onN
   const locked = useProtected()
   function describe(target: Surface): [Tone, string] {
     const output = state.outputs[target]
-    if (!targets.includes(target)) return ['off', 'Выключен']
-    if (output.black) return ['warn', 'Затемнён']
-    if (output.frozen) return ['warn', 'Удержан']
-    return state.armed && (output.base || output.overlay || output.media) ? ['ok', 'Показ'] : ['ok', 'Включён']
+    if (!targets.includes(target)) return ['off', uiText("Выключен")]
+    if (output.black) return ['warn', uiText("Затемнён")]
+    if (output.frozen) return ['warn', uiText("Удержан")]
+    return state.armed && (output.base || output.overlay || output.media) ? ['ok', uiText("Показ")] : ['ok', uiText("Включён")]
   }
   async function copy(url: string) {
-    try { await navigator.clipboard.writeText(url); onNotice('Адрес OBS скопирован.') }
-    catch { onNotice('Адрес OBS: ' + url) }
+    try { await navigator.clipboard.writeText(url); onNotice(uiText("Адрес OBS скопирован.")) }
+    catch { onNotice(uiText("Адрес OBS: ") + url) }
   }
-  return <Group title="Выходы" id="screens.outputs">
-    {locked && <Row name="screens.locked" lead={<Lock size={15} aria-hidden="true"/>} label="Выходы защищены"
+  return <Group title={uiText("Выходы")} id="screens.outputs">
+    {locked && <Row name="screens.locked" lead={<Lock size={15} aria-hidden="true"/>} label={uiText("Выходы защищены")}
       detail={protectionHint}/>}
     {surfaces.map(target => {
       const [tone, status] = describe(target)
       const address = new URL('/display/' + target, location.href).href
       return <Row key={target} name={'screens.' + target} lead={<span className="pref-dot" data-role={roles[target]}/>}
-        detail={'Окно браузера · /display/' + target}
+        detail={uiText("Окно браузера · /display/") + target}
         label={<span className="screen-name">{surfaceNames[target]}
           {target !== 'obs' && <OutputName id={target}/>}</span>}>
         <Pill tone={tone}>{status}</Pill>
-        {target === 'obs' && <IconButton label="Копировать адрес OBS" onClick={() => void copy(address)}>
+        {target === 'obs' && <IconButton label={uiText("Копировать адрес OBS")} onClick={() => void copy(address)}>
           <Copy size={15} aria-hidden="true"/></IconButton>}
         {(!locked || target === 'obs') && <a className="pref-ghost pref-link-icon" href={'/display/' + target} target="_blank"
-          rel="noreferrer" aria-label={'Открыть выход «' + surfaceNames[target] + '»'} title="Открыть в новом окне">
+          rel="noreferrer" aria-label={uiText("Открыть выход «") + surfaceNames[target] + '»'} title={uiText("Открыть в новом окне")}>
           <ExternalLink size={15} aria-hidden="true"/></a>}
-        <Switch label={'Выход «' + surfaceNames[target] + '»'} checked={targets.includes(target)}
+        <Switch label={uiText("Выход «") + surfaceNames[target] + '»'} checked={targets.includes(target)}
           disabled={!enabled || locked} onChange={() => onScreen(target)}/>
       </Row>
     })}
     {state.stages?.map(s => {
       const on = Boolean(state.armed && s.output.enabled)
       return <Row key={s.id} name={'screens.' + s.id} lead={<span className="pref-dot" data-role="stage"/>}
-        label={s.name} detail="Дополнительный экран сцены">
-        <Pill tone={on ? 'ok' : 'off'}>{on ? 'Включён' : 'Выключен'}</Pill>
+        label={s.name} detail={uiText("Дополнительный экран сцены")}>
+        <Pill tone={on ? 'ok' : 'off'}>{on ? uiText("Включён") : uiText("Выключен")}</Pill>
         {!locked && <a className="pref-ghost pref-link-icon" href={stageUrl(s.id)} target="_blank" rel="noreferrer"
-          aria-label={'Открыть экран «' + s.name + '»'} title="Открыть в новом окне"><ExternalLink size={15} aria-hidden="true"/></a>}
-        <Switch label={'Выход «' + s.name + '»'} checked={on} disabled={!enabled || locked}
+          aria-label={uiText("Открыть экран «") + s.name + '»'} title={uiText("Открыть в новом окне")}><ExternalLink size={15} aria-hidden="true"/></a>}
+        <Switch label={uiText("Выход «") + s.name + '»'} checked={on} disabled={!enabled || locked}
           onChange={() => void command({ action: 'stage_edit', operation: { kind: 'switch', screen: s.id, value: !s.output.enabled } })}/>
       </Row>
     })}

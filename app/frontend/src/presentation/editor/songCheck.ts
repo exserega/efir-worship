@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import type { Slide, TextBox } from '../../protocol'
 import { fontName } from '../../display/fonts'
 import { hasKazakh, lacksKazakh } from '../../display/kazakh'
@@ -18,11 +19,11 @@ type Read = (slide: Slide) => Slide
 
 const longest = 4
 const names: [string, RegExp][] = [
-  ['Куплет', /^(?:куплет|verse|vers)$/], ['Припев', /^(?:припев|chorus|хорус|рефрен|refrain)$/],
-  ['Бридж', /^(?:бридж|bridge|мост|мостик)$/], ['Предприпев', /^(?:предприпев|прехорус|pre ?chorus)$/],
-  ['Вступление', /^(?:вступление|интро|intro)$/], ['Концовка', /^(?:концовка|окончание|финал|аутро|outro|ending)$/],
-  ['Проигрыш', /^(?:проигрыш|инструментал|instrumental|interlude)$/], ['Тег', /^(?:тег|тэг|tag)$/],
-  ['Группа', /^(?:группа|group)$/],
+  [uiText("Куплет"), /^(?:куплет|verse|vers)$/], [uiText("Припев"), /^(?:припев|chorus|хорус|рефрен|refrain)$/],
+  [uiText("Бридж"), /^(?:бридж|bridge|мост|мостик)$/], [uiText("Предприпев"), /^(?:предприпев|прехорус|pre ?chorus)$/],
+  [uiText("Вступление"), /^(?:вступление|интро|intro)$/], [uiText("Концовка"), /^(?:концовка|окончание|финал|аутро|outro|ending)$/],
+  [uiText("Проигрыш"), /^(?:проигрыш|инструментал|instrumental|interlude)$/], [uiText("Тег"), /^(?:тег|тэг|tag)$/],
+  [uiText("Группа"), /^(?:группа|group)$/],
 ]
 
 // Возвращаем общее название и исходное написание без номера.
@@ -122,18 +123,18 @@ export function checkSong(song: Slide[], read: Read, { fonts, size } = songStand
   }
   if (mixedSections(song)) {
     const other = song.filter(s => { const n = sectionName(s.section); return n && n.name !== s.section })
-    add('sections', 'Разделы названы по-разному', [...new Set(other.map(s => s.section))].slice(0, 4).join(', '), other,
+    add('sections', uiText("Разделы названы по-разному"), [...new Set(other.map(s => s.section))].slice(0, 4).join(', '), other,
       s => ({ ...s, section: sectionName(s.section)!.name }))
   }
   const wrong = (tidy: (text: string) => string) => song.filter(s => textsOf(s).some(text => tidy(text) !== text))
   // Пробел в конце строки на экране не виден. Убираем его попутно, отдельным замечанием не считаем.
   const spaced = song.filter(s => textsOf(s).some(text => /\S[ \t]{2,}\S|^[ \t]+\S|\S[ \t]+[,.!?;:]/m.test(text)))
-  add('spaces', 'Лишние пробелы', 'Двойные, перед запятой и в начале строк', spaced, s => withTexts(s, tidySpaces))
-  add('punctuation', 'Запятые и точки в конце строк', 'На экране они отвлекают от пения', wrong(tidyEnds), s => withTexts(s, tidyEnds))
+  add('spaces', uiText("Лишние пробелы"), uiText("Двойные, перед запятой и в начале строк"), spaced, s => withTexts(s, tidySpaces))
+  add('punctuation', uiText("Запятые и точки в конце строк"), uiText("На экране они отвлекают от пения"), wrong(tidyEnds), s => withTexts(s, tidyEnds))
 
   const long = song.filter(s => s.text.split('\n').length > longest && !s.languages)
   if (long.length) {
-    issues.push({ kind: 'long', title: 'Длинные слайды', detail: 'Больше ' + longest + ' строк. Разделим пополам', slides: long.map(s => s.id),
+    issues.push({ kind: 'long', title: uiText("Длинные слайды"), detail: uiText("Больше ") + longest + uiText(" строк. Разделим пополам"), slides: long.map(s => s.id),
       fix: slides => {
         let next = slides
         for (let i = 0; i < next.length; i++) {
@@ -149,12 +150,12 @@ export function checkSong(song: Slide[], read: Read, { fonts, size } = songStand
       } })
   }
   const strange = song.filter(s => fonts.some((font, i) => { const box = boxesOf(s)[i]; return box && box.font !== font }))
-  add('fonts', 'Разные шрифты', 'Основной — ' + fonts[0], strange, s => fonts.reduce<Slide>((slide, font, i) =>
+  add('fonts', uiText("Разные шрифты"), uiText("Основной — ") + fonts[0], strange, s => fonts.reduce<Slide>((slide, font, i) =>
     boxesOf(slide)[i] && boxesOf(slide)[i].font !== font ? { ...slide, ...editObject(slide, i, { font }) } : slide, s))
 
   const unreadable = (s: Slide) => boxesOf(s).flatMap((box, i) =>
     lacksKazakh(fontName(box.font)) && hasKazakh(textsOf(s)[i] ?? '') ? i : [])
-  add('glyphs', 'В шрифте нет казахских букв', 'Они покажутся другим шрифтом. Заменим на Montserrat',
+  add('glyphs', uiText("В шрифте нет казахских букв"), uiText("Они покажутся другим шрифтом. Заменим на Montserrat"),
     song.filter(s => unreadable(s).length), s => unreadable(s).reduce<Slide>((slide, i) =>
       ({ ...slide, ...editObject(slide, i, { font: 'Montserrat' }) }), s))
 
@@ -164,9 +165,9 @@ export function checkSong(song: Slide[], read: Read, { fonts, size } = songStand
     const box = boxesOf(s)[0]
     return box && Math.abs(box.size - size) > size * .03 && !crowded(resize(s), editorFrame) && !covered(resize(s), editorFrame)
   }) : []
-  add('sizes', 'Разный размер текста', 'Основной — ' + size + ' px', uneven, resize)
-  add('overlap', 'Тексты накладываются', 'Раздвинем блоки по высоте', song.filter(s => covered(s, read)), spread)
-  add('overflow', 'Текст за краем экрана', 'Уменьшим и вернём в кадр', song.filter(s => crowded(s, read)), fitInside)
+  add('sizes', uiText("Разный размер текста"), uiText("Основной — ") + size + ' px', uneven, resize)
+  add('overlap', uiText("Тексты накладываются"), uiText("Раздвинем блоки по высоте"), song.filter(s => covered(s, read)), spread)
+  add('overflow', uiText("Текст за краем экрана"), uiText("Уменьшим и вернём в кадр"), song.filter(s => crowded(s, read)), fitInside)
   return issues
 }
 

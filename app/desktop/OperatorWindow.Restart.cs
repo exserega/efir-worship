@@ -46,7 +46,7 @@ internal sealed partial class OperatorWindow
                 var screen = Screen.AllScreens.FirstOrDefault(s => s.DeviceName == assignment.Device);
                 if (screen == null || screen.Primary != assignment.Primary ||
                     DisplayProfile.IdentityFor(screen.DeviceName) != assignment.Identity) continue;
-                OpenOutput(assignment.Slot, RouteFor(assignment.Slot) == Audience ? "Зал" : "Сцена",
+                OpenOutput(assignment.Slot, RouteFor(assignment.Slot) == Audience ? DesktopLanguage.T("Зал") : DesktopLanguage.T("Сцена"),
                     screen, restore: true, previousAssignment: assignment);
             }
             RestoreDisplays();
@@ -54,7 +54,7 @@ internal sealed partial class OperatorWindow
             {
                 if (uri.AbsolutePath == "/scripture/assistant") OpenAssistant(uri, placement);
                 else if (uri.AbsolutePath is "/display/obs" or "/display/scripture") OpenLayer(uri, placement);
-                else if (_rehearsal) OpenPreview(uri, uri.AbsolutePath == Audience ? "Зал" : "Сцена", placement);
+                else if (_rehearsal) OpenPreview(uri, uri.AbsolutePath == Audience ? DesktopLanguage.T("Зал") : DesktopLanguage.T("Сцена"), placement);
             }
         };
     }

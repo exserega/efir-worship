@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { followTarget, newWords, restart, type FollowMemory } from './songFollow'
 import { operatorId } from './useSlideAudio'
@@ -48,9 +49,9 @@ export function useSongFollow(desk: SongDesk, guide: SongGuide) {
     (!library?.item_id || !program.base_item_id || program.base_item_id === library.item_id) &&
     state.plan.find(slide => slide.id === program.base_id)?.kind === 'song'
   const listening = guide.voice.phase === 'listening' && guide.mode !== 'scripture'
-  const obstacle = program.overlay ? 'ждёт, пока на экране стих' : !open ? 'ждёт песню на экране'
-    : stopped ? 'ждёт, экран удержан или затемнён' : state.advance_ms ? 'ждёт, идёт автопереход'
-    : drafting ? 'ждёт, открыта подготовка' : ''
+  const obstacle = program.overlay ? uiText("ждёт, пока на экране стих") : !open ? uiText("ждёт песню на экране")
+    : stopped ? uiText("ждёт, экран удержан или затемнён") : state.advance_ms ? uiText("ждёт, идёт автопереход")
+    : drafting ? uiText("ждёт, открыта подготовка") : ''
   const status: FollowState = !on ? 'off' : !listening ? 'silent' : paused && open ? 'paused' : connected && !obstacle ? 'following' : 'waiting'
 
   useEffect(() => {
@@ -75,8 +76,8 @@ export function useSongFollow(desk: SongDesk, guide: SongGuide) {
     pause(false)
     turn(value)
   }
-  const note = status === 'silent' ? 'микрофон выключен' : status === 'paused' ? 'ведёте сами'
-    : status === 'following' ? 'слушаю' : connected ? obstacle : 'нет связи'
+  const note = status === 'silent' ? uiText("микрофон выключен") : status === 'paused' ? uiText("ведёте сами")
+    : status === 'following' ? uiText("слушаю") : connected ? obstacle : uiText("нет связи")
   return { on, set, status, note, resume:() => set(true), stop:() => pause(true) }
 }
 export type SongFollow = ReturnType<typeof useSongFollow>

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 const monoAudio = { channelCount: 1 };
 const danteAudio = {
   ...monoAudio,
@@ -58,6 +59,6 @@ export async function usesDesktopDante() {
   if (mode !== 'desktop' && !(window as Window & { chrome?: { webview?: unknown } }).chrome?.webview) return false
 
   const response = await fetch('/api/voice/input', { cache: 'no-store' })
-  if (!response.ok) throw new Error('Не удалось определить вход микрофона.')
+  if (!response.ok) throw new Error(uiText("Не удалось определить вход микрофона."))
   return (await response.json()).capture === 'dante'
 }

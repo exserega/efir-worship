@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useState, type ReactNode } from 'react'
 import { ToolMenu } from './ToolMenu'
 
@@ -11,7 +12,7 @@ function readRecent(): string[] {
   } catch { return [] }
 }
 
-export function InkPicker({ color, song = [], change, label = 'Цвет текста', icon = 'A' }: { label?: string; icon?: ReactNode; color: string; song?: string[]; change: (color: string) => void }) {
+export function InkPicker({ color, song = [], change, label = uiText("Цвет текста"), icon = 'A' }: { label?: string; icon?: ReactNode; color: string; song?: string[]; change: (color: string) => void }) {
   const [recent, remember] = useState(readRecent)
   function keep(value: string) {
     const next = [value, ...readRecent().filter(c => c !== value)].slice(0, 8)
@@ -24,10 +25,10 @@ export function InkPicker({ color, song = [], change, label = 'Цвет текс
       aria-pressed={value === color.toLowerCase()} onClick={() => { change(value); keep(value) }}/>)}
   </div>
   return <ToolMenu label={label} className="ink-picker" icon={<>{icon}<i style={{ background: color }}/></>}>
-    {row('В песне', song)}
-    {row('Недавние', recent.filter(c => !song.includes(c)))}
-    {row('Основные', basic)}
-    <label className="ink-custom">Другой цвет<input aria-label="Цвет" type="color" value={color}
+    {row(uiText("В песне"), song)}
+    {row(uiText("Недавние"), recent.filter(c => !song.includes(c)))}
+    {row(uiText("Основные"), basic)}
+    <label className="ink-custom">{uiText("Другой цвет")}<input aria-label={uiText("Цвет")} type="color" value={color}
       onChange={e => change(e.target.value)} onBlur={e => { if (![...song, ...basic].includes(e.target.value)) keep(e.target.value) }}/></label>
   </ToolMenu>
 }

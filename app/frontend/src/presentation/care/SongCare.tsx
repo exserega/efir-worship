@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ListChecks } from 'lucide-react'
@@ -10,15 +11,15 @@ interface Props { command: LibraryCommand; enabled: boolean; error: string }
 const plural = new Intl.PluralRules('ru')
 function count(n: number) {
   const form = plural.select(n)
-  return n + (form === 'one' ? ' песню' : form === 'few' ? ' песни' : ' песен')
+  return n + (form === 'one' ? uiText(" песню") : form === 'few' ? uiText(" песни") : uiText(" песен"))
 }
 
 export function CareButton({ compact, ...tools }: Props & { compact?: boolean }) {
   const [visible, show] = useState(false)
   return <>
     <button type="button" className={compact ? 'icon-button' : undefined}
-      aria-haspopup="dialog" title="Проверить песни…" aria-label="Проверить песни…" onClick={() => show(true)}>
-      <ListChecks size={16}/>{!compact && 'Проверить песни…'}
+      aria-haspopup="dialog" title={uiText("Проверить песни…")} aria-label={uiText("Проверить песни…")} onClick={() => show(true)}>
+      <ListChecks size={16}/>{!compact && uiText("Проверить песни…")}
     </button>
     {visible && <SongCare {...tools} close={() => show(false)}/>}
   </>
@@ -33,10 +34,10 @@ export function SongCare({ command, enabled, error, close }: Props & { close: ()
   const index = Math.max(0, rows.findIndex(row => row.key === key))
   const current = rows[index]
   const busy = checking || saving
-  const problem = failure === 'load' ? 'Не удалось загрузить песни. Проверьте связь и откройте проверку заново.'
-    : failure === 'check' ? 'Не удалось пересчитать замечания. Откройте проверку заново.'
-    : failure === 'command' ? error || 'Команда не выполнена. Проверьте связь и повторите.'
-    : !enabled && !saving ? 'Нет связи с пультом' : ''
+  const problem = failure === 'load' ? uiText("Не удалось загрузить песни. Проверьте связь и откройте проверку заново.")
+    : failure === 'check' ? uiText("Не удалось пересчитать замечания. Откройте проверку заново.")
+    : failure === 'command' ? error || uiText("Команда не выполнена. Проверьте связь и повторите.")
+    : !enabled && !saving ? uiText("Нет связи с пультом") : ''
 
   useLayoutEffect(() => {
     const node = modal.current!
@@ -67,28 +68,28 @@ export function SongCare({ command, enabled, error, close }: Props & { close: ()
         list.current?.focus()
       }
     }}>
-    <header><h2 id="care-title">Проверка песен</h2><span role="status">{care.progress}</span></header>
+    <header><h2 id="care-title">{uiText("Проверка песен")}</h2><span role="status">{care.progress}</span></header>
     {problem && <p role="alert">{problem}</p>}
     {care.notice && <p role="status">{care.notice}</p>}
     <div className="care-body">
-      <div className="care-list" ref={list} tabIndex={0} role="listbox" aria-label="Песни с замечаниями"
+      <div className="care-list" ref={list} tabIndex={0} role="listbox" aria-label={uiText("Песни с замечаниями")}
         aria-activedescendant={current && 'care-' + index}>
         {rows.map((row, i) => <div key={row.key} id={'care-' + i} role="option" aria-selected={i === index}
           onClick={() => { select(row.key); list.current?.focus() }}>
           <strong>{row.title}</strong>
-          {!!row.changes.size && <Check size={16} aria-label="Отмечено"/>}
+          {!!row.changes.size && <Check size={16} aria-label={uiText("Отмечено")}/>}
           <small>{row.findings.map(summary).join(' · ')}</small>
         </div>)}
       </div>
       {current ? <CareDetails key={current.key} row={current} enabled={enabled} busy={busy}
         toggle={care.toggle} open={care.open}/> :
-        <div className="care-empty">{checking ? 'Ищем замечания…' : !failure && 'Замечаний нет'}</div>}
+        <div className="care-empty">{checking ? uiText("Ищем замечания…") : !failure && uiText("Замечаний нет")}</div>}
     </div>
     <footer>
       <button className="button primary" disabled={busy || !enabled || !care.count || failure === 'load'} onClick={care.save}>
-        {saving ? 'Сохранение…' : 'Исправить отмеченное · ' + count(care.count)}
+        {saving ? uiText("Сохранение…") : uiText("Исправить отмеченное · ") + count(care.count)}
       </button>
-      <button className="button" disabled={saving} onClick={close}>Закрыть</button>
+      <button className="button" disabled={saving} onClick={close}>{uiText("Закрыть")}</button>
     </footer>
   </dialog>, document.body)
 }

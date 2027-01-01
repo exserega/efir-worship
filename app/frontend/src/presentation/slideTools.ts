@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import type { Slide, SlideStyle, SlideView } from '../protocol'
 import { defaultStyle, themes } from './SlideAppearance'
 import { editObject } from './editor/songObjects'
@@ -6,8 +7,8 @@ import { typography } from './editor/songStyles'
 export const basicView: SlideView = { transition:'cut', duration:500, destination:'all', audience:'normal' }
 
 export const sections = {
-  clear:'Убрать', audience:'Вид зрительного зала', stage:'Сцена', destination:'Назначение слайда',
-  timer:'Таймер', prop:'Оверлеи', message:'Сообщение', media:'Мультимедиа', audio:'Аудио', macro:'Макрос',
+  clear:uiText("Убрать"), audience:uiText("Вид зрительного зала"), stage:uiText("Сцена"), destination:uiText("Назначение слайда"),
+  timer:uiText("Таймер"), prop:uiText("Оверлеи"), message:uiText("Сообщение"), media:uiText("Мультимедиа"), audio:uiText("Аудио"), macro:uiText("Макрос"),
 }
 export type Section = keyof typeof sections
 export type Tool = Section | 'ticker' | 'hotkey' | 'delay' | 'transition' | 'deckTransition' | 'layout' | 'group' | 'label' | 'theme' | 'create' | 'groups' | 'labels' | 'themes'
@@ -21,11 +22,11 @@ const series = (name: string, color: string, count = 0) => Array.from({ length: 
   (_, i) => ({ name: name + (i ? ' ' + i : ''), color }))
 export function readPresets(): Presets {
   const initial: Presets = {
-    group: [...series('Куплет','#287bc2',6), ...series('Припев','#d62b48',5), ...series('Проигрыш','#b039af',3),
-      ...series('Предприпев','#c13c70'), ...series('Мост','#7958b2'), ...series('Тег','#bd592c'),
-      ...['Вступление','Вольта','Кода','Интермедия','Вамп','Вертушка','Пусто'].map((name,i) =>
+    group: [...series(uiText("Куплет"),'#287bc2',6), ...series(uiText("Припев"),'#d62b48',5), ...series(uiText("Проигрыш"),'#b039af',3),
+      ...series(uiText("Предприпев"),'#c13c70'), ...series(uiText("Мост"),'#7958b2'), ...series(uiText("Тег"),'#bd592c'),
+      ...[uiText("Вступление"),uiText("Вольта"),uiText("Кода"),uiText("Интермедия"),uiText("Вамп"),uiText("Вертушка"),uiText("Пусто")].map((name,i) =>
         ({ name, color: ['#ac8623','#8d8021','#a2671b','#128470','#138746','#26704e','#545454'][i] }))],
-    label: ['Пустой слайд','Инструментальная партия','Повтор','Декламация'].map(name => ({ name, color:'#adbaca' })),
+    label: [uiText("Пустой слайд"),uiText("Инструментальная партия"),uiText("Повтор"),uiText("Декламация")].map(name => ({ name, color:'#adbaca' })),
     layouts: [], theme: [], withMedia: false,
   }
   try { return { ...initial, ...JSON.parse(localStorage.getItem(presetKey) || '{}') } }

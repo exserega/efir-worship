@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { Copy, Trash2, ArrowDown, ArrowUp, ChevronDown, Ellipsis, FilePlus2, Heading, StickyNote, LibraryBig, Pencil, Plus, Search, X } from 'lucide-react'
 import { protectionHint, useProtected } from './serviceGuard'
 import { useId, useRef, useLayoutEffect, useState, type ReactNode } from 'react'
@@ -16,7 +17,7 @@ export function ActionList({ add, disabled, children, custom, heading }: ListPro
   const trigger = useRef<HTMLButtonElement>(null)
   const actions = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
-  const label = custom ?? (add ? 'Добавить материал' : 'Действия с плейлистом')
+  const label = custom ?? (add ? uiText("Добавить материал") : uiText("Действия с плейлистом"))
 
   function close() {
     actions.current?.hidePopover()
@@ -113,31 +114,31 @@ export function PlanActions({ library, enabled, activeTitle, create, browse, ext
   const position = items.findIndex(item => item.id === item_id)
   return <>
     <ActionList disabled={!enabled}>
-      <button type="button" disabled={!enabled} onClick={rename}><Pencil size={15}/>Переименовать плейлист</button>
-      {!!items.length && <button type="button" onClick={onFilter}><Search size={15}/>Найти в плане</button>}
-      <button type="button" onClick={e => manage(1,e.currentTarget)}><Copy size={15}/>Дублировать план…</button>
-      <button type="button" disabled={locked} title={locked ? protectionHint : undefined} onClick={e => manage(2,e.currentTarget)}><Trash2 size={15}/>Удалить план…</button>
+      <button type="button" disabled={!enabled} onClick={rename}><Pencil size={15}/>{uiText("Переименовать плейлист")}</button>
+      {!!items.length && <button type="button" onClick={onFilter}><Search size={15}/>{uiText("Найти в плане")}</button>}
+      <button type="button" onClick={e => manage(1,e.currentTarget)}><Copy size={15}/>{uiText("Дублировать план…")}</button>
+      <button type="button" disabled={locked} title={locked ? protectionHint : undefined} onClick={e => manage(2,e.currentTarget)}><Trash2 size={15}/>{uiText("Удалить план…")}</button>
       {item_id && activeTitle && position >= 0 && <>
         <div className="plan-action-title" title={activeTitle}>{activeTitle}</div>
-        {onFork && <button type="button" onClick={onFork}><FilePlus2 size={15}/>Версия для службы…</button>}
+        {onFork && <button type="button" onClick={onFork}><FilePlus2 size={15}/>{uiText("Версия для службы…")}</button>}
         {([-1, 1] as const).map(direction => {
           const Icon = direction < 0 ? ArrowUp : ArrowDown
           return <button key={direction} type="button" disabled={!enabled || !items[position + direction]}
             onClick={() => void command({ kind: 'move_plan_item', plan_id, item_id, direction })}>
-            <Icon size={15}/>{direction < 0 ? 'Поднять материал' : 'Опустить материал'}
+            <Icon size={15}/>{direction < 0 ? uiText("Поднять материал") : uiText("Опустить материал")}
           </button>
         })}
         <button type="button" disabled={!enabled || locked} title={locked ? protectionHint : undefined} onClick={() => void command({ kind: 'remove_plan_item', plan_id, item_id })}>
-          <X size={15}/>Убрать из плейлиста
+          <X size={15}/>{uiText("Убрать из плейлиста")}
         </button>
       </>}
-      <button type="button" onClick={onView}><LibraryBig size={15}/>{classic ? 'Песни и сет-листы' : 'Классическая панель'}</button>
+      <button type="button" onClick={onView}><LibraryBig size={15}/>{classic ? uiText("Песни и сет-листы") : uiText("Классическая панель")}</button>
     </ActionList>
     <ActionList add disabled={!enabled}>
-      <button type="button" disabled={!enabled} onClick={create}><FilePlus2 size={15}/>Создать презентацию</button>
-      <button type="button" disabled={!enabled} onClick={browse}><LibraryBig size={15}/>Из библиотеки</button>
-      <button type="button" onClick={() => extra('section')}><Heading size={15}/>Раздел</button>
-      <button type="button" onClick={() => extra('note')}><StickyNote size={15}/>Заметка оператора</button>
+      <button type="button" disabled={!enabled} onClick={create}><FilePlus2 size={15}/>{uiText("Создать презентацию")}</button>
+      <button type="button" disabled={!enabled} onClick={browse}><LibraryBig size={15}/>{uiText("Из библиотеки")}</button>
+      <button type="button" onClick={() => extra('section')}><Heading size={15}/>{uiText("Раздел")}</button>
+      <button type="button" onClick={() => extra('note')}><StickyNote size={15}/>{uiText("Заметка оператора")}</button>
     </ActionList>
   </>
 }

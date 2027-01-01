@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { audience } from './outputs'
 import type { Device, Slot } from './outputs'
 
@@ -9,8 +10,8 @@ export function MonitorMap({ devices, slots, slot, names, target, assign }: {
   assign: (device: Device) => void
 }) {
   if (!devices.length) return <div className="pref-card screen-map-card">
-    <div className="pref-empty"><strong>Windows не сообщает о подключённых мониторах.</strong>
-      <span>Проверьте кабели и нажмите «Обновить мониторы».</span></div>
+    <div className="pref-empty"><strong>{uiText("Windows не сообщает о подключённых мониторах.")}</strong>
+      <span>{uiText("Проверьте кабели и нажмите «Обновить мониторы».")}</span></div>
   </div>
   const x = Math.min(...devices.map(d => d.x)), y = Math.min(...devices.map(d => d.y))
   const width = Math.max(...devices.map(d => d.x + d.width)) - x
@@ -20,7 +21,7 @@ export function MonitorMap({ devices, slots, slot, names, target, assign }: {
       {devices.map((d, i) => {
         const owner = slots.find(s => s.slot === d.route)
         const role: Role = !d.route ? 'free' : (owner?.route ?? d.route) === audience ? 'audience' : 'stage'
-        const purpose = d.route ? names[d.route] ?? (role === 'audience' ? 'Зал' : 'Сцена') : d.primary ? 'Пульт' : 'Свободен'
+        const purpose = d.route ? names[d.route] ?? (role === 'audience' ? uiText("Зал") : uiText("Сцена")) : d.primary ? uiText("Пульт") : uiText("Свободен")
         return <button key={d.device} title={d.label} aria-label={d.label} data-role={role}
           aria-pressed={d.route === slot} disabled={!!d.route && d.route !== slot}
           onClick={() => assign(d)} style={{
@@ -32,10 +33,10 @@ export function MonitorMap({ devices, slots, slot, names, target, assign }: {
       })}
     </div></div>
     <div className="screen-legend">
-      <span><i className="pref-dot" data-role="audience"/>Зал</span>
-      <span><i className="pref-dot" data-role="stage"/>Сцена</span>
-      <span><i className="pref-dot"/>Свободен</span>
-      <small>Щёлкните монитор, чтобы назначить его выходу «{target}»</small>
+      <span><i className="pref-dot" data-role="audience"/>{uiText("Зал")}</span>
+      <span><i className="pref-dot" data-role="stage"/>{uiText("Сцена")}</span>
+      <span><i className="pref-dot"/>{uiText("Свободен")}</span>
+      <small>{uiText("Щёлкните монитор, чтобы назначить его выходу «")}{target}»</small>
     </div>
   </div>
 }

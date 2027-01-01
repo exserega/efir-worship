@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { createContext, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { PaneDivider } from './PaneDivider'
@@ -50,13 +51,13 @@ export function DeskLayout({ children }: { children: ReactNode }) {
   return <div ref={desk} className={'desk deck-desk' + (mediaOpen ? ' desk-with-media' : '')}
     data-library={libraryOpen} data-media-sized={!!(settings.media || drag.media || active === 'media') || undefined} style={style}>
     <LibraryWidth.Provider value={library}>{children}</LibraryWidth.Provider>
-    {libraryOpen && <PaneDivider pane="library" label="Ширина библиотеки" controls="presentation-library"
+    {libraryOpen && <PaneDivider pane="library" label={uiText("Ширина библиотеки")} controls="presentation-library"
       value={library} min={minimum.library} max={maxLibrary} defaultValue={defaults.library}
       onResize={(size, done) => resize('library', size, done)} />}
-    <PaneDivider pane="outputs" label="Ширина панели выхода" controls="presentation-output-dock" reverse
+    <PaneDivider pane="outputs" label={uiText("Ширина панели выхода")} controls="presentation-output-dock" reverse
       value={outputs} min={minimum.outputs} max={maxOutputs} defaultValue={defaults.outputs}
       onResize={(size, done) => resize('outputs', size, done)} />
-    {mediaOpen && <PaneDivider pane="media" label="Высота медиатеки" controls="media-shelf" horizontal reverse
+    {mediaOpen && <PaneDivider pane="media" label={uiText("Высота медиатеки")} controls="media-shelf" horizontal reverse
       value={media} min={minimum.media} max={maxMedia} defaultValue={defaults.media}
       onResize={(size, done) => resize('media', size, done)} />}
   </div>

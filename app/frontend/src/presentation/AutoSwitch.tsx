@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { AudioLines, BookOpen, Pause, Play } from 'lucide-react'
 import type { NamedVerse } from '../scripture/useNamedVerse'
 import type { SongFollow } from './useSongFollow'
@@ -18,15 +19,15 @@ export function AutoStatus({ song, verse }: { song: SongFollow; verse: NamedVers
   if (!song.on && !verse.on) return null
   return <div className="auto-status">
     {song.on && <div data-state={song.status} role="status"><AudioLines size={14}/>
-      <span><b>Песня</b> {song.note}</span>
-      {song.status === 'following' && <button type="button" title="Вести песню самому" onClick={song.stop}>
-        <Pause size={12}/>Пауза</button>}
-      {song.status === 'paused' && <button type="button" title="Дальше песню ведёт голос" onClick={song.resume}>
-        <Play size={12}/>По голосу</button>}
+      <span><b>{uiText("Песня")}</b> {song.note}</span>
+      {song.status === 'following' && <button type="button" title={uiText("Вести песню самому")} onClick={song.stop}>
+        <Pause size={12}/>{uiText("Пауза")}</button>}
+      {song.status === 'paused' && <button type="button" title={uiText("Дальше песню ведёт голос")} onClick={song.resume}>
+        <Play size={12}/>{uiText("По голосу")}</button>}
     </div>}
     {verse.on && <div data-state={verse.status === 'silent' ? 'silent' : 'following'} role="status"><BookOpen size={14}/>
-      <span>{verse.shown ? <><b>По голосу</b> {verse.shown}</>
-        : <><b>Стих</b> {verse.status === 'silent' ? 'микрофон выключен' : 'жду названное место'}</>}</span>
+      <span>{verse.shown ? <><b>{uiText("По голосу")}</b> {verse.shown}</>
+        : <><b>{uiText("Стих")}</b> {verse.status === 'silent' ? uiText("микрофон выключен") : uiText("жду названное место")}</>}</span>
     </div>}
   </div>
 }

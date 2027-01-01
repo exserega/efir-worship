@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { canvasPoint } from './editor/textFrames'
 import type { Point } from './editor/gridDrop'
 import type { Span } from '../display/textRuns'
@@ -57,9 +58,9 @@ export function EditorCanvas({ frames, backdrop, hint, free, range, excerpt, mat
 
   function editable(text: string, index: TextTarget) {
     if (entry?.index !== index) {
-      if (index === 'title') return text || 'Название слайда'
+      if (index === 'title') return text || uiText("Название слайда")
       if (typeof index === 'number' && material.style?.composition) return undefined
-      return text || (material.style?.composition ? '' : 'Текст слайда')
+      return text || (material.style?.composition ? '' : uiText("Текст слайда"))
     }
     const layout = material.style?.composition
     const box = typeof index === 'number' && layout ? (index ? layout.additional[index - 1] : layout.primary) : undefined
@@ -78,32 +79,32 @@ export function EditorCanvas({ frames, backdrop, hint, free, range, excerpt, mat
       }} />
   }
 
-  return <section className="studio-stage" aria-label="Предпросмотр слайда">
+  return <section className="studio-stage" aria-label={uiText("Предпросмотр слайда")}>
     <div className="canvas-toolbar" data-idle={!!tools && controls?.indices.length === 0 && !clear}>
       {tools}
-      {free && <button className="button" type="button" disabled={disabled} onClick={free}>Свободная компоновка…</button>}
-      {!tools && <button className="button" type="button" disabled={disabled} onClick={() => edit()}>Ввод текста</button>}
+      {free && <button className="button" type="button" disabled={disabled} onClick={free}>{uiText("Свободная компоновка…")}</button>}
+      {!tools && <button className="button" type="button" disabled={disabled} onClick={() => edit()}>{uiText("Ввод текста")}</button>}
       {controls && !controls.fixedSize && controls.indices.length === 1 && <button type="button" className="button fit-frame"
-        title="Подогнать рамку по тексту и менять её при вводе" aria-label="Рамка по тексту" onClick={controls.fit}>
-        <Scaling size={16} /> <span>По тексту</span>
+        title={uiText("Подогнать рамку по тексту и менять её при вводе")} aria-label={uiText("Рамка по тексту")} onClick={controls.fit}>
+        <Scaling size={16} /> <span>{uiText("По тексту")}</span>
       </button>}
     </div>
     <div className="canvas-options">
       <button className="button" type="button" aria-pressed={guides} onClick={() => setGuides(!guides)}>
-        <Frame size={15} /> Поля
+        <Frame size={15} />{uiText(" Поля")}
       </button>
-      {controls && <button type="button" className="button snap-toggle" aria-label="Привязка"
-        title="Привязка к холсту и объектам. Удерживайте Alt для свободного движения"
-        aria-pressed={snap} onClick={() => setSnap(!snap)}><Magnet size={15} /><span>Привязка</span></button>}
-      <div className="canvas-zoom" aria-label="Масштаб холста">
-        <button className="icon-button" type="button" title="Уменьшить" aria-label="Уменьшить" disabled={level === 0}
+      {controls && <button type="button" className="button snap-toggle" aria-label={uiText("Привязка")}
+        title={uiText("Привязка к холсту и объектам. Удерживайте Alt для свободного движения")}
+        aria-pressed={snap} onClick={() => setSnap(!snap)}><Magnet size={15} /><span>{uiText("Привязка")}</span></button>}
+      <div className="canvas-zoom" aria-label={uiText("Масштаб холста")}>
+        <button className="icon-button" type="button" title={uiText("Уменьшить")} aria-label={uiText("Уменьшить")} disabled={level === 0}
           onClick={() => setZoom(zoomLevels[level - 1])}><Minus size={15} /></button>
-        <input aria-label="Масштаб" type="range" value={level} min={0} max={zoomLevels.length - 1}
+        <input aria-label={uiText("Масштаб")} type="range" value={level} min={0} max={zoomLevels.length - 1}
           aria-valuetext={zoom + '%'} onChange={e => setZoom(zoomLevels[e.currentTarget.valueAsNumber])} />
-        <output aria-label="Текущий масштаб">{zoom}%</output>
-        <button className="icon-button" type="button" title="Увеличить" aria-label="Увеличить" disabled={level === zoomLevels.length - 1}
+        <output aria-label={uiText("Текущий масштаб")}>{zoom}%</output>
+        <button className="icon-button" type="button" title={uiText("Увеличить")} aria-label={uiText("Увеличить")} disabled={level === zoomLevels.length - 1}
           onClick={() => setZoom(zoomLevels[level + 1])}><Plus size={15} /></button>
-        <button className="icon-button" type="button" title="Вписать холст" aria-label="Вписать холст" onClick={() => setZoom(100)}><Maximize size={14} /></button>
+        <button className="icon-button" type="button" title={uiText("Вписать холст")} aria-label={uiText("Вписать холст")} onClick={() => setZoom(100)}><Maximize size={14} /></button>
       </div>
     </div>
     <div className="canvas-viewport" data-brush={!!controls?.brush} onPointerDown={event => {
@@ -145,10 +146,10 @@ export function EditorCanvas({ frames, backdrop, hint, free, range, excerpt, mat
     </div>
     <div className="canvas-status">
       {warning && <strong role="status"><TriangleAlert size={14}/>{warning}</strong>}
-      {excerpt ? <button type="button" className="range-note" onClick={() => range()} title="Вернуться к оформлению блока">Выделено «{excerpt.slice(0, 34)}{excerpt.length > 34 ? '…' : ''}»　×</button> :
-      <span className="canvas-keys">{controls?.brush ? 'Щёлкните по тексту, чтобы применить стиль　 Esc · отмена' :
-        entry ? 'Ввод текста · Esc для завершения' : hint ? hint : material.kind === 'song' ? 'Двойной щелчок · ввод текста　 Alt · без привязки' :
-          controls ? 'Shift · выбор нескольких　 Alt · без привязки' : 'Предпросмотр зала'}</span>}
+      {excerpt ? <button type="button" className="range-note" onClick={() => range()} title={uiText("Вернуться к оформлению блока")}>{uiText("Выделено «")}{excerpt.slice(0, 34)}{excerpt.length > 34 ? '…' : ''}»　×</button> :
+      <span className="canvas-keys">{controls?.brush ? uiText("Щёлкните по тексту, чтобы применить стиль　 Esc · отмена") :
+        entry ? uiText("Ввод текста · Esc для завершения") : hint ? hint : material.kind === 'song' ? uiText("Двойной щелчок · ввод текста　 Alt · без привязки") :
+          controls ? uiText("Shift · выбор нескольких　 Alt · без привязки") : uiText("Предпросмотр зала")}</span>}
       <span>{width} × {height}</span>
       {extras}</div>
   </section>

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import { useState } from 'react'
 import { RotateCcw, Search, Star } from 'lucide-react'
@@ -25,13 +26,13 @@ export function TransitionGallery({ file, options, fit, set }: Props) {
   const [favorites, setFavorites] = useState(() => savedEffects('favorites'))
   const [recent, setRecent] = useState(() => savedEffects('recent'))
   const [query, setQuery] = useState('')
-  const [group, setGroup] = useState('Все')
+  const [group, setGroup] = useState(uiText("Все"))
   const [replay, setReplay] = useState(showNow)
   const current = options.transition as Effect
   const plain = current === 'cut' || current === 'instant'
   const starred = favorites.includes(current)
   const filtered = groups[group].filter(id => transitions[id].toLowerCase().includes(query.trim().toLowerCase()))
-  const filtering = group !== 'Все' || Boolean(query)
+  const filtering = group !== uiText("Все") || Boolean(query)
 
   function select(id: Effect) {
     set({ transition: id })
@@ -56,30 +57,30 @@ export function TransitionGallery({ file, options, fit, set }: Props) {
   return <>
     <div className="cue-gallery">
       <div className="cue-filter">
-        <button type="button" onClick={() => { setGroup('Все'); setQuery(''); setReplay(showNow()); set({ transition: 'cut', transition_ms: 500 }) }}>
-          По умолчанию</button>
-        <select aria-label="Категория перехода" value={group} onChange={e => setGroup(e.target.value)}>
+        <button type="button" onClick={() => { setGroup(uiText("Все")); setQuery(''); setReplay(showNow()); set({ transition: 'cut', transition_ms: 500 }) }}>
+          {uiText("По умолчанию")}</button>
+        <select aria-label={uiText("Категория перехода")} value={group} onChange={e => setGroup(e.target.value)}>
           {Object.keys(groups).map(name => <option key={name}>{name}</option>)}
         </select>
-        <div><Search size={14}/><input type="search" placeholder="Фильтр" aria-label="Фильтр переходов"
+        <div><Search size={14}/><input type="search" placeholder={uiText("Фильтр")} aria-label={uiText("Фильтр переходов")}
           value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => {
             if (e.key === 'Enter') { e.preventDefault(); if (filtered.length) select(filtered[0]) }
           }}/></div>
       </div>
       {!filtering && <>
-        <h3>Избранное</h3>
-        {favorites.length ? grid(favorites) : <p>Нажмите звезду рядом с названием перехода, чтобы добавить его в избранное.</p>}
-        {recent.length > 0 && <><h3>Недавние
-          <button type="button" onClick={() => { setRecent([]); remember('recent', []) }}>Убрать</button>
+        <h3>{uiText("Избранное")}</h3>
+        {favorites.length ? grid(favorites) : <p>{uiText("Нажмите звезду рядом с названием перехода, чтобы добавить его в избранное.")}</p>}
+        {recent.length > 0 && <><h3>{uiText("Недавние")}
+          <button type="button" onClick={() => { setRecent([]); remember('recent', []) }}>{uiText("Убрать")}</button>
         </h3>{grid(recent)}</>}
       </>}
-      <h3>{filtering ? 'Результаты' : 'Все'}</h3>
-      {filtered.length ? grid(filtered) : <p>Переходов не найдено. Измените фильтр.</p>}
+      <h3>{filtering ? uiText("Результаты") : uiText("Все")}</h3>
+      {filtered.length ? grid(filtered) : <p>{uiText("Переходов не найдено. Измените фильтр.")}</p>}
     </div>
     <div className="cue-effect">
       <h3>{transitions[current]}
         <button type="button" className="icon-button" aria-pressed={starred}
-          aria-label={starred ? 'Убрать из избранного' : 'Добавить в избранное'} onClick={toggleStar}>
+          aria-label={starred ? uiText("Убрать из избранного") : uiText("Добавить в избранное")} onClick={toggleStar}>
           <Star size={17} fill={starred ? 'currentColor' : 'none'}/>
         </button>
       </h3>
@@ -88,13 +89,13 @@ export function TransitionGallery({ file, options, fit, set }: Props) {
           fit: options.fit ?? fit, start_ms: replay, paused_ms: replay }}/>
       </div>
       <button type="button" className="button" onClick={() => setReplay(showNow())}>
-        <RotateCcw size={14}/> Проверить переход</button>
-      <label>{plain ? 'Плавное снятие, мс' : 'Длительность, мс'}
+        <RotateCcw size={14}/>{uiText(" Проверить переход")}</button>
+      <label>{plain ? uiText("Плавное снятие, мс") : uiText("Длительность, мс")}
         <input type="number" required min={100} max={10000} value={Number.isNaN(options.transition_ms) ? '' : options.transition_ms}
           onChange={e => set({ transition_ms: e.target.valueAsNumber })}/></label>
-      <p>{plain ? (current === 'cut' ? 'Кадры быстро растворяются друг в друге.' : 'Кадр сменится сразу.') +
-        ' Время применяется только при плавном снятии.' :
-        'Переход сработает при следующем запуске материала.'}</p>
+      <p>{plain ? (current === 'cut' ? uiText("Кадры быстро растворяются друг в друге.") : uiText("Кадр сменится сразу.")) +
+        uiText(" Время применяется только при плавном снятии.") :
+        uiText("Переход сработает при следующем запуске материала.")}</p>
     </div>
   </>
 }

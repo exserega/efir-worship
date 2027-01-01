@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { SlideContent, SurfaceContent } from '../../display/SlideContent'
 import { SongCanvas } from '../../display/SongCanvas'
 import type { Slide } from '../../protocol'
@@ -22,6 +23,6 @@ export function specimen(theme:Theme, slide:Slide, target:Target) {
     font:look.font!, color:look.color ?? '#ffffff', bold:look.bold ?? true, caps:!!look.caps,
     tracking:(look.tracking ?? 0)*2, line_height:1.18 }
   return <span className="theme-sample" aria-hidden="true">
-    <SongCanvas layout={{ width:1920,height:1080,primary,additional:[] }} text={'Свет\nнадежды'}/>
+    <SongCanvas layout={{ width:1920,height:1080,primary,additional:[] }} text={uiText("Свет\nнадежды")}/>
   </span>
 }

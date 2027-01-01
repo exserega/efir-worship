@@ -1,9 +1,10 @@
+import { uiText } from '../i18n.ts'
 import { useSyncExternalStore } from 'react'
 
 export type Bus = 'music' | 'video'
 export type Routing = 'stereo' | 'left' | 'right'
 export type Route = { id: string; label: string; routing: Routing; volume: number; muted: boolean; attempt?: string }
-export const buses = { music: 'Музыка', video: 'Звук роликов' }
+export const buses = { music: uiText("Музыка"), video: uiText("Звук роликов") }
 const key = (bus: Bus) => 'efir-output-' + bus
 const event = 'efir-output-change'
 

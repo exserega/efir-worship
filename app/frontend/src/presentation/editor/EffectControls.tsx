@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { Minus, Pipette, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -11,16 +12,16 @@ export function Amount({ name, effect, value, min = 1, max = 100, change }: {
     <input aria-label={label} type="range" min={min} max={max} value={value}
       onChange={event => change(event.target.valueAsNumber)} />
     <div className="fx-step">
-      <button type="button" aria-label={'Уменьшить · ' + label} disabled={value <= min}
+      <button type="button" aria-label={uiText("Уменьшить · ") + label} disabled={value <= min}
         onClick={() => change(value - 1)}><Minus size={13}/></button>
-      <input type="number" min={min} max={max} aria-label={'Значение · ' + label} value={draft ?? value}
+      <input type="number" min={min} max={max} aria-label={uiText("Значение · ") + label} value={draft ?? value}
         onChange={event => {
           set(event.target.value)
           if (event.target.value && event.target.validity.valid) change(event.target.valueAsNumber)
         }} onBlur={() => set(undefined)} onKeyDown={event => {
           if (event.key === 'Enter') { event.preventDefault(); event.currentTarget.blur() }
         }}/>
-      <button type="button" aria-label={'Увеличить · ' + label} disabled={value >= max}
+      <button type="button" aria-label={uiText("Увеличить · ") + label} disabled={value >= max}
         onClick={() => change(value + 1)}><Plus size={13}/></button>
     </div>
   </div>
@@ -47,14 +48,14 @@ export function EffectColor({ name, color, change }: { name: string; color: stri
   }
   return <>
     <div className="fx-color">
-      <span>Цвет</span>
+      <span>{uiText("Цвет")}</span>
       <label>
-        <input type="color" aria-label={'Цвет · ' + name} value={color} onChange={e => change(e.target.value)} />
+        <input type="color" aria-label={uiText("Цвет · ") + name} value={color} onChange={e => change(e.target.value)} />
         {color.toUpperCase()}
       </label>
-      {EyeDropper && <button type="button" className="icon-button" title="Взять цвет с экрана"
-        aria-label={'Пипетка · ' + name} onClick={pick}><Pipette size={16}/></button>}
+      {EyeDropper && <button type="button" className="icon-button" title={uiText("Взять цвет с экрана")}
+        aria-label={uiText("Пипетка · ") + name} onClick={pick}><Pipette size={16}/></button>}
     </div>
-    {error && <small role="alert">Пипетка недоступна. Нажмите на образец цвета.</small>}
+    {error && <small role="alert">{uiText("Пипетка недоступна. Нажмите на образец цвета.")}</small>}
   </>
 }

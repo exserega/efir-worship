@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { writeRuns, type Span } from '../../display/textRuns'
 import type { TextBox } from '../../protocol'
 import { useEffectEvent, useLayoutEffect, useRef } from 'react'
@@ -99,7 +100,7 @@ export function CanvasEntry({ box, range: report, text, point, offset, maxLength
   }
 
   return <span className="canvas-entry" ref={element} contentEditable={disabled ? false : "plaintext-only"} role="textbox"
-    aria-multiline="true" aria-label="Текст на холсте" spellCheck={false}
+    aria-multiline="true" aria-label={uiText("Текст на холсте")} spellCheck={false}
     onDoubleClick={event => event.stopPropagation()}
     onBlur={() => finish(false, last.current)}
     onCompositionStart={() => { composing.current = true }}

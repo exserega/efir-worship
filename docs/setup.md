@@ -41,6 +41,12 @@ dotnet run --no-restore --project app/desktop/Efir.Desktop.csproj -c Release -- 
 
 Rehearsal mode avoids reusing saved output placements. Check the audience and stage screens before omitting `--rehearsal`. The desk can also feed OBS via a Browser Source at `http://127.0.0.1:8765/display/obs`. Use `/display/scripture` for the independent Scripture overlay. To use the ProPresenter bridge, enable its local network API, configure its port in the assistant and create a message named **Эфир — Писание** with **Scripture** and **Reference** tokens.
 
+## Interface language
+
+The desk starts in Russian. In the browser choose **Эфир → English**. In the Windows operator window press **Ctrl+,** and choose **Общее → Язык приложения → English**. Save edits and stop the microphone before confirming the reload. Switch back using **Settings → General → Language → Русский**. The separate Scripture assistant also has a language button.
+
+Each browser profile remembers its choice. Reload other open windows to pick it up. For a one-time preview use `/?lang=en` or `/?lang=ru` on the local server. Changing the interface preserves slide text, songs, imported content and plan names. The sample service is in Russian. On a fresh English desk the Bible opens with BSB if installed. You can select another edition or a different speech language independently. Some server diagnostics and Windows startup dialogs may still appear in Russian.
+
 ## English speech
 
 English speech is optional and runs on the CPU. The core application starts without speech packages. From the repository root on Windows x64 with uv and internet access, run
@@ -51,7 +57,7 @@ English speech is optional and runs on the CPU. The core application starts with
 
 The installer uses a separate Python 3.12 environment in `.local/asr-en`. It downloads about 73 MB of [Zipformer model files](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/tree/672fbf1b30579d6585301139bb363f42a0ad4a24), checks their SHA-256 digests and keeps them in `.local/models/zipformer-en`. Run the script again to repair a missing file. Recognition and Scripture lookup then run locally. Neither a cloud account nor a GPU is required.
 
-1. Stop the microphone. In **Стих по речи** open **Настройки распознавания** and select **Язык речи → English · Zipformer**. In the separate Scripture assistant, expand **Звуковой вход**. The choice is saved in this browser. Russian is the default.
+1. Stop the microphone. Open **Spoken verses → Speech recognition settings → Spoken language → English · Zipformer**. In the separate Scripture assistant, expand **Audio input**. The choice is saved in this browser. Russian is the default.
 2. Use the Scripture or automatic listening mode. Start the microphone and wait for **Слушаю EN** on the desk. Choose an English Bible under **Искать в**, or leave the filter on all translations.
 3. Say “John chapter three verse sixteen” and pause briefly. Try “First Corinthians thirteen verses four through seven” or “Romans eight twenty eight”. Efir looks up existing verses in the selected editions. It can also suggest a passage from a quotation such as “For God so loved the world”.
 4. With a verse on screen, try “next verse”, “previous verse” or “verse seventeen”. Review the suggestion before sending it to the audience.

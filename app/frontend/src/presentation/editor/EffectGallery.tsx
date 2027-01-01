@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useState } from 'react'
 import { Check, Undo2 } from 'lucide-react'
 import { effectStyle } from '../../display/effectStyle'
@@ -6,8 +7,8 @@ import { defaults } from './Effects'
 import { Amount, EffectColor } from './EffectControls'
 
 const titles = {
-  shadow: 'Тень', glow: 'Подсветка', echo: 'Эхо', outline: 'Обводка', background: 'Фон',
-  offset: 'Смещение', hollow: 'Контур', neon: 'Неон', split: 'Искажение',
+  shadow: uiText("Тень"), glow: uiText("Подсветка"), echo: uiText("Эхо"), outline: uiText("Обводка"), background: uiText("Фон"),
+  offset: uiText("Смещение"), hollow: uiText("Контур"), neon: uiText("Неон"), split: uiText("Искажение"),
 }
 type Layer = 'shadow' | 'outline' | 'background'
 type Tile = keyof typeof titles
@@ -69,16 +70,16 @@ export function EffectGallery({ value, change, multiline }: Props) {
   return <>
     <div className="design-grid">
       {tiles.map(id => <button type="button" key={id} aria-label={titles[id]} aria-pressed={active(id)}
-        data-current={selected === id} title={selected === id ? 'Отключить · ' + titles[id] : titles[id]} onClick={() => toggle(id)}>
-        <span><b style={sample(id)}>Аа</b>{active(id) && <Check size={14}/>}</span>{titles[id]}
+        data-current={selected === id} title={selected === id ? uiText("Отключить · ") + titles[id] : titles[id]} onClick={() => toggle(id)}>
+        <span><b style={sample(id)}>{uiText("Аа")}</b>{active(id) && <Check size={14}/>}</span>{titles[id]}
       </button>)}
     </div>
     {item && selected && <div className="fx-settings" key={selected}>
       <div className="fx-heading"><strong>{name}</strong>
-        <button type="button" onClick={() => toggle(selected)}>Отключить</button>
+        <button type="button" onClick={() => toggle(selected)}>{uiText("Отключить")}</button>
       </div>
-      <Amount name={selected === 'background' ? 'Непрозрачность' : selected === 'outline' || selected === 'hollow' ?
-        'Толщина' : selected === 'glow' || selected === 'neon' ? 'Интенсивность' : 'Сдвиг'}
+      <Amount name={selected === 'background' ? uiText("Непрозрачность") : selected === 'outline' || selected === 'hollow' ?
+        uiText("Толщина") : selected === 'glow' || selected === 'neon' ? uiText("Интенсивность") : uiText("Сдвиг")}
         effect={name} value={item.amount} change={amount => update({ amount }, 'amount')} />
       {selected === 'shadow' && <>
         <Amount name="Направление, °" effect={name} min={-180} max={180} value={effects.shadow.angle ?? 0}
@@ -95,17 +96,17 @@ export function EffectGallery({ value, change, multiline }: Props) {
       <EffectColor name={name} color={item.color} change={color => update({ color }, 'color')} />
     </div>}
     <div className="fx-settings">
-      <div className="fx-heading"><strong>Изгиб строки</strong><button type="button" disabled={!curve && multiline}
+      <div className="fx-heading"><strong>{uiText("Изгиб строки")}</strong><button type="button" disabled={!curve && multiline}
         aria-pressed={!!curve} onClick={() => {
           setEditingCurve(false)
           change({ ...effects, curve: curve ? 0 : 40 })
-        }}>{curve ? 'Выпрямить' : 'Изогнуть'}</button></div>
-      {(editingCurve || !!curve) && <Amount effect="Текст" name="Изгиб" min={-100} value={curve}
+        }}>{curve ? uiText("Выпрямить") : uiText("Изогнуть")}</button></div>
+      {(editingCurve || !!curve) && <Amount effect={uiText("Текст")} name="Изгиб" min={-100} value={curve}
         change={next => { setEditingCurve(true); change({ ...effects, curve: next }, 'curve') }} />}
-      {(multiline || !!curve) && <small>Изгиб виден у одной строки без переносов после завершения ввода.</small>}
+      {(multiline || !!curve) && <small>{uiText("Изгиб виден у одной строки без переносов после завершения ввода.")}</small>}
     </div>
     <button type="button" className="button fx-clear" disabled={!selected && !curve} onClick={() => { setEditingCurve(false); change() }}>
-      <Undo2 size={14}/>Убрать все эффекты
+      <Undo2 size={14}/>{uiText("Убрать все эффекты")}
     </button>
   </>
 }

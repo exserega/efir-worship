@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { BookOpen, Image, Layers3, Music2, Presentation, Send, Timer, Type } from 'lucide-react'
 import { surfaceNames, surfaces, type Command, type State } from '../protocol'
 
@@ -24,9 +25,9 @@ export function timerDestinations(state: State) {
 function ExtraLayers({ state, enabled, hidden, command }: Pick<Props, 'state' | 'enabled' | 'hidden' | 'command'>) {
   const layers = state.program.layers
   const items = [
-    { id: 'stage_note', label: 'Снять слой «Подсказка сцене»', Icon: Presentation, active: !!layers?.stage_note },
-    { id: 'props', label: 'Снять все оверлеи', Icon: Layers3, active: !!(layers?.prop || layers?.props?.length) },
-    { id: 'message', label: 'Снять слой «Сообщение»', Icon: Send, active: !!layers?.message },
+    { id: 'stage_note', label: uiText("Снять слой «Подсказка сцене»"), Icon: Presentation, active: !!layers?.stage_note },
+    { id: 'props', label: uiText("Снять все оверлеи"), Icon: Layers3, active: !!(layers?.prop || layers?.props?.length) },
+    { id: 'message', label: uiText("Снять слой «Сообщение»"), Icon: Send, active: !!layers?.message },
   ] as const
   // Сообщение занимает свободную кнопку, не сдвигая активную подсказку или оверлеи.
   const message = items[2]
@@ -51,20 +52,20 @@ export function LayerRail({ state, enabled, hidden, playing, stopMusic, timerTar
   const { program } = state
   const assigned = timerTargets.length > 0
   const timerTitle = assigned
-    ? 'Снять таймеры со всех выходов · ' + timerTargets.join(', ') + '. Отсчёт продолжится'
-    : 'Открыть таймеры и выбрать выход'
-  return <nav className="monitor-tool-rail layer-clears" aria-label="Снять слой из программы">
-    <button type="button" title="Остановить музыку" aria-label="Остановить музыку" data-active={playing}
+    ? uiText("Снять таймеры со всех выходов · ") + timerTargets.join(', ') + uiText(". Отсчёт продолжится")
+    : uiText("Открыть таймеры и выбрать выход")
+  return <nav className="monitor-tool-rail layer-clears" aria-label={uiText("Снять слой из программы")}>
+    <button type="button" title={uiText("Остановить музыку")} aria-label={uiText("Остановить музыку")} data-active={playing}
       disabled={!playing} onClick={stopMusic}><Music2/></button>
-    {([{ name: 'Стих', action: 'dismiss', active: program.overlay, Icon: BookOpen },
-      { name: 'Слайд', action: 'clear_slide', active: program.base, Icon: Type },
-      { name: 'Мультимедиа', action: 'background', active: program.media, Icon: Image }] as const)
-      .map(({ name, action, active, Icon }) => <button key={action} type="button" aria-label={'Снять слой «' + name + '»'}
-        title={active ? 'Снять слой «' + name + '» из программы и подключённых выходов' : 'Слой «' + name + '» пуст'}
+    {([{ name: uiText("Стих"), action: 'dismiss', active: program.overlay, Icon: BookOpen },
+      { name: uiText("Слайд"), action: 'clear_slide', active: program.base, Icon: Type },
+      { name: uiText("Мультимедиа"), action: 'background', active: program.media, Icon: Image }] as const)
+      .map(({ name, action, active, Icon }) => <button key={action} type="button" aria-label={uiText("Снять слой «") + name + '»'}
+        title={active ? uiText("Снять слой «") + name + uiText("» из программы и подключённых выходов") : uiText("Слой «") + name + uiText("» пуст")}
         data-active={Boolean(active)} disabled={!enabled || !active} onClick={() => void clearLayer(action)}>
         <Icon/>
       </button>)}
-    <button type="button" aria-label={assigned ? 'Снять слой «Таймер»' : 'Открыть таймеры'}
+    <button type="button" aria-label={assigned ? uiText("Снять слой «Таймер»") : uiText("Открыть таймеры")}
       aria-description={timerTitle} title={timerTitle} data-active={assigned} disabled={!enabled}
       onClick={() => assigned ? void command({ action: 'clear_timers' }) : openTimers()}>
       <Timer/>

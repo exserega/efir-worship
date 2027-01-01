@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { Check } from 'lucide-react'
 import type { useVoice } from '../scripture/useVoice'
 import { languageNames } from '../translation/SessionDetails'
@@ -12,21 +13,21 @@ type Props = {
 }
 
 function serviceState(status: TranslationStatus): [Tone, string] {
-  if (status.issue) return ['warn', 'Не настроен']
-  if (status.phase === 'running') return ['ok', 'Переводит']
-  if (status.phase === 'waiting') return ['ok', 'Ждёт слушателей']
-  if (status.run_id) return ['off', 'Подключение…']
-  return ['off', 'Остановлен']
+  if (status.issue) return ['warn', uiText("Не настроен")]
+  if (status.phase === 'running') return ['ok', uiText("Переводит")]
+  if (status.phase === 'waiting') return ['ok', uiText("Ждёт слушателей")]
+  if (status.run_id) return ['off', uiText("Подключение…")]
+  return ['off', uiText("Остановлен")]
 }
 
 /** Технические сведения о сервисе — только в подсказке «?». */
 function serviceHint(status: TranslationStatus) {
   return [
-    status.project && `Vertex AI · проект ${status.project} · ${status.location}.`,
-    status.model && `Модель ${status.model}.`,
+    status.project && `${uiText("Vertex AI · проект ")}${status.project} · ${status.location}.`,
+    status.model && `${uiText("Модель ")}${status.model}.`,
     status.api && `Agape · ${status.api}.`,
-    status.issue && 'Настройка на ПК — app/Setup-Translation.ps1.',
-  ].filter(Boolean).join(' ') || 'Перевод работает через облачный сервис после согласия оператора.'
+    status.issue && uiText("Настройка на ПК — app/Setup-Translation.ps1."),
+  ].filter(Boolean).join(' ') || uiText("Перевод работает через облачный сервис после согласия оператора.")
 }
 
 export function TranslationSettings({ status, voice, openInput }: Props) {
@@ -36,20 +37,20 @@ export function TranslationSettings({ status, voice, openInput }: Props) {
   const named = status.named ?? (voice.input === 'efir')
   const channel = status.channel ?? Number(voice.channel)
   const unavailable = voice.input === 'browser' && !status.run_id
-  const input = unavailable ? 'Выберите Dante Via для совместной работы с Писанием' :
-    'Dante Via · ' + (named ? 'Efir.Audio' : 'Python') + (channel ? ' · правый канал' : ' · левый канал')
+  const input = unavailable ? uiText("Выберите Dante Via для совместной работы с Писанием") :
+    'Dante Via · ' + (named ? 'Efir.Audio' : 'Python') + (channel ? uiText(" · правый канал") : uiText(" · левый канал"))
   const [tone, text] = serviceState(status)
-  const locked = busy ? 'Остановите перевод, чтобы изменить языки' : undefined
+  const locked = busy ? uiText("Остановите перевод, чтобы изменить языки") : undefined
 
   return <>
-    <Group title="Языки">
+    <Group title={uiText("Языки")}>
       <Row id="translation.source" detail={locked}>
         <select aria-labelledby={labelId('translation.source')} value={values.source} disabled={busy}
           onChange={event => change({ ...values, source: event.currentTarget.value as Source })}>
-          <option value="auto">Авто</option><option value="ru">Русский</option><option value="en">Английский</option>
+          <option value="auto">{uiText("Авто")}</option><option value="ru">{uiText("Русский")}</option><option value="en">{uiText("Английский")}</option>
         </select>
       </Row>
-      <Row id="translation.languages" className="pref-row-stack" detail="Слушатели выбирают язык по QR-коду">
+      <Row id="translation.languages" className="pref-row-stack" detail={uiText("Слушатели выбирают язык по QR-коду")}>
         <div className="pref-chips" role="group" aria-labelledby={labelId('translation.languages')}>
           {Object.entries(languageNames).map(([key, name]) => {
             const selected = values.langs.includes(key)
@@ -58,17 +59,17 @@ export function TranslationSettings({ status, voice, openInput }: Props) {
                 onChange={() => change({ ...values,
                   langs: selected ? values.langs.filter(lang => lang !== key) : [...values.langs, key] })}/>
               {selected && <Check size={12} aria-hidden="true"/>}{name}
-              {values.source === key && <small>оригинал</small>}
+              {values.source === key && <small>{uiText("оригинал")}</small>}
             </label>
           })}
         </div>
       </Row>
     </Group>
-    <Group title="Подключение">
+    <Group title={uiText("Подключение")}>
       <Row id="translation.input" detail={input} warn={unavailable}>
-        <button onClick={openInput}>Изменить</button>
+        <button onClick={openInput}>{uiText("Изменить")}</button>
       </Row>
-      <Row id="translation.service" hint={serviceHint(status)} detail={status.issue || 'Облачный перевод речи'}
+      <Row id="translation.service" hint={serviceHint(status)} detail={status.issue ? uiText(status.issue) : uiText("Облачный перевод речи")}
         warn={!!status.issue}>
         <Pill tone={tone}>{text}</Pill>
       </Row>

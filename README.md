@@ -4,7 +4,7 @@
 
 Efir is a Windows worship presentation desk for volunteers running slides, Scripture and livestreams. It runs locally. An operator can prepare a verse while the congregation still sees the current song, then send it to the room or to OBS.
 
-Built and used in our own church. The public edition includes a **Russian interface**, a sample service and four searchable Bible editions. A church can try the core workflow without an account, API key, model download or paid presentation software.
+Built and used in our own church. The public edition includes a **Russian and English interface**, a sample service and four searchable Bible editions. A church can try the core workflow without an account, API key, model download or paid presentation software.
 
 ![Operator desk with the six slides from the demo service](docs/console.png)
 
@@ -18,7 +18,11 @@ Use Windows x64, PowerShell, [uv](https://docs.astral.sh/uv/getting-started/inst
 
 The first build uses the internet to install locked dependencies and Python 3.12 through uv. Once the server is ready, open [the desk](http://127.0.0.1:8765/) in Chrome or Edge on the same computer. Keep the terminal open. Stop with Ctrl+C. After updating the source, run `.\Start-Efir.ps1 -Rebuild`. See [manual setup](docs/setup.md) if scripts are disabled.
 
-1. Stay in **Подготовка** (preparation). Select a slide to see its preview.
+The desk starts in Russian. Open **Эфир → English** in the browser, or press **Ctrl+,** and choose **Общее → Язык приложения → English**. Save any edits before confirming the reload. The interface, speech recognition and Bible edition are separate choices. [More about languages](docs/setup.md#interface-language).
+
+![English desk with a John 3:16 search across three Bible editions](docs/english-interface.png)
+
+1. Stay in **Prepare** mode. Select a slide to see its preview.
 2. Press **Ctrl+K** for the Bible. Select **World English Bible Updated (WEBP)** and type `Jn 3:16`. Press Enter once to prepare it. Check the preview before sending anything live.
 3. Choose **Berean Standard Bible (BSB)**, search for `Ps 23:1` and press Enter once. Now select **American Standard Version 1901 (ASV)** as the second translation to compare the texts. You can also search by phrase, such as `God so loved the world`.
 4. Switch to **Синодальный перевод** for `Ин 3:16`. Each edition keeps its own book names and numbering.

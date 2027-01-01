@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { mediaUrl, type MediaAsset } from '../media/types'
 import { api } from './http'
 
@@ -21,7 +22,7 @@ export function originalFile(id: string, action: 'read' | 'show' | 'link', file?
       resolve(result)
     }
     function failed() {
-      finish({ available: false, error: 'Путь недоступен. Проверьте подключение диска и версию пульта.' })
+      finish({ available: false, error: uiText("Путь недоступен. Проверьте подключение диска и версию пульта.") })
     }
     function receive(event: Event) {
       const reply = (event as MessageEvent).data
@@ -47,7 +48,7 @@ export async function sameRecording(asset: MediaAsset, file: File, signal: Abort
   if (file.size !== asset.size) return false
   const response = await fetch(mediaUrl(asset), { signal })
   const reader = response.body?.getReader()
-  if (!response.ok || !reader) throw new Error('Не удалось прочитать копию в «Эфире».')
+  if (!response.ok || !reader) throw new Error(uiText("Не удалось прочитать копию в «Эфире»."))
   let start = 0
   try {
     while (true) {

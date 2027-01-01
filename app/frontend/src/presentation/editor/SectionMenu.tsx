@@ -1,10 +1,11 @@
+import { uiText } from '../../i18n.ts'
 import { Check, ChevronDown } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 import type { Slide } from '../../protocol'
 import { sectionColors } from '../sectionColors'
 import { groupAt, songOf } from './songEdit'
 
-const usual = ['Куплет 1', 'Куплет 2', 'Куплет 3', 'Припев', 'Предприпев', 'Бридж', 'Проигрыш', 'Вступление', 'Концовка']
+const usual = [uiText("Куплет 1"), uiText("Куплет 2"), uiText("Куплет 3"), uiText("Припев"), uiText("Предприпев"), uiText("Бридж"), uiText("Проигрыш"), uiText("Вступление"), uiText("Концовка")]
 
 interface Props {
   slides: Slide[]
@@ -24,7 +25,7 @@ export function SectionMenu({ slides, at, marked, whole = false, disabled, label
   const slide = slides[at]
   return <>
     <button ref={trigger} type="button" className="section-button" popoverTarget={id} disabled={disabled}
-      aria-label={label ?? 'Раздел слайда ' + (at + 1) + ' · ' + slide.section} title="Сменить раздел">
+      aria-label={label ?? uiText("Раздел слайда ") + (at + 1) + ' · ' + slide.section} title={uiText("Сменить раздел")}>
       <span>{label ?? slide.section}</span><ChevronDown size={13}/>
     </button>
     <div ref={menu} id={id} popover="auto" className="format-menu section-menu" onKeyDown={e => { if (e.key !== 'Escape') e.stopPropagation() }}
@@ -57,25 +58,25 @@ function Choices({ slides, at, marked, whole, choose }: Pick<Props, 'slides' | '
   const other = usual.filter(name => !present.some(s => s.section.toLowerCase() === name.toLowerCase()))
   const pick = (name: string) => choose(several ?? new Set(all ? group.map(s => s.id) : [slide.id]), name)
   return <>
-    {several ? <strong>Раздел для {several.size} слайдов</strong> : group.length > 1 ? <div className="scope-switch" role="group" aria-label="Что изменить">
-      <button type="button" aria-pressed={!all} onClick={() => setAll(false)}>Слайд {at + 1}</button>
-      <button type="button" aria-pressed={all} onClick={() => setAll(true)}>Вся группа · {group.length}</button>
-    </div> : <strong>Раздел слайда {at + 1}</strong>}
+    {several ? <strong>{uiText("Раздел для ")}{several.size}{uiText(" слайдов")}</strong> : group.length > 1 ? <div className="scope-switch" role="group" aria-label={uiText("Что изменить")}>
+      <button type="button" aria-pressed={!all} onClick={() => setAll(false)}>{uiText("Слайд ")}{at + 1}</button>
+      <button type="button" aria-pressed={all} onClick={() => setAll(true)}>{uiText("Вся группа · ")}{group.length}</button>
+    </div> : <strong>{uiText("Раздел слайда ")}{at + 1}</strong>}
     <div className="section-choices">
       {present.map(s => <button type="button" key={s.section} aria-pressed={!several && s.section === slide.section} onClick={() => pick(s.section)}>
         <i style={{ ...colors.get(s.id), background: 'var(--section-color)' }}/>{s.section}{!several && s.section === slide.section && <Check size={14}/>}
       </button>)}
-      {other.length > 0 && <small>Другие</small>}
+      {other.length > 0 && <small>{uiText("Другие")}</small>}
       {other.map(name => <button type="button" key={name} onClick={() => pick(name)}><i/>{name}</button>)}
     </div>
     <div className="section-own">
-      <input aria-label="Своё название раздела" placeholder="Своё название" maxLength={100} value={own} onChange={e => write(e.target.value)}
+      <input aria-label={uiText("Своё название раздела")} placeholder={uiText("Своё название")} maxLength={100} value={own} onChange={e => write(e.target.value)}
         onKeyDown={e => {
           if (e.key !== 'Enter') return
           e.preventDefault()
           if (own.trim()) pick(own)
         }}/>
-      <button type="button" className="button" disabled={!own.trim()} onClick={() => pick(own)}>Готово</button>
+      <button type="button" className="button" disabled={!own.trim()} onClick={() => pick(own)}>{uiText("Готово")}</button>
     </div>
   </>
 }

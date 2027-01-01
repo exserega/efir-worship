@@ -1,3 +1,4 @@
+import { uiText, uiLocale } from '../../i18n.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { clearDraft, markOpen, saveDraft, type Draft, type SongInput } from './draftStore'
 import type { useEditorHistory } from './useEditorHistory'
@@ -26,7 +27,7 @@ export function useDraftBackup(presentation: string | undefined, history: Return
     }, () => {
       if (revision.current !== turn) return
       exists.current = true
-      setFailure('Не удалось удалить локальный черновик. Он может появиться при следующем открытии.')
+      setFailure(uiText("Не удалось удалить локальный черновик. Он может появиться при следующем открытии."))
     })
   }
 
@@ -42,12 +43,12 @@ export function useDraftBackup(presentation: string | undefined, history: Return
         await saveDraft(row)
         if (revision.current === turn) {
           setFailure('')
-          setWritten(new Date(row.updated).toLocaleTimeString('ru-RU'))
+          setWritten(new Date(row.updated).toLocaleTimeString(uiLocale))
         }
       } catch {
         if (revision.current === turn) {
           setWritten('')
-          setFailure('Не удалось записать черновик на этом ПК. Сохраните правки в библиотеку перед выходом.')
+          setFailure(uiText("Не удалось записать черновик на этом ПК. Сохраните правки в библиотеку перед выходом."))
         }
       }
     }

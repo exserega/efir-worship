@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import { useEffect, useImperativeHandle, useRef, useState, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
@@ -108,7 +109,7 @@ export function InspectorPreview({ file, options, fit, duration, size, failed, d
     </div>
     {video && <div className="cue-scrub">
       <ClipControls options={options} fps={fps} set={set} read={()=>seek(clock())} seek={seek}/>
-      <input type="range" aria-label="Кадр предпросмотра" value={position}
+      <input type="range" aria-label={uiText("Кадр предпросмотра")} value={position}
         style={{ backgroundSize: (end ? position / end * 100 : 0) + '% 5px, 100% 5px' }}
         min={0} max={end} step="any" aria-valuetext={timecode(position)}
         onKeyDown={e => {

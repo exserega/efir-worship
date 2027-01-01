@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { QRCodeSVG } from 'qrcode.react'
 import type { CSSProperties } from 'react'
 import { mediaUrl } from '../media/types'
@@ -20,7 +21,7 @@ export function QrFrame({ design, image }: { design: QrDesign; image?: PropBlock
       {caption && <div className="qr-caption" data-right={position < 50}>
         <span>{caption}</span>
       </div>}
-      {url && <QRCodeSVG className="qr-code" value={url} level="M" marginSize={4} title="QR для перевода"/>}
+      {url && <QRCodeSVG className="qr-code" value={url} level="M" marginSize={4} title={uiText("QR для перевода")}/>}
     </>}
   </div>
 }

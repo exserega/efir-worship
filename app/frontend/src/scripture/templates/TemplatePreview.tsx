@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useRef, useState, type PointerEvent } from 'react'
 import { Scan } from 'lucide-react'
 import { VerseCanvas } from '../../display/VerseCanvas'
@@ -44,10 +45,10 @@ export function TemplatePreview({ verse, layout, active, select, change }: Props
 
   function outline(key: BlockKey, block: VerseBlock) {
     const {x,y,width,height} = block
-    const name = key === 'text' ? 'Стих' : 'Адрес'
+    const name = key === 'text' ? uiText("Стих") : uiText("Адрес")
     return <div className="vt-bounds" data-block={key} data-active={active === key || !address}
       style={{left:x+'%',top:y+'%',width:width+'%',height:height+'%'}}
-      title={name + ' · Перетащите блок или потяните за угол'}
+      title={name + uiText(" · Перетащите блок или потяните за угол")}
       onPointerDown={e => {
         if (e.button !== 0 || !e.isPrimary) return
         select(key)
@@ -60,12 +61,12 @@ export function TemplatePreview({ verse, layout, active, select, change }: Props
 
   return <div className="vt-proof">
     <div className="vt-sizes">
-      {options ?? <strong>Предпросмотр</strong>}
+      {options ?? <strong>{uiText("Предпросмотр")}</strong>}
       <div className="vt-group">
         <button type="button" aria-pressed={!wide} onClick={() => setWide(false)}>1920 × 1080</button>
         <button type="button" aria-pressed={wide} onClick={() => setWide(true)}>1920 × 720</button>
       </div>
-      <button type="button" aria-pressed={guides} aria-label="Рамки блоков" title="Рамки блоков"
+      <button type="button" aria-pressed={guides} aria-label={uiText("Рамки блоков")} title={uiText("Рамки блоков")}
         onClick={() => showGuides(!guides)}><Scan size={16}/></button>
     </div>
     <div className="vt-space">
@@ -77,10 +78,10 @@ export function TemplatePreview({ verse, layout, active, select, change }: Props
     </div>
     <div className="vt-caption">
       {address && intersects(address,layout)
-        ? <span data-reduced="true">Блоки пересекаются</span>
+        ? <span data-reduced="true">{uiText("Блоки пересекаются")}</span>
         : <span>{displayed.reference.split(' · ')[0]}</span>}
-      <span data-reduced={size < layout.size}>{size < layout.size ? 'Автоподбор · ' : 'Стих · '}{Math.round(size)} px</span>
-      {address && <span data-reduced={addressSize < address.size}>Адрес · {Math.round(addressSize)} px</span>}
+      <span data-reduced={size < layout.size}>{size < layout.size ? uiText("Автоподбор · ") : uiText("Стих · ")}{Math.round(size)} px</span>
+      {address && <span data-reduced={addressSize < address.size}>{uiText("Адрес · ")}{Math.round(addressSize)} px</span>}
     </div>
   </div>
 }

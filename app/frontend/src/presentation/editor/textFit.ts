@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { writeRuns } from '../../display/textRuns'
 import { fontFamily } from '../../display/fonts'
 import type { SongLayout, TextBox } from '../../protocol'
@@ -33,7 +34,7 @@ export function linePattern(layout: SongLayout, text: string, canvasWidth?: numb
   // Все рамки одного слайда измеряем за один проход вёрстки. Строчный
   // контейнер объединяет фрагменты разных кеглей на одной базовой линии.
   const copies = [layout.primary, ...layout.additional].map((box, i) => {
-    if (box.hidden) return 'скрыт'
+    if (box.hidden) return uiText("скрыт")
     const value = i ? layout.additional[i - 1].text : text
     if (!value.trim()) return '0'
     const probe = textProbe(box, value, false)

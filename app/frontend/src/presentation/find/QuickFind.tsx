@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Plus, Search } from 'lucide-react'
 import { useCatalog, type CatalogSong } from '../../transport/catalog'
@@ -13,11 +14,11 @@ import { useFindGeometry } from './FindGeometry'
 import { useBackdrop } from '../useBackdrop'
 import './quick-find.css'
 
-const labels = {songs:'Тексты песен', plans:'Плейлисты', media:'Медиа', audio:'Аудио', presentations:'Презентации'}
+const labels = {songs:uiText("Тексты песен"), plans:uiText("Плейлисты"), media:uiText("Медиа"), audio:uiText("Аудио"), presentations:uiText("Презентации")}
 const scopes = Object.keys(labels) as FindScope[]
 const hints = {
-  songs:'Название или строка песни', plans:'Название, дата или песня из плана',
-  media:'Название файла или папки', audio:'Название дорожки или папки', presentations:'Название или текст слайда',
+  songs:uiText("Название или строка песни"), plans:uiText("Название, дата или песня из плана"),
+  media:uiText("Название файла или папки"), audio:uiText("Название дорожки или папки"), presentations:uiText("Название или текст слайда"),
 }
 type Props = {
   library:LibraryView
@@ -57,8 +58,8 @@ export function QuickFind({library,enabled,connected,error,command,close}:Props)
   const geometry = useFindGeometry(!!hit && !expanded)
   const plan = library.plans.find(p => p.id === library.plan_id)
   const selected = library.items.findIndex(row => row.id === library.item_id)
-  const warning = hit?.kind === 'song' && (hit.song.changed ? 'В Agape есть изменения. Сверьте версии во вкладке «Песни».'
-    : !hit.song.text ? 'У песни нет текста.' : '')
+  const warning = hit?.kind === 'song' && (hit.song.changed ? uiText("В Agape есть изменения. Сверьте версии во вкладке «Песни».")
+    : !hit.song.text ? uiText("У песни нет текста.") : '')
   const blocked = !enabled || busy || !!warning
 
   useLayoutEffect(() => {
@@ -100,7 +101,7 @@ export function QuickFind({library,enabled,connected,error,command,close}:Props)
     try {
       const op = await prepare()
       if (!await command(op,edit)) {
-        fail('Проверьте состояние плана и повторите.')
+        fail(uiText("Проверьте состояние плана и повторите."))
         return false
       }
       if (intent === 'open') { close(); return true }
@@ -109,7 +110,7 @@ export function QuickFind({library,enabled,connected,error,command,close}:Props)
         reset('songs',title)
       }
       const number = intent === 'next' ? selected+2 : library.items.length+1
-      inform(intent === 'save' ? 'Песня сохранена · ' + title : 'Добавлено · №' + number + ' · ' + title)
+      inform(intent === 'save' ? uiText("Песня сохранена · ") + title : uiText("Добавлено · №") + number + ' · ' + title)
       if (!creating) input.current?.select()
       return true
     } catch (e) { fail((e as Error).message); return false }
@@ -139,7 +140,7 @@ export function QuickFind({library,enabled,connected,error,command,close}:Props)
     inform('')
   }
   const backdrop = useBackdrop(() => { if (!busy) close() })
-  return <><dialog ref={dialog} {...backdrop} className="quick-find" aria-label="Общий поиск" data-expanded={expanded}
+  return <><dialog ref={dialog} {...backdrop} className="quick-find" aria-label={uiText("Общий поиск")} data-expanded={expanded}
     style={geometry.frame}
     onCancel={e => { e.preventDefault(); dismiss() }}
     onKeyDown={e => {
@@ -159,24 +160,24 @@ export function QuickFind({library,enabled,connected,error,command,close}:Props)
     }}>
     <header>
       <Search size={20}/>
-      <input ref={input} type="search" placeholder={hints[scope]} aria-label="Запрос" readOnly={busy}
+      <input ref={input} type="search" placeholder={hints[scope]} aria-label={uiText("Запрос")} readOnly={busy}
         value={query} maxLength={180} autoComplete="off" role="combobox" aria-expanded={!expanded}
         aria-controls="find-results" aria-activedescendant={hit && !expanded ? 'find-'+current : undefined}
         onChange={e => reset(scope,e.currentTarget.value)}/>
       {geometry.toggle}
-      <button type="button" className="find-escape" aria-label={expanded ? 'Вернуться к результатам' : 'Закрыть поиск'}
-        title={expanded ? 'К списку' : 'Закрыть поиск'} disabled={busy} onClick={dismiss}>Esc</button>
+      <button type="button" className="find-escape" aria-label={expanded ? uiText("Вернуться к результатам") : uiText("Закрыть поиск")}
+        title={expanded ? uiText("К списку") : uiText("Закрыть поиск")} disabled={busy} onClick={dismiss}>Esc</button>
     </header>
-    <nav aria-label="Область поиска">
+    <nav aria-label={uiText("Область поиска")}>
       {scopes.map(key => <button key={key} type="button" disabled={busy} aria-pressed={scope === key}
         onClick={() => changeScope(key)}>{labels[key]}</button>)}
       {scope === 'songs' && <button type="button" className="button find-new-song" disabled={!enabled || busy}
-        onClick={() => { fail(''); inform(''); create(true) }}><Plus size={16}/>Новая песня</button>}
+        onClick={() => { fail(''); inform(''); create(true) }}><Plus size={16}/>{uiText("Новая песня")}</button>}
     </nav>
     <div className="find-content" style={{gridTemplateColumns:geometry.columns}}>
       <div className="find-list" hidden={expanded}>
-        {problem && <div className="find-note" role="alert">Не удалось обновить список.
-          {scope !== 'songs' && <button className="button" onClick={source.retry}>Повторить</button>}</div>}
+        {problem && <div className="find-note" role="alert">{uiText("Не удалось обновить список.")}
+          {scope !== 'songs' && <button className="button" onClick={source.retry}>{uiText("Повторить")}</button>}</div>}
         <div id="find-results" role="listbox" aria-label={labels[scope]}
           onScroll={e => {
             const el = e.currentTarget
@@ -190,32 +191,32 @@ export function QuickFind({library,enabled,connected,error,command,close}:Props)
             <span><Highlight text={row.info} query={row.kind==='song' ? row.term || query : query}/></span>
           </button>)}
         </div>
-        {!rows.length && !problem && <p className="find-note">{loading ? 'Загрузка…' :
-          scope === 'songs' ? (query ? 'Совпадений нет.' : 'Здесь пока нет песен.') + ' Нажмите «Новая песня», чтобы вставить текст.' :
-          query ? 'Совпадений нет. Измените запрос или раздел.' : 'Здесь пока нет материалов.'}</p>}
+        {!rows.length && !problem && <p className="find-note">{loading ? uiText("Загрузка…") :
+          scope === 'songs' ? (query ? uiText("Совпадений нет.") : uiText("Здесь пока нет песен.")) + uiText(" Нажмите «Новая песня», чтобы вставить текст.") :
+          query ? uiText("Совпадений нет. Измените запрос или раздел.") : uiText("Здесь пока нет материалов.")}</p>}
       </div>
       {geometry.divider}
       {hit && <Preview key={hit.id} hit={hit} query={query}/>}
     </div>
     <footer>
       <div className="find-status" role="status" data-error={!!failure || !connected}>
-        {!connected ? 'Нет связи с пультом' : failure ? error || failure : warning || notice ||
-          (hit?.kind === 'plan' ? 'Плейлисты · ' + rows.length : plan?.title)}
+        {!connected ? uiText("Нет связи с пультом") : failure ? error || failure : warning || notice ||
+          (hit?.kind === 'plan' ? uiText("Плейлисты · ") + rows.length : plan?.title)}
       </div>
       {hit?.kind === 'song' && <button className="button" disabled={blocked}
-        onClick={() => apply(hit,'open',true)}>Редактировать</button>}
+        onClick={() => apply(hit,'open',true)}>{uiText("Редактировать")}</button>}
       {hit && hit.kind !== 'plan' && <>
         {selected >= 0 && <button className="button" disabled={blocked} onClick={() => void apply(hit,'next')}
-          title={'Вставить после №' + (selected+1)}>Добавить следующим</button>}
-        <button className="button" disabled={blocked} onClick={() => void apply(hit,'append')}>В конец плана</button>
+          title={uiText("Вставить после №") + (selected+1)}>{uiText("Добавить следующим")}</button>}
+        <button className="button" disabled={blocked} onClick={() => void apply(hit,'append')}>{uiText("В конец плана")}</button>
       </>}
       {hit && <button className="button find-open" disabled={hit.kind === 'file' ? busy : blocked}
-        onClick={() => void apply(hit,'open')}>{hit.kind === 'file' ? expanded ? 'К списку' : 'Просмотр' : 'Открыть'} <kbd>↵</kbd></button>}
+        onClick={() => void apply(hit,'open')}>{hit.kind === 'file' ? expanded ? uiText("К списку") : uiText("Просмотр") : uiText("Открыть")} <kbd>↵</kbd></button>}
     </footer>
     {geometry.edges}
   </dialog>
   {creating && <CatalogDialog detail={{kind:'new',query}} plan={plan?.title ?? ''} enabled={enabled && !busy}
-    saving={busy} error={!connected ? 'Нет связи с пультом' : failure && (error || failure)}
+    saving={busy} error={!connected ? uiText("Нет связи с пультом") : failure && (error || failure)}
     onClose={() => { create(false); fail('') }} apply={saveSong}/>}
   </>
 }

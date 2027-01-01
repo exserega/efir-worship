@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import type { Command, Slide, State } from '../protocol'
 import { useProtected } from './serviceGuard'
@@ -35,7 +36,7 @@ export function useSlideTools({ state, command, onAction, onEdit, onDuplicate }:
       setPresets(next)
       return true
     } catch {
-      notify('Не удалось сохранить наборы в этом окне.')
+      notify(uiText("Не удалось сохранить наборы в этом окне."))
       return false
     }
   }

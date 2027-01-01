@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { prepareSong, type SongDesk } from './songDesk'
@@ -112,25 +113,25 @@ export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFol
   const prepared = chosen?.revision === state.revision && anchor === chosen.slide && chosen.time === live?.time
     ? targets.find(hit => hit.slide_id === anchor && hit.presentation_id === library?.presentation_id)
     : undefined
-  const info = !connected ? 'Нет связи с пультом'
-    : prepared ? 'Подготовлен слайд №' + prepared.number
-    : live?.held ? other ? 'Последнее совпадение · Другая песня' : 'Последнее совпадение'
-    : other ? 'Возможно, другая песня' + (count > 1 ? ' · Выберите слайд' : '')
-    : live?.reason === 'ambiguous' ? 'Похожие строки · Выберите слайд'
-    : live?.reason === 'context' ? 'Продолжение строки'
-    : live?.approximate ? 'Похожая фраза'
-    : sharedPair ? 'Совпали два слова · Вариантов — ' + count
-    : song ? count > 1 ? 'Повтор · Выберите слайд' : 'Песня найдена'
-    : versions ? 'Несколько совпадений · Выберите слайд'
-    : live ? live.data.tied > 1 ? 'Несколько песен · Уточняем' : 'Возможное совпадение'
-    : !query ? guide.mode === 'scripture' ? 'Для песен выберите «Авто» или «Песни».'
-      : guide.voice.phase === 'listening' ? 'Ждём слова песни…' : 'Введите слова из песни в том порядке, как их поют.'
-    : !current ? 'Ищем в библиотеке…' : !result ? 'Поиск недоступен. Измените запрос или откройте песню вручную.'
-    : !result.total ? 'Совпадений нет. Попробуйте другую строку или меньше слов.'
-    : result.total > result.hits.length ? 'Первые ' + result.hits.length + ' из ' + result.total + ' · Уточните фразу'
-    : result.tied > 1 ? 'Равных совпадений — ' + result.tied : 'Найдено слайдов — ' + result.total
+  const info = !connected ? uiText("Нет связи с пультом")
+    : prepared ? uiText("Подготовлен слайд №") + prepared.number
+    : live?.held ? other ? uiText("Последнее совпадение · Другая песня") : uiText("Последнее совпадение")
+    : other ? uiText("Возможно, другая песня") + (count > 1 ? uiText(" · Выберите слайд") : '')
+    : live?.reason === 'ambiguous' ? uiText("Похожие строки · Выберите слайд")
+    : live?.reason === 'context' ? uiText("Продолжение строки")
+    : live?.approximate ? uiText("Похожая фраза")
+    : sharedPair ? uiText("Совпали два слова · Вариантов — ") + count
+    : song ? count > 1 ? uiText("Повтор · Выберите слайд") : uiText("Песня найдена")
+    : versions ? uiText("Несколько совпадений · Выберите слайд")
+    : live ? live.data.tied > 1 ? uiText("Несколько песен · Уточняем") : uiText("Возможное совпадение")
+    : !query ? guide.mode === 'scripture' ? uiText("Для песен выберите «Авто» или «Песни».")
+      : guide.voice.phase === 'listening' ? uiText("Ждём слова песни…") : uiText("Введите слова из песни в том порядке, как их поют.")
+    : !current ? uiText("Ищем в библиотеке…") : !result ? uiText("Поиск недоступен. Измените запрос или откройте песню вручную.")
+    : !result.total ? uiText("Совпадений нет. Попробуйте другую строку или меньше слов.")
+    : result.total > result.hits.length ? uiText("Первые ") + result.hits.length + uiText(" из ") + result.total + uiText(" · Уточните фразу")
+    : result.tied > 1 ? uiText("Равных совпадений — ") + result.tied : uiText("Найдено слайдов — ") + result.total
 
-  return <section id="output-songs" className="song-search" aria-label="Тексты песен" onKeyDown={event => {
+  return <section id="output-songs" className="song-search" aria-label={uiText("Тексты песен")} onKeyDown={event => {
     if (event.key !== 'Escape' || event.nativeEvent.isComposing) return
     event.preventDefault()
     close()
@@ -139,7 +140,7 @@ export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFol
     <SongControls guide={guide} follow={follow} locked={inputLocked}/>
     <div className="song-field">
       <Search size={16} aria-hidden="true"/>
-      <input ref={input} aria-label="Слова песни" placeholder="Слова песни" value={text} maxLength={400}
+      <input ref={input} aria-label={uiText("Слова песни")} placeholder={uiText("Слова песни")} value={text} maxLength={400}
         aria-describedby={targets[selected] ? 'song-match-' + selected : undefined}
         autoComplete="off" spellCheck={false}
         onChange={e => { setText(e.target.value); select(0); choose(undefined) }}
@@ -157,7 +158,7 @@ export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFol
             document.getElementById('song-match-' + next)?.scrollIntoView({ block:'nearest' })
           }
         }}/>
-      {text && <button type="button" title="Очистить" aria-label="Очистить слова песни"
+      {text && <button type="button" title={uiText("Очистить")} aria-label={uiText("Очистить слова песни")}
         onClick={() => { setText(''); select(0); choose(undefined); input.current?.focus() }}><X size={16}/></button>}
     </div>
     <div className="song-info" data-live={!!song && !live?.held && !live?.approximate} data-other={!!other} role="status">{info}</div>
@@ -166,15 +167,15 @@ export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFol
         {song && <div className="song-guide-result">
           <div className="song-heading">
             <strong title={song.title}>{song.title}</strong>
-            <span>{live?.reason === 'context' ? 'По контексту'
-              : live?.reason === 'singing' ? 'Неточное совпадение'
-              : live?.reason === 'ambiguous' ? 'Вариантов — ' + count
-              : live?.approximate ? 'Одно слово неточно' : 'Совпало ' + song.exact_words + '/' + song.word_count}</span>
+            <span>{live?.reason === 'context' ? uiText("По контексту")
+              : live?.reason === 'singing' ? uiText("Неточное совпадение")
+              : live?.reason === 'ambiguous' ? uiText("Вариантов — ") + count
+              : live?.approximate ? uiText("Одно слово неточно") : uiText("Совпало ") + song.exact_words + '/' + song.word_count}</span>
           </div>
           {rows.map((row, index) => {
             const first = row.positions[0]
-            const label = row.next ? 'Далее' : count > 1 ? 'Вариант'
-              : live?.approximate ? 'Возможно' : live?.held ? 'Было' : 'Сейчас'
+            const label = row.next ? uiText("Далее") : count > 1 ? uiText("Вариант")
+              : live?.approximate ? uiText("Возможно") : live?.held ? uiText("Было") : uiText("Сейчас")
             const copy = <span className="song-line">
               <span><b>{label}</b> {first.section}</span>
               <span className="song-words">{!row.next && live?.local
@@ -188,8 +189,8 @@ export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFol
                   const i = targets.indexOf(hit)
                   return <button type="button" key={hit.slide_id} data-active={i === selected}
                     id={'song-match-' + i} onFocus={() => select(i)} disabled={!enabled || blocked(hit)}
-                    aria-label={label + ' · Подготовить слайд №' + hit.number + ' · ' + hit.excerpt}
-                    title={'Подготовить слайд №' + hit.number + ' без показа\n' + hit.excerpt}
+                    aria-label={label + uiText(" · Подготовить слайд №") + hit.number + ' · ' + hit.excerpt}
+                    title={uiText("Подготовить слайд №") + hit.number + uiText(" без показа\n") + hit.excerpt}
                     onClick={() => open(hit)}>
                     {single && copy}<b>№{hit.number}</b>
                   </button>
@@ -201,21 +202,21 @@ export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFol
         {rest.map((hit, offset) => {
           const i = start + offset
           const inPlan = library?.items.some(item => item.presentation_id === hit.presentation_id)
-          const scope = hit.presentation_id === library?.presentation_id ? 'Открыта' : inPlan ? 'В плане' : 'Вне плана'
+          const scope = hit.presentation_id === library?.presentation_id ? uiText("Открыта") : inPlan ? uiText("В плане") : uiText("Вне плана")
           return <button type="button" key={hit.presentation_id + '/' + hit.slide_id}
             id={'song-match-' + i} data-active={i === selected} onFocus={() => select(i)}
-            aria-label={'Подготовить ' + hit.title + ', слайд ' + hit.number + ', ' + scope}
+            aria-label={uiText("Подготовить ") + hit.title + uiText(", слайд ") + hit.number + ', ' + scope}
             title={hit.title + ' · ' + hit.section + '\n' + hit.excerpt}
             disabled={!enabled || blocked(hit)} onClick={() => open(hit)}>
             <span className="song-heading"><strong>{hit.title}</strong><span>{scope}</span></span>
             <span className="song-words">{excerpt(hit.excerpt, live?.heard ?? query)}</span>
             <span className="song-detail"><b>№{hit.number}</b><span>{hit.section}</span>
-              {hit.additional && <span>Доп. текст</span>}<span>Совпало {hit.exact_words}/{hit.word_count}</span></span>
+              {hit.additional && <span>{uiText("Доп. текст")}</span>}<span>{uiText("Совпало ")}{hit.exact_words}/{hit.word_count}</span></span>
           </button>
         })}
       </div>
-      <div className="song-hint">{result.hits.some(blocked) ? 'Для смены песни остановите автопереход.'
-        : '↑ ↓ Выбор · Enter Подготовить без показа'}</div>
+      <div className="song-hint">{result.hits.some(blocked) ? uiText("Для смены песни остановите автопереход.")
+        : uiText("↑ ↓ Выбор · Enter Подготовить без показа")}</div>
     </>}
   </section>
 }

@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useDeferredValue, useMemo } from 'react'
 import { checkSong, fixSong, type Issue } from './songCheck'
 import { songColors } from './songColors'
@@ -23,19 +24,19 @@ export function useSongTools(history: ReturnType<typeof useEditorHistory>, notif
       return current ? songOf(deck, current) : []
     }, list.map(i => i.kind))
     if (next.length === history.slides.length && next.every((s, i) => sameSlide(s, history.slides[i]))) {
-      return notify('Здесь нужна ваша правка. Автоматически вписать текст не получилось.')
+      return notify(uiText("Здесь нужна ваша правка. Автоматически вписать текст не получилось."))
     }
     reset()
     history.batchSelection.clear()
     history.commit(next)
-    notify(list.length > 1 ? 'Песня исправлена' : 'Исправлено · ' + list[0].title, true)
+    notify(list.length > 1 ? uiText("Песня исправлена") : uiText("Исправлено · ") + list[0].title, true)
   }
   function replace(query: string, value: string) {
     const next = replaceAll(history.slides, new Set(slides.map(s => s.id)), query, value)
     const count = next.filter((s, i) => s !== history.slides[i]).length
     if (!count) return
     history.commit(next)
-    notify('Заменено на слайдах · ' + count, true)
+    notify(uiText("Заменено на слайдах · ") + count, true)
   }
   return { slides, colors, issues, fix, replace }
 }

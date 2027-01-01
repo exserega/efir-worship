@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { ArrowDown, ArrowLeft, ArrowUp, ChevronDown, Copy, Ellipsis, Folder, FolderPlus, ListMusic, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
 import type { FolderEdit } from '../transport/audioFolders'
@@ -15,7 +16,7 @@ type Props = {
   save: (edit: FolderEdit) => Promise<boolean>
 }
 
-const titles = { create: 'Новая папка', rename: 'Переименовать папку', duplicate: 'Копия папки', delete: 'Удалить папку' }
+const titles = { create: uiText("Новая папка"), rename: uiText("Переименовать папку"), duplicate: uiText("Копия папки"), delete: uiText("Удалить папку") }
 type Edit = { action: keyof typeof titles; group?: MediaPlaylist }
 const trackFormat = 'application/x-efir-audio-row'
 const groupFormat = 'application/x-efir-audio-folder'
@@ -93,7 +94,7 @@ export function AudioFolders({ inline, groups, current, total, disabled, protect
     close()
     setEdit({ action, group })
     setWarning('')
-    setName(action === 'duplicate' ? group!.name.slice(0, 71) + ' — копия' : action === 'rename' ? group!.name : '')
+    setName(action === 'duplicate' ? group!.name.slice(0, 71) + uiText(" — копия") : action === 'rename' ? group!.name : '')
     requestAnimationFrame(() => {
       modal.current?.showModal()
       modal.current?.querySelector('input')?.select()
@@ -159,7 +160,7 @@ export function AudioFolders({ inline, groups, current, total, disabled, protect
 
   const items = <>
     <button type="button" aria-pressed={!current} disabled={disabled} onClick={() => { select('all'); close() }}>
-      <ListMusic/>Все дорожки<small>{total}</small>
+      <ListMusic/>{uiText("Все дорожки")}<small>{total}</small>
     </button>
     {paths.map(({ group, path, depth }) => <div key={group.id} className="folder-line"
       data-hover={hover === group.id} onDragOver={event => dragOver(event, group.id)}
@@ -174,33 +175,33 @@ export function AudioFolders({ inline, groups, current, total, disabled, protect
         onContextMenu={event => { event.preventDefault(); options(group, event.currentTarget) }}>
         <Folder/><span>{group.name}</span><small>{group.entries.length}</small>
       </button>
-      <button className="folder-more" type="button" aria-label={'Действия с папкой «' + path + '»'}
+      <button className="folder-more" type="button" aria-label={uiText("Действия с папкой «") + path + '»'}
         disabled={disabled} onClick={event => options(group, event.currentTarget)}><Ellipsis/></button>
     </div>)}
   </>
-  const create = <button type="button" className="icon-button" aria-label="Создать папку" title="Создать папку"
+  const create = <button type="button" className="icon-button" aria-label={uiText("Создать папку")} title={uiText("Создать папку")}
       disabled={disabled} onClick={() => form('create')}><Plus size={17}/></button>
   return <>
     {inline ? <div className="audio-groups">
-      <div className="dock-heading"><h3>Папки <span>{groups.length}</span></h3>{create}</div>
-      <div ref={list} className="folder-popup folder-list" role="group" aria-label="Аудиоплейлист"
+      <div className="dock-heading"><h3>{uiText("Папки ")}<span>{groups.length}</span></h3>{create}</div>
+      <div ref={list} className="folder-popup folder-list" role="group" aria-label={uiText("Аудиоплейлист")}
         data-folder={current?.id ?? 'all'} onKeyDown={navigate}>
         {items}
       </div>
     </div> : <>
       <button className="folder-trigger" type="button" ref={toggle} popoverTarget={id}
-        aria-label="Аудиоплейлист" aria-expanded={opened} disabled={disabled}
-        title={current?.name ?? 'Все дорожки'} data-folder={current?.id ?? 'all'}
+        aria-label={uiText("Аудиоплейлист")} aria-expanded={opened} disabled={disabled}
+        title={current?.name ?? uiText("Все дорожки")} data-folder={current?.id ?? 'all'}
         onDragOver={event => dragOver(event, '')} onContextMenu={event => {
           event.preventDefault()
           popup.current?.showPopover()
           options(current)
         }}>
-        <span>{current?.name ?? 'Все дорожки'}</span><ChevronDown size={14}/>
+        <span>{current?.name ?? uiText("Все дорожки")}</span><ChevronDown size={14}/>
       </button>
       {create}
     </>}
-    <div id={id} ref={popup} popover="auto" className="folder-popup" role="group" aria-label="Папки аудио"
+    <div id={id} ref={popup} popover="auto" className="folder-popup" role="group" aria-label={uiText("Папки аудио")}
       onToggle={event => {
         const open = event.newState === 'open'
         setOpened(open)
@@ -217,15 +218,15 @@ export function AudioFolders({ inline, groups, current, total, disabled, protect
       onKeyDown={navigate}>
       {active ? <>
         <button type="button" className="folder-back" onClick={() => inline ? close() : options()}><ArrowLeft/>{active.name}</button>
-        <button type="button" onClick={() => form('rename', active)}><Pencil/>Переименовать</button>
-        <button type="button" onClick={() => form('create', active)}><FolderPlus/>Создать вложенную папку</button>
-        <button type="button" onClick={() => form('duplicate', active)}><Copy/>Дублировать</button>
-        <button type="button" disabled={position < 1} onClick={() => move(siblings[position - 1].group.id, false)}><ArrowUp/>Выше</button>
-        <button type="button" disabled={position + 1 >= siblings.length} onClick={() => move(siblings[position + 1].group.id, true)}><ArrowDown/>Ниже</button>
-        <button type="button" disabled={protectedMode} onClick={() => form('delete', active)}><Trash2/>Удалить папку</button>
+        <button type="button" onClick={() => form('rename', active)}><Pencil/>{uiText("Переименовать")}</button>
+        <button type="button" onClick={() => form('create', active)}><FolderPlus/>{uiText("Создать вложенную папку")}</button>
+        <button type="button" onClick={() => form('duplicate', active)}><Copy/>{uiText("Дублировать")}</button>
+        <button type="button" disabled={position < 1} onClick={() => move(siblings[position - 1].group.id, false)}><ArrowUp/>{uiText("Выше")}</button>
+        <button type="button" disabled={position + 1 >= siblings.length} onClick={() => move(siblings[position + 1].group.id, true)}><ArrowDown/>{uiText("Ниже")}</button>
+        <button type="button" disabled={protectedMode} onClick={() => form('delete', active)}><Trash2/>{uiText("Удалить папку")}</button>
       </> : !inline && <>
         {items}
-        <button type="button" className="folder-new" onClick={() => form('create')}><Plus/>Новая папка</button>
+        <button type="button" className="folder-new" onClick={() => form('create')}><Plus/>{uiText("Новая папка")}</button>
       </>}
     </div>
     <dialog ref={modal} className="folder-dialog" aria-label={edit && titles[edit.action]}
@@ -236,16 +237,16 @@ export function AudioFolders({ inline, groups, current, total, disabled, protect
       }}>
       {edit && <form onSubmit={event => { event.preventDefault(); void apply() }}>
         <strong>{titles[edit.action]}</strong>
-        {edit.action === 'delete' ? <p>Удалить «{edit.group?.name}» со всеми вложенными папками? Записи останутся во «Всех дорожках».</p> : <>
-          {edit.action === 'create' && edit.group && <small>В папке «{edit.group.name}»</small>}
-          <input aria-label="Название папки" value={name} maxLength={80} placeholder="Название папки"
+        {edit.action === 'delete' ? <p>{uiText("Удалить «")}{edit.group?.name}{uiText("» со всеми вложенными папками? Записи останутся во «Всех дорожках».")}</p> : <>
+          {edit.action === 'create' && edit.group && <small>{uiText("В папке «")}{edit.group.name}»</small>}
+          <input aria-label={uiText("Название папки")} value={name} maxLength={80} placeholder={uiText("Название папки")}
             onChange={e => { setName(e.target.value); setWarning('') }}/>
         </>}
         {warning && <p role="alert">{warning}</p>}
         <footer>
-          <button type="button" className="button" disabled={disabled} onClick={() => modal.current?.close()}>Отмена</button>
+          <button type="button" className="button" disabled={disabled} onClick={() => modal.current?.close()}>{uiText("Отмена")}</button>
           <button className="button primary" type="submit" disabled={disabled || (edit.action !== 'delete' && !name.trim())}>
-            {edit.action === 'delete' ? 'Удалить' : edit.action === 'rename' ? 'Сохранить' : 'Создать'}
+            {edit.action === 'delete' ? uiText("Удалить") : edit.action === 'rename' ? uiText("Сохранить") : uiText("Создать")}
           </button>
         </footer>
       </form>}

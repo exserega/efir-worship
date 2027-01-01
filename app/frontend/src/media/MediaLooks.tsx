@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useState } from 'react'
 import type { ClipEdit } from './ClipControls'
 import type { Options } from './options'
@@ -36,34 +37,34 @@ export function MediaLooks({options:o,set}:ClipEdit) {
       update(value)
       report('')
       rename('')
-    } catch { report('Не удалось сохранить настройки в профиле пульта.') }
+    } catch { report(uiText("Не удалось сохранить настройки в профиле пульта.")) }
   }
   return <>
-    <label>Предустановка<select value={active ?? ''} onChange={e=>set(looks[e.target.value])}>
-      <option disabled value="">Свои настройки</option>
+    <label>{uiText("Предустановка")}<select value={active ?? ''} onChange={e=>set(looks[e.target.value])}>
+      <option disabled value="">{uiText("Свои настройки")}</option>
       {Object.keys(looks).map(k=><option key={k}>{k}</option>)}
     </select></label>
-    {Object.entries({brightness:'Яркость, %',contrast:'Контраст, %',saturation:'Насыщенность, %',blur:'Размытие, пкс',hue:'Оттенок, °'}).map(([k,label])=>{
+    {Object.entries({brightness:uiText("Яркость, %"),contrast:uiText("Контраст, %"),saturation:uiText("Насыщенность, %"),blur:uiText("Размытие, пкс"),hue:uiText("Оттенок, °")}).map(([k,label])=>{
       const value = current[k as Exclude<keyof Look,'invert'>] ?? 0
       const min = k==='hue' ? -180 : 0
       const max = k==='hue' ? 180 : k==='blur' ? 30 : 200
       return <label key={k}><span>{label}</span><span className="look-value">
-        <input type="range" aria-label={label+' · ползунок'} min={min} max={max} value={Number.isNaN(value)?0:value} onChange={e=>set({[k]:e.target.valueAsNumber})}/>
+        <input type="range" aria-label={label+uiText(" · ползунок")} min={min} max={max} value={Number.isNaN(value)?0:value} onChange={e=>set({[k]:e.target.valueAsNumber})}/>
         <input type="number" aria-label={label} min={min} max={max} required value={Number.isNaN(value)?'':value} onChange={e=>set({[k]:e.target.valueAsNumber})}/>
       </span></label>
     })}
-    <label>Инверсия<input type="checkbox" checked={!!o.invert} onChange={e=>set({invert:e.target.checked})}/></label>
+    <label>{uiText("Инверсия")}<input type="checkbox" checked={!!o.invert} onChange={e=>set({invert:e.target.checked})}/></label>
     <div className="save-look">
-      <input placeholder="Название предустановки" maxLength={48} value={name} onChange={e=>rename(e.target.value)}/>
+      <input placeholder={uiText("Название предустановки")} maxLength={48} value={name} onChange={e=>rename(e.target.value)}/>
       <button type="button" className="button" disabled={!name.trim() || name.trim() in looks || !!active ||
         !validLook(current)}
-        onClick={()=>store({...mine,[name.trim()]:current})}>Добавить</button>
+        onClick={()=>store({...mine,[name.trim()]:current})}>{uiText("Добавить")}</button>
     </div>
     {active && Object.hasOwn(mine,active) && <button type="button" className="button" onClick={()=>{
       const next = {...mine}
       delete next[active]
       store(next)
-    }}>Удалить предустановку «{active}»</button>}
+    }}>{uiText("Удалить предустановку «")}{active}»</button>}
     {error && <p role="alert">{error}</p>}
   </>
 }

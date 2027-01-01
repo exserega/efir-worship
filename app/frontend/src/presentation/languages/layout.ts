@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { fontFamily } from '../../display/fonts'
 import type { Slide, SongLayout, TextBox } from '../../protocol'
 import { fitText } from '../editor/textFit'
@@ -11,7 +12,7 @@ function template(slide?: Slide): SongLayout {
   if (current) {
     if (current.primary.hidden || current.additional.length > 1 ||
         current.additional.some(box => box.hidden || box.field))
-      throw new Error('Проверьте скрытые и служебные блоки в редакторе слайдов.')
+      throw new Error(uiText("Проверьте скрытые и служебные блоки в редакторе слайдов."))
     return current
   }
   const height = slide?.style?.layout ? 720 : 1080
@@ -38,10 +39,10 @@ function variants(phrase: Phrase, frame: SongLayout, oldText = '') {
   }
   const result: LanguageSlide['variants'] = {}
   const entries = Object.entries(phrase.texts)
-  if (!phrase.texts[phrase.original]?.trim()) throw new Error('Заполните оригинал фразы.')
-  if (entries.length > 10) throw new Error('У фразы может быть до 10 языков.')
+  if (!phrase.texts[phrase.original]?.trim()) throw new Error(uiText("Заполните оригинал фразы."))
+  if (entries.length > 10) throw new Error(uiText("У фразы может быть до 10 языков."))
   const measures = entries.map(([lang, text]) => {
-    if (!text.trim() || text.length > 1600) throw new Error('Допустимо от 1 до 1600 символов на язык.')
+    if (!text.trim() || text.length > 1600) throw new Error(uiText("Допустимо от 1 до 1600 символов на язык."))
     function measure(box: TextBox, before?: string) {
       const runs = before === text ? box.runs : undefined
       const limit = box.sizing === 'auto' ? width * .91 : width
@@ -63,7 +64,7 @@ function variants(phrase: Phrase, frame: SongLayout, oldText = '') {
       const composition = stack(layout, reference, lower ? undefined : 24)
       const second = composition.additional[0]
       if (outsideFrame(composition) || (second && composition.primary.y + composition.primary.height > second.y))
-        throw new Error('Текст не помещается (' + key + '). Разделите фразу на два кадра.')
+        throw new Error(uiText("Текст не помещается (") + key + uiText("). Разделите фразу на два кадра."))
       result[key] = { text: a.text, composition }
     }
   }
@@ -73,14 +74,14 @@ function variants(phrase: Phrase, frame: SongLayout, oldText = '') {
 function checked<T>(index: number, build: () => T): T {
   try { return build() }
   catch (err) {
-    throw new Error('Кадр ' + (index + 1) + ' · ' + (err instanceof Error ? err.message : 'Проверьте текст.'))
+    throw new Error(uiText("Кадр ") + (index + 1) + ' · ' + (err instanceof Error ? err.message : uiText("Проверьте текст.")))
   }
 }
 
 export async function languageSlides(source: PhrasesV1, title: string, existing: (Slide | undefined)[] = [],
   pair = defaultPair(source.phrases)): Promise<Slide[]> {
   const { sourceHash, revision, phrases } = source
-  if (!phrases.length || phrases.length > 300) throw new Error('Допустимо от 1 до 300 кадров.')
+  if (!phrases.length || phrases.length > 300) throw new Error(uiText("Допустимо от 1 до 300 кадров."))
   const song = existing.find(s => s?.song_id)?.song_id ?? crypto.randomUUID()
   const frames = phrases.map((_, i) => checked(i, () => template(existing[i])))
   await loadFonts(frames, phrases)
@@ -115,7 +116,7 @@ export async function refreshLanguages(slides: Slide[]): Promise<Slide[]> {
     if (old.text === slide.text && JSON.stringify(current) === JSON.stringify(old.composition)) return []
     const [first, second] = key.split('-')
     if (slide.kind !== 'song' || !current || Boolean(second) !== Boolean(current.additional.length))
-      throw new Error('Кадр ' + (i + 1) + ' · Добавляйте и убирайте языки через «Языки песни».')
+      throw new Error(uiText("Кадр ") + (i + 1) + uiText(" · Добавляйте и убирайте языки через «Языки песни»."))
     const texts = { ...data.phrase.texts, [first]: slide.text.trim() }
     if (second) texts[second] = current.additional[0].text.trim()
     const phrase = { ...data.phrase, texts }

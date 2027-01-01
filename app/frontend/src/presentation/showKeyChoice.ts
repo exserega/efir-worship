@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useSyncExternalStore } from 'react'
 
 export type ShowDirection = 'next' | 'previous'
@@ -6,7 +7,7 @@ type Note = { direction: ShowDirection; text: string; warn?: boolean }
 type Choice = { keys: ShowKeyPair; picking?: ShowDirection; note?: Note }
 
 export const usualKeys: ShowKeyPair = { next:'F9', previous:'F8' }
-export const showCommands: Record<ShowDirection, string> = { next:'Дальше', previous:'Назад' }
+export const showCommands: Record<ShowDirection, string> = { next:uiText("Дальше"), previous:uiText("Назад") }
 
 // Имена KeyboardEvent.key. Тот же список разрешает окно Windows в ShowKeys.cs.
 const names: Record<string, string> = {
@@ -21,7 +22,7 @@ const names: Record<string, string> = {
 }
 for (let number = 1; number <= 24; number++) if (number !== 2 && number !== 12) names['F' + number] = 'F' + number
 
-export const keyName = (key: string) => Object.hasOwn(names, key) ? names[key] : key
+export const keyName = (key: string) => Object.hasOwn(names, key) ? uiText(names[key]) : key
 const allowed = (key: unknown): key is string => typeof key === 'string' && Object.hasOwn(names, key)
 
 const modifiers = ['Control', 'Alt', 'AltGraph', 'Shift', 'Meta', 'Fn', 'FnLock']
@@ -32,12 +33,12 @@ const typing = ['Enter', 'Tab', 'Backspace', 'Delete', 'Insert', 'Home', 'End', 
 export function keyRefusal(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'altKey' | 'shiftKey' | 'metaKey'>) {
   if (modifiers.includes(event.key)) return
   if (event.ctrlKey || event.altKey || event.shiftKey || event.metaKey)
-    return 'Это сочетание. Нужна одна клавиша без Ctrl, Alt, Shift и Windows.'
+    return uiText("Это сочетание. Нужна одна клавиша без Ctrl, Alt, Shift и Windows.")
   if (event.key.length === 1 || typing.includes(event.key))
-    return 'Эта клавиша нужна для текста. Нажмите F-клавишу или клавишу со значком.'
-  if (event.key === 'F2') return 'F2 в пульте открывает правку. Выберите другую клавишу.'
-  if (event.key === 'F12') return 'F12 оставлена для Windows. Выберите другую клавишу.'
-  return allowed(event.key) ? '' : 'Эту клавишу назначить нельзя. Выберите другую.'
+    return uiText("Эта клавиша нужна для текста. Нажмите F-клавишу или клавишу со значком.")
+  if (event.key === 'F2') return uiText("F2 в пульте открывает правку. Выберите другую клавишу.")
+  if (event.key === 'F12') return uiText("F12 оставлена для Windows. Выберите другую клавишу.")
+  return allowed(event.key) ? '' : uiText("Эту клавишу назначить нельзя. Выберите другую.")
 }
 
 export function readKeys(raw: string | null): ShowKeyPair {
@@ -75,7 +76,7 @@ export const useShowKeyChoice = () => useSyncExternalStore(subscribe, () => choi
 function save(keys: ShowKeyPair, direction: ShowDirection, text: string) {
   let note: Note = { direction, text }
   try { localStorage.setItem(storageKey, JSON.stringify(keys)) }
-  catch { note = { direction, warn:true, text:'Не удалось сохранить выбор. Он действует до закрытия окна.' } }
+  catch { note = { direction, warn:true, text:uiText("Не удалось сохранить выбор. Он действует до закрытия окна.") } }
   change({ keys, note })
 }
 
@@ -94,7 +95,7 @@ export function chooseShowKey(key: string) {
   if (!picking || !allowed(key)) return
   const next = assignKey(keys, picking, key)
   const swapped = keys[picking] !== key && Object.values(keys).includes(key)
-  save(next, picking, swapped ? 'Клавиши «Дальше» и «Назад» поменялись местами' : 'Назначена клавиша ' + keyName(key))
+  save(next, picking, swapped ? uiText("Клавиши «Дальше» и «Назад» поменялись местами") : uiText("Назначена клавиша ") + keyName(key))
 }
 
-export const resetShowKeys = () => save(usualKeys, 'next', 'Возвращены F9 и F8')
+export const resetShowKeys = () => save(usualKeys, 'next', uiText("Возвращены F9 и F8"))

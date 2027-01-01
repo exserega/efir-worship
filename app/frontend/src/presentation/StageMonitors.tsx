@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { Check, ChevronDown, Monitor } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { stageUrl } from '../stage/types'
@@ -27,8 +28,8 @@ export function MonitorButton({ displays, screen, expanded, open }: {
 }) {
   const route = stageUrl(screen)
   const target = displays?.labels[route]
-  const text = displays?.rehearsal ? 'Репетиция · только в окне'
-    : target || (stageHost ? 'Выбрать монитор' : 'Открыть в окне')
+  const text = displays?.rehearsal ? uiText("Репетиция · только в окне")
+    : target || (stageHost ? uiText("Выбрать монитор") : uiText("Открыть в окне"))
   const label = <><Monitor size={14}/><span>{text}</span>{stageHost && <ChevronDown size={13}/>}</>
   return displays?.devices?.length
     ? <button className="stage-picker" title={text} aria-expanded={expanded} onClick={open}>{label}</button>
@@ -47,8 +48,8 @@ export function StageMonitors({ devices, screen, name, close }: {
     stageHost?.postMessage('stage-target:' + (screen ?? '') + ':' + device)
     close()
   }
-  return <section className="stage-devices" aria-label="Мониторы Windows">
-    <h4>Монитор · {name}</h4>
+  return <section className="stage-devices" aria-label={uiText("Мониторы Windows")}>
+    <h4>{uiText("Монитор · ")}{name}</h4>
     {devices.map(d => {
       const selected = d.route === route
       const busy = d.route && !selected
@@ -58,11 +59,11 @@ export function StageMonitors({ devices, screen, name, close }: {
           {devices.map(item => <rect key={item.device} x={item.x} y={item.y} width={item.width} height={item.height}
             fill={item === d ? 'var(--stage-monitor)' : 'var(--well)'} stroke="var(--panel)" vectorEffect="non-scaling-stroke"/>)}
         </svg>
-        <span>{d.label}{busy && <small>{!d.route?.startsWith('/display/stage') ? 'Занят залом' : 'Занят другой сценой'}</small>}</span>
+        <span>{d.label}{busy && <small>{!d.route?.startsWith('/display/stage') ? uiText("Занят залом") : uiText("Занят другой сценой")}</small>}</span>
         {selected && <Check size={15}/>}
       </button>
     })}
     {devices.some(d => d.route === route) &&
-      <button onClick={() => assign('disconnect')}>Отключить монитор</button>}
+      <button onClick={() => assign('disconnect')}>{uiText("Отключить монитор")}</button>}
   </section>
 }

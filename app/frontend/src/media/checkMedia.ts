@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 export async function checkMedia(file: File) {
   const videoFile = /\.(mp4|webm)$/i.test(file.name)
   if (videoFile) {
@@ -9,7 +10,7 @@ export async function checkMedia(file: File) {
         const timer = window.setTimeout(() => fail(), 8000)
         const fail = () => {
           clearTimeout(timer)
-          reject(new Error('Ролик не читается. Попробуйте MP4 (H.264) или WebM.'))
+          reject(new Error(uiText("Ролик не читается. Попробуйте MP4 (H.264) или WebM.")))
         }
         video.onloadeddata = () => {
           if (!video.videoWidth || !video.videoHeight) return fail()
@@ -29,10 +30,10 @@ export async function checkMedia(file: File) {
     return
   }
   if (!/\.(png|jpe?g|webp)$/i.test(file.name)) {
-    throw new Error('Выберите PNG, JPEG, WebP, MP4 или WebM.')
+    throw new Error(uiText("Выберите PNG, JPEG, WebP, MP4 или WebM."))
   }
   const image = await createImageBitmap(file).catch(() => {
-    throw new Error('Изображение не читается.')
+    throw new Error(uiText("Изображение не читается."))
   })
   image.close()
 }
@@ -43,9 +44,9 @@ export const audioTypes = audioFormats.join(', ').toUpperCase()
 
 export async function checkAudio(file: File) {
   if (!audioFormats.some(ext => file.name.toLowerCase().endsWith('.' + ext))) {
-    throw new Error('Выберите аудиофайл в формате ' + audioTypes + '.')
+    throw new Error(uiText("Выберите аудиофайл в формате ") + audioTypes + '.')
   }
-  if (!file.size) throw new Error('Файл пуст.')
+  if (!file.size) throw new Error(uiText("Файл пуст."))
   const source = URL.createObjectURL(file)
   const audio = new Audio()
   audio.preload = 'metadata'
@@ -61,7 +62,7 @@ export async function checkAudio(file: File) {
         document.removeEventListener('visibilitychange', schedule)
         clearTimeout(timer)
         if (valid) resolve()
-        else reject(new Error('Аудиофайл не читается.'))
+        else reject(new Error(uiText("Аудиофайл не читается.")))
       }
       document.addEventListener('visibilitychange', schedule)
       schedule()

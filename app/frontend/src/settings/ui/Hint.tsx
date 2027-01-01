@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { CircleHelp } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 
@@ -19,7 +20,7 @@ function place(anchor: HTMLElement, tip: HTMLElement): CSSProperties {
   return { left, top, width }
 }
 
-export function Hint({ text, label = 'Пояснение' }: { text: string; label?: string }) {
+export function Hint({ text, label = uiText("Пояснение") }: { text: string; label?: string }) {
   const id = useId()
   const button = useRef<HTMLButtonElement>(null)
   const tip = useRef<HTMLSpanElement>(null)

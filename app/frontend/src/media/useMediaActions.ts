@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { protectionHint, useProtected } from '../presentation/serviceGuard'
@@ -73,7 +74,7 @@ export function useMediaActions(view: string, reload: () => Promise<void>, selec
 
   async function write(row: Row, edit: Edit, origin = source(row), replacement?: Replacement) {
     if (protectedMode && edit.kind === 'delete') { setFailure(protectionHint); return }
-    if (busy && dialog) setFailure('Нет связи или выполняется другая команда. Повторите сохранение.')
+    if (busy && dialog) setFailure(uiText("Нет связи или выполняется другая команда. Повторите сохранение."))
     if (locked.current || busy) return
     locked.current = true
     setSaving(true)
@@ -132,7 +133,7 @@ export function useMediaActions(view: string, reload: () => Promise<void>, selec
       }
     } catch (err) {
       const message = (err as Error).message
-      const text = err instanceof TypeError ? 'Нет ответа. Проверьте связь и повторите действие.' : message
+      const text = err instanceof TypeError ? uiText("Нет ответа. Проверьте связь и повторите действие.") : message
       if (dialog) setFailure(text)
       else report(text)
     } finally {

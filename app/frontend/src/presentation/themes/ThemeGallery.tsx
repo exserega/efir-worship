@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Plus, RotateCcw, Search, X } from 'lucide-react'
 import { surfaceNames, surfaces, type Slide } from '../../protocol'
@@ -81,11 +82,11 @@ export function ThemeGallery({ mediaAsset, create, tools, enabled, slides, selec
     const recent = (presets.recentThemes ?? []).flatMap(name => list.filter(t => t.name === name))
     const rows = new Map<string, Theme[]>()
     for (const theme of presets.theme) {
-      const folder = theme.folder || 'Мои темы'
+      const folder = theme.folder || uiText("Мои темы")
       if (!rows.has(folder)) rows.set(folder,[])
       rows.get(folder)!.push(theme)
     }
-    return [['Стандартные',songs], ['Недавние',recent], ...rows, ['Прославление',worship], ['Цвет фона',builtins]] as [string,Theme[]][]
+    return [[uiText("Стандартные"),songs], [uiText("Недавние"),recent], ...rows, [uiText("Прославление"),worship], [uiText("Цвет фона"),builtins]] as [string,Theme[]][]
   }, [presets])
   const examples = useMemo(() => {
     const options = [...new Set(groups.flatMap(([,list]) => list))]
@@ -116,7 +117,7 @@ export function ThemeGallery({ mediaAsset, create, tools, enabled, slides, selec
       else next[i] = slide
     }
     if (theme && skipped.length) {
-      if (skipped.length === indices.length) warn('Нет подходящего макета. Проверьте тип слайда, блоки и длину текста.')
+      if (skipped.length === indices.length) warn(uiText("Нет подходящего макета. Проверьте тип слайда, блоки и длину текста."))
       else { preview(theme); request({theme,slides:next,skipped}) }
     } else void save(theme,next)
   }
@@ -131,7 +132,7 @@ export function ThemeGallery({ mediaAsset, create, tools, enabled, slides, selec
     highlight(undefined)
     if (action === 'edit') edit(theme)
     else if (action === 'copy') {
-      const name = freeName(presets,theme.name+' · копия')
+      const name = freeName(presets,theme.name+uiText(" · копия"))
       write(saveTheme(presets,{ ...theme,name }),name)
     } else manage({ theme,action })
   }
@@ -139,29 +140,29 @@ export function ThemeGallery({ mediaAsset, create, tools, enabled, slides, selec
   const visible = groups.flatMap(([heading,list]):typeof groups => {
     if (!list.length || ((list === songs || list === worship) && anchor.kind !== 'song')) return []
     if (!wanted) return [[heading,list]]
-    const found = heading === 'Недавние' ? [] : heading.toLowerCase().includes(wanted) ? list : list.filter(t => t.name.toLowerCase().includes(wanted))
+    const found = heading === uiText("Недавние") ? [] : heading.toLowerCase().includes(wanted) ? list : list.filter(t => t.name.toLowerCase().includes(wanted))
     return found.length ? [[heading,found]] : []
   })
-  const hint = changed && !busy ? 'Презентация изменилась. Откройте темы заново.' :
-    !enabled && !busy ? 'Нет связи. Применение временно недоступно.' : error || tools.notice || warning
+  const hint = changed && !busy ? uiText("Презентация изменилась. Откройте темы заново.") :
+    !enabled && !busy ? uiText("Нет связи. Применение временно недоступно.") : error || tools.notice || warning
 
-  return <><dialog ref={dialog} tabIndex={-1} className="theme-gallery" aria-label="Темы" {...backdrop}
+  return <><dialog ref={dialog} tabIndex={-1} className="theme-gallery" aria-label={uiText("Темы")} {...backdrop}
     onCancel={e => { if (e.target !== e.currentTarget) return; e.preventDefault(); leave() }} onKeyDown={e => e.stopPropagation()}>
-    <header><strong>Темы</strong>
-      {!confirm && <label className="theme-search"><Search size={15}/><input type="search" aria-label="Найти тему" placeholder="Найти тему"
+    <header><strong>{uiText("Темы")}</strong>
+      {!confirm && <label className="theme-search"><Search size={15}/><input type="search" aria-label={uiText("Найти тему")} placeholder={uiText("Найти тему")}
         value={query} onChange={e => search(e.target.value)}/></label>}
       {!confirm && <button className="button" disabled={busy || item.kind==='scripture'} onClick={() => {
         preview(undefined); warn(''); highlight(undefined); edit(true)
-      }}><Plus size={16}/>Создать тему</button>}
-      <button className="icon-button" disabled={busy} aria-label="Закрыть" onClick={leave}><X size={18}/></button>
+      }}><Plus size={16}/>{uiText("Создать тему")}</button>}
+      <button className="icon-button" disabled={busy} aria-label={uiText("Закрыть")} onClick={leave}><X size={18}/></button>
     </header>
     <div className="theme-workspace">
       {confirm ? <section className="theme-confirm">
-          <strong>«{confirm.theme.name}» подходит не всем слайдам</strong>
-          <p>Нет макета или текст не помещается. Останутся без изменений слайды № {confirm.skipped.join(', ')}.</p>
-          <button className="button" disabled={busy} onClick={leave}>Назад</button>
+          <strong>«{confirm.theme.name}{uiText("» подходит не всем слайдам")}</strong>
+          <p>{uiText("Нет макета или текст не помещается. Останутся без изменений слайды № ")}{confirm.skipped.join(', ')}.</p>
+          <button className="button" disabled={busy} onClick={leave}>{uiText("Назад")}</button>
           <button className="button primary" disabled={!canApply} onClick={() => void save(confirm.theme,confirm.slides)}>
-            Применить к остальным ({indices.length-confirm.skipped.length})
+            {uiText("Применить к остальным (")}{indices.length-confirm.skipped.length})
           </button>
         </section> :
         <div className="theme-options-list" onMouseLeave={() => preview(undefined)} onBlur={() => preview(undefined)}>
@@ -171,39 +172,39 @@ export function ThemeGallery({ mediaAsset, create, tools, enabled, slides, selec
               const example = examples.get(t)
               const own = presets.theme.includes(t)
               return <ThemeTile key={t.name} theme={t} example={example} target={target} own={own} enabled={canApply} busy={busy}
-                editable={heading !== 'Недавние' && (own || worship.includes(t) && !!example)} saved={heading !== 'Недавние' && t.name === saved}
+                editable={heading !== uiText("Недавние") && (own || worship.includes(t) && !!example)} saved={heading !== uiText("Недавние") && t.name === saved}
                 hover={() => preview(t)} select={() => select(t)} run={action => run(t,action)}/>
             })}</div>
           </section>)}
-          {!visible.length && <p className="theme-nothing">Темы «{query.trim()}» нет. Измените запрос или создайте свою.</p>}
+          {!visible.length && <p className="theme-nothing">{uiText("Темы «")}{query.trim()}{uiText("» нет. Измените запрос или создайте свою.")}</p>}
         </div>}
       <aside onChange={() => { warn(''); preview(undefined) }}>
-        <strong>Предпросмотр · № {before.indexOf(anchor)+1}</strong>
+        <strong>{uiText("Предпросмотр · № ")}{before.indexOf(anchor)+1}</strong>
         {sample(look ?? anchor,target)}
-        <span className="theme-caption">{!look ? 'Нет подходящего макета' : hover?.name ?? anchor.title}</span>
+        <span className="theme-caption">{!look ? uiText("Нет подходящего макета") : hover?.name ?? anchor.title}</span>
         {!confirm && <>
-          <label>Применить к<select value={scope} disabled={busy} onChange={e => choose(e.target.value)}>
-            <option value="all">Всей презентации ({before.length})</option>
-            <option value="one">Текущему слайду (№ {before.indexOf(item)+1})</option>
-            {item.section && <option value="section">Группа «{item.section}»</option>}
-            <option value="some">Выбранным слайдам ({checked.length})</option>
+          <label>{uiText("Применить к")}<select value={scope} disabled={busy} onChange={e => choose(e.target.value)}>
+            <option value="all">{uiText("Всей презентации (")}{before.length})</option>
+            <option value="one">{uiText("Текущему слайду (№ ")}{before.indexOf(item)+1})</option>
+            {item.section && <option value="section">{uiText("Группа «")}{item.section}»</option>}
+            <option value="some">{uiText("Выбранным слайдам (")}{checked.length})</option>
           </select></label>
           {scope === 'some' && <div className="theme-selection">
             {before.map((s,i) => <label key={s.id} title={s.title}><input type="checkbox"
               checked={checked.includes(s.id)} disabled={busy} onChange={e => check(e.target.checked ?
                 [...checked,s.id] : checked.filter(id => id !== s.id))}/>{i+1} · {s.title}</label>)}
           </div>}
-          <label>Оформление<select value={target} disabled={busy} onChange={e => assign(e.target.value as Target)}>
-            <option value="slides">Слайды</option>
-            {surfaces.map(s => <option key={s} value={s}>Только {surfaceNames[s]}</option>)}
+          <label>{uiText("Оформление")}<select value={target} disabled={busy} onChange={e => assign(e.target.value as Target)}>
+            <option value="slides">{uiText("Слайды")}</option>
+            {surfaces.map(s => <option key={s} value={s}>{uiText("Только ")}{surfaceNames[s]}</option>)}
           </select></label>
           {target === 'slides' ? <label className="theme-media">
-            <input type="checkbox" checked={media} disabled={busy} onChange={e => include(e.target.checked)}/>Применить медиа темы
+            <input type="checkbox" checked={media} disabled={busy} onChange={e => include(e.target.checked)}/>{uiText("Применить медиа темы")}
           </label> : <button className="button" onMouseEnter={() => preview(null)} onMouseLeave={() => preview(undefined)}
             disabled={!canApply || !indices.some(i => before[i].style?.outputs?.[target])} onClick={() => select(null)}>
-            <RotateCcw size={14}/>Снять тему выхода</button>}
-          <small>{hover?.name === 'Бегущая строка' ? 'Для продолжения на следующих слайдах нажмите правой кнопкой на слайде и выберите «Бегущая строка…».' : target === 'stage' ? 'Для блока слайда. Режимы текста и таймера сохранятся.' :
-            'Выберите тему для применения. В эфире оформление изменится при следующем показе.'} Отмена — Ctrl+Z.</small>
+            <RotateCcw size={14}/>{uiText("Снять тему выхода")}</button>}
+          <small>{hover?.name === uiText("Бегущая строка") ? uiText("Для продолжения на следующих слайдах нажмите правой кнопкой на слайде и выберите «Бегущая строка…».") : target === 'stage' ? uiText("Для блока слайда. Режимы текста и таймера сохранятся.") :
+            uiText("Выберите тему для применения. В эфире оформление изменится при следующем показе.")}{uiText(" Отмена — Ctrl+Z.")}</small>
         </>}
       </aside>
     </div>

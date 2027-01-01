@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import type { Slide } from '../../protocol'
 import type { Phrase } from './types'
 
@@ -38,7 +39,7 @@ export function combine(rows:Row[], index:number, lang?:string) {
     next[index]={...first,phrase,origins}
     next[index+1]={...second,phrase:setText(second.phrase,lang,''),origins}
   } else {
-    if (second.slide?.actions || second.slide?.hotkey) throw new Error('Сначала перенесите действия или клавишу соседнего кадра.')
+    if (second.slide?.actions || second.slide?.hotkey) throw new Error(uiText("Сначала перенесите действия или клавишу соседнего кадра."))
     next.splice(index,2,{...first,phrase:{...phrase,id:crypto.randomUUID()},origins})
   }
   return next
@@ -53,7 +54,7 @@ export function split(rows:Row[], index:number, offsets:Record<string,number>) {
     if (value.slice(cut).trim()) b[code]=value.slice(cut).trim()
   }
   if (!a[row.phrase.original] || !b[row.phrase.original])
-    throw new Error('Поставьте курсор в месте разделения оригинала и каждого перевода.')
+    throw new Error(uiText("Поставьте курсор в месте разделения оригинала и каждого перевода."))
   const next=[...rows]
   next.splice(index,1,...[a,b].map((texts,i)=>({
     slide:i?undefined:row.slide,origins:[row.phrase.id],phrase:{...row.phrase,id:crypto.randomUUID(),texts},

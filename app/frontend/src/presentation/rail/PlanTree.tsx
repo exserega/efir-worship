@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useState, type DragEvent, type ReactNode } from 'react'
 import { Archive, ChevronDown, ChevronRight, Folder, FolderInput, ListMusic, Pencil, Plus, Trash2 } from 'lucide-react'
 import { ActionList } from '../PlanActions'
@@ -30,22 +31,22 @@ export function PlanTree({library,enabled,command,menu,select,edit,form}:Props) 
   }
   function folderMenu({id,title}:Summary):Action[] {
     return [
-      {label:'Новый плейлист…',icon:Plus,run:() => {
+      {label:uiText("Новый плейлист…"),icon:Plus,run:() => {
         if (closed.includes(id)) toggle(id)
-        edit({slot:'child-'+id,label:'Название плейлиста',save:value => command({kind:'create_plan',title:value,folder_id:id})})
+        edit({slot:'child-'+id,label:uiText("Название плейлиста"),save:value => command({kind:'create_plan',title:value,folder_id:id})})
       }},
-      {label:'Переименовать папку…',icon:Pencil,key:'F2',run:() =>
-        edit({slot:id,label:'Название папки',initial:title,save:value => command({kind:'rename_plan_folder',id,title:value})})},
-      {label:'Удалить папку…',icon:Trash2,input:'confirm',key:'Delete',danger:true,
-        hint:'Плейлисты останутся в общем списке.',run:() => command({kind:'delete_plan_folder',id})},
+      {label:uiText("Переименовать папку…"),icon:Pencil,key:'F2',run:() =>
+        edit({slot:id,label:uiText("Название папки"),initial:title,save:value => command({kind:'rename_plan_folder',id,title:value})})},
+      {label:uiText("Удалить папку…"),icon:Trash2,input:'confirm',key:'Delete',danger:true,
+        hint:uiText("Плейлисты останутся в общем списке."),run:() => command({kind:'delete_plan_folder',id})},
     ]
   }
 
   function planMenu(plan:Summary):Action[] {
     const actions = planActions(plan,command)
     if (folders.length) actions.splice(2,0,{
-      icon:FolderInput,label:'Переместить в папку…',input:'choice',submit:'Переместить',
-      options:[{id:'',title:'Без папки'},...folders],
+      icon:FolderInput,label:uiText("Переместить в папку…"),input:'choice',submit:uiText("Переместить"),
+      options:[{id:'',title:uiText("Без папки")},...folders],
       run:value => command({kind:'move_plan',id:plan.id,folder_id:value || null}),
     })
     return actions
@@ -111,7 +112,7 @@ export function PlanTree({library,enabled,command,menu,select,edit,form}:Props) 
             if (enabled && e.key === 'F2') {
               e.preventDefault()
               e.stopPropagation()
-              edit({slot:item.id,label:'Название плейлиста',initial:item.title,
+              edit({slot:item.id,label:uiText("Название плейлиста"),initial:item.title,
                 save:title => command({kind:'rename_plan',plan_id:item.id,title})})
             } else actions.onKeyDown(e)
           }}
@@ -121,14 +122,14 @@ export function PlanTree({library,enabled,command,menu,select,edit,form}:Props) 
       </div>
     })
   }
-  return <section className="catalog-group" aria-label="Планы служб">
-    <div className="catalog-heading" title="Перетащите сюда плейлист, чтобы вынести его из папки" {...drop(null)}>
+  return <section className="catalog-group" aria-label={uiText("Планы служб")}>
+    <div className="catalog-heading" title={uiText("Перетащите сюда плейлист, чтобы вынести его из папки")} {...drop(null)}>
       {library.plans.some(p => p.archived) ?
-        <ActionList heading={more ? 'Плейлисты с архивом' : 'Плейлисты'} custom="Плейлисты · Архив">
+        <ActionList heading={more ? uiText("Плейлисты с архивом") : uiText("Плейлисты")} custom={uiText("Плейлисты · Архив")}>
           <button type="button" onClick={() => expand(!more)}>
-            <Archive size={15}/>{more ? 'Скрыть архивные планы' : 'Показать архивные планы'}
+            <Archive size={15}/>{more ? uiText("Скрыть архивные планы") : uiText("Показать архивные планы")}
           </button>
-        </ActionList> : <h2>Плейлисты</h2>}
+        </ActionList> : <h2>{uiText("Плейлисты")}</h2>}
     </div>
     {form('plan-folder')}
     {form('plan')}

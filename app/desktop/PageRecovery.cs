@@ -79,7 +79,7 @@ internal sealed class PageRecovery(ConsoleWindow window, CoreWebView2 browser) :
             catch (System.Runtime.InteropServices.COMException) { window.RequestRestart(); return; }
         }
         _stopped = true;
-        MessageBox.Show(window, "Страница несколько раз перестала отвечать. Автовосстановление остановлено. Откройте окно заново.", "Эфир");
+        MessageBox.Show(window, DesktopLanguage.T("Страница несколько раз перестала отвечать. Автовосстановление остановлено. Откройте окно заново."), DesktopLanguage.T("Эфир"));
     }
 
     public void Dispose()

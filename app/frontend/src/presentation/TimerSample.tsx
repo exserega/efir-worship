@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { TimerDigits } from '../display/TimerReadout'
 import type { TimerStyle } from '../protocol'
@@ -129,10 +130,10 @@ export function TimerSample({ text, style, onChange }: Props) {
   }
 
   const point = style.offset
-  return <div className="timer-sample" role="group" aria-label="Пример в кадре" tabIndex={0}
-    aria-description="Стрелки перемещают цифры, с Shift шаг крупнее. Esc отменяет правку."
+  return <div className="timer-sample" role="group" aria-label={uiText("Пример в кадре")} tabIndex={0}
+    aria-description={uiText("Стрелки перемещают цифры, с Shift шаг крупнее. Esc отменяет правку.")}
     style={{ cursor: resize ? resize.edge + '-resize' : undefined }}
-    title="За угол — размер. Стрелки — точное положение. Alt отключает привязку."
+    title={uiText("За угол — размер. Стрелки — точное положение. Alt отключает привязку.")}
     data-moving={moving} onKeyDown={nudge} onPointerDown={start} onPointerMove={move}
     onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
     {moving && <>

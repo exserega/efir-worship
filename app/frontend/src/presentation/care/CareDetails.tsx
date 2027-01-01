@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { SlideContent } from '../../display/SlideContent'
 import { slideRatio } from '../editor/songObjects'
 import { textsOf } from '../editor/songText'
@@ -8,7 +9,7 @@ function numbers(item: Finding) {
 }
 
 export function summary(item: Finding) {
-  if (item.kind === 'translation') return 'Перевод: нет на ' + numbers(item)
+  if (item.kind === 'translation') return uiText("Перевод: нет на ") + numbers(item)
   return labels[item.kind] + ' ' + item.examples.length
 }
 
@@ -27,10 +28,10 @@ function Words({ before, after, number, spaces }: Example & { spaces: boolean })
     const lines = next[block].split('\n')
     return text.split('\n').map((line, i) => line === lines[i] ? null :
       <div className="care-example" key={block + '/' + i}>
-        <small>Слайд {number}{block > 0 && ' · Текст ' + (block + 1)}</small>
+        <small>{uiText("Слайд ")}{number}{block > 0 && uiText(" · Текст ") + (block + 1)}</small>
         <div className="care-words">
-          <span>Было</span><div>{highlight(line, lines[i], spaces)}</div>
-          <span>Станет</span><div>{highlight(lines[i], line, spaces)}</div>
+          <span>{uiText("Было")}</span><div>{highlight(line, lines[i], spaces)}</div>
+          <span>{uiText("Станет")}</span><div>{highlight(lines[i], line, spaces)}</div>
         </div>
       </div>)
   })
@@ -43,11 +44,11 @@ function Frames({ before, after, number, kind }: Example & { kind: Kind }) {
     return font === box.font ? [] : [box.font + ' → ' + font]
   })
   const detail = kind === 'fonts' ? fonts.join(', ') : from.primary.size !== to.primary.size
-    ? +from.primary.size.toFixed(1) + ' → ' + +to.primary.size.toFixed(1) + ' px' : 'Вернуть текст в кадр'
+    ? +from.primary.size.toFixed(1) + ' → ' + +to.primary.size.toFixed(1) + ' px' : uiText("Вернуть текст в кадр")
   return <div className="care-example">
-    <small>Слайд {number}: {detail}</small>
+    <small>{uiText("Слайд ")}{number}: {detail}</small>
     <div className="care-frames">{[before, after!].map((slide, i) =>
-      <div key={i}>{i ? 'Станет' : 'Было'}
+      <div key={i}>{i ? uiText("Станет") : uiText("Было")}
         <div className="song-sample" style={{ aspectRatio:slideRatio(slide) }}>
           <SlideContent material={slide}/>
         </div>
@@ -64,10 +65,10 @@ interface Props {
 }
 
 export function CareDetails({ row, busy, enabled, toggle, open }: Props) {
-  return <section className="care-details" aria-label="Замечания" tabIndex={0}>
+  return <section className="care-details" aria-label={uiText("Замечания")} tabIndex={0}>
     <div className="care-heading">
       <h3>{row.title}</h3>
-      <button className="button" disabled={busy || !enabled} onClick={() => open(row.deck.id)}>Открыть в сетке</button>
+      <button className="button" disabled={busy || !enabled} onClick={() => open(row.deck.id)}>{uiText("Открыть в сетке")}</button>
     </div>
     {row.findings.map(item => <article key={item.kind} data-kind={item.kind}>
       {item.examples[0].after ? <>
@@ -78,7 +79,7 @@ export function CareDetails({ row, busy, enabled, toggle, open }: Props) {
           : <Frames key={example.number} {...example} kind={item.kind}/>)}
       </> : <>
         <strong>{item.title}</strong>
-        <div>Номера слайдов · {numbers(item)}</div>
+        <div>{uiText("Номера слайдов · ")}{numbers(item)}</div>
       </>}
     </article>)}
   </section>

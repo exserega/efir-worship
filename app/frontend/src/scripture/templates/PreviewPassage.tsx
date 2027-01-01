@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useEffect, useState } from 'react'
 import { combine, locate } from '../../bible/passage'
 import { chapter } from '../../transport/bible'
@@ -9,7 +10,7 @@ export function usePreviewPassage(verse: ScriptureText) {
   const [mode, choose] = useState('current')
   useEffect(() => {
     const controller = new AbortController()
-    const address = encodeURIComponent('Иоанна 1:1–7')
+    const address = encodeURIComponent(uiText("Иоанна 1:1–7"))
     async function examples() {
       const place = locate({reference:verse.reference,translation:verse.translation ?? ''})
       if (place && verse.translation) {
@@ -39,11 +40,11 @@ export function usePreviewPassage(verse: ScriptureText) {
   }, [verse])
   const passage = rows.find(row => row.current.translation === verse.translation) ?? rows[0]
   const displayed = mode === 'range' ? passage?.current : mode === 'first' ? passage?.first : verse
-  const options = passage && <div className="vt-group vt-examples" aria-label="Пример для проверки">
-    <button type="button" aria-pressed={mode === 'current'} onClick={() => choose('current')}>Текущий</button>
+  const options = passage && <div className="vt-group vt-examples" aria-label={uiText("Пример для проверки")}>
+    <button type="button" aria-pressed={mode === 'current'} onClick={() => choose('current')}>{uiText("Текущий")}</button>
     <button type="button" aria-pressed={mode === 'range'} onClick={() => choose('range')}>{passage.current.reference}</button>
     {passage.first && <button type="button" aria-pressed={mode === 'first'}
-      onClick={() => choose('first')}>Первый стих</button>}
+      onClick={() => choose('first')}>{uiText("Первый стих")}</button>}
   </div>
   return {displayed:displayed ?? verse, options}
 }

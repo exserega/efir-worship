@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useState } from 'react'
 import { ChevronDown, Image } from 'lucide-react'
 import { SlideContent } from '../display/SlideContent'
@@ -7,7 +8,7 @@ import type { Slide } from '../protocol'
 import { api } from '../transport/http'
 import { SlideIndicators } from './SlideIndicators'
 
-const modes = { grid: 'Прозрачность', black: 'Чёрная подложка', media: 'Назначенный фон' }
+const modes = { grid: uiText("Прозрачность"), black: uiText("Чёрная подложка"), media: uiText("Назначенный фон") }
 type Mode = keyof typeof modes
 export type TileBackdrop = ReturnType<typeof useTileBackdrop>
 
@@ -69,10 +70,10 @@ export function BackdropPicture({ file, fit = file.options?.fit ?? 'blur' }: { f
 }
 
 export function TileBackdropPicker({ mode, setMode }: TileBackdrop) {
-  return <label className="tile-backdrop" title={'Подложка миниатюр · ' + modes[mode]}>
+  return <label className="tile-backdrop" title={uiText("Подложка миниатюр · ") + modes[mode]}>
     {mode === 'media' ? <Image size={15}/> : <i data-mode={mode}/>}
     <ChevronDown size={11}/>
-    <select aria-label="Подложка миниатюр" value={mode} onChange={event => {
+    <select aria-label={uiText("Подложка миниатюр")} value={mode} onChange={event => {
       const next = event.target.value as Mode
       setMode(next)
       localStorage.setItem('efir-tile-backdrop', next)

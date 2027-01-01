@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { normalized } from './songMatches'
 export { catalogIndex, findSongs, normalized } from './songMatches'
 import type { CatalogSong, Setlist } from '../../transport/catalog'
@@ -20,13 +21,13 @@ export function prepareEntry(song:CatalogSong, count:number = defaultSongLines):
     return {title,external:song.id,version:song.version,phrasesV1:song.phrasesV1,
       frames:song.phrasesV1.phrases.map(p=>({text:p.texts[p.original],section:p.section,repeat:p.id}))}
   }
-  const parsed = parseSong(song.text,'Куплет 1', !!song.version)
+  const parsed = parseSong(song.text,uiText("Куплет 1"), !!song.version)
   const cuts = count ? automatic(parsed.lines,count) : byStanza(parsed.lines)
   const frames = pieces(parsed.lines, cuts, [])
-  if (!title || title.length > 100) throw new Error('Укажите название до 100 символов.')
+  if (!title || title.length > 100) throw new Error(uiText("Укажите название до 100 символов."))
   if (parsed.error) throw new Error(title + ' · ' + parsed.error)
   if (!frames.length || frames.length > 300 || frames.some(f => f.section.length > 100 || f.text.length > 1600))
-    throw new Error(title + ' · Проверьте текст и разбивку. Допустимо от 1 до 300 слайдов.')
+    throw new Error(title + uiText(" · Проверьте текст и разбивку. Допустимо от 1 до 300 слайдов."))
   const seen = new Set<string>(), repeated = new Set<string>()
   for (const { signature } of frames) {
     if (seen.has(signature)) repeated.add(signature)

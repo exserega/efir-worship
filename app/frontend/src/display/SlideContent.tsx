@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { tickerVisible } from './SlideTicker'
 import { dual } from './verseLayout'
 import { forOutput } from './outputStyle'
@@ -139,7 +140,7 @@ function SurfaceBody({ surface, material, next, layers }: {
   return <div className={'surface-content surface-' + surface}>
     {custom ? <div className="verse-stage-body">{custom}</div> : <SlideContent material={material} />}
     {surface === 'stage' && next && (
-      <aside className="stage-next"><span>Далее</span><strong>{next.title}</strong><p>{next.text}</p></aside>
+      <aside className="stage-next"><span>{uiText("Далее")}</span><strong>{next.title}</strong><p>{next.text}</p></aside>
     )}
   </div>
 }

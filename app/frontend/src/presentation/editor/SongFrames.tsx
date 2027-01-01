@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { ArrowDown, ArrowUp, Combine, Scissors, TriangleAlert } from 'lucide-react'
 import { memo, useLayoutEffect, useRef, useState } from 'react'
 import { SlideContent } from '../../display/SlideContent'
@@ -35,8 +36,8 @@ const Frame = memo(function Frame({ original, index, sample, append, removedTo }
   }, [sample, warning, overlap])
   return <div className="song-card" data-preview={removedTo ? 'removed' : sample && (incoming ? 'target' : 'source')}>
     <div className="song-caption"><span>{index + 1}</span><strong>{slide.section}</strong>
-      {sample && <em>Предпросмотр</em>}
-      <small>{slide.text.split('\n').length} стр.</small>
+      {sample && <em>{uiText("Предпросмотр")}</em>}
+      <small>{slide.text.split('\n').length}{uiText(" стр.")}</small>
     </div>
     <div ref={ref} className="song-sample" style={{ aspectRatio: slideRatio(slide) }}>
       <SlideContent material={slide} renderText={(value, i) => {
@@ -46,11 +47,11 @@ const Frame = memo(function Frame({ original, index, sample, append, removedTo }
         return <span className="canvas-copy">{incoming ? highlight(value, before, append) : value}</span>
       }} />
       {removedTo && <div className="song-merge-note" role="status">
-        <Combine size={16}/>Все строки войдут в слайд {removedTo}
+        <Combine size={16}/>{uiText("Все строки войдут в слайд ")}{removedTo}
       </div>}
     </div>
     {(sample || removedTo) && reserved && <small className="song-warning-space" aria-hidden="true">&nbsp;</small>}
-    {!removedTo && (warning || overlap) && <small className="song-warning"><TriangleAlert size={14}/>{warning || 'Рамки пересекаются'}</small>}
+    {!removedTo && (warning || overlap) && <small className="song-warning"><TriangleAlert size={14}/>{warning || uiText("Рамки пересекаются")}</small>}
   </div>
 })
 
@@ -82,19 +83,19 @@ export function SongFrames({ slides, frames, change, previewMove }: Props) {
   function control(i: number, action: Move) {
     const up = action === 1
     const combine = action === 'merge'
-    const label = combine ? 'Объединить' : up ? 'Перенести первую строку со слайда ' + (i + 1) + ' вверх'
-      : 'Перенести последнюю строку со слайда ' + i + ' вниз'
+    const label = combine ? uiText("Объединить") : up ? uiText("Перенести первую строку со слайда ") + (i + 1) + uiText(" вверх")
+      : uiText("Перенести последнюю строку со слайда ") + i + uiText(" вниз")
     const show = () => {
       if (!drag) setHint({ index: i, action, slides })
     }
     const Icon = combine ? Combine : up ? ArrowUp : ArrowDown
     return <button type="button" aria-label={label}
-      title={combine ? 'Объединить под названием «' + frames[i - 1].section + '»' : label}
+      title={combine ? uiText("Объединить под названием «") + frames[i - 1].section + '»' : label}
       data-preview={move?.index === i && move.action === action}
       onPointerEnter={e => { if (e.pointerType === 'mouse') show() }} onPointerLeave={clear}
       onFocus={e => { if (e.currentTarget.matches(':focus-visible')) show() }} onBlur={clear}
       onClick={() => shift(i, action)}>
-      <Icon size={combine ? 14 : 16}/>{combine ? label : up ? 'Вверх' : 'Вниз'}
+      <Icon size={combine ? 14 : 16}/>{combine ? label : up ? uiText("Вверх") : uiText("Вниз")}
     </button>
   }
 
@@ -106,8 +107,8 @@ export function SongFrames({ slides, frames, change, previewMove }: Props) {
       const result = inPair && i !== removed
       const sample = result ? pair?.[merged ? 0 : i - move.index + 1] : undefined
       return <div key={i}>
-        {previous && <div className="song-divider" role="group" aria-label={'Слайды ' + i + ' и ' + (i + 1)}
-          data-drag={drag?.index === i} title="Тяните границу или используйте стрелки"
+        {previous && <div className="song-divider" role="group" aria-label={uiText("Слайды ") + i + uiText(" и ") + (i + 1)}
+          data-drag={drag?.index === i} title={uiText("Тяните границу или используйте стрелки")}
           onPointerDown={e => {
             if (e.target !== e.currentTarget || e.button !== 0) return
             e.currentTarget.setPointerCapture(e.pointerId)
@@ -132,13 +133,13 @@ export function SongFrames({ slides, frames, change, previewMove }: Props) {
         </div>}
         <Frame original={slide} index={result && merged ? move.index - 1 : i}
           sample={sample} append={!down} removedTo={i === removed ? move?.index : undefined}/>
-        {f.end - f.start > 1 && <button type="button" className="song-split" title="Разделить пополам"
-          aria-label={'Разделить слайд ' + (i + 1)}
+        {f.end - f.start > 1 && <button type="button" className="song-split" title={uiText("Разделить пополам")}
+          aria-label={uiText("Разделить слайд ") + (i + 1)}
           onClick={() => {
             const start = Math.floor((f.end + f.start) / 2)
             change([...cuts.slice(0, i + 1), { start, heading: start }, ...cuts.slice(i + 1)])
           }}>
-          <Scissors size={13}/>Разделить</button>}
+          <Scissors size={13}/>{uiText("Разделить")}</button>}
       </div>
     })}
   </div>

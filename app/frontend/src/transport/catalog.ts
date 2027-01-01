@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useState } from 'react'
 import { api } from './http'
 
@@ -55,7 +56,7 @@ export function useCatalog(version:number | undefined) {
         timer = window.setTimeout(load, value.syncing || requested ? 450 : 45000)
       } catch {
         if (!controller.signal.aborted) {
-          report('Нет связи с пультом')
+          report(uiText("Нет связи с пультом"))
           timer = window.setTimeout(load, 4000)
         }
       }

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { useAudioQueue } from '../media/useAudioQueue'
 import { ProgramSound } from '../media/ProgramSound'
@@ -84,6 +85,6 @@ export function PlanPlayback({children, ...props}: Props & {children: ReactNode}
 
 export function usePlanPlayback() {
   const players = useContext(Context)
-  if (!players) throw new Error('Нет плеера плана')
+  if (!players) throw new Error(uiText("Нет плеера плана"))
   return players
 }

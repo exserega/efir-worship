@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import type { Slide, SlideStyle, Surface, TextBox } from '../../protocol'
 import { fillLayout } from '../../display/outputStyle'
 import { fitThemeText, fitPreset, outsideFrame } from '../editor/songStack'
@@ -56,7 +57,7 @@ export function suitable(options:ThemeLayout[], slide:Slide) {
   return find(key) ?? (!key.style.composition ? find(capture(expanded(slide))) : undefined)
 }
 
-const positions = ['Сверху', 'По центру', 'Снизу']
+const positions = [uiText("Сверху"), uiText("По центру"), uiText("Снизу")]
 export const songs:Theme[] = positions.map((name,i) => ({ name, style:defaultStyle }))
 function positionSong(slide:Slide, position:number): SlideStyle | undefined {
   const style = slide.style ?? defaultStyle

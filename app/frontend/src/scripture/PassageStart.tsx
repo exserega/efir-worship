@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useState } from 'react'
 import { ListOrdered } from 'lucide-react'
 import type { Verse, VerseNeighbors } from '../protocol'
@@ -23,7 +24,7 @@ export function PassageStart({ verse, onSelect }: { verse: Verse; onSelect: (ver
   }, [reference, translation, text])
   if (!first) return null
   return <button type="button" className="button passage-start" onClick={() => onSelect(first)}
-    title="Подготовить первый стих. После показа можно листать по одному.">
-    <ListOrdered size={16}/> По стихам · с {first.reference}
+    title={uiText("Подготовить первый стих. После показа можно листать по одному.")}>
+    <ListOrdered size={16}/>{uiText(" По стихам · с ")}{first.reference}
   </button>
 }

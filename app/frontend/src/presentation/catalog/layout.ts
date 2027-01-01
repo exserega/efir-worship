@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { languageSlides } from '../languages/layout'
 import { fontFamily } from '../../display/fonts'
 import { standard } from '../editor/songTemplate'
@@ -22,6 +23,6 @@ export async function layoutEntries(entries: CatalogEntry[]) {
       }))
       if (frames.every(frame => frame.primary.height <= height * .88)) return { ...entry, frames }
     }
-    throw new Error(entry.title + ' · Разделите длинные строки перед добавлением.')
+    throw new Error(entry.title + uiText(" · Разделите длинные строки перед добавлением."))
   })
 }

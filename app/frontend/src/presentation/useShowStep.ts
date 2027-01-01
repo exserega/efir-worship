@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useRef } from 'react'
 import type { Command, Material, Slide, State, Verse } from '../protocol'
 import { currentInProgram, sameVerse } from '../display/frame'
@@ -79,7 +80,7 @@ export function useShowStep({ state, enabled, slide, overlay, monitor, command, 
   function around(direction: 1 | -1): StepTarget | undefined {
     if (!state || !place) return
     const run = () => step(direction)
-    if (!open) return direction === -1 ? { label:'к показанной песне', run } : undefined
+    if (!open) return direction === -1 ? { label:uiText("к показанной песне"), run } : undefined
     const at = state.plan.findIndex(s => s.id === place.slide_id)
     const rest = direction === 1 ? state.plan.slice(at + 1) : state.plan.slice(0, at).reverse()
     const sibling = rest.find(s => !s.disabled)
@@ -111,8 +112,8 @@ export function useShowStep({ state, enabled, slide, overlay, monitor, command, 
   const next = forward()
   const previous = shownVerse ? verse(verses.previous) : around(-1)
   const waiting = !!shownVerse && !verses.loaded
-  const end = waiting ? 'Ищу стих…' : shownVerse ? 'Дальше стихов нет'
-    : place ? 'Конец плана' : 'Выберите материал'
+  const end = waiting ? uiText("Ищу стих…") : shownVerse ? uiText("Дальше стихов нет")
+    : place ? uiText("Конец плана") : uiText("Выберите материал")
   return { next, previous, end, waiting, verse:!!shownVerse,
     restore:state?.restore ? { label:state.restore, run:() => {
       moved.current = true

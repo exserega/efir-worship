@@ -27,7 +27,7 @@ internal static class MediaOrigins
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException
                                         or System.ComponentModel.Win32Exception or NotSupportedException)
         {
-            result = new(error: "Не удалось получить доступ к исходному файлу. Проверьте диск и права доступа.");
+            result = new(error: DesktopLanguage.T("Не удалось получить доступ к исходному файлу. Проверьте диск и права доступа."));
         }
         try
         {
@@ -46,9 +46,9 @@ internal static class MediaOrigins
         if (action == "link")
         {
             if (string.IsNullOrEmpty(selected) || !Path.IsPathFullyQualified(selected) || !File.Exists(selected))
-                return new(error: "Выберите доступный файл в Проводнике.");
+                return new(error: DesktopLanguage.T("Выберите доступный файл в Проводнике."));
             if (Path.GetFileName(selected).Equals(id.ToString("N"), StringComparison.OrdinalIgnoreCase))
-                return new(error: "Выберите исходный файл за пределами рабочей копии.");
+                return new(error: DesktopLanguage.T("Выберите исходный файл за пределами рабочей копии."));
             Directory.CreateDirectory(directory);
             var temporary = Path.Combine(directory, Path.GetRandomFileName());
             try

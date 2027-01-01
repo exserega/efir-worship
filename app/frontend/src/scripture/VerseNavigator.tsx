@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { ChapterLink } from '../bible/BibleSession'
 import { ChevronLeft, ChevronRight, EyeOff, History, Monitor, RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -21,7 +22,7 @@ type Props = {
 }
 
 function hint(verse: Verse | null | undefined) {
-  return verse ? verse.reference + ' · ' + verse.text : 'Нет соседнего стиха в этом переводе'
+  return verse ? verse.reference + ' · ' + verse.text : uiText("Нет соседнего стиха в этом переводе")
 }
 
 export function VerseNavigator({ current, enabled, template, onShow, onDismiss }: Props) {
@@ -40,41 +41,41 @@ export function VerseNavigator({ current, enabled, template, onShow, onDismiss }
     item.translation !== active?.current.translation)
   if (!current && !recent.length) return null
 
-  return <section className="verse-nav" data-loading={Boolean(reference && !loaded)} aria-label="Навигация по Писанию">
+  return <section className="verse-nav" data-loading={Boolean(reference && !loaded)} aria-label={uiText("Навигация по Писанию")}>
     <div className="verse-nav-line">
       {reference && <>
         {translation && current && <ChapterLink verse={{...current,reference,translation}}/>}
-        <span className="verse-target"><Monitor size={16}/>{onDismiss ? 'В программе' : 'Сейчас'}</span>
+        <span className="verse-target"><Monitor size={16}/>{onDismiss ? uiText("В программе") : uiText("Сейчас")}</span>
         <div className="verse-location">
           <strong title={text}>{reference}</strong>
           {rows && (rows.length > 1 || (!active && rows.length === 1))
-            ? <select aria-label="Показать в другом переводе" title="Показать эту ссылку в выбранном переводе"
+            ? <select aria-label={uiText("Показать в другом переводе")} title={uiText("Показать эту ссылку в выбранном переводе")}
               disabled={!enabled} value={active?.current.translation ?? ''}
               onChange={event => {
                 const chosen = rows.find(row => row.current.translation === event.target.value)
                 if (chosen) onShow(chosen.current)
               }}>
-              {!active && <option value="" disabled>Выбрать перевод</option>}
+              {!active && <option value="" disabled>{uiText("Выбрать перевод")}</option>}
               {rows.map(row => <option key={row.current.translation}>{row.current.translation}</option>)}
             </select>
-            : <small>{active?.current.translation ?? (!loaded ? translation || 'Поиск…' : rows ? 'Нет точного совпадения' : 'Сбой загрузки')}</small>}
+            : <small>{active?.current.translation ?? (!loaded ? translation || uiText("Поиск…") : rows ? uiText("Нет точного совпадения") : uiText("Сбой загрузки"))}</small>}
         </div>
       </>}
-      {loaded && !rows && <button type="button" title="Ошибка загрузки. Повторить поиск" aria-label="Повторить поиск"
+      {loaded && !rows && <button type="button" title={uiText("Ошибка загрузки. Повторить поиск")} aria-label={uiText("Повторить поиск")}
         onClick={reload}><RefreshCw size={15}/></button>}
-      {recent.length > 0 && <button type="button" aria-label="История стихов" aria-expanded={expanded}
-        title="История стихов" onClick={() => expand(!expanded)}><History size={16}/>{!current && 'Недавние стихи'}</button>}
-      {reference && onDismiss && <button type="button" className="verse-dismiss" title="Снять стих с программы"
-        aria-label="Снять стих с программы" disabled={!enabled} onClick={onDismiss}><EyeOff size={16}/></button>}
+      {recent.length > 0 && <button type="button" aria-label={uiText("История стихов")} aria-expanded={expanded}
+        title={uiText("История стихов")} onClick={() => expand(!expanded)}><History size={16}/>{!current && uiText("Недавние стихи")}</button>}
+      {reference && onDismiss && <button type="button" className="verse-dismiss" title={uiText("Снять стих с программы")}
+        aria-label={uiText("Снять стих с программы")} disabled={!enabled} onClick={onDismiss}><EyeOff size={16}/></button>}
     </div>
     {reference && <div className="verse-steps">
-      <button type="button" aria-label="Предыдущий стих" title={hint(previous)}
+      <button type="button" aria-label={uiText("Предыдущий стих")} title={hint(previous)}
         disabled={!enabled || !previous} onClick={() => previous && onShow(previous)}>
-        <ChevronLeft size={19}/>Назад
+        <ChevronLeft size={19}/>{uiText("Назад")}
       </button>
-      <button type="button" aria-label="Следующий стих" title={hint(next)}
+      <button type="button" aria-label={uiText("Следующий стих")} title={hint(next)}
         disabled={!enabled || !next} onClick={() => next && onShow(next)}>
-        Дальше<ChevronRight size={19}/>
+        {uiText("Дальше")}<ChevronRight size={19}/>
       </button>
     </div>}
     {expanded && recent.slice(0, 8).map((item, index) =>

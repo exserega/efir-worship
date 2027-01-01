@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { GalleryVerticalEnd, GripVertical, Link2, Scissors, Plus } from 'lucide-react'
 import { memo, useEffect, useRef, useState, type MouseEvent } from 'react'
 import type { Material, Slide } from '../../protocol'
@@ -41,14 +42,14 @@ export function SlideNavigator({ similar, slides, selected, material, presentati
     activeTile.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [selected?.id, grid, strip, narrow])
 
-  return <nav className="studio-navigator" aria-label="Слайды презентации" data-strip={strip}>
-    <div className="studio-pane-heading"><h3>Слайды <span>{slides.length}</span></h3>
-      <button className="icon-button" type="button" title={selected?.kind === 'song' ? 'Новый слайд песни после текущего' : 'Новый слайд'} aria-label="Новый слайд"
+  return <nav className="studio-navigator" aria-label={uiText("Слайды презентации")} data-strip={strip}>
+    <div className="studio-pane-heading"><h3>{uiText("Слайды ")}<span>{slides.length}</span></h3>
+      <button className="icon-button" type="button" title={selected?.kind === 'song' ? uiText("Новый слайд песни после текущего") : uiText("Новый слайд")} aria-label={uiText("Новый слайд")}
         disabled={saving || slides.length >= 300} onClick={add}><Plus size={17} /></button>
     </div>
     {!strip && <div className="navigator-view">
-      <button type="button" aria-pressed={!grid} disabled={saving} onClick={() => setGrid(false)}><GalleryVerticalEnd size={14}/>Кадры</button>
-      <button type="button" aria-pressed={grid} disabled={saving} onClick={() => setGrid(true)}><Scissors size={16}/>Разбивка</button>
+      <button type="button" aria-pressed={!grid} disabled={saving} onClick={() => setGrid(false)}><GalleryVerticalEnd size={14}/>{uiText("Кадры")}</button>
+      <button type="button" aria-pressed={grid} disabled={saving} onClick={() => setGrid(true)}><Scissors size={16}/>{uiText("Разбивка")}</button>
     </div>}
     <div className="studio-slide-list" onClickCapture={capture}>
       {slides.map((slide, index) => {
@@ -62,12 +63,12 @@ export function SlideNavigator({ similar, slides, selected, material, presentati
               <SlidePreview material={content} />
             </div>
             <span className="studio-slide-name"><SimilarMark similar={similar} id={slide.id}/>{slide.section}</span>
-            {slide.reprise ? <Link2 size={15} aria-label="Связанный повтор"/> : !strip && <GripVertical size={15} aria-hidden="true" />}
+            {slide.reprise ? <Link2 size={15} aria-label={uiText("Связанный повтор")}/> : !strip && <GripVertical size={15} aria-hidden="true" />}
           </button>
         </div>
       })}
-      {!selected && <p className="studio-new-slide">Новый слайд</p>}
+      {!selected && <p className="studio-new-slide">{uiText("Новый слайд")}</p>}
     </div>
-    <small className="reorder-hint">Порядок сохраняется по Ctrl+S</small>
+    <small className="reorder-hint">{uiText("Порядок сохраняется по Ctrl+S")}</small>
   </nav>
 }

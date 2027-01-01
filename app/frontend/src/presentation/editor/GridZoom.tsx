@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { Minus, Plus } from 'lucide-react'
 import { useEffect, useState, type RefObject } from 'react'
 
@@ -18,15 +19,15 @@ export function GridZoom({ viewport }: { viewport: RefObject<HTMLDivElement | nu
     node.style.setProperty('--grid-columns', String(count))
     node.querySelector('[data-current=true]')?.scrollIntoView({ block: 'nearest' })
   }, [count, viewport])
-  return <div className="grid-zoom" role="group" aria-label="Масштаб разбивки">
-    <button type="button" className="icon-button" aria-label="Уменьшить слайды" title="Больше слайдов в ряду"
+  return <div className="grid-zoom" role="group" aria-label={uiText("Масштаб разбивки")}>
+    <button type="button" className="icon-button" aria-label={uiText("Уменьшить слайды")} title={uiText("Больше слайдов в ряду")}
       disabled={count === max} onClick={() => setColumns(count + 1)}><Minus size={15}/></button>
-    <input type="range" aria-label="Размер слайдов" min={1} max={max} step={1} value={max + 1 - count}
-      aria-valuetext={count + ' в ряд'} disabled={max === 1} onChange={e => setColumns(max + 1 - e.target.valueAsNumber)}/>
-    <button type="button" className="grid-reset" title="Вернуть исходный масштаб" onClick={() => setColumns(2)}>
-      {count} в ряд
+    <input type="range" aria-label={uiText("Размер слайдов")} min={1} max={max} step={1} value={max + 1 - count}
+      aria-valuetext={count + uiText(" в ряд")} disabled={max === 1} onChange={e => setColumns(max + 1 - e.target.valueAsNumber)}/>
+    <button type="button" className="grid-reset" title={uiText("Вернуть исходный масштаб")} onClick={() => setColumns(2)}>
+      {count}{uiText(" в ряд")}
     </button>
-    <button type="button" className="icon-button" aria-label="Увеличить слайды" title="Меньше слайдов в ряду"
+    <button type="button" className="icon-button" aria-label={uiText("Увеличить слайды")} title={uiText("Меньше слайдов в ряду")}
       disabled={count === 1} onClick={() => setColumns(count - 1)}><Plus size={15}/></button>
   </div>
 }

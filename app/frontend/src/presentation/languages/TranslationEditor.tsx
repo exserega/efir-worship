@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SongCanvas } from '../../display/SongCanvas'
 import { readPhrases, sendPhrases, type Source } from '../../transport/phrases'
@@ -44,12 +45,12 @@ export function TranslationEditor({state,command,error,close}:Props) {
     return ()=>dialog.close()
   },[])
   useEffect(()=>{
-    void readPhrases(pid).then(load).catch(()=>report('Источник недоступен. Можно сохранить локально.'))
+    void readPhrases(pid).then(load).catch(()=>report(uiText("Источник недоступен. Можно сохранить локально.")))
     try {
       const saved=JSON.parse(localStorage.getItem(key)||'null')
       if (saved && JSON.stringify(saved.before)===JSON.stringify(start.plan)) recover(saved.rows)
-      else if (saved) report('Презентация менялась. Восстановление поверх новых слайдов отключено.')
-    } catch {report('Не удалось прочитать местный черновик.')}
+      else if (saved) report(uiText("Презентация менялась. Восстановление поверх новых слайдов отключено."))
+    } catch {report(uiText("Не удалось прочитать местный черновик."))}
   },[])
   useEffect(()=>{
     let active=true
@@ -68,7 +69,7 @@ export function TranslationEditor({state,command,error,close}:Props) {
     select(Math.min(index,next.length-1))
     report('')
     try {localStorage.setItem(key,JSON.stringify({before:start.plan,rows:next}))}
-    catch {report('Черновик не записан. Сохраните перед выходом.')}
+    catch {report(uiText("Черновик не записан. Сохраните перед выходом."))}
   }
   function applyArrangement(upstream:Phrase[]) {
     const remaining=[...rows]
@@ -80,7 +81,7 @@ export function TranslationEditor({state,command,error,close}:Props) {
     // Не теряем продолжения и действия, которые могли быть добавлены только на этом ПК.
     change([...ordered,...remaining])
     select(0)
-    report('Порядок взят из Agape. Несопоставленные местные кадры оставлены в конце. Проверьте результат.')
+    report(uiText("Порядок взят из Agape. Несопоставленные местные кадры оставлены в конце. Проверьте результат."))
   }
   function patch(value:Phrase) {
     change(rows.map(r=>r.phrase.id===phrase.id ? {...r,phrase:value}:r))
@@ -104,7 +105,7 @@ export function TranslationEditor({state,command,error,close}:Props) {
       if (send) {
         await sendPhrases(pid,draft)
         review(false)
-        report('Перевод отправлен. Обновите Agape перед следующей отправкой.')
+        report(uiText("Перевод отправлен. Обновите Agape перед следующей отправкой."))
         load({...source,writable:false})
         return
       }
@@ -113,7 +114,7 @@ export function TranslationEditor({state,command,error,close}:Props) {
         s.languages!.source=source?.phrases?.find(p=>p.id===rows[i].phrase.id) || rows[i].slide?.languages?.source
       })
       if (await command({action:'save_deck',presentation_id:pid,before:start.plan,slides})) discard()
-      else report('Не удалось сохранить. Черновик оставлен в этом окне.')
+      else report(uiText("Не удалось сохранить. Черновик оставлен в этом окне."))
     } catch (e) {report((e as Error).message)}
     finally {wait(false)}
   }
@@ -121,26 +122,26 @@ export function TranslationEditor({state,command,error,close}:Props) {
   const unreviewed=!!upstream?.length && (upstream.length!==rows.length || rows.some((r,i)=>
     r.phrase.id!==upstream[i].id || JSON.stringify(r.slide?.languages?.source)!==JSON.stringify(upstream[i])))
   const locked=busy || ((needsCheck || unreviewed) && !verified)
-  return <dialog className="phrase-dialog" aria-label="Языки песни" ref={modal}
+  return <dialog className="phrase-dialog" aria-label={uiText("Языки песни")} ref={modal}
     onCancel={e=>{e.preventDefault(); if (!busy) sending?review(false):exit()}} onKeyDown={e=>e.stopPropagation()}>
-    <header><strong>{start.title} · {sending?'Отправка в Agape':'Языки песни'}</strong>
-      <button type="button" disabled={busy} onClick={()=>sending?review(false):exit()}>Закрыть</button></header>
-    {recovery && <button type="button" onClick={()=>change(recovery)}>Восстановить черновик</button>}
-    {sending ? <><p>Общий каталог · {source?.songId} · версия {draft.revision}. Оформление останется на пульте.</p>
+    <header><strong>{start.title} · {sending?uiText("Отправка в Agape"):uiText("Языки песни")}</strong>
+      <button type="button" disabled={busy} onClick={()=>sending?review(false):exit()}>{uiText("Закрыть")}</button></header>
+    {recovery && <button type="button" onClick={()=>change(recovery)}>{uiText("Восстановить черновик")}</button>}
+    {sending ? <><p>{uiText("Общий каталог · ")}{source?.songId}{uiText(" · версия ")}{draft.revision}{uiText(". Оформление останется на пульте.")}</p>
       {rows.map(({phrase:p},i)=><pre key={i}>{i+1}. {p.section}{'\n'}{words(p)}</pre>)}
-      <button type="button" disabled={busy} onClick={()=>save(true)}>Подтвердить отправку</button></> : <>
+      <button type="button" disabled={busy} onClick={()=>save(true)}>{uiText("Подтвердить отправку")}</button></> : <>
       <div className="phrase-tools">
-        <select aria-label="Кадр" value={index} onChange={e=>{select(+e.target.value);offsets.current={}}}>
+        <select aria-label={uiText("Кадр")} value={index} onChange={e=>{select(+e.target.value);offsets.current={}}}>
           {rows.map(({phrase:p},i)=><option key={i} value={i}>{i+1} · {p.section} · {Object.keys(p.texts).map(label).join('/')}</option>)}
         </select>
-        <label>Оригинал <select value={original} onChange={e=>patch({...phrase,original:e.target.value})}>
+        <label>{uiText("Оригинал ")}<select value={original} onChange={e=>patch({...phrase,original:e.target.value})}>
           {langs.map(c=><option key={c} value={c}>{label(c)}</option>)}</select></label>
-        <label>Песня <select value={pair} onChange={e=>prefer(e.target.value)}>
+        <label>{uiText("Песня ")}<select value={pair} onChange={e=>prefer(e.target.value)}>
           {langs.flatMap(a=>['',...langs.filter(b=>a!==b)].map(b=>{
             const code=b?a+'-'+b:a
             return <option key={code} value={code}>{[a,b].filter(Boolean).map(label).join(' / ')}</option>
           }))}</select></label>
-        <button type="button" disabled={!undo.length} onClick={()=>change(undo.at(-1)!,true)}>Отменить</button>
+        <button type="button" disabled={!undo.length} onClick={()=>change(undo.at(-1)!,true)}>{uiText("Отменить")}</button>
       </div>
       <div className="phrase-work">
         <div className="phrase-fields">{langs.map(c=><div key={c}>
@@ -148,45 +149,45 @@ export function TranslationEditor({state,command,error,close}:Props) {
             onSelect={e=>{offsets.current[c]=e.currentTarget.selectionStart}}
             onChange={e=>patch(setText(phrase,c,e.target.value))}/></label>
           {rows[index+1]?.phrase.texts[c] && rows[index+1].phrase.original!==c &&
-            <button type="button" onClick={()=>structural(()=>combine(rows,index,c))}>Присоединить {label(c)} из следующей</button>}
+            <button type="button" onClick={()=>structural(()=>combine(rows,index,c))}>{uiText("Присоединить ")}{label(c)}{uiText(" из следующей")}</button>}
         </div>)}</div>
         <div>
           <div className="phrase-preview">{preview?.style?.composition &&
             <SongCanvas layout={preview.style.composition} text={preview.text}/>}</div>
           {problem && <p role="alert">{problem}</p>}
-          {phrase.id && rows.filter(r=>r.phrase.id===phrase.id).length>1 && <p>Правка затронет все повторы этой фразы.</p>}
+          {phrase.id && rows.filter(r=>r.phrase.id===phrase.id).length>1 && <p>{uiText("Правка затронет все повторы этой фразы.")}</p>}
         </div>
       </div>
       <div className="phrase-tools">
-        <button type="button" onClick={()=>structural(()=>split(rows,index,offsets.current))}>Разделить по курсорам</button>
-        <button type="button" disabled={!rows[index+1]} onClick={()=>structural(()=>combine(rows,index))}>Объединить со следующей</button>
-        {base && <button type="button" onClick={()=>patch(base)}>Восстановить исходную фразу</button>}
+        <button type="button" onClick={()=>structural(()=>split(rows,index,offsets.current))}>{uiText("Разделить по курсорам")}</button>
+        <button type="button" disabled={!rows[index+1]} onClick={()=>structural(()=>combine(rows,index))}>{uiText("Объединить со следующей")}</button>
+        {base && <button type="button" onClick={()=>patch(base)}>{uiText("Восстановить исходную фразу")}</button>}
       </div>
-      {unreviewed && <details><summary>Изменился состав или текст фраз Agape · сверить порядок</summary>
-        <button type="button" onClick={()=>applyArrangement(upstream!)}>Взять порядок и новые фразы, сохранить местные</button>
+      {unreviewed && <details><summary>{uiText("Изменился состав или текст фраз Agape · сверить порядок")}</summary>
+        <button type="button" onClick={()=>applyArrangement(upstream!)}>{uiText("Взять порядок и новые фразы, сохранить местные")}</button>
         {upstream?.map((p,i)=><pre key={i}>{i+1}. {p.section}{'\n'}{words(p)}</pre>)}
       </details>}
-      {source?.text && <details open={changed || !!source.stale}><summary>Сравнить с Agape · версия {source.revision}</summary>
-        {base && <pre>Было{'\n'}{words(base)}</pre>}
+      {source?.text && <details open={changed || !!source.stale}><summary>{uiText("Сравнить с Agape · версия ")}{source.revision}</summary>
+        {base && <pre>{uiText("Было")}{'\n'}{words(base)}</pre>}
         <pre>{remote ? words(remote) : source.text}</pre>
-        {conflicts.length>0 && <p role="alert">Оба автора изменили {conflicts.map(label).join(', ')}. Сравните оба текста.</p>}
-        {!remote && !!upstream?.length && <label>Привязать к фразе Agape <select value="" onChange={e=>{
+        {conflicts.length>0 && <p role="alert">{uiText("Оба автора изменили ")}{conflicts.map(label).join(', ')}{uiText(". Сравните оба текста.")}</p>}
+        {!remote && !!upstream?.length && <label>{uiText("Привязать к фразе Agape ")}<select value="" onChange={e=>{
           const p=upstream[+e.target.value]
           if (p) patch({...phrase,id:p.id,section:p.section,sectionId:p.sectionId})
         }}>
-          <option value="" disabled>Выберите после сверки</option>
+          <option value="" disabled>{uiText("Выберите после сверки")}</option>
           {upstream.map((p,i)=><option key={i} value={i}>{i+1} · {p.texts[p.original].slice(0,48)}</option>)}
         </select></label>}
-        {remote && <button type="button" onClick={()=>patch(remote)}>Взять фразу Agape</button>}
-        {merged!==phrase && <button type="button" onClick={()=>patch(merged)}>Применить независимые правки</button>}
+        {remote && <button type="button" onClick={()=>patch(remote)}>{uiText("Взять фразу Agape")}</button>}
+        {merged!==phrase && <button type="button" onClick={()=>patch(merged)}>{uiText("Применить независимые правки")}</button>}
       </details>}
       {(needsCheck || unreviewed) && <p><label><input type="checkbox" checked={verified} onChange={e=>verify(e.target.checked)}/>
-        Проверены языки, слова и соответствие всех фраз</label></p>}
-      {leaving && <p>Сохранить изменения перед выходом? <button onClick={discard}>Выйти без сохранения</button>
-        <button onClick={()=>leave(false)}>Продолжить правку</button></p>}
+        {uiText("Проверены языки, слова и соответствие всех фраз")}</label></p>}
+      {leaving && <p>{uiText("Сохранить изменения перед выходом? ")}<button onClick={discard}>{uiText("Выйти без сохранения")}</button>
+        <button onClick={()=>leave(false)}>{uiText("Продолжить правку")}</button></p>}
       <footer>
-        <button type="button" className="primary" disabled={locked} onClick={()=>save()}>Сохранить на пульте</button>
-        {source?.writable && <button type="button" disabled={locked} onClick={()=>review(true)}>Отправить перевод в Agape</button>}
+        <button type="button" className="primary" disabled={locked} onClick={()=>save()}>{uiText("Сохранить на пульте")}</button>
+        {source?.writable && <button type="button" disabled={locked} onClick={()=>review(true)}>{uiText("Отправить перевод в Agape")}</button>}
       </footer>
     </>}
     {(notice||error) && <p role="alert">{notice} {error}</p>}

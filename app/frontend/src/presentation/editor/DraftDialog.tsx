@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { Slide } from '../../protocol'
 import { sameSlide } from './songStyles'
@@ -8,7 +9,7 @@ export function sameDeck(a: Slide[], b: Slide[]) {
 }
 
 function Version({ slide, index }: { slide?: Slide; index: number }) {
-  if (!slide) return <span>Нет слайда</span>
+  if (!slide) return <span>{uiText("Нет слайда")}</span>
   const texts = [slide.text, ...(slide.style?.composition?.additional.map(box => box.text) ?? [])]
   const layout = slide.style?.composition
   const boxes = layout && [layout.primary, ...layout.additional]
@@ -18,7 +19,7 @@ function Version({ slide, index }: { slide?: Slide; index: number }) {
       const box = boxes?.[i]
       return <div key={i}>
         <p>{text}</p>
-        {box && <small>{box.font} · {box.size}{box.bold && ' · Жирный'}{box.italic && ' · Курсив'}{box.hidden && ' · Скрыт'}</small>}
+        {box && <small>{box.font} · {box.size}{box.bold && uiText(" · Жирный")}{box.italic && uiText(" · Курсив")}{box.hidden && uiText(" · Скрыт")}</small>}
       </div>
     })}
     {slide.reference && <p>{slide.reference}</p>}
@@ -35,17 +36,17 @@ export function Changes({ current, slides, original }: { current: Slide[]; slide
     const a = current[left], b = slides[right]
     if (left === right && sameSlide(a, b)) return []
     const external = !sameSlide(initial.get(id), a)
-    const label = !a || !b ? 'Разный состав' : sameSlide(a, b) ? '' :
+    const label = !a || !b ? uiText("Разный состав") : sameSlide(a, b) ? '' :
       a.text === b.text && a.style?.composition?.additional.map(s => s.text).join('\n') ===
-        b.style?.composition?.additional.map(s => s.text).join('\n') ? 'Оформление или свойства' : 'Текст'
+        b.style?.composition?.additional.map(s => s.text).join('\n') ? uiText("Оформление или свойства") : uiText("Текст")
     return [<div key={id} className="draft-row">
-      <small>{[a && b && left !== right && 'Порядок', label, external && 'Оригинал изменён'].filter(Boolean).join(' · ')}</small>
+      <small>{[a && b && left !== right && uiText("Порядок"), label, external && uiText("Оригинал изменён")].filter(Boolean).join(' · ')}</small>
       <Version slide={a} index={left}/><Version slide={b} index={right}/>
     </div>]
   })
   if (!rows.length) return null
-  return <section className="draft-diff" tabIndex={0} aria-label="Различия по слайдам">
-    <div className="draft-head"><strong>В библиотеке</strong><strong>В черновике</strong></div>
+  return <section className="draft-diff" tabIndex={0} aria-label={uiText("Различия по слайдам")}>
+    <div className="draft-head"><strong>{uiText("В библиотеке")}</strong><strong>{uiText("В черновике")}</strong></div>
     {rows}
   </section>
 }

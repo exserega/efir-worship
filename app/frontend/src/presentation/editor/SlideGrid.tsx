@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode, Ref } from 'react'
 import { GridMove } from './GridMove'
@@ -91,15 +92,15 @@ function GridFrame({ brush, similar, slide: original, current, preview, render, 
     </div>
     <div className="grid-foot">
       <button className="grid-caption" type="button" data-slide={number} onClick={() => choose()} aria-current={current}
-        aria-label={'Слайд ' + (number + 1) + ' · ' + slide.section}>
+        aria-label={uiText("Слайд ") + (number + 1) + ' · ' + slide.section}>
         <b data-changed={changed}>{number + 1}</b><span className="section-room">{slide.section}</span>
         <SimilarMark similar={similar} id={slide.id}/>
-        {marked && <Check size={15} aria-label="Выбран для оформления"/>}
-        {slide.reprise && <Link2 size={14} aria-label="Связанный повтор"/>}
+        {marked && <Check size={15} aria-label={uiText("Выбран для оформления")}/>}
+        {slide.reprise && <Link2 size={14} aria-label={uiText("Связанный повтор")}/>}
         {warning && <strong title={warning}><TriangleAlert size={14}/>{warning}</strong>}
       </button>
       {section}
-      {split && <button type="button" className="icon-button grid-split" title="Разделить на два слайда" aria-label={'Разделить слайд ' + (number + 1)}
+      {split && <button type="button" className="icon-button grid-split" title={uiText("Разделить на два слайда")} aria-label={uiText("Разделить слайд ") + (number + 1)}
         onClick={split}><SquareSplitVertical size={16}/></button>}
     </div>
   </div>
@@ -150,7 +151,7 @@ export function SlideGrid({ selection, history, material, saving, tools, brush, 
     selection.clear()
     select(result.block)
     focusLine(result)
-    report('Рамка перенесена на слайд ' + (result.slide + 1), result.target)
+    report(uiText("Рамка перенесена на слайд ") + (result.slide + 1), result.target)
   }
   function render(slide: Slide, i: number, text: string, block: number) {
     const current = active === i
@@ -190,7 +191,7 @@ export function SlideGrid({ selection, history, material, saving, tools, brush, 
       <span className="grid-text" data-wrap={box?.sizing === 'wrap'} style={{ alignSelf }} data-curved={!!curved}>
         <span className="canvas-copy grid-line" data-chosen={chosen} data-curved={!!curved} data-block={block}
             data-preview={marker?.slide === i && marker.block === block}
-            role="button" aria-label={'Слайд ' + (i + 1) + ', текст ' + (block + 1)} tabIndex={saving ? -1 : 0}
+            role="button" aria-label={uiText("Слайд ") + (i + 1) + uiText(", текст ") + (block + 1)} tabIndex={saving ? -1 : 0}
             aria-pressed={chosen}
             onPointerDown={e => {
               if (saving || brush || e.button || !e.isPrimary || e.ctrlKey || e.metaKey || e.shiftKey) return
@@ -218,7 +219,7 @@ export function SlideGrid({ selection, history, material, saving, tools, brush, 
                   e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0))
               }
             }}>
-            {curved ? <CurvedText box={box} text={text}/> : box && text ? copyText(box,text) : text || <span className="empty-line" aria-label="Пустая рамка"/>}
+            {curved ? <CurvedText box={box} text={text}/> : box && text ? copyText(box,text) : text || <span className="empty-line" aria-label={uiText("Пустая рамка")}/>}
         </span>
         {chosen && style && !saving && !brush && <GridMove layout={style} text={slide.text} block={block} change={changeLayout}
           move={e => { if (text) drag.begin(e, at, style) }}/>}
@@ -226,16 +227,16 @@ export function SlideGrid({ selection, history, material, saving, tools, brush, 
     </>
   }
 
-  return <section className="studio-stage grid-stage" aria-label="Разбивка слайдов">
+  return <section className="studio-stage grid-stage" aria-label={uiText("Разбивка слайдов")}>
     <div className="grid-head">
       <div className="canvas-toolbar" data-idle={!tools}>
         {tools}
         {layout && index != null && material.kind === 'song' && <button type="button" className="button fit-frame"
-          aria-label="Рамка по тексту" title="Вернуть автоматическую ширину и высоту" disabled={saving}
+          aria-label={uiText("Рамка по тексту")} title={uiText("Вернуть автоматическую ширину и высоту")} disabled={saving}
           onClick={() => record({ section: selected.section, material: {
             ...selected, ...editObject(material, index, { sizing: 'auto' }),
           } })}>
-          <Scaling size={16}/><span>По тексту</span>
+          <Scaling size={16}/><span>{uiText("По тексту")}</span>
         </button>}
       </div>
       <GridZoom viewport={viewport}/>
@@ -259,9 +260,9 @@ export function SlideGrid({ selection, history, material, saving, tools, brush, 
               marked={selection.ids.has(s.id)} first={!i || s.section !== slides[i - 1].section}
               choose={point => { go(s); clear(s.id, point) }} render={(frame, text, block) => render(frame, i, text, block)}/>
             {s.kind === 'song' && !saving && !brush && <div className="grid-joint" data-current={i === active}>
-              <button type="button" title="Добавить слайд после этого" aria-label={'Добавить слайд после ' + (i + 1)} disabled={slides.length >= 300}
+              <button type="button" title={uiText("Добавить слайд после этого")} aria-label={uiText("Добавить слайд после ") + (i + 1)} disabled={slides.length >= 300}
                 onClick={() => add(i)}><Plus size={15}/></button>
-              {canMerge(s, slides[i + 1]) && <button type="button" title="Объединить с соседним слайдом" aria-label={'Объединить слайды ' + (i + 1) + ' и ' + (i + 2)}
+              {canMerge(s, slides[i + 1]) && <button type="button" title={uiText("Объединить с соседним слайдом")} aria-label={uiText("Объединить слайды ") + (i + 1) + uiText(" и ") + (i + 2)}
                 onClick={() => ops.merge(i)}><FoldHorizontal size={14}/></button>}
             </div>}
           </div>
@@ -269,11 +270,11 @@ export function SlideGrid({ selection, history, material, saving, tools, brush, 
       </div>
     </div>
     <div className="canvas-status">
-      {!selection.ids.size && <span role="status">{brush ? 'Выберите текст для переноса стиля · Esc для отмены' : material.kind !== 'song' ? 'Для правки этого слайда выберите «Кадры»' : drag.outside ?
-        marker ? 'Рамка → слайд ' + (marker.slide + 1) + ' · Esc для отмены' :
-          drag.error || 'Нет слайда для переноса' : hint || 'Тяните рамку за текст · Двойной щелчок — ввод'}</span>}
+      {!selection.ids.size && <span role="status">{brush ? uiText("Выберите текст для переноса стиля · Esc для отмены") : material.kind !== 'song' ? uiText("Для правки этого слайда выберите «Кадры»") : drag.outside ?
+        marker ? uiText("Рамка → слайд ") + (marker.slide + 1) + uiText(" · Esc для отмены") :
+          drag.error || uiText("Нет слайда для переноса") : hint || uiText("Тяните рамку за текст · Двойной щелчок — ввод")}</span>}
       {layout && !saving && !selection.ids.size && <GridPosition key={selected.id} layout={layout} change={changeLayout}/>}
-      {material.kind === 'song' && !selection.ids.size && <button className="button" type="button" disabled={saving} onClick={auto}>Авторазбивка…</button>}
+      {material.kind === 'song' && !selection.ids.size && <button className="button" type="button" disabled={saving} onClick={auto}>{uiText("Авторазбивка…")}</button>}
       {extras}
     </div>
   </section>

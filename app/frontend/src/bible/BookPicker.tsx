@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useDropdown } from './useDropdown'
 import { BookOpen, ChevronDown, ChevronLeft, X } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
@@ -58,8 +59,8 @@ export function BookPicker({shelf,book,number,verse,translation,rows,problem,ret
     chapter(translation,name,num,c.signal).then(result => {
       if (c.signal.aborted) return
       if (result.length) fill(result.map(v => v.number))
-      else fail('В главе нет стихов.')
-    }).catch(() => { if (!c.signal.aborted) fail('Не удалось открыть главу.') })
+      else fail(uiText("В главе нет стихов."))
+    }).catch(() => { if (!c.signal.aborted) fail(uiText("Не удалось открыть главу.")) })
     return () => c.abort()
   },[visible,num,name,attempt,translation,book,number,rows])
 
@@ -91,7 +92,7 @@ export function BookPicker({shelf,book,number,verse,translation,rows,problem,ret
     }
   }}>
     <BookOpen size={15}/>
-    <input ref={field} aria-label="Поиск по книгам" placeholder={visible ? 'Название книги' : 'Выберите книгу'}
+    <input ref={field} aria-label={uiText("Поиск по книгам")} placeholder={visible ? uiText("Название книги") : uiText("Выберите книгу")}
       value={visible ? filter : current} aria-expanded={visible} aria-controls={id}
       role="combobox" aria-haspopup="dialog" autoComplete="off"
       onClick={() => { if (!visible || name) show() }}
@@ -109,24 +110,24 @@ export function BookPicker({shelf,book,number,verse,translation,rows,problem,ret
           else if (matches.length) forward((matches.find(b => clean(b.short)===clean(filter)) ?? matches[0]).name)
         }
       }}/>
-    <button type="button" aria-label="Выбрать книгу" aria-expanded={visible} title="Книги, главы и стихи"
+    <button type="button" aria-label={uiText("Выбрать книгу")} aria-expanded={visible} title={uiText("Книги, главы и стихи")}
       onClick={() => visible ? toggle(false) : show()}><ChevronDown size={16}/></button>
-    <div className="bw-pop" ref={panel} popover="manual" role="dialog" aria-label="Выбор места Писания" id={id}>
+    <div className="bw-pop" ref={panel} popover="manual" role="dialog" aria-label={uiText("Выбор места Писания")} id={id}>
       {visible && <>
         <div className="bw-line bw-path">
-          {selected && <button onClick={back} aria-label="Назад к выбору"><ChevronLeft size={16}/></button>}
-          <strong>{selected ? name + (num ? ' · Глава '+num : '') : 'Книги'}</strong>
-          {!!num && <button onClick={() => finish()}>Вся глава</button>}
-          <button onClick={() => toggle(false)} aria-label="Закрыть оглавление"><X size={15}/></button>
+          {selected && <button onClick={back} aria-label={uiText("Назад к выбору")}><ChevronLeft size={16}/></button>}
+          <strong>{selected ? name + (num ? uiText(" · Глава ")+num : '') : uiText("Книги")}</strong>
+          {!!num && <button onClick={() => finish()}>{uiText("Вся глава")}</button>}
+          <button onClick={() => toggle(false)} aria-label={uiText("Закрыть оглавление")}><X size={15}/></button>
         </div>
-        {!shelf.length ? <p>{problem || 'Открываю…'} {problem && <button onClick={retry}>Повторить</button>}</p>
+        {!shelf.length ? <p>{problem || uiText("Открываю…")} {problem && <button onClick={retry}>{uiText("Повторить")}</button>}</p>
           : !selected ? matches.length ? <Contents books={matches} selected={book} choose={forward}/>
-            : <p>Нет такой книги в переводе</p>
-          : !num ? <Numbers title="Глава" numbers={selected.chapters} selected={book===name ? number : undefined}
+            : <p>{uiText("Нет такой книги в переводе")}</p>
+          : !num ? <Numbers title={uiText("Глава")} numbers={selected.chapters} selected={book===name ? number : undefined}
             choose={n => { fill([]); fail(''); go(n) }}/>
-          : failure ? <p>{failure} <button onClick={() => { fail(''); reload(i => i+1) }}>Повторить</button></p>
-          : !verses.length ? <p>Открываю…</p>
-          : <Numbers title="Стих" numbers={verses} selected={book===name && number===num ? verse : undefined} choose={n => finish(n)}/>}
+          : failure ? <p>{failure} <button onClick={() => { fail(''); reload(i => i+1) }}>{uiText("Повторить")}</button></p>
+          : !verses.length ? <p>{uiText("Открываю…")}</p>
+          : <Numbers title={uiText("Стих")} numbers={verses} selected={book===name && number===num ? verse : undefined} choose={n => finish(n)}/>}
       </>}
     </div>
   </div>

@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { readSongs } from '../../transport/songCare'
 import type { LibraryCommand } from '../libraryProtocol'
@@ -7,7 +8,7 @@ import { scan } from './scan'
 export function useSongCare(command: LibraryCommand, enabled: boolean, close: () => void) {
   const [rows, setRows] = useState<Review[]>([])
   const [library, setLibrary] = useState('')
-  const [progress, setProgress] = useState('Загрузка песен…')
+  const [progress, setProgress] = useState(uiText("Загрузка песен…"))
   const [saving, setSaving] = useState(false)
   const [checking, setChecking] = useState(true)
   const [notice, setNotice] = useState('')
@@ -25,10 +26,10 @@ export function useSongCare(command: LibraryCommand, enabled: boolean, close: ()
       signal.throwIfAborted()
       setLibrary(archive.library_id)
       const songs = archive.songs.flatMap(groups)
-      setProgress('Проверено 0 из ' + songs.length)
+      setProgress(uiText("Проверено 0 из ") + songs.length)
       await scan(songs, signal, undefined, (done, reviews) => {
         setRows(reviews)
-        setProgress('Проверено ' + done + ' из ' + songs.length)
+        setProgress(uiText("Проверено ") + done + uiText(" из ") + songs.length)
       })
     }
     load().catch(() => {
@@ -68,7 +69,7 @@ export function useSongCare(command: LibraryCommand, enabled: boolean, close: ()
       const keys = new Set(pending.filter(row => changed.has(row.deck.id)).map(row => row.key))
       const count = saved + keys.size
       setSaved(count)
-      setNotice('Исправлено песен: ' + count + '. Прежний вид — в истории версий песни')
+      setNotice(uiText("Исправлено песен: ") + count + uiText(". Прежний вид — в истории версий песни"))
       // В сборнике могут остаться неотмеченные песни. Для них тоже обновляем before.
       const latest = rows.map(row => {
         const slides = changed.get(row.deck.id)

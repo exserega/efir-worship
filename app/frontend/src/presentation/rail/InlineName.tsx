@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Check, X } from 'lucide-react'
 
@@ -11,7 +12,7 @@ export type Draft = {
 }
 
 const swatches = [
-  ['#31546b','Синий'],['#385a42','Зелёный'],['#614c31','Охра'],['#5d4274','Фиолетовый'],
+  ['#31546b',uiText("Синий")],['#385a42',uiText("Зелёный")],['#614c31',uiText("Охра")],['#5d4274',uiText("Фиолетовый")],
 ]
 
 export function InlineName({draft,enabled,close,error}:{
@@ -42,13 +43,13 @@ export function InlineName({draft,enabled,close,error}:{
   }}>
     <input aria-label={draft.label} ref={field} maxLength={draft.limit ?? 100} required pattern=".*\S.*"
       placeholder={draft.label} readOnly={busy} defaultValue={draft.initial}/>
-    <button type="submit" className="icon-button" disabled={!enabled || busy} aria-label="Сохранить название"><Check size={16}/></button>
-    <button type="button" className="icon-button" onClick={close} disabled={busy} aria-label="Отменить ввод"><X size={16}/></button>
-    {color && <div className="rail-colors" aria-label="Цвет раздела">
+    <button type="submit" className="icon-button" disabled={!enabled || busy} aria-label={uiText("Сохранить название")}><Check size={16}/></button>
+    <button type="button" className="icon-button" onClick={close} disabled={busy} aria-label={uiText("Отменить ввод")}><X size={16}/></button>
+    {color && <div className="rail-colors" aria-label={uiText("Цвет раздела")}>
       {swatches.map(([hex,title]) => <button className="rail-swatch" type="button" key={hex}
         aria-label={title} title={title} style={{background:hex}} aria-pressed={color === hex}
         onClick={() => setColor(hex)}>{color === hex && <Check size={14}/>}</button>)}
     </div>}
-    {failed && <small role="alert">{error || 'Не удалось сохранить. Повторите попытку.'}</small>}
+    {failed && <small role="alert">{error || uiText("Не удалось сохранить. Повторите попытку.")}</small>}
   </form>
 }

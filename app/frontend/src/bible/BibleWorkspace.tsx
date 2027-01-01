@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, History, X, ZoomIn, ZoomOut, ArrowRight, EyeOff } from 'lucide-react'
 import type { Command, State, Verse } from '../protocol'
@@ -91,7 +92,7 @@ export function BibleWorkspace({state,enabled,connected,error,request,prepare,sh
     select(-1)
     const target = c.open(place)
     if (target) seek(target)
-    else inform('Не удалось открыть главу. Выберите книгу вручную.')
+    else inform(uiText("Не удалось открыть главу. Выберите книгу вручную."))
   }
   useEffect(() => {
     if (request?.verse) open(request.verse)
@@ -104,7 +105,7 @@ export function BibleWorkspace({state,enabled,connected,error,request,prepare,sh
       return
     }
     const i = tiles.findIndex(t => t.number === pending.last)
-    if (i < 0) inform('Этого стиха нет в главе.')
+    if (i < 0) inform(uiText("Этого стиха нет в главе."))
     else if (pending.follow) { start(pending.first); select(i) }
     else {
       const value = pick(i,false,pending.first)
@@ -203,10 +204,10 @@ export function BibleWorkspace({state,enabled,connected,error,request,prepare,sh
     inform('')
     const done = await command({action:'library',operation:{kind:'create_passage',title:selected.reference.slice(0,100),
       translation,parallel:parallel || undefined,book,chapter:number,first,last,merge,add_to_plan}})
-    if (done) inform(add_to_plan ? 'Добавлено в план' : 'Сохранено в библиотеке')
+    if (done) inform(add_to_plan ? uiText("Добавлено в план") : uiText("Сохранено в библиотеке"))
   }
 
-  return <main className="deck-panel bible-workspace" aria-label="Библия" onKeyDown={e => {
+  return <main className="deck-panel bible-workspace" aria-label={uiText("Библия")} onKeyDown={e => {
     if (e.key === 'Escape') { e.stopPropagation(); if (expanded) expand(false); else close() }
   }}>
     <div className="bw-top">
@@ -218,81 +219,81 @@ export function BibleWorkspace({state,enabled,connected,error,request,prepare,sh
           plan={state.library ? {id:state.library.plan_id,translation,parallel,enabled,command,inform,error} : undefined}/>
       </div>
       <div className="bw-line bw-versions">
-        <select disabled={!connected} aria-label="Перевод главы" value={translation} onChange={e => {
+        <select disabled={!connected} aria-label={uiText("Перевод главы")} value={translation} onChange={e => {
           const name = e.target.value
           fields.setTranslation(name)
           remember(name)
           changeVersion(name,parallel === name ? '' : parallel)
         }}>{c.versions.map(v => <option key={v}>{v}</option>)}</select>
         <div className="bw-parallel">
-          <select ref={parallelField} disabled={!connected} aria-label="Второй перевод" value={parallel}
+          <select ref={parallelField} disabled={!connected} aria-label={uiText("Второй перевод")} value={parallel}
             onChange={e => changeVersion(translation,e.target.value)}>
-            <option value="">{parallel ? 'Без второго перевода' : '+ Второй перевод'}</option>
+            <option value="">{parallel ? uiText("Без второго перевода") : uiText("+ Второй перевод")}</option>
             {c.versions.filter(v => v!==translation).map(v => <option key={v}>{v}</option>)}
           </select>
           {parallel && <button type="button" disabled={!connected}
-            aria-label="Убрать второй перевод" title="Убрать второй перевод" onClick={() => {
+            aria-label={uiText("Убрать второй перевод")} title={uiText("Убрать второй перевод")} onClick={() => {
               changeVersion(translation,'')
               parallelField.current?.focus()
             }}><X size={16}/></button>}
         </div>
         <div className="bw-switch">
-          <button title="Недавние показы" aria-label="Недавние показы" aria-pressed={expanded}
+          <button title={uiText("Недавние показы")} aria-label={uiText("Недавние показы")} aria-pressed={expanded}
             onClick={() => expand(!expanded)}><History size={16}/></button>
           <VerseDesigner media={state.program.media} templates={state.verse_templates} enabled={enabled} initial="audience" verse={ready}
             save={templates => command({action:'save_verse_templates',templates})} error={error}/>
-          <button onClick={close} aria-label="Вернуться к слайдам" title="Вернуться к слайдам · Ctrl+K"><X size={17}/></button>
+          <button onClick={close} aria-label={uiText("Вернуться к слайдам")} title={uiText("Вернуться к слайдам · Ctrl+K")}><X size={17}/></button>
         </div>
       </div>
-      {expanded && <div className="bw-recent">{!history.length && 'Здесь появятся показанные стихи.'}
+      {expanded && <div className="bw-recent">{!history.length && uiText("Здесь появятся показанные стихи.")}
         {history.map(v => <button key={v.reference+v.translation} onClick={() => open(v)}>{v.reference} · {v.translation}</button>)}</div>}
     </div>
-    {c.loading ? <p>Открываю…</p> : c.problem ?
-      <p role="alert">{c.problem} <button onClick={c.retry}>Повторить</button></p> : <>
+    {c.loading ? <p>{uiText("Открываю…")}</p> : c.problem ?
+      <p role="alert">{c.problem} <button onClick={c.retry}>{uiText("Повторить")}</button></p> : <>
         <div className="bw-line bw-chapter">
           <div className="bw-group">
-            <button aria-label="Предыдущая глава" title="Предыдущая глава" disabled={position<=0 || !connected}
+            <button aria-label={uiText("Предыдущая глава")} title={uiText("Предыдущая глава")} disabled={position<=0 || !connected}
               onClick={() => navigate(book,chapters[position-1])}><ChevronLeft size={16}/></button>
-            <strong>Глава {number}</strong>
-            <button aria-label="Следующая глава" title="Следующая глава" disabled={position<0 || position+1>=chapters.length || !connected}
+            <strong>{uiText("Глава ")}{number}</strong>
+            <button aria-label={uiText("Следующая глава")} title={uiText("Следующая глава")} disabled={position<0 || position+1>=chapters.length || !connected}
               onClick={() => navigate(book,chapters[position+1])}><ChevronRight size={16}/></button>
           </div>
           {!reading && <div className="bw-group bw-zoom">
-            <button title="Уменьшить слайды" aria-label="Уменьшить слайды" disabled={smaller<160}
+            <button title={uiText("Уменьшить слайды")} aria-label={uiText("Уменьшить слайды")} disabled={smaller<160}
               onClick={() => scale(smaller)}><ZoomOut size={16}/></button>
-            <input type="range" className="thumbnail-zoom" aria-label="Размер слайдов стихов"
+            <input type="range" className="thumbnail-zoom" aria-label={uiText("Размер слайдов стихов")}
               min="160" max="800" value={zoom} onChange={e => scale(+e.target.value)}/>
-            <button title="Увеличить слайды" aria-label="Увеличить слайды" disabled={columns===1 || larger>800}
+            <button title={uiText("Увеличить слайды")} aria-label={uiText("Увеличить слайды")} disabled={columns===1 || larger>800}
               onClick={() => scale(larger)}><ZoomIn size={16}/></button>
           </div>}
           <div className="bw-switch">
-            <button aria-pressed={!reading} onClick={() => read(false)}>Слайды</button>
-            <button aria-pressed={reading} onClick={() => read(true)}>Чтение</button>
+            <button aria-pressed={!reading} onClick={() => read(false)}>{uiText("Слайды")}</button>
+            <button aria-pressed={reading} onClick={() => read(true)}>{uiText("Чтение")}</button>
           </div>
         </div>
         <VerseTiles {...{tiles,index,first,last,reading,zoom,live,routes,pick,measure}} removable={single}
           following={selectionLive && !!state.program.overlay}
           templates={state.verse_templates} take={i => void take(i)}/>
         <div className="bw-line bw-actions">
-          <strong>{selected?.reference || 'Выберите стих'}</strong>
-          {range && <label><input type="checkbox" checked={merge} onChange={e => group(e.target.checked)}/> Вместе</label>}
+          <strong>{selected?.reference || uiText("Выберите стих")}</strong>
+          {range && <label><input type="checkbox" checked={merge} onChange={e => group(e.target.checked)}/>{uiText(" Вместе")}</label>}
           <AudienceTheme disabled={!enabled} apply={async (audience,name) => {
             inform('')
             const saved = await command({action:'save_verse_templates',templates:{...state.verse_templates,audience}})
-            if (saved) inform('Следующий показ в зале · ' + name)
+            if (saved) inform(uiText("Следующий показ в зале · ") + name)
           }}/>
-          <button disabled={!enabled || !selected || missing || (merge && tooLong)} onClick={() => save(false)}>В библиотеку</button>
-          <button disabled={!enabled || !selected || missing || (merge && tooLong)} onClick={() => save(true)}>+ В план</button>
+          <button disabled={!enabled || !selected || missing || (merge && tooLong)} onClick={() => save(false)}>{uiText("В библиотеку")}</button>
+          <button disabled={!enabled || !selected || missing || (merge && tooLong)} onClick={() => save(true)}>{uiText("+ В план")}</button>
           <button className="bw-show" data-live={selectionLive} disabled={!enabled || (!ready && !selectionLive)}
             onClick={event => {
               if (event.detail > 1) return
               if (selectionLive) void hide()
               else if (ready) void show(ready)
-            }}>{selectionLive ? <><EyeOff size={15}/>Снять с экрана</> : <><ArrowRight size={15}/>Показать</>}</button>
+            }}>{selectionLive ? <><EyeOff size={15}/>{uiText("Снять с экрана")}</> : <><ArrowRight size={15}/>{uiText("Показать")}</>}</button>
         </div>
-        <small>{missing ? 'Во втором переводе нет пары. Выберите другой перевод.' : tooLong ? 'Сохраните по стихам.' :
-          range && !selected ? 'В диапазоне пропущен стих.' : 'Щелчок — показать, повторный — снять · ПКМ — подготовить · Shift — диапазон'}</small>
+        <small>{missing ? uiText("Во втором переводе нет пары. Выберите другой перевод.") : tooLong ? uiText("Сохраните по стихам.") :
+          range && !selected ? uiText("В диапазоне пропущен стих.") : uiText("Щелчок — показать, повторный — снять · ПКМ — подготовить · Shift — диапазон")}</small>
       </>}
-    {(notice || error || !connected) && <p role="status">{!connected ? 'Нет связи. Показ недоступен.' : error || notice}</p>}
+    {(notice || error || !connected) && <p role="status">{!connected ? uiText("Нет связи. Показ недоступен.") : error || notice}</p>}
   </main>
 }

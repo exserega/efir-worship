@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { PanelBoundary } from '../recovery/PanelBoundary'
 import { SongSearch } from './SongSearch'
 import type { SongDesk } from './songDesk'
@@ -52,8 +53,8 @@ export function SpeechPanels({ songs, onStatus, onAutomatic, showNamed, preferen
   }, [microphone, session, onStatus, guide.status])
   return <>
     {songs.visible && <SongSearch {...songs} guide={guide} follow={follow} inputLocked={inputLocked}/>}
-    {scripture.visible && mode === 'songs' && <div className="song-route-note">Выбран режим «Песни»
-      <button type="button" onClick={() => guide.setMode('auto')}>Включить «Авто»</button>
+    {scripture.visible && mode === 'songs' && <div className="song-route-note">{uiText("Выбран режим «Песни»")}
+      <button type="button" onClick={() => guide.setMode('auto')}>{uiText("Включить «Авто»")}</button>
     </div>}
     <TranslationDock {...translation} feed={feed}/>
     <VoiceDock {...scripture} named={named} voice={voice} inputLocked={inputLocked}/>

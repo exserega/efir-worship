@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { currentInProgram } from '../display/frame'
 import { LanguageBar } from './languages/LanguageBar'
 import { LanguageButton } from './languages/LanguageButton'
@@ -68,9 +69,9 @@ export function SlideDeck({ play, songHint, openSongs, history, state, command, 
   themes, closeThemes, onClearMessage, onSong, onAdd, onSelect, onPrepare, onEdit, onAction, onDuplicate }: Props) {
   const outputs = [...Object.values(state.outputs), ...(state.stages ?? []).map(s => s.output)]
     .filter(out => armed && out.enabled !== false)
-  const status = !connected ? 'Нет связи' : !outputs.length ? 'Подготовка'
-    : outputs.every(out => out.black) ? 'Затемнение' : outputs.every(out => out.frozen && !out.black) ? 'Удержание'
-    : 'Выходы · ' + outputs.length
+  const status = !connected ? uiText("Нет связи") : !outputs.length ? uiText("Подготовка")
+    : outputs.every(out => out.black) ? uiText("Затемнение") : outputs.every(out => out.frozen && !out.black) ? uiText("Удержание")
+    : uiText("Выходы · ") + outputs.length
   const [dismissed, dismiss] = useState('')
   const other = songHint && songHint.presentation_id !== state.library?.presentation_id
   useEffect(() => { if (!other) dismiss('') }, [other])
@@ -157,17 +158,17 @@ export function SlideDeck({ play, songHint, openSongs, history, state, command, 
   const repeats = songHint && songHint.positions.length > 1
   const songChange = other && dismissed !== songHint.presentation_id && <div className="song-change" role="status" data-held={songHint.held}>
     <button type="button" className="song-open" disabled={history.blocked}
-      title={state.advance_ms ? 'Сначала остановите автопереход' : 'Открыть без показа · ' + songHint.title}
-      aria-label={'Открыть без показа · ' + songHint.title} onClick={() => openSongs(songHint)}>
+      title={state.advance_ms ? uiText("Сначала остановите автопереход") : uiText("Открыть без показа · ") + songHint.title}
+      aria-label={uiText("Открыть без показа · ") + songHint.title} onClick={() => openSongs(songHint)}>
       <AudioLines size={18}/>
-      <span className="song-notice-text">{songHint.held ? 'Последнее совпадение' : 'Возможно, другая песня'}</span>
+      <span className="song-notice-text">{songHint.held ? uiText("Последнее совпадение") : uiText("Возможно, другая песня")}</span>
       <strong>{songHint.title}</strong>
       <span className="song-place">{repeats
-        ? songHint.positions.length > 3 ? songHint.positions.length + ' вариантов' : '№' + songHint.positions.join(' или №')
+        ? songHint.positions.length > 3 ? songHint.positions.length + uiText(" вариантов") : '№' + songHint.positions.join(uiText(" или №"))
         : <>{songHint.section && <span>{songHint.section} · </span>}№{songHint.number}</>}</span>
-      <span className="song-open-label">Открыть</span><ChevronRight size={16}/>
+      <span className="song-open-label">{uiText("Открыть")}</span><ChevronRight size={16}/>
     </button>
-    <button type="button" aria-label="Скрыть подсказку о песне" title="Скрыть подсказку"
+    <button type="button" aria-label={uiText("Скрыть подсказку о песне")} title={uiText("Скрыть подсказку")}
       onClick={() => dismiss(songHint.presentation_id)}><X size={17}/></button>
   </div>
 
@@ -179,13 +180,13 @@ export function SlideDeck({ play, songHint, openSongs, history, state, command, 
     <MissingActions.Provider value={missing}>
     <main className="deck-panel" ref={panel}>
       <div className="workspace-heading">
-        {back && <div className="song-history" role="group" aria-label="История песен">
-          <button type="button" disabled={history.blocked} aria-keyshortcuts="Alt+ArrowLeft" aria-label={'Назад · ' + back.title}
-            title={state.advance_ms ? 'Сначала остановите автопереход' : 'Назад · ' + back.title + ' (Alt+←)'}
-            onClick={() => history.back()}><ArrowLeft size={16}/><span>Назад</span></button>
+        {back && <div className="song-history" role="group" aria-label={uiText("История песен")}>
+          <button type="button" disabled={history.blocked} aria-keyshortcuts="Alt+ArrowLeft" aria-label={uiText("Назад · ") + back.title}
+            title={state.advance_ms ? uiText("Сначала остановите автопереход") : uiText("Назад · ") + back.title + ' (Alt+←)'}
+            onClick={() => history.back()}><ArrowLeft size={16}/><span>{uiText("Назад")}</span></button>
           {first && <button type="button" disabled={history.blocked}
-            aria-label={(first.item ? 'К плану · ' : 'К началу · ') + first.title} title={'Вернуться · ' + first.title}
-            onClick={() => history.back(true)}><ListMusic size={16}/><span>{first.item ? 'К плану' : 'К началу'}</span></button>}
+            aria-label={(first.item ? uiText("К плану · ") : uiText("К началу · ")) + first.title} title={uiText("Вернуться · ") + first.title}
+            onClick={() => history.back(true)}><ListMusic size={16}/><span>{first.item ? uiText("К плану") : uiText("К началу")}</span></button>}
         </div>}
         <DeckNavigation key={state.library?.item_id ?? title} slides={slides} colors={colors} title={title} enabled={enabled} hasPresentation={hasPresentation}
           filter={section} onFilter={setFilter} onRename={onRename} onJump={id => {
@@ -204,9 +205,9 @@ export function SlideDeck({ play, songHint, openSongs, history, state, command, 
         <LanguageButton state={state} enabled={enabled}/>
         <DeckAutoplay key={'autoplay:' + (state.library?.item_id ?? state.library?.presentation_id)} enabled={enabled}
           state={state} selected={selected} play={play} stop={cancelAdvance}/>
-        <label className="deck-search compact-search" title="Найти слайд (/)">
+        <label className="deck-search compact-search" title={uiText("Найти слайд (/)")}>
           <Search size={15}/>
-          <input type="search" id="find-slide" aria-label="Найти слайд" placeholder="Найти слайд" value={search}
+          <input type="search" id="find-slide" aria-label={uiText("Найти слайд")} placeholder={uiText("Найти слайд")} value={search}
             disabled={!hasPresentation} onChange={event => setSearch(event.target.value)}
             onKeyDown={event => {
               if (event.key === 'Escape') {
@@ -222,7 +223,7 @@ export function SlideDeck({ play, songHint, openSongs, history, state, command, 
       </div>
       <LanguageBar state={state} enabled={enabled} command={command} error={message}/>
       {feedback && !tools.dialog && <div className="feedback" role="alert"><span>{feedback}</span>
-        <button className="icon-button" type="button" aria-label="Закрыть сообщение" onClick={() => {
+        <button className="icon-button" type="button" aria-label={uiText("Закрыть сообщение")} onClick={() => {
           tools.notify('')
           onClearMessage()
           if (state.slide_warning) void command({ action:'cancel_advance' })
@@ -232,60 +233,60 @@ export function SlideDeck({ play, songHint, openSongs, history, state, command, 
         <DeckTiles {...options} visibleSlides={visibleSlides} numbers={slideNumbers}
           songHint={other ? undefined : songHint} selectedId={selectedId}>
           {!visibleSlides.length && <p className="slide-empty muted">{
-            !hasPresentation ? 'Откройте материал из плана или библиотеки.'
-              : terms.length ? 'По этому запросу слайдов нет.' : <>
-                Добавьте первый слайд или вставьте текст песни целиком.
+            !hasPresentation ? uiText("Откройте материал из плана или библиотеки.")
+              : terms.length ? uiText("По этому запросу слайдов нет.") : <>
+                {uiText("Добавьте первый слайд или вставьте текст песни целиком.")}
                 <button type="button" className="button start-song" disabled={!enabled} onClick={onSong}>
-                  <Music2 size={16}/>Вставить песню</button>
+                  <Music2 size={16}/>{uiText("Вставить песню")}</button>
               </>
           }</p>}
         </DeckTiles>
       </PlanFlow>
       <div className="deck-footer">
-        <button className="icon-button" type="button" aria-label="Слайд" title="Добавить слайд"
+        <button className="icon-button" type="button" aria-label={uiText("Слайд")} title={uiText("Добавить слайд")}
           disabled={!enabled || !hasPresentation || slides.length >= 300} onClick={onAdd}><Plus size={17}/></button>
-        <div className="deck-step" role="group" aria-label="Навигация по слайдам">
-          <span className="step-label">Подготовить</span>
-          <button type="button" className="icon-button" title="Подготовить предыдущий слайд" aria-label="Подготовить предыдущий слайд"
+        <div className="deck-step" role="group" aria-label={uiText("Навигация по слайдам")}>
+          <span className="step-label">{uiText("Подготовить")}</span>
+          <button type="button" className="icon-button" title={uiText("Подготовить предыдущий слайд")} aria-label={uiText("Подготовить предыдущий слайд")}
             disabled={!previous} onClick={() => { if (previous) prepare(previous) }}><ChevronLeft size={17} /></button>
-          <span>{activeIndex >= 0 ? `${activeIndex + 1} / ${visibleSlides.length}` : `${visibleSlides.length} слайдов`}</span>
-          <button type="button" className="icon-button" title="Подготовить следующий слайд" aria-label="Подготовить следующий слайд"
+          <span>{activeIndex >= 0 ? `${activeIndex + 1} / ${visibleSlides.length}` : `${visibleSlides.length}${uiText(" слайдов")}`}</span>
+          <button type="button" className="icon-button" title={uiText("Подготовить следующий слайд")} aria-label={uiText("Подготовить следующий слайд")}
             disabled={!next} onClick={() => { if (next) prepare(next) }}><ChevronRight size={17} /></button>
         </div>
 
-        {selected && <button type="button" className="icon-button" aria-label="Переходы презентации"
-          title="Переходы презентации" disabled={!enabled} onClick={() => tools.commands(selected).open('deckTransition')}>
+        {selected && <button type="button" className="icon-button" aria-label={uiText("Переходы презентации")}
+          title={uiText("Переходы презентации")} disabled={!enabled} onClick={() => tools.commands(selected).open('deckTransition')}>
           <ArrowRightToLine size={16}/></button>}
         {selected && selected.kind !== 'scripture' && !!selected.text.trim() &&
-          <button className="icon-button" title="Бегущая строка из текста слайда" aria-label="Бегущая строка из текста слайда"
+          <button className="icon-button" title={uiText("Бегущая строка из текста слайда")} aria-label={uiText("Бегущая строка из текста слайда")}
             aria-pressed={!!selected.view?.ticker} disabled={!enabled} onClick={() => tools.commands(selected).open('ticker')}>
             <MoveHorizontal size={16}/></button>}
         {playingSlide?.view?.ticker && !playingSlide.disabled &&
           !state.program.layers?.slide_ticker && state.library?.presentation_id &&
           <button type="button" className="button" disabled={!enabled}
             onClick={() => void command({action:'start_slide_ticker',slide_id:playingSlide.id,
-              presentation_id:state.library!.presentation_id!})}>Запустить строку</button>}
+              presentation_id:state.library!.presentation_id!})}>{uiText("Запустить строку")}</button>}
         {state.program.layers?.slide_ticker && <button type="button" className="button stop-advance" disabled={!enabled}
-          onClick={() => void command({action:'stop_slide_ticker',targets:'program'})}><X size={14}/>Снять строку</button>}
+          onClick={() => void command({action:'stop_slide_ticker',targets:'program'})}><X size={14}/>{uiText("Снять строку")}</button>}
         <ReturnToProgram options={options}/>
         {connected && !!state.advance_ms && <Advance deadline={state.advance_ms} disabled={!enabled}
           cancel={cancelAdvance}/>}
-        <div className="deck-view-controls" aria-label="Вид слайдов">
-          <button className="icon-button view-choice" type="button" title="Сетка слайдов" aria-label="Сетка слайдов" aria-pressed={layout === 'grid'} onClick={() => chooseLayout('grid')}><Grid2X2 size={16} /></button>
-          <button type="button" className="icon-button view-choice" title="Крупный текст в сетке только на пульте"
-            aria-label="Строки" aria-pressed={lines} onClick={() => chooseLayout('lines')}>
+        <div className="deck-view-controls" aria-label={uiText("Вид слайдов")}>
+          <button className="icon-button view-choice" type="button" title={uiText("Сетка слайдов")} aria-label={uiText("Сетка слайдов")} aria-pressed={layout === 'grid'} onClick={() => chooseLayout('grid')}><Grid2X2 size={16} /></button>
+          <button type="button" className="icon-button view-choice" title={uiText("Крупный текст в сетке только на пульте")}
+            aria-label={uiText("Строки")} aria-pressed={lines} onClick={() => chooseLayout('lines')}>
             <AlignLeft size={16}/>
           </button>
-          <button className="icon-button" type="button" title="Список" aria-label="Список слайдов" aria-pressed={layout === 'list'} onClick={() => chooseLayout('list')}><List size={17} /></button>
-          <button className="icon-button" type="button" title="Текст" aria-label="Текст слайдов" aria-pressed={layout === 'text'} onClick={() => chooseLayout('text')}><Type size={17} /></button>
+          <button className="icon-button" type="button" title={uiText("Список")} aria-label={uiText("Список слайдов")} aria-pressed={layout === 'list'} onClick={() => chooseLayout('list')}><List size={17} /></button>
+          <button className="icon-button" type="button" title={uiText("Текст")} aria-label={uiText("Текст слайдов")} aria-pressed={layout === 'text'} onClick={() => chooseLayout('text')}><Type size={17} /></button>
           {lines && <>
             {slides.some(s => s.style?.composition?.additional.length) && <button type="button"
-              className="icon-button view-choice" aria-label="Дополнительные тексты" aria-pressed={additional}
-              title="Дополнительные блоки, включая перевод, только на пульте" onClick={() => {
+              className="icon-button view-choice" aria-label={uiText("Дополнительные тексты")} aria-pressed={additional}
+              title={uiText("Дополнительные блоки, включая перевод, только на пульте")} onClick={() => {
                 localStorage.setItem('efir-lines-additional', String(!additional))
                 setAdditional(!additional)
-              }}>2-й текст</button>}
-            <input type="range" min={160} max={560} step={5} aria-label="Размер карточек строк" value={lineWidth}
+              }}>{uiText("2-й текст")}</button>}
+            <input type="range" min={160} max={560} step={5} aria-label={uiText("Размер карточек строк")} value={lineWidth}
               onChange={e => {
                 setLineWidth(Number(e.target.value))
                 localStorage.setItem('efir-lines-width', e.target.value)
@@ -293,13 +294,13 @@ export function SlideDeck({ play, songHint, openSongs, history, state, command, 
           </>}
           {layout === 'grid' && <>
             <TileBackdropPicker {...backdrop}/>
-            <button className="icon-button" type="button" title="Оформление миниатюр" aria-label="Оформление миниатюр" aria-pressed={styled}
+            <button className="icon-button" type="button" title={uiText("Оформление миниатюр")} aria-label={uiText("Оформление миниатюр")} aria-pressed={styled}
               onClick={() => {
                 localStorage.setItem('efir-styled-thumbnails', String(!styled))
                 setStyled(!styled)
               }}><Palette size={16} /></button>
-            <input type="range" min={145} max={560} step={5} title="Размер миниатюр · двойной щелчок сбрасывает масштаб"
-              onDoubleClick={() => { localStorage.removeItem('efir-slide-size'); setTileSize(defaultTileSize()) }} aria-label="Размер миниатюр"
+            <input type="range" min={145} max={560} step={5} title={uiText("Размер миниатюр · двойной щелчок сбрасывает масштаб")}
+              onDoubleClick={() => { localStorage.removeItem('efir-slide-size'); setTileSize(defaultTileSize()) }} aria-label={uiText("Размер миниатюр")}
             value={tileSize} onChange={(event) => {
               setTileSize(Number(event.target.value))
               localStorage.setItem('efir-slide-size', event.target.value)

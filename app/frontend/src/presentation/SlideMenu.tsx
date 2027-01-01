@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { Check, ChevronRight } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { SlideContent } from '../display/SlideContent'
@@ -75,58 +76,58 @@ export function SlideMenu({ anchor, onClose, tools }: { anchor: SlideMenuAnchor;
   }, [sub, stacked])
 
   const rows: Row[] = [
-    { text:'Быстрое редактирование', run:ops.quick },
-    { text:'Редактировать слайд', key:'F2', run:ops.edit },
-    ...(slide.kind === 'song' && !slide.languages ? [{ text:'Переразбить песню…', run:ops.reflow }] : []),
-    { text:slide.disabled ? 'Включить' : 'Отключить', run:ops.toggle },
-    { text:'Темы', sub:'theme', divider:true },
-    ...(slide.kind === 'scripture' ? [] : [{ text:'Макет и тема…', run:() => open('layout') }]),
-    ...(slide.kind !== 'scripture' && slide.text.trim() ? [{ text:'Бегущая строка…',
+    { text:uiText("Быстрое редактирование"), run:ops.quick },
+    { text:uiText("Редактировать слайд"), key:'F2', run:ops.edit },
+    ...(slide.kind === 'song' && !slide.languages ? [{ text:uiText("Переразбить песню…"), run:ops.reflow }] : []),
+    { text:slide.disabled ? uiText("Включить") : uiText("Отключить"), run:ops.toggle },
+    { text:uiText("Темы"), sub:'theme', divider:true },
+    ...(slide.kind === 'scripture' ? [] : [{ text:uiText("Макет и тема…"), run:() => open('layout') }]),
+    ...(slide.kind !== 'scripture' && slide.text.trim() ? [{ text:uiText("Бегущая строка…"),
       checked:!!slide.view?.ticker, run:() => open('ticker') }] : []),
-    { text:'Переходы…', run:() => open('transition') },
-    { text:'Горячая клавиша…', key:slide.hotkey, run:() => open('hotkey') },
-    { text:'Автопереход…', key:slide.actions?.delay ? slide.actions.delay + ' с' : '', run:() => open('delay') },
-    { text:'Добавить действие', sub:'action', divider:true },
-    { text:'Добавить действие с мультимедиа…', run:() => open('media') },
-    { text:'Группа', sub:'group', divider:true },
-    { text:'Ярлык', sub:'label' },
-    { text:'Копировать стиль текста', key:'Alt+Shift+C', run:ops.copyStyle, divider:true },
-    { text:'Вставить стиль текста…', key:'Alt+Shift+V', run:ops.pasteStyle },
-    { text:'Вырезать', key:'Ctrl+X', run:ops.cut, divider:true },
-    { text:'Копировать', key:'Ctrl+C', run:ops.copy },
-    { text:'Вставить', key:'Ctrl+V', run:ops.paste },
-    { text:'Дублировать', key:'Ctrl+D', run:ops.duplicate },
-    { text:'Удалить слайд…', key:'Delete', run:ops.remove },
+    { text:uiText("Переходы…"), run:() => open('transition') },
+    { text:uiText("Горячая клавиша…"), key:slide.hotkey, run:() => open('hotkey') },
+    { text:uiText("Автопереход…"), key:slide.actions?.delay ? slide.actions.delay + uiText(" с") : '', run:() => open('delay') },
+    { text:uiText("Добавить действие"), sub:'action', divider:true },
+    { text:uiText("Добавить действие с мультимедиа…"), run:() => open('media') },
+    { text:uiText("Группа"), sub:'group', divider:true },
+    { text:uiText("Ярлык"), sub:'label' },
+    { text:uiText("Копировать стиль текста"), key:'Alt+Shift+C', run:ops.copyStyle, divider:true },
+    { text:uiText("Вставить стиль текста…"), key:'Alt+Shift+V', run:ops.pasteStyle },
+    { text:uiText("Вырезать"), key:'Ctrl+X', run:ops.cut, divider:true },
+    { text:uiText("Копировать"), key:'Ctrl+C', run:ops.copy },
+    { text:uiText("Вставить"), key:'Ctrl+V', run:ops.paste },
+    { text:uiText("Дублировать"), key:'Ctrl+D', run:ops.duplicate },
+    { text:uiText("Удалить слайд…"), key:'Delete', run:ops.remove },
   ]
 
   function submenu(id: Sub): Row[] {
     if (id === 'action') return [
       ...(Object.keys(sections) as Section[]).map(k => ({ text:sections[k] + '…',
         checked:activeActions(slide).includes(k), run:() => open(k) })),
-      { text:'Панель действий', key:'Alt+A', divider:true, run:ops.panel },
+      { text:uiText("Панель действий"), key:'Alt+A', divider:true, run:ops.panel },
     ]
     if (id === 'theme') {
       const option = (theme: Theme): Row => {
         const next = applyTheme(slide, theme, 'slides', presets.withMedia)
-        if (!next) return { text:theme.name + ' · Нет макета' }
+        if (!next) return { text:theme.name + uiText(" · Нет макета") }
         return { text:theme.name, run:() => update(next),
           preview:<span className="theme-sample"><SlideContent material={next}/></span> }
       }
       return [...builtins.map(option), ...presets.theme.map(option),
-        { text:'Применять медиа темы', checked:presets.withMedia, divider:true, keep:true,
+        { text:uiText("Применять медиа темы"), checked:presets.withMedia, divider:true, keep:true,
           run:() => store({ ...presets, withMedia:!presets.withMedia }) },
-        { text:'Создать тему…', run:slide.kind==='scripture' ? undefined : () => open('create') },
-        { text:'Создать тему из выбранного…', run:() => open('theme') },
-        { text:'Настройки тем…', run:() => open('themes') }]
+        { text:uiText("Создать тему…"), run:slide.kind==='scripture' ? undefined : () => open('create') },
+        { text:uiText("Создать тему из выбранного…"), run:() => open('theme') },
+        { text:uiText("Настройки тем…"), run:() => open('themes') }]
     }
     const group = id === 'group'
     return [
-      { text:'Правка…', run:() => open(id) },
-      ...(!group ? [{ text:'Ничего', checked:!slide.label, run:() => update({ ...slide, label:'', label_color:undefined }) }] : []),
+      { text:uiText("Правка…"), run:() => open(id) },
+      ...(!group ? [{ text:uiText("Ничего"), checked:!slide.label, run:() => update({ ...slide, label:'', label_color:undefined }) }] : []),
       ...presets[id].map(mark => ({ text:mark.name, checked:(group ? slide.section : slide.label) === mark.name,
         preview:<i className="mark-sample" style={{ background:mark.color }}/>,
         run:() => group ? save(assignGroup(slides,slide,mark)) : update({ ...slide, label:mark.name, label_color:mark.color }) })),
-      { text:'Настройки…', divider:true, run:() => open(group ? 'groups' : 'labels') },
+      { text:uiText("Настройки…"), divider:true, run:() => open(group ? 'groups' : 'labels') },
     ]
   }
 
@@ -174,8 +175,8 @@ export function SlideMenu({ anchor, onClose, tools }: { anchor: SlideMenuAnchor;
     </div>
   }
   return <>
-    {menu(rows,'Действия со слайдом «' + slide.title + '»')}
-    {sub && menu([...(stacked ? [{ text:'Назад', keep:true, run:back }] : []),
+    {menu(rows,uiText("Действия со слайдом «") + slide.title + '»')}
+    {sub && menu([...(stacked ? [{ text:uiText("Назад"), keep:true, run:back }] : []),
       ...submenu(sub)],rows.find(row => row.sub === sub)!.text,true)}
   </>
 }

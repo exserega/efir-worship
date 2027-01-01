@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Clapperboard, Heading, Image, Layers, MicVocal, Music, Pencil,
   StickyNote, Video, X } from 'lucide-react'
@@ -8,15 +9,15 @@ import type { useRowMenu } from './RowMenu'
 import { usePlanDuration } from '../planDuration'
 
 const kinds = {
-  section:[Heading,'Раздел'], note:[StickyNote,'Заметка'], image:[Image,'Фото'],
-  audio:[Music,'Аудио'], video:[Video,'Видео'], background:[Layers,'Фон'],
-  song:[MicVocal,'Песня'], presentation:[Clapperboard,'Презентация'],
+  section:[Heading,uiText("Раздел")], note:[StickyNote,uiText("Заметка")], image:[Image,uiText("Фото")],
+  audio:[Music,uiText("Аудио")], video:[Video,uiText("Видео")], background:[Layers,uiText("Фон")],
+  song:[MicVocal,uiText("Песня")], presentation:[Clapperboard,uiText("Презентация")],
 } as const
 
 function MediaLabel({extra}:{extra:PlanExtra}) {
   const type = kinds[extra.kind][1]
   const time = usePlanDuration(extra)
-  return !extra.asset ? 'Нет файла' : time ? type+' · '+time : type
+  return !extra.asset ? uiText("Нет файла") : time ? type+' · '+time : type
 }
 
 type Props = {
@@ -38,7 +39,7 @@ export function PlanRows({library,filter,liveItemId,command,menu,enabled,collaps
   const presentations = new Map(library.presentations.map(p => [p.id,p]))
   const rows = items.map((item,index) => {
     const file = presentations.get(item.presentation_id)
-    const title = item.extra?.title ?? file?.title ?? 'Материал недоступен'
+    const title = item.extra?.title ?? file?.title ?? uiText("Материал недоступен")
     return {item,index,file,title}
   }).filter(row => row.title.toLowerCase().includes(filter.trim().toLowerCase()))
   const selection = useSelection(rows.map(r => r.item.id))
@@ -65,15 +66,15 @@ export function PlanRows({library,filter,liveItemId,command,menu,enabled,collaps
     const item_id = items[index].id
     const actions:Action[] = []
     if (extra.kind === 'section' || extra.kind === 'note') actions.push({
-      label:'Изменить…',icon:Pencil,key:'F2',removesItem:true,run:() => rename(item_id,extra),
+      label:uiText("Изменить…"),icon:Pencil,key:'F2',removesItem:true,run:() => rename(item_id,extra),
     })
     for (const direction of [-1,1] as const) {
       if (items[index+direction]) actions.push({
-        label:direction < 0 ? 'Поднять' : 'Опустить',icon:direction < 0 ? ArrowUp : ArrowDown,
+        label:direction < 0 ? uiText("Поднять") : uiText("Опустить"),icon:direction < 0 ? ArrowUp : ArrowDown,
         run:() => command({kind:'move_plan_item',item_id,plan_id,direction}),
       })
     }
-    actions.push({label:'Убрать из плана',key:'Delete',icon:X,danger:true,
+    actions.push({label:uiText("Убрать из плана"),key:'Delete',icon:X,danger:true,
       run:() => command({kind:'remove_plan_item',item_id,plan_id})})
     return actions
   }
@@ -81,9 +82,9 @@ export function PlanRows({library,filter,liveItemId,command,menu,enabled,collaps
   return <>
     {error && <button className="rail-error" onClick={() => report('')}>{error} ×</button>}
     <div ref={container} className="catalog-entries plan-rows" tabIndex={items.length ? -1 : 0}
-      aria-label="Позиции плана" {...drag.handlers('','')}>
-      {!items.length && <p className="catalog-empty muted">Перетащите сюда песню или медиа либо нажмите «+».</p>}
-      {!!items.length && !rows.length && <p className="catalog-empty muted">В этом плане нет совпадений.</p>}
+      aria-label={uiText("Позиции плана")} {...drag.handlers('','')}>
+      {!items.length && <p className="catalog-empty muted">{uiText("Перетащите сюда песню или медиа либо нажмите «+».")}</p>}
+      {!!items.length && !rows.length && <p className="catalog-empty muted">{uiText("В этом плане нет совпадений.")}</p>}
       {rows.map(({item,file,title,index}) => {
         const {id,extra,presentation_id} = item
         const kind = extra?.kind ?? (file?.song ? 'song' : 'presentation')
@@ -91,14 +92,14 @@ export function PlanRows({library,filter,liveItemId,command,menu,enabled,collaps
         const number = index+1
         const live = id === liveItemId
         const detail = extra ? !['section','note'].includes(extra.kind) && <MediaLabel extra={extra}/> :
-          !file?.song && file && file.count + ' сл.'
+          !file?.song && file && file.count + uiText(" сл.")
         return <button className="catalog-row" type="button" key={id} disabled={!enabled || (!file && !extra)}
           {...menu.row('№ '+number+' · '+title,() => extra ? extraActions(index,extra) :
             fileActions(library,file!,command,menu.history,item))}
           data-kind={kind} style={kind === 'section' ? {backgroundColor:extra?.color ?? '#31546b'} : undefined}
           data-position={id} data-viewed={viewed === id} data-live={live} data-multi={selection.current.includes(id)}
           aria-pressed={library.item_id === id} draggable={enabled}
-          title={type+' · '+title+(file?.song ? ' · '+file.count+' сл.' : '')+(live ? ' · В программе' : '')}
+          title={type+' · '+title+(file?.song ? ' · '+file.count+uiText(" сл.") : '')+(live ? uiText(" · В программе") : '')}
           onDragStart={e => drag.begin(e,selection.group(id))}
           {...drag.handlers(id,title)}
           onClick={async e => {
@@ -108,7 +109,7 @@ export function PlanRows({library,filter,liveItemId,command,menu,enabled,collaps
           }}>
           <small className="song-number">{number}</small>
           <Icon size={15} aria-label={type}/><span>{title}</span>
-          {live ? <strong>В программе</strong> : detail && <small className="item-folder">{detail}</small>}
+          {live ? <strong>{uiText("В программе")}</strong> : detail && <small className="item-folder">{detail}</small>}
         </button>
       })}
     </div>

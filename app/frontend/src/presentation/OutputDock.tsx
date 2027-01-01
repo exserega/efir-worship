@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import { PanelBoundary } from '../recovery/PanelBoundary'
 import { useOutputFade } from '../display/useOutputFade'
@@ -120,9 +121,9 @@ export function OutputDock({ step, systemKeys, songs, status, onStatus, preferen
   const scope = draft || template || (!preview && activeOutput.black) ? null : [state.epoch, monitorTarget, monitorMode].join('/')
   const fade = useOutputFade(scope, live, media)
   const hall = state.outputs.audience
-  const videoSoundOff = !preview && monitored !== 'audience' ? 'Звук роликов доступен в зале' :
-    !hallLive(state) ? undefined : hall.black ? 'Зал затемнён, звука нет' :
-    (hall.frozen ? hall.held_media : hall.media)?.asset.id !== media?.asset.id ? 'В зале другой материал' : undefined
+  const videoSoundOff = !preview && monitored !== 'audience' ? uiText("Звук роликов доступен в зале") :
+    !hallLive(state) ? undefined : hall.black ? uiText("Зал затемнён, звука нет") :
+    (hall.frozen ? hall.held_media : hall.media)?.asset.id !== media?.asset.id ? uiText("В зале другой материал") : undefined
   const useMusic = Boolean(track && (transport === 'audio' || media?.asset.kind !== 'video'))
   const showMusic = useMusic || (pane === 'audio' && media?.asset.kind !== 'video')
   const hasTransport = showMusic || media?.asset.kind === 'video'
@@ -190,11 +191,11 @@ export function OutputDock({ step, systemKeys, songs, status, onStatus, preferen
   const monitorHeight = 270 + voiceModes * 26 + (voiceModes ? 4 : 0)
 
   return (
-    <aside className="output-dock" id="presentation-output-dock" aria-label="Пульт вывода">
-      <PaneSplit id="output-preview" className="output-preview-split" label="Высота монитора выхода"
+    <aside className="output-dock" id="presentation-output-dock" aria-label={uiText("Пульт вывода")}>
+      <PaneSplit id="output-preview" className="output-preview-split" label={uiText("Высота монитора выхода")}
         preferredRest={pane === 'voice' ? (hasTransport ? 570 : 480)
           : pane === 'songs' ? (hasTransport ? 510 : 420) : undefined}
-        defaultSize={Math.min(516, Math.max(monitorHeight, Math.round(innerHeight * .42) - 64))} minFirst={monitorHeight} minRest={216} first={<section className="monitor live-monitor" aria-label="Состояние выхода">
+        defaultSize={Math.min(516, Math.max(monitorHeight, Math.round(innerHeight * .42) - 64))} minFirst={monitorHeight} minRest={216} first={<section className="monitor live-monitor" aria-label={uiText("Состояние выхода")}>
         <div className="monitor-and-tools" data-multiple={activeLayers > 1}><div className="monitor-well" onContextMenu={event => {
           event.preventDefault()
           monitorMenu.current?.showPopover()
@@ -208,7 +209,7 @@ export function OutputDock({ step, systemKeys, songs, status, onStatus, preferen
           }} />}
           {fade.material ? <LiveSurface key={monitored} leaving={fade.leavingSlide} held={!preview && activeOutput.frozen} surface={monitored} material={fade.material} layers={layers} next={layers?.stage_next === false ? null : draft ? (slide ? state.plan.slice(index+1).find(s => !s.disabled) : undefined)
             : preview ? program.base_next : liveNext} /> : !fade.media && !layers?.timers?.[monitored] && !(monitored === 'stage' ? layers?.stage_note : layers?.prop || layers?.message || layers?.props?.some(c => c.prop.targets.includes(monitored))) && <div className="empty-screen"><Monitor size={26} /><span>{
-            stageMode === 'timer' ? 'Выберите таймер сцены' : preview ? 'Выберите слайд или фон' : (!state.armed || !activeOutput.enabled) ? 'Выход выключен' : activeOutput.black ? 'Экран затемнён' : 'Выход пуст'
+            stageMode === 'timer' ? uiText("Выберите таймер сцены") : preview ? uiText("Выберите слайд или фон") : (!state.armed || !activeOutput.enabled) ? uiText("Выход выключен") : activeOutput.black ? uiText("Экран затемнён") : uiText("Выход пуст")
           }</span></div>}
           <AudioMeter audio={audio} playing={musicPlaying} />
           <ShowGraphics surface={monitored} layers={layers} />
@@ -217,8 +218,8 @@ export function OutputDock({ step, systemKeys, songs, status, onStatus, preferen
         </div>
         {songs.connected && <OutputWarning outputs={activeScreens} enabled={enabled} toggle={toggleOutput}/>}
         </div>
-        {activeLayers > 1 && <button className="clear-program" type="button" title="Снять все слои и остановить музыку"
-          aria-label="Снять все слои" aria-description="Остановит и музыку" disabled={!enabled} onClick={() => void clearAll()}><CircleX size={16}/></button>}
+        {activeLayers > 1 && <button className="clear-program" type="button" title={uiText("Снять все слои и остановить музыку")}
+          aria-label={uiText("Снять все слои")} aria-description={uiText("Остановит и музыку")} disabled={!enabled} onClick={() => void clearAll()}><CircleX size={16}/></button>}
         <LayerRail {...controls} hidden={navigation.layout.hidden} timerTargets={timerTargets}
           playing={audioPlaying} stopMusic={stopMusic} clearLayer={clearLayer} openTimers={() => onPane('timers')}/>
         </div>
@@ -239,9 +240,9 @@ export function OutputDock({ step, systemKeys, songs, status, onStatus, preferen
           cue={media} duration={video?.id === media.asset.id ? video.seconds : 0}
           enabled={enabled && (preview || (!extra && !activeOutput.frozen))}
           music={track ? musicState : undefined} useMusic={useMusic} select={setTransport}
-          destination={preview ? 'Программа' : screenName}
-          unavailable={!songs.connected ? 'Нет связи' : !preview && activeOutput.frozen ? 'Удержание' :
-            !preview && extra ? 'Только просмотр' : undefined}
+          destination={preview ? uiText("Программа") : screenName}
+          unavailable={!songs.connected ? uiText("Нет связи") : !preview && activeOutput.frozen ? uiText("Удержание") :
+            !preview && extra ? uiText("Только просмотр") : undefined}
           soundOff={videoSoundOff}
           onSeek={position => void command({action:'media_seek', targets:preview ? 'program' : [monitored],
             asset_id:media.asset.id, position_ms:Math.round(position*1000)})}
@@ -273,33 +274,33 @@ export function OutputDock({ step, systemKeys, songs, status, onStatus, preferen
         {pane === 'messages' && <NotePanel {...controls} stage={false}/>}
       <div id="output-show" className="output-show" hidden={pane !== 'show'}>
       <div className="show-controls-area">
-      <section className="prepared-panel" aria-label="Предпросмотр">
+      <section className="prepared-panel" aria-label={uiText("Предпросмотр")}>
           <div className="monitor-heading">
-            <h3><Layers3 size={16} /> Подготовлено</h3>
+            <h3><Layers3 size={16} />{uiText(" Подготовлено")}</h3>
             {draftVerse && <VerseDesigner {...designer}/>}
             {slide && <div className="mini-controls">
-              <button className="icon-button" type="button" disabled={!enabled || index < 1} aria-label="Передвинуть слайд вверх"
+              <button className="icon-button" type="button" disabled={!enabled || index < 1} aria-label={uiText("Передвинуть слайд вверх")}
                 onClick={() => void command({ action: 'move', slide_id: slide.id, direction: -1 })}><ArrowUp size={15} /></button>
-              <button className="icon-button" type="button" disabled={!enabled || index >= state.plan.length - 1} aria-label="Передвинуть слайд вниз"
+              <button className="icon-button" type="button" disabled={!enabled || index >= state.plan.length - 1} aria-label={uiText("Передвинуть слайд вниз")}
                 onClick={() => void command({ action: 'move', slide_id: slide.id, direction: 1 })}><ArrowDown size={15} /></button>
-              <button className="icon-button" type="button" disabled={!enabled} aria-label="Редактировать слайд" title="Редактировать (F2)" onClick={() => onEdit(slide)}><Pencil size={15} /></button>
-              <button className="icon-button" type="button" disabled={!enabled} aria-label="Дублировать слайд" title="Дублировать слайд"
+              <button className="icon-button" type="button" disabled={!enabled} aria-label={uiText("Редактировать слайд")} title={uiText("Редактировать (F2)")} onClick={() => onEdit(slide)}><Pencil size={15} /></button>
+              <button className="icon-button" type="button" disabled={!enabled} aria-label={uiText("Дублировать слайд")} title={uiText("Дублировать слайд")}
                 onClick={() => void command({ action: 'duplicate', slide_id: slide.id })}><CopyPlus size={15} /></button>
-              <button className="icon-button" type="button" disabled={!enabled || locked} aria-label="Удалить слайд" title={locked ? protectionHint : undefined}
-                onClick={() => { if (window.confirm('Удалить выбранный слайд из плана?')) void command({ action: 'remove', slide_id: slide.id }) }}><Trash2 size={15} /></button>
+              <button className="icon-button" type="button" disabled={!enabled || locked} aria-label={uiText("Удалить слайд")} title={locked ? protectionHint : undefined}
+                onClick={() => { if (window.confirm(uiText("Удалить выбранный слайд из плана?"))) void command({ action: 'remove', slide_id: slide.id }) }}><Trash2 size={15} /></button>
             </div>}
-            {prepared && !slide && <button className="icon-button" type="button" aria-label="Закрыть предпросмотр стиха" onClick={onClearPreview}><X size={15} /></button>}
+            {prepared && !slide && <button className="icon-button" type="button" aria-label={uiText("Закрыть предпросмотр стиха")} onClick={onClearPreview}><X size={15} /></button>}
           </div>
-          <div className="prepared-copy"><strong>{prepared?.title ?? 'Выберите материал'}</strong>
+          <div className="prepared-copy"><strong>{prepared?.title ?? uiText("Выберите материал")}</strong>
             <p>{prepared?.text}</p></div>
       </section>
 
-      <section className="actions" aria-label="Команды показа">
+      <section className="actions" aria-label={uiText("Команды показа")}>
         <div className="safety">
           <button className="button" type="button" disabled={!enabled || !canDismiss}
-            onClick={() => void clearLayer('dismiss')}><Layers3 size={16} /> Снять слой</button>
+            onClick={() => void clearLayer('dismiss')}><Layers3 size={16} />{uiText(" Снять слой")}</button>
           <button className="button" type="button" disabled={!enabled || !activeLayers}
-            onClick={() => void clearAll()}><SquareDashed size={16} /> Очистить</button>
+            onClick={() => void clearAll()}><SquareDashed size={16} />{uiText(" Очистить")}</button>
         </div>
       </section>
       </div></div>
@@ -307,21 +308,21 @@ export function OutputDock({ step, systemKeys, songs, status, onStatus, preferen
       <Destinations {...controls} targets={targets} onScreen={onScreen} onNotice={onNotice}/>
       </div>
       <section className="layer-settings" id="output-layers" hidden={pane !== 'layers'}>
-        <h3>Слои · {screenName}</h3>
-        <dl><dt>Материал</dt><dd>{activeOutput.base?.title ?? 'Нет'}</dd>
-          <dt>Стих</dt><dd>{activeOutput.overlay?.reference ?? 'Нет'}</dd>
-          <dt>Фон</dt><dd>{activeOutput.media?.asset.name ?? 'Нет'}</dd></dl>
+        <h3>{uiText("Слои · ")}{screenName}</h3>
+        <dl><dt>{uiText("Материал")}</dt><dd>{activeOutput.base?.title ?? uiText("Нет")}</dd>
+          <dt>{uiText("Стих")}</dt><dd>{activeOutput.overlay?.reference ?? uiText("Нет")}</dd>
+          <dt>{uiText("Фон")}</dt><dd>{activeOutput.media?.asset.name ?? uiText("Нет")}</dd></dl>
         <button className="button" type="button" disabled={!enabled || Boolean(extra) || !activeOutput.overlay}
-          onClick={() => void command({ action: 'dismiss', targets: [monitored] })}>Снять стих</button>
+          onClick={() => void command({ action: 'dismiss', targets: [monitored] })}>{uiText("Снять стих")}</button>
         <button className="button" type="button" disabled={!enabled || Boolean(extra) || !activeOutput.media}
-          onClick={() => void command({ action: 'background', asset_id: null, targets: [monitored] })}>Снять фон</button>
+          onClick={() => void command({ action: 'background', asset_id: null, targets: [monitored] })}>{uiText("Снять фон")}</button>
       </section>
       <section className="layer-settings" id="output-media" hidden={pane !== 'media'}>
-        <h3>Фон и видео · {draft ? 'Подготовка' : preview ? 'Программа' : screenName}</h3>
-        <p>{media?.asset.name ?? 'Фон на выходе отсутствует'}</p>
-        {media && <p>{media.fit === 'blur' ? 'Вписать с размытым фоном' : media.fit === 'cover' ? 'Заполнить экран' : 'Вписать в экран'}</p>}
+        <h3>{uiText("Фон и видео · ")}{draft ? uiText("Подготовка") : preview ? uiText("Программа") : screenName}</h3>
+        <p>{media?.asset.name ?? uiText("Фон на выходе отсутствует")}</p>
+        {media && <p>{media.fit === 'blur' ? uiText("Вписать с размытым фоном") : media.fit === 'cover' ? uiText("Заполнить экран") : uiText("Вписать в экран")}</p>}
         <button className="button" type="button" disabled={!enabled || Boolean(extra && !preview) || !media}
-          onClick={() => void command({ action: 'background', targets: preview ? 'program' : [monitored], asset_id: null })}>Снять фон</button>
+          onClick={() => void command({ action: 'background', targets: preview ? 'program' : [monitored], asset_id: null })}>{uiText("Снять фон")}</button>
       </section>
       </PanelBoundary>
       <PanelBoundary><SpeechPanels songs={songs} onAutomatic={setAutomatic} showNamed={verse => command({ action:'overlay', targets:'program', material:verseMaterial(verse, true) })} onStatus={onStatus} preferences={preferences} translation={{ ...controls, visible:pane === 'translation', error }}

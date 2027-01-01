@@ -1,17 +1,18 @@
+import { uiText } from '../i18n.ts'
 import type { Command, State } from '../protocol'
 
 export async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const result = await fetch(path, { cache: 'no-store', ...options })
   if (!result.ok) {
     const body = await result.json().catch(() => null)
-    throw new Error(typeof body?.detail === 'string' ? body.detail : 'Не удалось обработать запрос. Проверьте введённые данные.')
+    throw new Error(typeof body?.detail === 'string' ? uiText(body.detail) : uiText("Не удалось обработать запрос. Проверьте введённые данные."))
   }
   return result.json()
 }
 
 export async function readAudioBuffer(url: string, signal: AbortSignal) {
   const response = await fetch(url, { signal })
-  if (!response.ok) throw new Error('Не удалось прочитать аудиозапись.')
+  if (!response.ok) throw new Error(uiText("Не удалось прочитать аудиозапись."))
   return response.arrayBuffer()
 }
 
@@ -61,8 +62,8 @@ async function sendCatalog(state:State, command:Command) {
     if (error instanceof TypeError || error instanceof SyntaxError) {
       pendingCatalog = attempt
       if (command.action === 'library' && command.operation.kind === 'clean_songs')
-        throw new Error('Ответ не получен. Повторите исправление с теми же отметками или обновите проверку.')
-      throw new Error('Ответ не получен. Повторите добавление без изменений или сверьте план.')
+        throw new Error(uiText("Ответ не получен. Повторите исправление с теми же отметками или обновите проверку."))
+      throw new Error(uiText("Ответ не получен. Повторите добавление без изменений или сверьте план."))
     }
     pendingCatalog = undefined
     throw error

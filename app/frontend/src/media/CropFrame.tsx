@@ -1,9 +1,10 @@
+import { uiText } from '../i18n.ts'
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import './crop-frame.css'
 
 const handles = {
-  nw:'Верхний левый угол', n:'Верх', ne:'Верхний правый угол', e:'Справа',
-  se:'Нижний правый угол', s:'Низ', sw:'Нижний левый угол', w:'Слева',
+  nw:uiText("Верхний левый угол"), n:uiText("Верх"), ne:uiText("Верхний правый угол"), e:uiText("Справа"),
+  se:uiText("Нижний правый угол"), s:uiText("Низ"), sw:uiText("Нижний левый угол"), w:uiText("Слева"),
 }
 type Handle = keyof typeof handles | 'move'
 type Drag = {id:number; handle:Handle; x:number; y:number; start:number[]}
@@ -60,7 +61,7 @@ export function CropFrame({crop, change, ratio}:{
         d={`M0 0H100V100H0Z M${crop[3]} ${crop[0]}H${100-crop[1]}V${100-crop[2]}H${crop[3]}Z`}/>
     </svg>
     <div className="crop-window" style={{inset:crop.map(v=>v+'%').join(' ')}}>
-      {control('move','Переместить область')}
+      {control('move',uiText("Переместить область"))}
       {(Object.keys(handles) as (keyof typeof handles)[]).map(h=>control(h,handles[h]))}
     </div>
   </div>

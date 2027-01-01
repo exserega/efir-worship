@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useCallback, useLayoutEffect, useState, type RefObject } from 'react'
 import { Headphones, Square } from 'lucide-react'
 import { useRoute } from '../settings/audioRoutes'
@@ -21,7 +22,7 @@ export function usePreviewOutput(ref: RefObject<HTMLAudioElement | null>, volume
   const failed = useCallback(() => {
     ref.current?.pause()
     setConfirm(false)
-    setError('Выход недоступен. Проверьте устройство и выберите выход заново.')
+    setError(uiText("Выход недоступен. Проверьте устройство и выберите выход заново."))
   }, [ref])
 
   useLayoutEffect(() => {
@@ -49,27 +50,27 @@ export function usePreviewOutput(ref: RefObject<HTMLAudioElement | null>, volume
   const controls = <div className="listen-output">
     <div className="listen-line">
       <Headphones aria-hidden="true" size={16}/>
-      <select aria-label="Выход прослушивания" value={choice} disabled={leaving}
+      <select aria-label={uiText("Выход прослушивания")} value={choice} disabled={leaving}
         onChange={e => { setError(''); setChoice(e.target.value) }}>
-        <option value="music">Музыка · общий выход</option>
-        {missing && <option value={choice} disabled>Выход недоступен</option>}
+        <option value="music">{uiText("Музыка · общий выход")}</option>
+        {missing && <option value={choice} disabled>{uiText("Выход недоступен")}</option>}
         {outputs.map(d => <option key={d.deviceId} value={d.deviceId}>{d.label}</option>)}
       </select>
       {stopMusic && <button type="button" className="button" onClick={() => {
         ref.current?.pause()
         setConfirm(false)
         stopMusic()
-      }}><Square size={12} fill="currentColor"/>Стоп музыки</button>}
+      }}><Square size={12} fill="currentColor"/>{uiText("Стоп музыки")}</button>}
     </div>
     {error ? <p role="alert">{error} {!missing && <button type="button" className="button"
-      onClick={() => { setError(''); void devices.refresh() }}>Повторить</button>}</p> : confirm ? <div className="listen-confirm" role="alert">
-      <span>{unverified ? 'Устройство может совпадать с общим выходом «Музыка».' :
-        'Запись будет слышна на выходе «Музыка»' + (stopMusic ? ' поверх текущего звука.' : '.')}</span>
+      onClick={() => { setError(''); void devices.refresh() }}>{uiText("Повторить")}</button>}</p> : confirm ? <div className="listen-confirm" role="alert">
+      <span>{unverified ? uiText("Устройство может совпадать с общим выходом «Музыка».") :
+        uiText("Запись будет слышна на выходе «Музыка»") + (stopMusic ? uiText(" поверх текущего звука.") : '.')}</span>
       <button type="button" className="button" onClick={play}>
-        {unverified ? 'Включить на этом устройстве' : 'Включить на общем выходе'}
+        {unverified ? uiText("Включить на этом устройстве") : uiText("Включить на общем выходе")}
       </button>
-      <button type="button" className="button" autoFocus onClick={() => setConfirm(false)}>Отмена</button>
-    </div> : shared && music.muted && <p>Звук выхода «Музыка» выключен.</p>}
+      <button type="button" className="button" autoFocus onClick={() => setConfirm(false)}>{uiText("Отмена")}</button>
+    </div> : shared && music.muted && <p>{uiText("Звук выхода «Музыка» выключен.")}</p>}
   </div>
   return { toggle, controls, blocked: missing || !!error || leaving }
 }

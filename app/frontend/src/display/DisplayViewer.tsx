@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { outputStyle, visibleLayers } from '../screens/outputs'
 import { usePhysicalOutput } from '../screens/usePhysicalOutput'
 import { StageCanvas } from '../stage/StageCanvas'
@@ -24,7 +25,7 @@ export function DisplayViewer({ surface }: { surface: Display }) {
   }, [connected])
   useEffect(() => {
     document.documentElement.dataset.display = surface === 'scripture' ? 'obs' : surface
-    document.title = 'Эфир — ' + (surface === 'scripture' ? 'Только Писание' : surfaceNames[surface])
+    document.title = uiText("Эфир — ") + (surface === 'scripture' ? uiText("Только Писание") : surfaceNames[surface])
     return () => { delete document.documentElement.dataset.display }
   }, [surface])
   useEffect(() => surface === 'audience' ? warmBlur() : undefined, [surface])
@@ -58,7 +59,7 @@ export function DisplayViewer({ surface }: { surface: Display }) {
       <ShowGraphics surface={surface} layers={frame?.mode === 'live' || frame?.mode === 'frozen' ? frame.layers : undefined} />
       </>}
       </DisplayBoundary>
-      {!physical && !settings && surface !== 'obs' && surface !== 'scripture' && <button className="fullscreen icon-button" type="button" aria-label="Во весь экран"
+      {!physical && !settings && surface !== 'obs' && surface !== 'scripture' && <button className="fullscreen icon-button" type="button" aria-label={uiText("Во весь экран")}
         onClick={() => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()}>
         <Maximize size={20} />
       </button>}

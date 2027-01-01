@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useRef, useState } from 'react'
 import type { CatalogSong, Setlist } from '../../transport/catalog'
 import type { LibraryCommand, LibraryView } from '../libraryProtocol'
@@ -42,38 +43,38 @@ export function PlanChanges({library,lists,songs,scope,command,enabled}: Props) 
   const lookup = new Map(songs.map(song => [song.id,song]))
   const current = list.items.map(item => !item.unresolved ? lookup.get(item.song) : undefined)
   const blocked = !current.length || current.some(s => !s?.text)
-  const summary = [diff.added && 'Добавлено ' + diff.added, diff.removed && 'Удалено ' + diff.removed,
-    diff.reordered && 'Изменён порядок'].filter(Boolean).join(' · ')
+  const summary = [diff.added && uiText("Добавлено ") + diff.added, diff.removed && uiText("Удалено ") + diff.removed,
+    diff.reordered && uiText("Изменён порядок")].filter(Boolean).join(' · ')
   async function create(update=false) {
     if (!enabled || !list || blocked) return
     try {
       const entries = await layoutEntries(current.map(song => prepareEntry(song!)))
       const ok = await command({kind:'catalog_add',mode:'append',scope,entries,plan_id:library.plan_id,
-        ...(update?{update_setlist:true}:{new_plan:list.title.slice(0,87) + ' · обновлено'}),
+        ...(update?{update_setlist:true}:{new_plan:list.title.slice(0,87) + uiText(" · обновлено")}),
         expected_positions:stable?list.items.map(i=>i.position_id!):undefined,setlist_id:list.id})
-      if (!ok) report('Не удалось создать план. Проверьте связь и состав сет-листа.')
+      if (!ok) report(uiText("Не удалось создать план. Проверьте связь и состав сет-листа."))
     } catch (e) { report((e as Error).message) }
   }
   return <>
     <button type="button" className="button" onClick={() => { report(''); dialog.current?.showModal() }}>
-      Сет-лист изменился · Сравнить
+      {uiText("Сет-лист изменился · Сравнить")}
     </button>
-    <dialog ref={dialog} className="song-reader" aria-label="Изменения сет-листа" onKeyDown={e => e.stopPropagation()}>
+    <dialog ref={dialog} className="song-reader" aria-label={uiText("Изменения сет-листа")} onKeyDown={e => e.stopPropagation()}>
       <div className="song-reader-body">
         <header><h2>{list.title}</h2>
-          <button type="button" className="button" onClick={() => dialog.current?.close()}>Закрыть</button></header>
+          <button type="button" className="button" onClick={() => dialog.current?.close()}>{uiText("Закрыть")}</button></header>
         <strong>{summary}</strong>
         <div className="setlist-compare">
-          <div>При создании плана<ol>{source.items.map((s,i) => <li key={i}>{s.title}</li>)}</ol></div>
-          <div>Сейчас в Agape<ol>{current.map((s,i) => <li key={i}>{s?.title || 'Недоступно'}</li>)}</ol></div>
+          <div>{uiText("При создании плана")}<ol>{source.items.map((s,i) => <li key={i}>{s.title}</li>)}</ol></div>
+          <div>{uiText("Сейчас в Agape")}<ol>{current.map((s,i) => <li key={i}>{s?.title || uiText("Недоступно")}</li>)}</ol></div>
         </div>
-        <small>{blocked ? 'Для нового плана нужен полный список доступных песен.' :
-          'Откроется отдельный план из Agape. Текущий план со всеми местными правками сохранится.'}</small>
+        <small>{blocked ? uiText("Для нового плана нужен полный список доступных песен.") :
+          uiText("Откроется отдельный план из Agape. Текущий план со всеми местными правками сохранится.")}</small>
         {error && <p role="alert">{error}</p>}
-        {stable && <small>При обновлении текущего плана сохранится резервная копия. Местные материалы останутся на своих местах.</small>}
-        <footer>{stable && <button className="button" disabled={!enabled || blocked} onClick={()=>create(true)}>Обновить текущий план</button>}
+        {stable && <small>{uiText("При обновлении текущего плана сохранится резервная копия. Местные материалы останутся на своих местах.")}</small>}
+        <footer>{stable && <button className="button" disabled={!enabled || blocked} onClick={()=>create(true)}>{uiText("Обновить текущий план")}</button>}
           <button type="button" className="button song-primary" disabled={!enabled || blocked}
-          onClick={()=>create()}>Создать отдельный план</button></footer>
+          onClick={()=>create()}>{uiText("Создать отдельный план")}</button></footer>
       </div>
     </dialog>
   </>

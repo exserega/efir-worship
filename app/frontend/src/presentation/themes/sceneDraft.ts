@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { kindNames, type SceneObject, type Slide, type SongLayout, type TextBox } from '../../protocol'
 import { fillLayout } from '../../display/outputStyle'
 import { label } from '../languages/types'
@@ -8,7 +9,7 @@ import { capture, expanded, layouts, structure } from './layouts'
 import type { Theme, ThemeLayout } from '../slideTools'
 import { decoration, looks, worship, worshipStyle } from './worship'
 
-export const names = { caption:'Надпись', rect:'Плашка', ellipse:'Эллипс', frame:'Рамка', ring:'Кольцо', line:'Линия' }
+export const names = { caption:uiText("Надпись"), rect:uiText("Плашка"), ellipse:uiText("Эллипс"), frame:uiText("Рамка"), ring:uiText("Кольцо"), line:uiText("Линия") }
 export type Layer = TextBox | SceneObject
 export type Words = Record<number,string>
 
@@ -47,8 +48,8 @@ export function example(item:ThemeLayout, slides:Slide[], selected:Slide, words?
   let result:Slide
   if (base || !composition) result = expanded(base ?? selected)
   else {
-    const additional = composition.additional.map(b => ({ ...b,text:b.field ? 'Название' : 'Вторая строка' }))
-    result = { ...selected, kind:item.kind!, text:selected.text || 'Текст слайда',
+    const additional = composition.additional.map(b => ({ ...b,text:b.field ? uiText("Название") : uiText("Вторая строка") }))
+    result = { ...selected, kind:item.kind!, text:selected.text || uiText("Текст слайда"),
       style:{ ...item.style,composition:{ ...composition,additional } } }
   }
   const layout = result.style?.composition
@@ -70,13 +71,13 @@ export function sceneSlide(item:ThemeLayout, source:Slide):Slide {
 
 export function layoutName({ kind,pair,style }:ThemeLayout) {
   const count = (style.composition?.additional.length ?? 0)+1
-  const blocks = count+(count === 1 ? ' блок' : count < 5 ? ' блока' : ' блоков')
-  return kindNames[kind!]+' · '+(pair ? pair.split('-').map(label).join(' и ') : blocks)
+  const blocks = count+(count === 1 ? uiText(" блок") : count < 5 ? uiText(" блока") : uiText(" блоков"))
+  return kindNames[kind!]+' · '+(pair ? pair.split('-').map(label).join(uiText(" и ")) : blocks)
 }
 
 export function labelOf(box:Layer, i:number) {
   if ('kind' in box) return box.caption || names[box.kind]
-  return i ? 'Текст ' + (i+1) : 'Основной текст'
+  return i ? uiText("Текст ") + (i+1) : uiText("Основной текст")
 }
 
 // Холст редактора работает с одним списком рамок. Фигуры идут после текстов,

@@ -1,6 +1,7 @@
+import { uiText } from '../i18n.ts'
 import type { MediaAsset, MediaFit } from './types'
 
-export const audioPlayback = { once: 'Остановить', loop: 'Зацикливать', next: 'Следующая дорожка' }
+export const audioPlayback = { once: uiText("Остановить"), loop: uiText("Зацикливать"), next: uiText("Следующая дорожка") }
 
 export const defaults = {
   audio_playback: 'once' as keyof typeof audioPlayback, sound_effect: false,
@@ -19,21 +20,21 @@ export type Target = { row: Row; origin: HTMLElement; x: number; y: number }
 export type Panel = 'Свойства' | 'Переходы' | 'Воспроизведение' | 'Переименовать' | 'Удалить'
 export type Settings = { options: Options; name: string; follow: string }
 
-export const shortScaling = { contain: 'Вписать', cover: 'Заполнить', fill: 'Растянуть', blur: 'Масштаб + размытие' }
-export const scaling = { contain: 'Масштабировать по размеру', cover: 'Масштабировать с заполнением',
-  fill: 'Растянуть с заполнением', blur: 'Масштаб + размытие' }
-export const alpha = { straight: 'Прямой', premultiplied: 'Предумноженный', opaque: 'Игнорировать прозрачность' }
+export const shortScaling = { contain: uiText("Вписать"), cover: uiText("Заполнить"), fill: uiText("Растянуть"), blur: uiText("Масштаб + размытие") }
+export const scaling = { contain: uiText("Масштабировать по размеру"), cover: uiText("Масштабировать с заполнением"),
+  fill: uiText("Растянуть с заполнением"), blur: uiText("Масштаб + размытие") }
+export const alpha = { straight: uiText("Прямой"), premultiplied: uiText("Предумноженный"), opaque: uiText("Игнорировать прозрачность") }
 export const transitions = {
   // cut хранится в старых материалах как значение по умолчанию. Мгновенную смену выбирают отдельно.
-  cut: 'Мягкая смена', instant: 'Без перехода', fade: 'Растворение', scatter: 'Дисперсионное растворение', blur: 'Размытие',
-  wipe: 'Шторка', curtain: 'От центра', iris: 'Круг', diagonal: 'По диагонали',
-  push: 'Сдвиг вправо', slide_up: 'Сдвиг вверх', zoom: 'Приближение', blinds: 'Жалюзи',
+  cut: uiText("Мягкая смена"), instant: uiText("Без перехода"), fade: uiText("Растворение"), scatter: uiText("Дисперсионное растворение"), blur: uiText("Размытие"),
+  wipe: uiText("Шторка"), curtain: uiText("От центра"), iris: uiText("Круг"), diagonal: uiText("По диагонали"),
+  push: uiText("Сдвиг вправо"), slide_up: uiText("Сдвиг вверх"), zoom: uiText("Приближение"), blinds: uiText("Жалюзи"),
 }
-export const playback = { once: 'Остановить', loop: 'Зацикливать',
-  count: 'Повторять указанное количество раз…', time: 'Повторять в течение указанного времени…' }
+export const playback = { once: uiText("Остановить"), loop: uiText("Зацикливать"),
+  count: uiText("Повторять указанное количество раз…"), time: uiText("Повторять в течение указанного времени…") }
 export const endings = {
-  hold: 'Оставить последний кадр', black: 'Чёрный кадр', clear: 'Снять медиа',
-  fade_black: 'Плавно в чёрный', fade_clear: 'Плавно снять медиа',
+  hold: uiText("Оставить последний кадр"), black: uiText("Чёрный кадр"), clear: uiText("Снять медиа"),
+  fade_black: uiText("Плавно в чёрный"), fade_clear: uiText("Плавно снять медиа"),
 }
 
 export function mode(o: Options, foreground = o.foreground) {
@@ -45,7 +46,7 @@ export function durationOf(file: MediaAsset): Promise<number> {
   if (file.options?.duration) return Promise.resolve(file.options.duration)
   return new Promise((resolve, reject) => {
     const video = document.createElement('video')
-    const fail = () => reject(new Error('Не удалось прочитать длительность видео. Проверьте файл.'))
+    const fail = () => reject(new Error(uiText("Не удалось прочитать длительность видео. Проверьте файл.")))
     const timer = setTimeout(fail, 8000)
     video.preload = 'metadata'
     video.onerror = () => { clearTimeout(timer); fail() }

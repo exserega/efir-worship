@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { alignDrag, type Rect } from './alignment'
 import { useRef, useState, type PointerEvent } from 'react'
 import { boxBounds } from '../../display/SongCanvas'
@@ -125,7 +126,7 @@ export function ObjectHandles({ layout, controls, snap }: { layout: SongLayout; 
           height:'calc('+100*box.height/layout.height+'% + var(--frame-extra,0px))',
           visibility: box.hidden ? 'hidden' : undefined, cursor: selected && feedback && drag.current?.resize && drag.current.edge
             ? drag.current.edge+'-resize' : !brush && box.pinned ? 'default' : undefined }}
-        aria-label={(controls.labels?.[index] ?? 'Текст ' + (index + 1)) + ' на холсте'} aria-pressed={selected}
+        aria-label={(controls.labels?.[index] ?? uiText("Текст ") + (index + 1)) + uiText(" на холсте")} aria-pressed={selected}
         onPointerEnter={() => brush?.hover(index)}
         onPointerLeave={() => brush?.hover()}
         onFocus={() => brush?.hover(index)}
@@ -200,8 +201,8 @@ export function ObjectHandles({ layout, controls, snap }: { layout: SongLayout; 
         {!brush && !box.pinned && selected && indices.length===1 && <FrameRotation box={box}
           change={(rotation,id) => change(withBoxes(layout,objects.map((b,i) => i===index ? { ...b,rotation } : b)),id)}/>}
         {!brush && !box.pinned && selected && indices.length === 1 && handles.filter(edge => !(controls.song || controls.autoHeight) || (edge !== 'n' && edge !== 's')).map(edge => <span key={edge} data-edge={edge}
-          title={controls.resize ? (edge.length===2 ? 'Масштаб текста' : 'Размер области') :
-            controls.song && (edge === 'e' || edge === 'w') ? 'Ширина текста · Shift сохраняет переносы строк' : undefined}
+          title={controls.resize ? (edge.length===2 ? uiText("Масштаб текста") : uiText("Размер области")) :
+            controls.song && (edge === 'e' || edge === 'w') ? uiText("Ширина текста · Shift сохраняет переносы строк") : undefined}
           style={{ cursor: edge + '-resize' }} />)}
       </button>
     })}

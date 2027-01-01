@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { musicTap } from '../media/musicLevels'
 import { buses, useRoute, type Bus, type Routing } from './audioRoutes'
@@ -32,7 +33,7 @@ function outputGraph(element: HTMLMediaElement, metered: boolean) {
     // Не даём предыдущему запросу назначить выход после нового выбора.
     const selected = queue.then(async () => {
       if (context.setSinkId) await context.setSinkId(id)
-      else if (id) throw new Error('Выбор выхода недоступен')
+      else if (id) throw new Error(uiText("Выбор выхода недоступен"))
       if (context.state === 'suspended') void context.resume().catch(() => {})
       if (context.state !== 'running') {
         await new Promise<void>((resolve, reject) => {
@@ -60,7 +61,7 @@ function outputGraph(element: HTMLMediaElement, metered: boolean) {
 const channel = 'efir-playback-errors'
 
 function warn(bus: Bus) {
-  const message = buses[bus] + ' · нет звука. Проверьте устройство в настройках аудиовыходов.'
+  const message = buses[bus] + uiText(" · нет звука. Проверьте устройство в настройках аудиовыходов.")
   window.dispatchEvent(new CustomEvent(channel, { detail: message }))
   if (typeof BroadcastChannel !== 'undefined') {
     const sender = new BroadcastChannel(channel)

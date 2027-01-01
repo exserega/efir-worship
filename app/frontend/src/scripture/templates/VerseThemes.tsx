@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BookmarkPlus, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
 import type { ScriptureText, Surface, VerseTemplate } from '../../protocol'
@@ -76,7 +77,7 @@ export function VerseThemes({value,verse,surface,apply,preview}: {
       warn('')
       window.dispatchEvent(new Event('efir-verse-themes'))
     }
-    catch { warn('Не удалось записать тему на этом ПК.'); return false }
+    catch { warn(uiText("Не удалось записать тему на этом ПК.")); return false }
     return true
   }
 
@@ -89,22 +90,22 @@ export function VerseThemes({value,verse,surface,apply,preview}: {
     row.scrollBy({left:dir*Math.max(160,row.clientWidth-120)})
   }
   const selected = JSON.stringify(value)
-  return <section className="vs-themes" aria-label="Темы Писания">
+  return <section className="vs-themes" aria-label={uiText("Темы Писания")}>
     <div className="vs-theme-head">
-      <strong>Темы</strong>
+      <strong>{uiText("Темы")}</strong>
       <div className="vt-group">
-        <button aria-pressed={tab==='clear'} onClick={() => view('clear')}>Без фона</button>
-        <button aria-pressed={tab==='solid'} onClick={() => view('solid')}>С фоном</button>
-        <button aria-pressed={mine} disabled={!saved} onClick={() => view('mine')}>Мои · {saved}</button>
+        <button aria-pressed={tab==='clear'} onClick={() => view('clear')}>{uiText("Без фона")}</button>
+        <button aria-pressed={tab==='solid'} onClick={() => view('solid')}>{uiText("С фоном")}</button>
+        <button aria-pressed={mine} disabled={!saved} onClick={() => view('mine')}>{uiText("Мои · ")}{saved}</button>
       </div>
       <div className="vs-store">
-        <input placeholder="Название шаблона" aria-label="Название темы" maxLength={60}
+        <input placeholder={uiText("Название шаблона")} aria-label={uiText("Название темы")} maxLength={60}
           value={name} onChange={e => rename(e.target.value)}
           onKeyDown={e => {if (e.key==='Enter') store()}}/>
         <button disabled={!key} onClick={store}>
-          <BookmarkPlus size={15}/>{exists ? 'Обновить на ПК' : 'Сохранить на ПК'}</button>
-        {exists && <button aria-label="Удалить с ПК" title="Удалить тему с ПК" onClick={() => {
-          if (!confirm('Удалить тему «'+key+'» с этого ПК?')) return
+          <BookmarkPlus size={15}/>{exists ? uiText("Обновить на ПК") : uiText("Сохранить на ПК")}</button>
+        {exists && <button aria-label={uiText("Удалить с ПК")} title={uiText("Удалить тему с ПК")} onClick={() => {
+          if (!confirm(uiText("Удалить тему «")+key+uiText("» с этого ПК?"))) return
           const next = {...styles}
           delete next[key]
           if (!persist(next)) return
@@ -115,7 +116,7 @@ export function VerseThemes({value,verse,surface,apply,preview}: {
     </div>
     {warning && <span role="alert">{warning}</span>}
     <div className="vs-gallery">
-      <button aria-label="Предыдущие темы" disabled={edges.start} onClick={() => scroll(-1)}><ChevronLeft size={16}/></button>
+      <button aria-label={uiText("Предыдущие темы")} disabled={edges.start} onClick={() => scroll(-1)}><ChevronLeft size={16}/></button>
       <div ref={track} className={'vs-strip'+(mine ? ' vs-saved' : '')}>
         {Object.entries(items).map(([label,theme]) =>
           <button key={label} title={label} aria-label={label} aria-pressed={selected===JSON.stringify(theme)}
@@ -128,7 +129,7 @@ export function VerseThemes({value,verse,surface,apply,preview}: {
             <span className="vs-name">{label}</span>
           </button>)}
       </div>
-      <button aria-label="Следующие темы" disabled={edges.end} onClick={() => scroll(1)}><ChevronRight size={16}/></button>
+      <button aria-label={uiText("Следующие темы")} disabled={edges.end} onClick={() => scroll(1)}><ChevronRight size={16}/></button>
     </div>
   </section>
 }
@@ -149,16 +150,16 @@ export function AudienceTheme({disabled,apply}: {
   },[])
   const names = Object.keys(styles)
   const ready = useMemo(() => versePresets('audience'),[])
-  return <select aria-label="Тема зала" title="Применить тему к следующему показу Писания в зале"
+  return <select aria-label={uiText("Тема зала")} title={uiText("Применить тему к следующему показу Писания в зале")}
     disabled={disabled} value="" onChange={e => {
       const option = e.target.selectedOptions[0]
       apply(option.hasAttribute('data-preset') ? ready[option.label] : styles[option.value],option.label)
     }}>
-    <option disabled value="">Тема зала</option>
-    {!!names.length && <optgroup label="Мои темы">
+    <option disabled value="">{uiText("Тема зала")}</option>
+    {!!names.length && <optgroup label={uiText("Мои темы")}>
       {names.map(name => <option key={name} value={name}>{name}</option>)}
     </optgroup>}
-    {[false,true].map(fill => <optgroup key={String(fill)} label={fill ? 'С фоном' : 'Без фона'}>
+    {[false,true].map(fill => <optgroup key={String(fill)} label={fill ? uiText("С фоном") : uiText("Без фона")}>
       {Object.keys(ready).filter(name => ready[name].background_enabled===fill)
         .map(name => <option key={name} value={'preset:'+name} data-preset>{name}</option>)}
     </optgroup>)}

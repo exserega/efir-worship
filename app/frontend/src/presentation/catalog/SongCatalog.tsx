@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { label } from '../languages/types'
 import { Highlight } from './Highlight'
 import { CareButton } from '../care/SongCare.tsx'
@@ -28,17 +29,17 @@ interface Props {
 
 function size(n:number) {
   const form = new Intl.PluralRules('ru').select(n)
-  return n + ' ' + (form === 'one' ? 'песня' : form === 'few' ? 'песни' : 'песен')
+  return n + ' ' + (form === 'one' ? uiText("песня") : form === 'few' ? uiText("песни") : uiText("песен"))
 }
 
-const labels = {materials:'Материалы',lists:'Сет-листы',songs:'Песни'}
+const labels = {materials:uiText("Материалы"),lists:uiText("Сет-листы"),songs:uiText("Песни")}
 
 function languageList(song:CatalogSong) {
-  if (song.stale_phrases) return 'Сверить · '
+  if (song.stale_phrases) return uiText("Сверить · ")
   const phrases = song.phrasesV1?.phrases ?? []
   const codes = song.languages ?? [...new Set(phrases.flatMap(p=>Object.keys(p.texts)))]
   const partial = song.incomplete || phrases.some(p=>codes.some(c=>!p.texts[c]))
-  return codes.length ? codes.map(label).join('/') + (partial ? ' неполный' : '') + ' · ' : ''
+  return codes.length ? codes.map(label).join('/') + (partial ? uiText(" неполный") : '') + ' · ' : ''
 }
 
 export function SongCatalog(props:Props) {
@@ -80,9 +81,9 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
   const lists = useMemo(() => findLists(data?.lists ?? [],query,archive,byId),[data,query,archive,byId])
   const plan = library.plans.find(p => p.id === library.plan_id)!
   const stamp = data?.synced && new Date(data.synced).toLocaleString('ru',{dateStyle:'short',timeStyle:'short'})
-  const status = catalog.error || (catalog.requested || data?.syncing ? 'Обновление…' : data?.failed ? 'Нет связи с Agape'
-    : !data ? 'Загрузка…' : !data.configured ? stamp ? 'Локальная копия' : 'Agape не подключён'
-    : stamp ? 'Agape' : 'Получаем данные…')
+  const status = catalog.error || (catalog.requested || data?.syncing ? uiText("Обновление…") : data?.failed ? uiText("Нет связи с Agape")
+    : !data ? uiText("Загрузка…") : !data.configured ? stamp ? uiText("Локальная копия") : uiText("Agape не подключён")
+    : stamp ? 'Agape' : uiText("Получаем данные…"))
   function open(value:Detail) { fail(false); notify(''); show(value) }
   function openList(item:Setlist) {
     open({kind:'list',item,rows:item.items.map(i => byId.get(i.song))})
@@ -102,10 +103,10 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
       if (!ok) { fail(true); return false }
       show(undefined)
       selection.clear()
-      if (target.new_plan) notify('Создан план · ' + target.new_plan)
-      else if (target.destination) notify('Добавлено в план · ' + library.plans.find(p => p.id === target.destination)?.title)
+      if (target.new_plan) notify(uiText("Создан план · ") + target.new_plan)
+      else if (target.destination) notify(uiText("Добавлено в план · ") + library.plans.find(p => p.id === target.destination)?.title)
       else if (mode === 'append') {
-        notify(rows.length === 1 ? 'Добавлено · №' + (place.before ? library.items.findIndex(i => i.id === place.before)+1 : library.items.length+1) : 'Добавлено песен · ' + rows.length)
+        notify(rows.length === 1 ? uiText("Добавлено · №") + (place.before ? library.items.findIndex(i => i.id === place.before)+1 : library.items.length+1) : uiText("Добавлено песен · ") + rows.length)
         mark(rows.length === 1 ? rows[0].id : '')
         requestAnimationFrame(() => {
           const deck = document.querySelector('.catalog-plan-items .catalog-entries')
@@ -113,64 +114,64 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
           search.current?.focus({preventScroll:true})
           search.current?.select()
         })
-      } else if (mode === 'save') notify('Песня сохранена')
+      } else if (mode === 'save') notify(uiText("Песня сохранена"))
       return true
     } catch (e) { fail(true); notify((e as Error).message); return false }
   }
   const destinations = library.plans.filter(p => !p.archived && p.id !== plan.id)
   function targets(rows:CatalogSong[]):Action[] {
-    const actions:Action[] = [{label:'Добавить в текущий план',icon:Plus,run:() => apply(rows,'append')}]
+    const actions:Action[] = [{label:uiText("Добавить в текущий план"),icon:Plus,run:() => apply(rows,'append')}]
     if (library.item_id) {
       const next = library.items[library.items.findIndex(i => i.id === library.item_id)+1]
-      actions.push({label:'Добавить следующей',icon:ListPlus,run:() => apply(rows,'append',false,undefined,{before:next?.id})})
+      actions.push({label:uiText("Добавить следующей"),icon:ListPlus,run:() => apply(rows,'append',false,undefined,{before:next?.id})})
     }
-    if (destinations.length) actions.push({label:'Добавить в другой план…',icon:ListPlus,
-      input:'choice',options:destinations,submit:'Добавить',
+    if (destinations.length) actions.push({label:uiText("Добавить в другой план…"),icon:ListPlus,
+      input:'choice',options:destinations,submit:uiText("Добавить"),
       run:destination => apply(rows,'append',false,undefined,{destination})})
     return actions
   }
   function songActions(song:CatalogSong, edition:number, sample:string, term:string):Action[] {
-    const actions:Action[] = [{label:'Посмотреть текст',icon:Eye,run:() => open({kind:'song',song,edition,sample,term})}]
+    const actions:Action[] = [{label:uiText("Посмотреть текст"),icon:Eye,run:() => open({kind:'song',song,edition,sample,term})}]
     const file = library.presentations.find(f => f.id === (song.version ? song.presentation : song.id))
     if (file) return [...actions,...fileActions(library,file,command,menu.history)]
     if (song.text) {
-      actions.push({label:'Редактировать песню',icon:SquarePen,run:() => apply([song],'open',true)})
+      actions.push({label:uiText("Редактировать песню"),icon:SquarePen,run:() => apply([song],'open',true)})
       if (!song.changed) actions.push(...targets([song]))
-      actions.push({label:'Создать местную копию…',icon:Copy,input:'title',initial:copyName(song.title),
-        hint:'Копия появится в разделе «Местные» и не будет связана с обновлениями Agape.',
-        submit:'Создать',divide:true,run:localTitle => apply([song],'save',false,undefined,{localTitle})})
+      actions.push({label:uiText("Создать местную копию…"),icon:Copy,input:'title',initial:copyName(song.title),
+        hint:uiText("Копия появится в разделе «Местные» и не будет связана с обновлениями Agape."),
+        submit:uiText("Создать"),divide:true,run:localTitle => apply([song],'save',false,undefined,{localTitle})})
     }
     return actions
   }
   function listActions(item:Setlist):Action[] {
-    const actions:Action[] = [{label:'Посмотреть состав',icon:Eye,run:() => openList(item)}]
+    const actions:Action[] = [{label:uiText("Посмотреть состав"),icon:Eye,run:() => openList(item)}]
     const rows = item.items.map(i => byId.get(i.song)).filter((s):s is CatalogSong => !!s?.text)
     if (!rows.length || rows.length !== item.items.length || item.items.some(i => i.unresolved)) {
-      actions.push({label:'Проверить недоступные песни…',icon:ListPlus,run:() => openList(item)})
+      actions.push({label:uiText("Проверить недоступные песни…"),icon:ListPlus,run:() => openList(item)})
       return actions
     }
-    actions.push(...targets(rows),{label:'Создать план для правки…',icon:SquarePen,input:'title',
-      initial:item.title.slice(0,100),submit:'Создать план',divide:true,
-      hint:'Откроется новый план в «Эфире». Порядок и состав можно менять. Сет-лист Agape сохранится.',
+    actions.push(...targets(rows),{label:uiText("Создать план для правки…"),icon:SquarePen,input:'title',
+      initial:item.title.slice(0,100),submit:uiText("Создать план"),divide:true,
+      hint:uiText("Откроется новый план в «Эфире». Порядок и состав можно менять. Сет-лист Agape сохранится."),
       run:new_plan => apply(rows,'append',false,undefined,{new_plan,setlist_id:item.id})})
     return actions
   }
-  const message = note || (failed ? error || 'Не удалось сохранить. Проверьте подключение и повторите.' : '')
+  const message = note || (failed ? error || uiText("Не удалось сохранить. Проверьте подключение и повторите.") : '')
   const issue = failed || data?.failed || catalog.error
   const feedback = message || (issue || !data || data.syncing || catalog.requested ? status : '')
   return <section className="catalog-source" onKeyDown={event => {
     if (!(event.ctrlKey && event.code === 'Comma')) event.stopPropagation()
   }}>
     {menu.menu}
-    <nav aria-label="Источники">{(Object.keys(labels) as Source[]).map(s =>
+    <nav aria-label={uiText("Источники")}>{(Object.keys(labels) as Source[]).map(s =>
       <button type="button" key={s} aria-pressed={s === source} onClick={() => {
         notify(''); fail(false); mark(''); select(s)
       }}>{labels[s]}</button>)}</nav>
     {source === 'materials' ? <div className="song-folders">{children}</div> : <>
       <div className="song-find">
         <label><Search size={14}/><input type="search" ref={search} value={query}
-          aria-label={list ? 'Поиск сет-листов' : 'Название или строка песни'}
-          placeholder={list ? 'Название, дата, песня' : 'Название, слова, перевод'}
+          aria-label={list ? uiText("Поиск сет-листов") : uiText("Название или строка песни")}
+          placeholder={list ? uiText("Название, дата, песня") : uiText("Название, слова, перевод")}
           onChange={event => {
             change({...queries,[source]:event.target.value})
             fail(false); notify(''); mark('')
@@ -185,15 +186,15 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
           }}/></label>
         {!list && <CareButton compact enabled={enabled} error={error} command={command}/>}
         <button type="button" className="icon-button" disabled={!data?.configured || data.syncing || catalog.requested}
-          aria-label="Обновить Agape" title={[data?.configured ? 'Обновить Agape' : status,stamp].filter(Boolean).join(' · ')}
+          aria-label={uiText("Обновить Agape")} title={[data?.configured ? uiText("Обновить Agape") : status,stamp].filter(Boolean).join(' · ')}
           onClick={() => { notify(''); fail(false); void catalog.refresh() }}><RefreshCw size={14}/></button>
       </div>
       <div className="song-tools">
-        {list ? <><button aria-pressed={!archive} onClick={() => archived(false)}>Активные</button>
-          <button aria-pressed={archive} onClick={() => archived(true)}>Архив</button></>
-          : <><select aria-label="Источник песен" value={where} onChange={e => { filter(e.target.value); notify(''); fail(false); mark('') }}>
-            <option value="all">Все песни</option><option value="local">Местные</option><option value="agape">Agape</option><option value="copies">Копии Agape</option>
-          </select><button id="catalog-new-song" disabled={!enabled} onClick={() => open({kind:'new'})}>Новая песня</button></>}
+        {list ? <><button aria-pressed={!archive} onClick={() => archived(false)}>{uiText("Активные")}</button>
+          <button aria-pressed={archive} onClick={() => archived(true)}>{uiText("Архив")}</button></>
+          : <><select aria-label={uiText("Источник песен")} value={where} onChange={e => { filter(e.target.value); notify(''); fail(false); mark('') }}>
+            <option value="all">{uiText("Все песни")}</option><option value="local">{uiText("Местные")}</option><option value="agape">Agape</option><option value="copies">{uiText("Копии Agape")}</option>
+          </select><button id="catalog-new-song" disabled={!enabled} onClick={() => open({kind:'new'})}>{uiText("Новая песня")}</button></>}
         <small>{list ? lists.length : songs.length}</small>
       </div>
       {list && data && <PlanChanges library={library} lists={data.lists} songs={data.songs} scope={data.scope}
@@ -211,11 +212,11 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
           {...menu.row(item.title, () => listActions(item))}
           title={[item.title,...item.events].join('\n')} onClick={() => openList(item)}>
           <span><Highlight text={item.title} query={query}/></span>
-          <small>{size(item.items.length)} · {item.events[0] || 'Без события'}</small></button>)
+          <small>{size(item.items.length)} · {item.events[0] || uiText("Без события")}</small></button>)
           : songs.map(({song,heading,detail,rank,hasLyrics,sample,term,edition},i) => <Fragment key={keyOf(song)}>
-            {query.trim() && i===0 && titles>0 && <div className="song-match-group">По названию · {titles}</div>}
-            {i===titles && lyrics>0 && <div className="song-match-group">По тексту и переводам · {lyrics}</div>}
-            {i===titles+lyrics && <div className="song-match-group">Похожие · {similar}</div>}
+            {query.trim() && i===0 && titles>0 && <div className="song-match-group">{uiText("По названию · ")}{titles}</div>}
+            {i===titles && lyrics>0 && <div className="song-match-group">{uiText("По тексту и переводам · ")}{lyrics}</div>}
+            {i===titles+lyrics && <div className="song-match-group">{uiText("Похожие · ")}{similar}</div>}
             <div className="catalog-track">
             <button className="song-result" {...menu.row(song.title, () => songActions(song,edition,sample,term))} title={heading + '\n' + detail}
               draggable={enabled && !!song.text && !song.changed} data-multi={selection.current.includes(keyOf(song))}
@@ -224,7 +225,7 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
                 if (rows.some(s => s.changed || !s.text)) {
                   e.preventDefault()
                   fail(true)
-                  notify('Проверьте изменения и недоступные песни.')
+                  notify(uiText("Проверьте изменения и недоступные песни."))
                   return
                 }
                 try { dragEntries(e,rows.map(s => prepareEntry(s)),data?.scope) }
@@ -232,21 +233,21 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
               }}
               onClick={e => { if (!selection.toggle(e,keyOf(song))) open({kind:'song',song,edition,sample,term}) }}>
               <span className="song-title"><strong>
-                {rank === 5 && <b>Возможно · </b>}
+                {rank === 5 && <b>{uiText("Возможно · ")}</b>}
                 {heading !== song.title && <>№ <Highlight text={song.title} query={query}/> · </>}
-                <Highlight text={heading} query={query}/>{!hasLyrics && ' · Нет текста'}</strong>
+                <Highlight text={heading} query={query}/>{!hasLyrics && uiText(" · Нет текста")}</strong>
                 <span className="song-origin" data-updated={song.changed}
-                  title={song.changed ? 'В Agape доступна новая версия' : undefined}>
-                  {!query.trim() && languageList(song)}{song.editions && <b title="Выберите версию в карточке песни">{song.editions.length} верс. · </b>}
-                  {song.version ? song.changed ? 'Agape ↑' : 'Agape' : song.imported ? 'Копия' : 'Местная'}
+                  title={song.changed ? uiText("В Agape доступна новая версия") : undefined}>
+                  {!query.trim() && languageList(song)}{song.editions && <b title={uiText("Выберите версию в карточке песни")}>{song.editions.length}{uiText(" верс. · ")}</b>}
+                  {song.version ? song.changed ? 'Agape ↑' : 'Agape' : song.imported ? uiText("Копия") : uiText("Местная")}
                 </span>
               </span>
               {sample && <small className="song-excerpt">
-                {edition>0 && <b>Вар. {edition} · </b>}<Highlight text={sample} query={term}/>
+                {edition>0 && <b>{uiText("Вар. ")}{edition} · </b>}<Highlight text={sample} query={term}/>
               </small>}
             </button>
-            <button className="icon-button" disabled={!enabled || !song.text} aria-label={'В план · ' + song.title}
-              title={'Добавить в план «' + plan.title + '»'} onClick={() => {
+            <button className="icon-button" disabled={!enabled || !song.text} aria-label={uiText("В план · ") + song.title}
+              title={uiText("Добавить в план «") + plan.title + '»'} onClick={() => {
                 const rows = group(song)
                 const check = rows.find(s => s.changed || !s.text)
                 if (check) open({kind:'song',song:check})
@@ -255,8 +256,8 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
               {saved === song.id ? <Check size={16}/> : <Plus size={17}/>}</button>
             </div>
           </Fragment>)}
-        {data && !(list ? lists : songs).length && <p>{query ? 'Совпадений нет' :
-          list ? archive ? 'Архив пуст' : 'Нет активных сет-листов' : 'В этом источнике нет песен'}</p>}
+        {data && !(list ? lists : songs).length && <p>{query ? uiText("Совпадений нет") :
+          list ? archive ? uiText("Архив пуст") : uiText("Нет активных сет-листов") : uiText("В этом источнике нет песен")}</p>}
       </div>
       {feedback && <div role="status" className={'catalog-status' + (issue ? ' issue' : '')}
         title={feedback}>{feedback}</div>}
@@ -265,7 +266,7 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
           if (data && song.version && await command({kind:'bind_song',scope:data.scope,version:song.version,
             external:song.id,presentation_id:id,unlink:!!song.manual})) {
             show(undefined)
-            notify(song.manual?'Привязка отменена':'Оформление связано с песней Agape')
+            notify(song.manual?uiText("Привязка отменена"):uiText("Оформление связано с песней Agape"))
           }
         }} detail={detail} plan={plan.title} enabled={enabled} error={message}
         onClose={() => {show(undefined); notify(''); fail(false)}} apply={apply}/>}

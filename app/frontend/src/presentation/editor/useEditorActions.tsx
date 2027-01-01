@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useEffect, useEffectEvent, useRef, useState, type MouseEvent } from 'react'
 import { Type, AlignHorizontalJustifyCenter, AlignVerticalJustifyCenter, ArrowDown, ArrowUp, ClipboardPaste,
   FoldHorizontal, Copy, CopyPlus, Eye, EyeOff, Link2Off, Lock, Scissors, SquareSplitVertical, Trash2, Unlock } from 'lucide-react'
@@ -56,7 +57,7 @@ export function useEditorActions({ history, busy, grid, selection, ops, notify, 
     const many = group.length > 1
     const last = slides.indexOf(group[group.length - 1])
     const tail = many ? ' · ' + group.length : ''
-    const noun = many ? 'слайды' : 'слайд'
+    const noun = many ? uiText("слайды") : uiText("слайд")
     const protectedSlide = locked && group.some(s => history.saved.some(slide => slide.id === s.id))
     const stuck = protectedSlide || group.length >= slides.length
     function insert(sources: Slide[]) {
@@ -80,20 +81,20 @@ export function useEditorActions({ history, busy, grid, selection, ops, notify, 
       batchSelection.clear()
       commit(next, group.includes(selected) ? next[place].id : selected.id)
       focusSlide(place)
-      notify(many ? 'Удалено слайдов · ' + group.length : 'Слайд ' + (at + 1) + ' удалён', true)
+      notify(many ? uiText("Удалено слайдов · ") + group.length : uiText("Слайд ") + (at + 1) + uiText(" удалён"), true)
     }
     const result: Action[] = [
-      { label: 'Копировать ' + noun + tail, icon: Copy, key: 'Ctrl+C', run: copy },
-      { label: 'Вырезать ' + noun + tail, icon: Scissors, key: 'Ctrl+X', disabled: stuck, run: () => { copy(); remove() } },
-      { label: 'Вставить слайд', icon: ClipboardPaste, key: 'Ctrl+V', disabled: slides.length + slideCopy.current.length > 300 || !slideCopy.current.length,
+      { label: uiText("Копировать ") + noun + tail, icon: Copy, key: 'Ctrl+C', run: copy },
+      { label: uiText("Вырезать ") + noun + tail, icon: Scissors, key: 'Ctrl+X', disabled: stuck, run: () => { copy(); remove() } },
+      { label: uiText("Вставить слайд"), icon: ClipboardPaste, key: 'Ctrl+V', disabled: slides.length + slideCopy.current.length > 300 || !slideCopy.current.length,
         run: () => insert(slideCopy.current) },
-      { label: 'Дублировать ' + noun + tail, icon: CopyPlus, key: 'Ctrl+D', disabled: slides.length + group.length > 300, run: () => insert(group) },
-      { label: 'Удалить ' + noun + tail, icon: Trash2, key: 'Delete', disabled: stuck, run: remove },
+      { label: uiText("Дублировать ") + noun + tail, icon: CopyPlus, key: 'Ctrl+D', disabled: slides.length + group.length > 300, run: () => insert(group) },
+      { label: uiText("Удалить ") + noun + tail, icon: Trash2, key: 'Delete', disabled: stuck, run: remove },
     ]
     if (!many && item.kind === 'song') result.push(
-      { label: 'Разделить на два слайда', icon: SquareSplitVertical, disabled: !item.text.trim() || slides.length >= 300, run: () => ops.split(at) },
-      { label: 'Объединить со следующим', icon: FoldHorizontal, disabled: !canMerge(item, slides[at + 1]), run: () => ops.merge(at) })
-    if (!many && item.reprise) result.push({ label: 'Отделить повтор', icon: Link2Off, run: () => detach(item.id) })
+      { label: uiText("Разделить на два слайда"), icon: SquareSplitVertical, disabled: !item.text.trim() || slides.length >= 300, run: () => ops.split(at) },
+      { label: uiText("Объединить со следующим"), icon: FoldHorizontal, disabled: !canMerge(item, slides[at + 1]), run: () => ops.merge(at) })
+    if (!many && item.reprise) result.push({ label: uiText("Отделить повтор"), icon: Link2Off, run: () => detach(item.id) })
     return result
   }
 
@@ -120,7 +121,7 @@ export function useEditorActions({ history, busy, grid, selection, ops, notify, 
     const layout = selected.style?.composition
     const primary = !layout || picked.includes(0)
     if (primary && picked.length < 2 && !selected.text) {
-      return notify('Рамка уже пустая. Чтобы удалить слайд, нажмите на его номер и клавишу Del.')
+      return notify(uiText("Рамка уже пустая. Чтобы удалить слайд, нажмите на его номер и клавишу Del."))
     }
     let material: Slide = selected
     if (primary) material = { ...selected, ...(layout ? editObject(selected, 0, { text: '' }) : { text: '' }) }
@@ -133,7 +134,7 @@ export function useEditorActions({ history, busy, grid, selection, ops, notify, 
     const next = primary ? 0 : picked[0] - 1
     select(next)
     focusAfter('[data-object="'+next+'"].canvas-object, .grid-card[data-current=true] [data-block="'+next+'"]')
-    notify(primary ? 'Текст стёрт' : picked.length > 1 ? 'Удалено блоков · ' + picked.length : 'Блок удалён', true)
+    notify(primary ? uiText("Текст стёрт") : picked.length > 1 ? uiText("Удалено блоков · ") + picked.length : uiText("Блок удалён"), true)
   }
 
   function objectActions(layout: SongLayout, i: number): Action[] {
@@ -175,21 +176,21 @@ export function useEditorActions({ history, busy, grid, selection, ops, notify, 
     }
     const full = (count:number) => layout.additional.length + count > 20
     return [
-      { label: 'Копировать', icon: Copy, key: 'Ctrl+C', run: copy },
-      { label: 'Вырезать', icon: Scissors, key: 'Ctrl+X', run: () => { copy(); erase(picked) } },
-      { label: 'Вставить', icon: ClipboardPaste, key: 'Ctrl+V', disabled: !clipboard.current.length || full(clipboard.current.length), run: () => paste(clipboard.current) },
-      { label: 'Дублировать', icon: CopyPlus, key: 'Ctrl+D', disabled: full(group.length), run: () => paste(group) },
-      { label: 'Вперёд', icon: ArrowUp, disabled: position === boxes.length - 1, run: () => move(1) },
-      { label: 'Назад', icon: ArrowDown, disabled: position === 0, run: () => move(-1) },
-      { label: 'По центру холста по X', icon: AlignHorizontalJustifyCenter, disabled: box.pinned,
+      { label: uiText("Копировать"), icon: Copy, key: 'Ctrl+C', run: copy },
+      { label: uiText("Вырезать"), icon: Scissors, key: 'Ctrl+X', run: () => { copy(); erase(picked) } },
+      { label: uiText("Вставить"), icon: ClipboardPaste, key: 'Ctrl+V', disabled: !clipboard.current.length || full(clipboard.current.length), run: () => paste(clipboard.current) },
+      { label: uiText("Дублировать"), icon: CopyPlus, key: 'Ctrl+D', disabled: full(group.length), run: () => paste(group) },
+      { label: uiText("Вперёд"), icon: ArrowUp, disabled: position === boxes.length - 1, run: () => move(1) },
+      { label: uiText("Назад"), icon: ArrowDown, disabled: position === 0, run: () => move(-1) },
+      { label: uiText("По центру холста по X"), icon: AlignHorizontalJustifyCenter, disabled: box.pinned,
         run: () => change({ x: (layout.width - box.width) / 2 }) },
-      { label: 'По центру холста по Y', icon: AlignVerticalJustifyCenter, disabled: box.pinned,
+      { label: uiText("По центру холста по Y"), icon: AlignVerticalJustifyCenter, disabled: box.pinned,
         run: () => change({ y: (layout.height - box.height) / 2 }) },
-      { label: box.pinned ? 'Открепить' : 'Закрепить на холсте', icon: box.pinned ? Unlock : Lock,
+      { label: box.pinned ? uiText("Открепить") : uiText("Закрепить на холсте"), icon: box.pinned ? Unlock : Lock,
         run: () => change({ pinned: !box.pinned }) },
-      { label: box.hidden ? 'Показать блок' : 'Скрыть блок', icon: box.hidden ? Eye : EyeOff, disabled: i === 0,
+      { label: box.hidden ? uiText("Показать блок") : uiText("Скрыть блок"), icon: box.hidden ? Eye : EyeOff, disabled: i === 0,
         run: () => change({ hidden: !box.hidden }) },
-      { label: picked.includes(0) ? 'Стереть текст' : 'Удалить блок', icon: Trash2, key: 'Delete', run: () => erase(picked) },
+      { label: picked.includes(0) ? uiText("Стереть текст") : uiText("Удалить блок"), icon: Trash2, key: 'Delete', run: () => erase(picked) },
     ]
   }
   function actions(origin: HTMLElement) {
@@ -288,30 +289,30 @@ export function useEditorActions({ history, busy, grid, selection, ops, notify, 
     const action = (slideTarget !== undefined ? slideActions(slideTarget) : layout ? objectActions(layout, target.block!) : []).find(a => a.key === key)
     if (!action) return
     if (!action.disabled) { notify(''); action.run() }
-    else if (key === 'Delete' || key === 'Ctrl+X') notify(locked ? 'В режиме служения сохранённые слайды не удаляются.' : 'Последний слайд удалить нельзя.')
+    else if (key === 'Delete' || key === 'Ctrl+X') notify(locked ? uiText("В режиме служения сохранённые слайды не удаляются.") : uiText("Последний слайд удалить нельзя."))
   }
 
   // Текст из другой программы становится слайдами, если выбрана карточка, или новым блоком на холсте.
   function pasteText(text: string, target: Target) {
     const parts = text.replace(/\r\n?/g, '\n').split(/\n[ \t]*\n+/).map(p => p.trim()).filter(Boolean)
     if (!parts.length) return
-    if (parts.some(p => p.length > 1600)) return notify('В одном слайде помещается до 1600 символов. Разделите текст пустыми строками.')
+    if (parts.some(p => p.length > 1600)) return notify(uiText("В одном слайде помещается до 1600 символов. Разделите текст пустыми строками."))
     const layout = selected.style?.composition
     if (selected.kind === 'song' && target.block === undefined) {
       const result = insertTexts(slides, slides.indexOf(selected), parts)
       if (typeof result === 'string') return notify(result)
       reset()
       commit(result.slides, result.active)
-      return notify('Добавлено слайдов · ' + parts.length, true)
+      return notify(uiText("Добавлено слайдов · ") + parts.length, true)
     }
     if (!layout) return selected.text ? undefined : history.record({ section: selected.section, material: { ...selected, text: parts.join('\n\n') } })
     const reuse = !selected.text
-    if (!reuse && layout.additional.length >= 20) return notify('На слайде уже 20 дополнительных блоков.')
+    if (!reuse && layout.additional.length >= 20) return notify(uiText("На слайде уже 20 дополнительных блоков."))
     const material = reuse ? selected : { ...selected, style: { ...selected.style!, composition: addAt(layout) } }
     const index = reuse ? 0 : layout.additional.length + 1
     history.record({ section: selected.section, material: { ...material, ...editObject(material, index, { text: parts.join('\n') }) } })
     select(index)
-    notify('Текст вставлен новым блоком', true)
+    notify(uiText("Текст вставлен новым блоком"), true)
   }
 
   const inside = (node: EventTarget | null) => node instanceof HTMLElement &&
@@ -355,7 +356,7 @@ export function useEditorActions({ history, busy, grid, selection, ops, notify, 
     if (!layout || at.canvas !== selected.id) return []
     const items = at.block === undefined ? slideActions(slides.indexOf(selected)) :
       objectActions(layout, at.block)
-    return [{ label: 'Текст', icon: Type, run: add, disabled: layout.additional.length >= 20 }, ...items]
+    return [{ label: uiText("Текст"), icon: Type, run: add, disabled: layout.additional.length >= 20 }, ...items]
   }
   const all = slideActions(slides.indexOf(selected))
   return { detach, onContextMenu, onKeyDown, bulk: (key: string) => all.find(a => a.key === key), menu: anchor && !busy &&

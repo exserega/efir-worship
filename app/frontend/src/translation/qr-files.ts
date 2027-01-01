@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { block } from '../stage/layout'
 import { checkMedia } from '../media/checkMedia'
 import { mediaUrl } from '../media/types'
@@ -13,7 +14,7 @@ export function newSlide(url: string, name: string): QrSlide {
   return {
     id:crypto.randomUUID(), name, targets:['audience'], collections:[qrCollection],
     transition:'cut', duration_ms:300, seconds:0, blocks:[],
-    qr:{ mode:'plain', url, position:95, vertical:50, size:68, darkness:30, caption:'Перевод на телефоне' },
+    qr:{ mode:'plain', url, position:95, vertical:50, size:68, darkness:30, caption:uiText("Перевод на телефоне") },
   }
 }
 
@@ -40,29 +41,29 @@ async function readCode(image: ImageBitmap) {
     return await new Promise<string | null>((resolve, reject) => {
       const timer = setTimeout(() => resolve(null), 6000)
       worker.onmessage = event => { clearTimeout(timer); resolve(event.data) }
-      worker.onerror = () => { clearTimeout(timer); reject(new Error('Не удалось проверить QR на этом ПК.')) }
+      worker.onerror = () => { clearTimeout(timer); reject(new Error(uiText("Не удалось проверить QR на этом ПК."))) }
       worker.postMessage(pixels, [pixels.data.buffer])
     })
   } finally { worker.terminate() }
 }
 
 export async function scan(blob: Blob) {
-  const image = await createImageBitmap(blob).catch(() => { throw new Error('Изображение не читается.') })
+  const image = await createImageBitmap(blob).catch(() => { throw new Error(uiText("Изображение не читается.")) })
   try { return await readCode(image) }
   finally { image.close() }
 }
 
 export async function addPicture(file: File, choice: 'ready' | 'photo' | 'auto', draft: Draft, url: string) {
-  if (!/\.(png|jpe?g|webp)$/i.test(file.name)) throw new Error('Выберите PNG, JPEG или WebP.')
+  if (!/\.(png|jpe?g|webp)$/i.test(file.name)) throw new Error(uiText("Выберите PNG, JPEG или WebP."))
   await checkMedia(file)
   const code = await scan(file)
   const mode = choice === 'auto' ? (code === null ? 'photo' : 'ready') : choice
   if (mode === 'photo' && code !== null) {
-    throw new Error('На фото уже есть QR. Выберите «Загрузить готовый слайд» или другой фон.')
+    throw new Error(uiText("На фото уже есть QR. Выберите «Загрузить готовый слайд» или другой фон."))
   }
   const found = code === null ? '' : permanentUrl(code)
   if (code !== null && (!found || (url && found !== url))) {
-    throw new Error('QR ведёт на другой адрес. Загрузите слайд с постоянной ссылкой перевода или чистый фон.')
+    throw new Error(uiText("QR ведёт на другой адрес. Загрузите слайд с постоянной ссылкой перевода или чистый фон."))
   }
   const asset = await importPropMedia(file)
   const {item} = draft

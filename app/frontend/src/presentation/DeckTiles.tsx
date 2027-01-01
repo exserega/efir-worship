@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { withPair } from './languages/types'
 import { AudioLines, BookOpen, CircleDot, Search } from 'lucide-react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
@@ -102,17 +103,17 @@ export function DeckTiles({ layout, tileSize, lineWidth, additional, styled, bac
       const shown = pair?withPair(item,pair):item
       const KindIcon = kindIcons[item.kind]
       const singing = !item.disabled && songHint?.slideIds.includes(item.id)
-      const marker = repeats ? 'Вариант' : songHint?.approximate ? 'Возможно' : 'Сейчас поют'
+      const marker = repeats ? uiText("Вариант") : songHint?.approximate ? uiText("Возможно") : uiText("Сейчас поют")
       const active = selectedId === item.id
       const routes = destinations.get(item.id)
       const onOutput = Boolean(routes)
       const number = slideNumbers.get(item.id)
       const covered = connected && !routes && !!state.program.overlay && state.program.base_id === item.id &&
         (!state.program.base_item_id || state.program.base_item_id === (neighbor?.id ?? state.library?.item_id))
-      const action = item.disabled ? 'Подготовить без показа' : inProgram(item.id)
-        ? 'Снять слайд с программы и подключённых выходов, оставить фон'
-        : 'Показать в программе · №' + number
-      const hint = [action, routes && 'На выходе · ' + routes.join(', '), item.section, item.label].filter(Boolean).join(' · ')
+      const action = item.disabled ? uiText("Подготовить без показа") : inProgram(item.id)
+        ? uiText("Снять слайд с программы и подключённых выходов, оставить фон")
+        : uiText("Показать в программе · №") + number
+      const hint = [action, routes && uiText("На выходе · ") + routes.join(', '), item.section, item.label].filter(Boolean).join(' · ')
       const caption = item.kind === 'song' && item.reference ? item.reference
         : item.section
       return <button type="button" key={item.id} {...(!neighbor ? tileDrag(item.id, enabled) : {})}
@@ -123,7 +124,7 @@ export function DeckTiles({ layout, tileSize, lineWidth, additional, styled, bac
         data-singing={singing || undefined} data-approximate={singing && songHint?.approximate || undefined}
         data-confirmed={singing && inProgram(item.id) || undefined}
         data-disabled={item.disabled || undefined}
-        title={item.title + ' · ' + hint + (neighbor ? ' · ПКМ — подготовить' : '')} aria-description={hint}
+        title={item.title + ' · ' + hint + (neighbor ? uiText(" · ПКМ — подготовить") : '')} aria-description={hint}
         aria-label={(singing ? marker + ' · ' : '') + item.title + (item.kind === 'song' && item.reference ? ' · ' + item.reference : '')}
         aria-haspopup={neighbor ? undefined : "menu"}
         onBlur={event => { delete event.currentTarget.dataset.jump }}
@@ -160,11 +161,11 @@ export function DeckTiles({ layout, tileSize, lineWidth, additional, styled, bac
             {songHint?.approximate ? <Search size={13}/> : <AudioLines size={14}/>}
             <span>{marker}</span>
           </span>}
-          {routes && <span className="on-output" title={'На выходе · ' + routes.join(', ')}>
+          {routes && <span className="on-output" title={uiText("На выходе · ") + routes.join(', ')}>
             <CircleDot size={13}/><span>{routes.join(' · ')}</span>
           </span>}
-          {covered && <span className="under-verse" title="Слайд вернётся на экран, когда стих снимут">
-            <BookOpen size={13}/><span>Под стихом</span>
+          {covered && <span className="under-verse" title={uiText("Слайд вернётся на экран, когда стих снимут")}>
+            <BookOpen size={13}/><span>{uiText("Под стихом")}</span>
           </span>}
         </div>
         {lines && <p>{shown.text || item.title}</p>}

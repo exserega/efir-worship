@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import type { Draft } from './draftStore'
 import { rebaseRuns } from '../../display/textRuns'
 import { useMemo, useRef, useState } from 'react'
@@ -18,11 +19,11 @@ export function blankSlide(section: string): Slide {
 }
 
 export function problem(slide: Slide) {
-  if (!slide.title.trim() || slide.title.trim().length > 100) return 'проверьте название'
-  if (!slide.section.trim() || slide.section.trim().length > 100) return 'проверьте раздел'
-  if (!slide.text.trim() && !slide.style?.feeds?.length && !(slide.kind === 'song' && slide.style?.composition)) return 'введите текст'
-  if (slide.reference.length > 120) return 'подпись длиннее 120 символов'
-  if (slide.text.length > 1600) return 'слишком длинный текст'
+  if (!slide.title.trim() || slide.title.trim().length > 100) return uiText("проверьте название")
+  if (!slide.section.trim() || slide.section.trim().length > 100) return uiText("проверьте раздел")
+  if (!slide.text.trim() && !slide.style?.feeds?.length && !(slide.kind === 'song' && slide.style?.composition)) return uiText("введите текст")
+  if (slide.reference.length > 120) return uiText("подпись длиннее 120 символов")
+  if (slide.text.length > 1600) return uiText("слишком длинный текст")
 }
 
 // Один снимок хранит порядок и текущий ID. Неизменённые объекты общие для шагов истории.

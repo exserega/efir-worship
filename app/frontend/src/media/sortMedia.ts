@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { originalFile } from '../transport/mediaOrigins'
 import { defaults, durationOf, type Row } from './options'
 
@@ -23,7 +24,7 @@ export async function sortMedia(rows:Row[], order:string) {
   }
   await Promise.all(Array.from({length:4},collect))
   if (!values.size) throw new Error(order==='path' ?
-    'Путь не сохранён. В свойствах файла выберите «Указать файл…».' : 'В этом списке нет файлов с известной длительностью.')
+    uiText("Путь не сохранён. В свойствах файла выберите «Указать файл…».") : uiText("В этом списке нет файлов с известной длительностью."))
   const collator = new Intl.Collator('ru',{numeric:true,sensitivity:'base'})
   return [...rows].sort((a,b)=>{
     const x = a.file && values.get(a.file.id)

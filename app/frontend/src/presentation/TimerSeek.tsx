@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { Check, X } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { durationText } from '../display/TimerReadout'
@@ -36,7 +37,7 @@ export function TimerDigitsButton({ text, enabled, timerId, command, snapshot }:
   }
   if (draft == null) {
     return <button ref={trigger} className="timer-digits" type="button" disabled={!enabled}
-      aria-label={'Изменить остаток ' + text} title="Задать оставшееся время"
+      aria-label={uiText("Изменить остаток ") + text} title={uiText("Задать оставшееся время")}
       onClick={() => { initial.current = text; setDraft(text) }}>
       <output aria-live="off">{text}</output>
     </button>
@@ -54,14 +55,14 @@ export function TimerDigitsButton({ text, enabled, timerId, command, snapshot }:
     event.stopPropagation()
     if (event.key === 'Escape') { event.preventDefault(); close() }
   }}>
-    <input ref={field} autoFocus aria-label="Оставшееся время" type="text" autoComplete="off"
-      title="Секунды, М:СС или Ч:ММ:СС" value={draft} maxLength={8} readOnly={!enabled}
+    <input ref={field} autoFocus aria-label={uiText("Оставшееся время")} type="text" autoComplete="off"
+      title={uiText("Секунды, М:СС или Ч:ММ:СС")} value={draft} maxLength={8} readOnly={!enabled}
       aria-invalid={seconds == null} onFocus={event => event.target.select()}
       onChange={event => setDraft(event.target.value)}/>
-    <button type="submit" aria-label="Установить время" title="Установить время (Enter)"
+    <button type="submit" aria-label={uiText("Установить время")} title={uiText("Установить время (Enter)")}
       disabled={!enabled || seconds == null}><Check size={17}/></button>
-    <button type="button" aria-label="Отменить ввод времени" title="Отменить (Esc)" onClick={close}><X size={16}/></button>
-    {seconds == null && <small>Секунды, М:СС или Ч:ММ:СС, до 24 часов</small>}
+    <button type="button" aria-label={uiText("Отменить ввод времени")} title={uiText("Отменить (Esc)")} onClick={close}><X size={16}/></button>
+    {seconds == null && <small>{uiText("Секунды, М:СС или Ч:ММ:СС, до 24 часов")}</small>}
   </form>
 }
 
@@ -105,7 +106,7 @@ export function TimerSeek({ duration, seconds, enabled, timerId, command, snapsh
   // Пока указатель захвачен, меняются только подсказка и положение бегунка на пульте.
   const percent = 100 * value / max + '%'
   return <div className="timer-progress" data-dragging={dragging}>
-    <input type="range" aria-label="Остаток таймера" aria-valuetext={durationText(value)}
+    <input type="range" aria-label={uiText("Остаток таймера")} aria-valuetext={durationText(value)}
       min={0} max={max} step={1} value={value} aria-disabled={!enabled}
       style={{ backgroundSize: percent + ' 4px, 100% 4px' }}
       onPointerDown={event => {

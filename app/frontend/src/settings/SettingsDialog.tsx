@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { RefreshCw, Search, WifiOff, X } from 'lucide-react'
@@ -85,16 +86,16 @@ export function SettingsDialog({ host, voice, feed }: {
     }
   }, [tab, target])
 
-  return createPortal(<dialog ref={dialog} className="efir-settings pref-scope" aria-label="Настройки"
+  return createPortal(<dialog ref={dialog} className="efir-settings pref-scope" aria-label={uiText("Настройки")}
     onCancel={event => {
       if (event.target !== event.currentTarget || event.defaultPrevented) return
       event.preventDefault()
       host.close()
     }} onKeyDown={event => event.stopPropagation()}>
-    <header><h2>Настройки</h2>
+    <header><h2>{uiText("Настройки")}</h2>
       <div className="pref-search">
         <Search size={14} aria-hidden="true"/>
-        <input type="search" value={query} placeholder="Поиск настроек" aria-label="Поиск настроек"
+        <input type="search" value={query} placeholder={uiText("Поиск настроек")} aria-label={uiText("Поиск настроек")}
           onChange={event => search(event.currentTarget.value)}
           onKeyDown={event => {
             if (event.key === 'Enter' && !event.nativeEvent.isComposing && matches[0]) {
@@ -103,14 +104,14 @@ export function SettingsDialog({ host, voice, feed }: {
             }
           }}/>
       </div>
-      <button type="button" aria-label="Закрыть настройки" title="Закрыть · Esc" onClick={host.close}><X size={17}/></button>
+      <button type="button" aria-label={uiText("Закрыть настройки")} title={uiText("Закрыть · Esc")} onClick={host.close}><X size={17}/></button>
     </header>
     <div className="pref-body">
-      <nav aria-label={query.trim() ? 'Результаты поиска' : 'Разделы настроек'}>
+      <nav aria-label={query.trim() ? uiText("Результаты поиска") : uiText("Разделы настроек")}>
         {query.trim() ? (matches.length ? matches.map(({ id, page, label }) =>
           <button key={id} className="pref-result" onClick={() => revealSetting(id)}>
             <span>{label}<small>{pageName(page)}</small></span>
-          </button>) : <p role="status">Ничего не найдено</p>) :
+          </button>) : <p role="status">{uiText("Ничего не найдено")}</p>) :
           pages.map(({ id, name, icon: Icon }) =>
             <button key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => navigate(id)}>
               <Icon size={16} aria-hidden="true"/>{name}
@@ -118,12 +119,12 @@ export function SettingsDialog({ host, voice, feed }: {
       </nav>
       <div className="pref-content" ref={content}>
         {!host.connected && <p className="pref-banner" role="alert">
-          <WifiOff size={14} aria-hidden="true"/>Нет связи с сервером. Доступны локальные настройки.
+          <WifiOff size={14} aria-hidden="true"/>{uiText("Нет связи с сервером. Доступны локальные настройки.")}
         </p>}
         {screensVisited && <div className="pref-page pref-wide" hidden={tab !== 'screens'}>{host.screens}</div>}
         <div className="pref-page" hidden={tab === 'screens'}>
           {tab !== 'screens' && <PageHead title={pageName(tab)}>
-            {audio && <IconButton label="Обновить устройства" onClick={() => void devices.refresh()}>
+            {audio && <IconButton label={uiText("Обновить устройства")} onClick={() => void devices.refresh()}>
               <RefreshCw size={15} aria-hidden="true"/>
             </IconButton>}
           </PageHead>}
@@ -134,7 +135,7 @@ export function SettingsDialog({ host, voice, feed }: {
           {tab === 'network' && <NetworkPage state={host.state} connected={host.connected} command={host.command}/>}
           {tab === 'translation' && (feed.connected && feed.snapshot
             ? <TranslationSettings voice={voice} status={feed.snapshot} openInput={() => revealSetting('speech.source')}/>
-            : <p className="pref-banner" role="status">Нет связи с модулем перевода. Языки можно выбрать после подключения.</p>)}
+            : <p className="pref-banner" role="status">{uiText("Нет связи с модулем перевода. Языки можно выбрать после подключения.")}</p>)}
         </div>
       </div>
     </div>

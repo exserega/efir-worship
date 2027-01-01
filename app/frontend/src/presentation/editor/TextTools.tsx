@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import {
   AlignCenter, AlignLeft, AlignRight, Bold, CaseUpper, Italic, List, ListOrdered,
   Minus, PaintRoller, Plus, Sparkles, Strikethrough, Underline, Blend, MoveVertical, X,
@@ -8,12 +9,12 @@ import { Metric, type InspectorProps } from './ObjectInspector'
 import { ToolMenu as Menu } from './ToolMenu'
 
 const formats = [
-  ['bold', 'Полужирный', Bold], ['italic', 'Курсив', Italic], ['underline', 'Подчёркнутый', Underline],
-  ['strike', 'Зачёркнутый', Strikethrough], ['caps', 'Прописные', CaseUpper],
+  ['bold', uiText("Полужирный"), Bold], ['italic', uiText("Курсив"), Italic], ['underline', uiText("Подчёркнутый"), Underline],
+  ['strike', uiText("Зачёркнутый"), Strikethrough], ['caps', uiText("Прописные"), CaseUpper],
 ] as const
 
 const alignments = [
-  ['left', 'Слева', AlignLeft], ['center', 'По центру строки', AlignCenter], ['right', 'Справа', AlignRight],
+  ['left', uiText("Слева"), AlignLeft], ['center', uiText("По центру строки"), AlignCenter], ['right', uiText("Справа"), AlignRight],
 ] as const
 
 interface Props extends Pick<InspectorProps, 'box' | 'text' | 'disabled' | 'change' | 'previewFont'> {
@@ -42,10 +43,10 @@ export function TextTools({ readOnlyText, allFonts, colors, box, text, disabled,
     <div className="font-and-size">
       <FontPicker sample={text} preview={previewFont} value={box.font} onChange={font => change({ font })} />
       <div className="size-step">
-        <button type="button" aria-label="Уменьшить шрифт" title="Уменьшить шрифт" disabled={box.size <= 1}
+        <button type="button" aria-label={uiText("Уменьшить шрифт")} title={uiText("Уменьшить шрифт")} disabled={box.size <= 1}
           onClick={() => change({ size: Math.max(1, box.size - 1) })}><Minus size={14} /></button>
-        <Metric label="Размер, px" symbol="" value={box.size} min={.01} max={1024} onChange={size => change({ size })} />
-        <button type="button" aria-label="Увеличить шрифт" title="Увеличить шрифт" disabled={box.size >= 1024}
+        <Metric label={uiText("Размер, px")} symbol="" value={box.size} min={.01} max={1024} onChange={size => change({ size })} />
+        <button type="button" aria-label={uiText("Увеличить шрифт")} title={uiText("Увеличить шрифт")} disabled={box.size >= 1024}
           onClick={() => change({ size: Math.min(1024, box.size + 1) })}><Plus size={14} /></button>
       </div>
     </div>
@@ -56,31 +57,31 @@ export function TextTools({ readOnlyText, allFonts, colors, box, text, disabled,
         title={label} aria-pressed={!!box[key]} onClick={() => change({ [key]: !box[key] })}><Icon size={17} /></button>)}
     </div>
     <div className="tool-set">
-      <Menu label="Выравнивание текста" icon={<Align size={18} />}>
+      <Menu label={uiText("Выравнивание текста")} icon={<Align size={18} />}>
         {alignments.map(([align, name, Icon]) => <button key={align} type="button" aria-pressed={box.align === align}
           onClick={() => change({ align })}><Icon size={16} />{name}</button>)}
       </Menu>
-      {!readOnlyText && <Menu label="Список" icon={<List size={18} />}>
-        {([['bullets', 'Маркированный', List], ['numbers', 'Нумерованный', ListOrdered], ['clear', 'Без списка', X]] as const)
+      {!readOnlyText && <Menu label={uiText("Список")} icon={<List size={18} />}>
+        {([['bullets', uiText("Маркированный"), List], ['numbers', uiText("Нумерованный"), ListOrdered], ['clear', uiText("Без списка"), X]] as const)
           .map(([key, name, Icon]) => <button key={key} type="button" disabled={list(key).length > 1600}
             onClick={() => change({ text: list(key) }, 'list-' + key)}><Icon size={16}/>{name}</button>)}
-        <small>Маркеры войдут в текст слайда.</small>
+        <small>{uiText("Маркеры войдут в текст слайда.")}</small>
       </Menu>}
-      <Menu label="Интервалы" icon={<MoveVertical size={17} />}>
-        <Metric label="Между буквами, px" value={box.tracking} onChange={tracking => change({ tracking })} />
-        <Metric label="Между строками" value={box.line_height} min={.01} max={8} onChange={line_height => change({ line_height })} />
+      <Menu label={uiText("Интервалы")} icon={<MoveVertical size={17} />}>
+        <Metric label={uiText("Между буквами, px")} value={box.tracking} onChange={tracking => change({ tracking })} />
+        <Metric label={uiText("Между строками")} value={box.line_height} min={.01} max={8} onChange={line_height => change({ line_height })} />
       </Menu>
-      <Menu label="Прозрачность" icon={<Blend size={17} />}>
-        <label>Непрозрачность <output>{box.opacity ?? 100}%</output>
-          <input type="range" aria-label="Непрозрачность текста" min={0} max={100} value={box.opacity ?? 100}
+      <Menu label={uiText("Прозрачность")} icon={<Blend size={17} />}>
+        <label>{uiText("Непрозрачность ")}<output>{box.opacity ?? 100}%</output>
+          <input type="range" aria-label={uiText("Непрозрачность текста")} min={0} max={100} value={box.opacity ?? 100}
             onChange={e => change({ opacity: +e.target.value })} /></label>
       </Menu>
-      {animate && <button type="button" className="icon-button" aria-label="Анимация" title="Анимация" aria-pressed={motion}
+      {animate && <button type="button" className="icon-button" aria-label={uiText("Анимация")} title={uiText("Анимация")} aria-pressed={motion}
         onClick={animate}><Sparkles size={17} /></button>}
     </div>
     {copy && <div className="tool-set">
-      <button type="button" className="icon-button" title={painting ? 'Отменить перенос (Esc)' : 'Скопировать стиль и нанести на другой текст'}
-        aria-label="Копировать стиль" aria-pressed={painting} onClick={copy}><PaintRoller size={17}/></button>
+      <button type="button" className="icon-button" title={painting ? uiText("Отменить перенос (Esc)") : uiText("Скопировать стиль и нанести на другой текст")}
+        aria-label={uiText("Копировать стиль")} aria-pressed={painting} onClick={copy}><PaintRoller size={17}/></button>
     </div>}
   </fieldset>
 }

@@ -1,3 +1,4 @@
+import { uiText } from '../i18n.ts'
 import { useEffect } from 'react'
 import type { State } from '../protocol'
 import { library, trackRows } from '../media/AudioDock'
@@ -16,7 +17,7 @@ export function useSlideAudio(event: State['slide_audio'], queue: ReturnType<typ
       if (controller.signal.aborted) return
       const group = groups.find(g => 'audio/' + g.id === event.source)
       const rows = group ? trackRows(assets,group) : trackRows(assets.filter(a => a.id === event.source))
-      if (!rows[0]?.file) { notice('Аудио слайда недоступно. Проверьте действия слайда.'); return }
+      if (!rows[0]?.file) { notice(uiText("Аудио слайда недоступно. Проверьте действия слайда.")); return }
       queue.play(group ? event.source : 'audio',rows)
       if (!rows[0].file.options?.sound_effect) transport('audio')
     }).catch(e => { if (!controller.signal.aborted) notice(e.message) })

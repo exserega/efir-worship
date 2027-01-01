@@ -1,3 +1,4 @@
+import { uiText } from '../../i18n.ts'
 import { useRef, type ReactNode } from 'react'
 import { entry, type SettingId } from '../catalog'
 import { Hint } from './Hint'
@@ -35,7 +36,7 @@ export function Group({ title, note, label, hint, aside, id, children, error, on
           // заголовок группы заранее, чтобы он не терялся из открытого диалога.
           heading.current?.focus()
           onRetry()
-        }}>Повторить</button>}
+        }}>{uiText("Повторить")}</button>}
       </div>}
       {footer && <footer className="pref-actions">{footer}</footer>}
     </div>
