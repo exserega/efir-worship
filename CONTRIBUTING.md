@@ -40,6 +40,12 @@ Run `uv run --locked python tests/run_english_interface.py` from `app` after bui
 
 Wrap interface labels in `uiText("…")` and add the English copy to `app/frontend/src/i18n/en.ts`. Keep command IDs, saved keys, template tokens and user content independent of the interface language.
 
+## Check English song following
+
+After building the desk and [installing English speech](docs/setup.md#english-speech), run `uv run --locked python tests/run_english_song.py` from `app` on Windows with Chrome and the Microsoft Zira Desktop voice installed. The test synthesizes short spoken lines in a temporary directory, feeds a WAV to the real worker via Chrome and checks the program slide sequence including a repeated chorus. The test does not use your microphone or library.
+
+The automated speech test checks integration. For a separate singing check, the six test recordings in [Hebrish Singing Sentences](https://huggingface.co/datasets/Hebrish/Singing-Sentences/tree/a531b5040f1fea895085cd995d0971bc33811206) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) were resampled to mono 16 kHz for local testing. They cover one singer. No recordings are bundled. Test the intended mix and room before relying on automatic transitions.
+
 ## Check English speech with a WAV file
 
 Build the desk and [install English speech](docs/setup.md#english-speech). Use Chrome and a short mono PCM16 WAV at 16 kHz saying “John chapter three verse sixteen”. Use a test recording you can share or synthesize it locally. From the root run

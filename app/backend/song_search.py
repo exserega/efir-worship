@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 from backend.library_models import LibraryView
 from backend.library_repository import SLIDES
-from backend.song_index import SongIndex, refrain_key, words
+from backend.song_index import SongIndex, english_vowels, refrain_key, words
 
 
 class SongQuery(BaseModel, extra="forbid"):
@@ -86,6 +86,11 @@ class SongSearch:
             self.refresh(version)
             catalog = self.catalog
             refrains = self.refrains
+        # Only stretched words trigger a lookup. Do not merge real double vowels.
+        def known(word: str) -> bool:
+            return any(word in index.postings for _, index in catalog.values())
+
+        tokens = [english_vowels(token, known) for token in tokens]
         if not request.live:
             return self.rank(tokens, library, request.anchor, catalog)
         heard = tokens.copy()

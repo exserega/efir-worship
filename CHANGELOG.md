@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Improve [English song following](docs/setup.md#following-english-songs) for contractions, sustained vowels and split words. Keep uncertain matches as hints and distinguish repeated choruses from different lines with a shared ending.
+
 - Switch between English and Russian on the desk, in the Scripture assistant and in the Windows operator menu. The choice stays local to the browser profile. [Interface language](docs/setup.md#interface-language).
 
 - Choose English or Russian for local speech recognition. The optional English CPU worker suggests spoken Bible references, ranges, quotations and follow-up verses on the desk and in the Scripture assistant. See [setup](docs/setup.md#english-speech).

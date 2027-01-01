@@ -38,7 +38,7 @@ Efir builds its offline index on startup for missing editions. Written passage l
 | Prepare the next item | Edit slides, arrange a playlist and rehearse with the outputs disabled. |
 | Run multiple displays | Send separate views to the audience, stage and OBS. The Windows host manages output windows. |
 | Follow a sermon | Find references and quotations with optional local [English](docs/setup.md#english-speech) or [Russian](docs/setup.md#russian-speech) speech recognition. |
-| Follow the singers | Match recognized words against local songs. Optional automatic following moves between adjacent slides of the same song. A manual slide change pauses it. |
+| Follow the singers | Match recognized words against local songs in [English](docs/setup.md#following-english-songs) or Russian. Optional automatic following moves between adjacent slides of the same song. A manual slide change pauses it. |
 | Keep the existing setup | Use the [Scripture assistant](http://127.0.0.1:8765/scripture/assistant) with an optional local ProPresenter integration. |
 
 Try saying “John chapter three verse sixteen” after [installing English speech](docs/setup.md#english-speech). The desk suggests the matching text in the installed English editions. Test your microphone, room noise and timing in rehearsal. Manual control stays available. This release does not include an external church catalog, cloud interpreting service or private media. Some controls for optional integrations remain visible. See [scope and limitations](docs/setup.md).

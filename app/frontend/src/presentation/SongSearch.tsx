@@ -9,16 +9,18 @@ import type { SongGuide } from './useSongGuide'
 import type { SongFollow } from './useSongFollow'
 import { SongControls } from './SongControls'
 
-import { normalizer } from './pageSongIndex'
+import { expandWord, lyricWord } from './englishLyrics'
+import { normalizer, songWords } from './pageSongIndex'
 
 function excerpt(text: string, query: string) {
   const normalize = normalizer(text)
-  const words = new Set(query.normalize('NFC').match(/\p{L}+/gu)?.slice(-16).map(normalizer(query)))
-  const parts = text.split(/(\p{L}+)/u)
-  const first = parts.findIndex(part => words.has(normalize(part)))
+  const words = new Set(songWords(query).slice(-16))
+  const parts = text.split(new RegExp('(' + lyricWord.source + ')', 'u'))
+  const matches = (part: string) => expandWord(part).every(word => words.has(normalize(word)))
+  const first = parts.findIndex(matches)
   const start = text.length <= 42 ? 0 : Math.max(0, first - 4)
   return <>{start > 0 && '…'}{parts.slice(start).map((part, i) =>
-    words.has(normalize(part)) ? <mark key={i}>{part}</mark> : part)}</>
+    matches(part) ? <mark key={i}>{part}</mark> : part)}</>
 }
 
 function liveRows(matches: SongHit[], showNext: boolean) {
@@ -179,7 +181,7 @@ export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFol
             const copy = <span className="song-line">
               <span><b>{label}</b> {first.section}</span>
               <span className="song-words">{!row.next && live?.local
-                ? excerpt(first.excerpt, live.heard.match(/\p{L}+/gu)?.slice(-first.word_count).join(' ') ?? '') : first.excerpt}</span>
+                ? excerpt(first.excerpt, songWords(live.heard).slice(-first.word_count).join(' ')) : first.excerpt}</span>
             </span>
             const single = row.positions.length === 1
             return <div className="song-row" data-next={row.next} key={index}>

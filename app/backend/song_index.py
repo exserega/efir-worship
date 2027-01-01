@@ -3,6 +3,8 @@
 from collections import defaultdict
 from dataclasses import dataclass
 from functools import lru_cache
+import json
+from pathlib import Path
 import re
 import unicodedata
 
@@ -15,8 +17,49 @@ LOOKALIKES = str.maketrans("acekopxythbm", "асекорхутнвм")
 CYRILLIC = re.compile(r"[\u0400-\u04ff]")
 
 
+# Same spelling inventory as the live desk. Preserve original text for display.
+VOCABULARY = json.loads(Path(__file__).with_name("english_lyrics.json").read_text("utf-8"))
+CONTRACTIONS = VOCABULARY["contractions"]
+SPLITS = frozenset(VOCABULARY["splitWords"])
+APOSTROPHES = str.maketrans("’ʼ‘", "'" * 3)
+LYRIC_WORD = re.compile(r"[^\W\d_]+(?:'[^\W\d_]+)*")
+STRETCH = re.compile(r"([aeiouy])\1{2,}")
+
+
+def english_vowels(word: str, known) -> str:
+    """Resolve long vowels against actual spellings, including mixed single/double runs."""
+    if not word.isascii() or not STRETCH.search(word) or known(word):
+        return word
+    options = [""]
+    offset = 0
+    for run in STRETCH.finditer(word):
+        if len(options) >= 8:
+            return word
+        prefix = word[offset:run.start()] + run[1]
+        options = [start + prefix + suffix for start in options for suffix in ("", run[1])]
+        offset = run.end()
+    matches = [value for start in options if known(value := start + word[offset:])]
+    return matches[0] if len(matches) == 1 else word
+
+
 def words(text: str) -> list[str]:
-    tokens = re.findall(r"[^\W\d_]+", unicodedata.normalize("NFC", text).casefold().replace("ё", "е"))
+    text = unicodedata.normalize("NFC", text).casefold().replace("ё", "е").translate(APOSTROPHES)
+    tokens = []
+    raw = LYRIC_WORD.findall(text)
+    i = 0
+    while i < len(raw):
+        token = raw[i]
+        i += 1
+        if i < len(raw) and token + " " + raw[i] in SPLITS:
+            token += raw[i]
+            i += 1
+        expansion = CONTRACTIONS.get(token)
+        if expansion:
+            tokens.extend(expansion.split())
+        elif "'" in token:
+            tokens.extend(token.split("'"))
+        else:
+            tokens.append(token)
     if not CYRILLIC.search(text):
         return tokens
     # Если есть полноценные латинские слова, сохраняем и соседние «he», «me» и т. п.
@@ -61,6 +104,15 @@ def difference(a: str, b: str) -> int:
 def refrain_key(a: str, b: str, word: str) -> tuple[str, str] | None:
     """Два коротких повтора перед созвучным полным словом внутри одной строки поиска."""
     if len(word) < 5 or len(a) < 2 or len(b) < 2 or a[:2] != word[:2]:
+        return None
+
+    if re.fullmatch("[a-z]+", word):
+        def fold(part):
+            return re.sub(r"ow$", "o", re.sub(r"([aeiouy])\1+", r"\1", part))
+
+        prefix = fold(a)
+        if re.fullmatch("[a-z]{2,4}", prefix) and prefix == fold(b) and fold(word).startswith(prefix):
+            return prefix, word
         return None
 
     def sound(token):

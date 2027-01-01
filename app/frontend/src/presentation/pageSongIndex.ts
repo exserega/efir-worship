@@ -1,3 +1,4 @@
+import { englishRefrain, englishVowels, heardWords } from './englishLyrics.ts'
 import type { Slide } from '../protocol'
 import type { SongHit, SongPosition, SongResults } from '../transport/songs'
 
@@ -26,8 +27,9 @@ interface Occurrence {
   next?: Occurrence
 }
 
-function words(text: string) {
-  return text.normalize('NFC').match(/\p{L}+/gu)?.map(normalizer(text)) ?? []
+export function songWords(text: string) {
+  const normalize = normalizer(text)
+  return heardWords(text).map(token => normalize(token.word))
 }
 
 function tracks(slide: Slide) {
@@ -64,6 +66,13 @@ export type PageResult = SongResults & {
 // требуем общее начало и совпадение гласных после общей части.
 function sungWord(source: string, heard: string) {
   if (source === heard || near(source, heard)) return true
+  // A missing final consonant in a short sung word needs an exact neighbour.
+  if (/^[a-z]+$/.test(source) && /^[a-z]+$/.test(heard)) {
+    if (!source.startsWith(heard)) return false
+    const ending = source.slice(heard.length)
+    if (heard.length === 2 && /^[bcdfghjklmnpqrstvwxyz]$/.test(ending)) return true
+    return heard.length >= 4 && /^(?:st|nd|ng|ld|nt|ts|ds)$/.test(ending)
+  }
   if (source.length >= 3 && source.slice(0, -1) === heard && /[бвгджзйклмнпрстфхцчшщ]$/u.test(source)) return true
   if (Math.min(source.length, heard.length) < 5 || source.slice(0, 3) !== heard.slice(0, 3)) return false
   let i = 3
@@ -128,10 +137,44 @@ function sungCandidates(postings: Map<string, Occurrence[]>, query: string[], co
 // допустимы только для пары повторяющихся слогов перед полным словом.
 function refrainKey(a: string, b: string, word: string) {
   if (word.length < 5 || a.length < 2 || b.length < 2 || a.slice(0, 2) !== word.slice(0, 2)) return
+  if (/^[a-z]/.test(word)) return englishRefrain(a, b, word)
   const sound = (text: string) => text.replace(/([а-я])\1+/gu, '$1')
     .replace(/й(?=[яюе])/gu, '').replaceAll('е', 'и')
   const syllable = sound(a)
   if (/^[а-я]{2,4}$/u.test(syllable) && syllable === sound(b)) return syllable + ' ' + sound(word)
+}
+
+// A singer can split a long word across beats. On the open page we can
+// verify both the spelling and its neighbours. Never join a literal two-word
+// lyric, cross a slide/track boundary or use a guessed sound as evidence.
+function joinSungCompound(heard: string[], postings: Map<string, Occurrence[]>) {
+  for (let i = heard.length - 2; i >= 0; i--) {
+    const left = heard[i], right = heard[i + 1]
+    if (left.length < 3 || right.length < 3 || left.length + right.length < 8) continue
+    const joined = left + right
+    const locations = postings.get(joined)
+    if (!locations || !/^[a-z]+$/.test(joined)) continue
+    if (postings.get(left)?.some(token => token.next?.word === right)) continue
+    for (const token of locations) {
+      let following = token.next
+      let after = i + 2
+      while (following?.entry === token.entry && following.word === heard[after]) {
+        after++
+        following = following.next
+      }
+      if (after !== heard.length) continue
+      let previous = token.previous
+      let before = i
+      while (previous?.entry === token.entry && previous.word === heard[before - 1]) {
+        before--
+        previous = previous.previous
+      }
+      if (after - before >= 5) {
+        heard.splice(i, 2, joined)
+        return
+      }
+    }
+  }
 }
 
 export function pageSongIndex(slides: Slide[], presentation: string, title: string) {
@@ -144,7 +187,7 @@ export function pageSongIndex(slides: Slide[], presentation: string, title: stri
     const ends = new Map<number, Occurrence>()
     let singleSlide: boolean | undefined
     for (const [track, text] of tracks(slide)) {
-      const tokens = words(text)
+      const tokens = songWords(text)
       if (!tokens.length) continue
       for (let i = 2; i < tokens.length; i++) {
         if (tokens[i-2] !== tokens[i-1]) continue
@@ -178,6 +221,7 @@ export function pageSongIndex(slides: Slide[], presentation: string, title: stri
   // В тексте песни гласная может быть двойной по написанию.
   // Сначала сохраняем реальное слово, затем проверяем варианты по индексу.
   function unstretch(word: string) {
+    if (/^[a-z]/.test(word)) return englishVowels(word, value => postings.has(value))
     if (postings.has(word)) return word
     const vowels = /([аеёиоуыэюя])\1{2,}/gu
     const shorter = word.replace(vowels, '$1')
@@ -189,7 +233,8 @@ export function pageSongIndex(slides: Slide[], presentation: string, title: stri
   // Идём от последнего услышанного слова в обратном порядке. Старое начало
   // фразы не мешает сразу перейти к новой строке, в том числе через границу слайда.
   return (text: string, anchor?: string, context?: string): PageResult | undefined => {
-    const heard = words(text).slice(-16).map(unstretch)
+    const heard = songWords(text).slice(-16).map(unstretch)
+    if (heard.length >= 5) joinSungCompound(heard, postings)
     const query = [...heard]
     if (refrains.size) {
       for (let i = 2; i < heard.length; i++) {

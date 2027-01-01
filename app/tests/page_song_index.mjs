@@ -229,3 +229,56 @@ test('Более длинное продолжение и две версии д
   other.data.hits[0].exact_words = 3
   assert.equal(recommend(first,other).data,first.data)
 })
+
+test('English full forms, curly apostrophes and punctuation-free recognition preserve the slide', () => {
+  const original = 'We’re waiting here until you’ve finished'
+  const match = index(lyric('entry', original), lyric('next', "I will walk back later"))
+  for (const text of ["WE'RE waiting here until you've finished", 'we are waiting here until you have finished',
+    'we are waiting here until youve finished']) {
+    const result = match(text)
+    assert.equal(result.hits[0].excerpt, original)
+    assert.equal(result.hits[0].remaining, 0)
+    assert.equal(result.hits[0].exact_words, 8)
+    assert.equal(result.approximate, false)
+  }
+  assert.equal(match("I’ll walk back later").hits[0].slide_id, 'next')
+  for (const [text, heard] of [["we're here", 'were here'], ["we'll meet", 'well meet'],
+    ["I'll follow", 'ill follow'], ["she'll wait", 'shell wait'], ["Peter's", 'Peter is']])
+    assert.notEqual(index(lyric('x', text))(heard)?.approximate, false)
+})
+
+test('English sustained vowels respect double letters and the actual vocabulary', () => {
+  const match = index(lyric('one', 'check the green door'), lyric('two', 'more freedom today'))
+  for (const [heard, id] of [['check the greeeeen doooor', 'one'], ['more freeeedoooom todaaay', 'two']]) {
+    const data = match(heard)
+    assert.equal(data.hits[0].slide_id, id)
+    assert.equal(data.approximate, false)
+  }
+  const both = index(lyric('son', 'see the son'), lyric('soon', 'see the soon'))
+  assert.equal(both('see the soon').hits[0].slide_id, 'soon')
+  assert.equal(both('see the son').hits[0].slide_id, 'son')
+  assert.notEqual(both('see the soooon')?.approximate, false)
+})
+
+test('Sung prefixes, clipped consonants and lost endings remain hints', () => {
+  const match = index(lyric('start', 'glo glo glowing lights'), lyric('end', 'watch the red morning clouds'))
+  const result = match('glow glow glowing lights')
+  assert.equal(result.hits[0].slide_id, 'start')
+  assert.equal(result.hits[0].exact_words, 2)
+  assert.equal(result.approximate, true)
+  for (const heard of ['morning clou', 'red mornin', 're morning']) {
+    assert.equal(match(heard)?.hits[0].slide_id, 'end', heard)
+    assert.equal(match(heard)?.approximate, true)
+  }
+  const ambiguous = index(lyric('a', 'glo glo glowing'), lyric('b', 'glow glow glowing'))
+  assert.equal(ambiguous('glow glow glowing').hits[0].slide_id, 'b')
+  assert.equal(ambiguous('glo glo glowing').hits[0].slide_id, 'a')
+})
+
+test('English normalization stays within the visible language track', () => {
+  const style = {composition:{primary:{},additional:[{text:"We're near the school"},{text:"We’re far away",hidden:true}]}}
+  const match = index(lyric('a', 'Вечерний свет', {style}))
+  assert.equal(match('we are near the schooool').hits[0].additional, true)
+  assert.equal(match('свет we'), undefined)
+  assert.equal(match('far away'), undefined)
+})

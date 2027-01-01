@@ -97,3 +97,54 @@ test('Без подтверждения показывается только я
   assert.equal(shortPassage(verse('НРП', 'а\nб\nв')), true)
   assert.equal(shortPassage(verse('НРП', 'а\nб\nв\nг')), false)
 })
+
+test('English full forms, long vowels and a repeated chorus follow the order of slides', () => {
+  const slides = [slide('one', "We're closing the gate"), slide('two', 'Wait near the green door'),
+    slide('three', 'Wait near the green door'), slide('four', 'The station is quiet')]
+  const text = 'we are closing the gaaate wait near the greeeen door wait near the green door'
+  assert.deepEqual(sing(slides, 'one', growing(text)), ['two','three','four'])
+  assert.equal(newWords("we’re closing the gate", 'we are closing the gate'), 0)
+  assert.equal(newWords("we are closing the gate", "we're closing the gate"), 0)
+})
+
+test('Short contractions, unclear vowels, overlapping endings and similar sounds cannot advance', () => {
+  const next = slide('next', 'The station is quiet')
+  for (const [line, heard] of [["We are home", "we're home"], ['The glistening clouds', 'the glistening clou'],
+    ['Glo glo glowing lights', 'glow glow glowing lights']])
+    assert.deepEqual(sing([slide('a',line), next], 'a', [heard]), [])
+  const slides = [slide('a','Wait at the gate'),next,slide('b','Stand at the gate')]
+  assert.deepEqual(sing(slides, 'a', ['at the gate']), [])
+  assert.deepEqual(sing(slides, 'a', ['wait at the gate']), ['next'])
+  assert.deepEqual(sing([slide('x','see the son'), next, slide('y','see the soon')], 'x', ['see the soooon']), [])
+})
+
+test('Split words from streaming recognition count once and do not skip the repeated chorus', () => {
+  const slides = [slide('start', 'See you tomorrow'), slide('repeat', 'See you tomorrow'), slide('end', 'End')]
+  assert.equal(newWords('see you to morrow', 'see you tomorrow'), 0)
+  assert.deepEqual(sing(slides, 'start', growing('see you to morrow see you to morrow')), ['repeat','end'])
+  assert.deepEqual(sing(slides, 'start', ['see you to morrow', 'see you tomorrow']), ['repeat'])
+  assert.deepEqual(sing([slide('one','Back tomorrow'), slides[2]], 'one', ['back to morrow']), [])
+})
+
+test('A split compound needs three neighbouring words on the same visible slide', () => {
+  const song = [slide('a', 'Watch the lighthouse near the shore'), slide('b', 'Follow the path')]
+  assert.deepEqual(sing(song, 'a', ['watch the light house near the shore']), ['b'])
+  const end = [slide('a', 'Walking towards the lighthouse'), song[1]]
+  assert.deepEqual(sing(end, 'a', ['walking towards the light house']), ['b'])
+  assert.deepEqual(sing(end, 'a', ['towards the light house']), [])
+  const literal = slide('literal', 'They built a light house', {song_id:'different'})
+  assert.deepEqual(sing([...end, literal], 'a', ['walking towards the light house']), [])
+  const split = [slide('a', 'Walking towards'), slide('middle', 'the lighthouse'), song[1]]
+  assert.deepEqual(sing(split, 'middle', ['walking towards the light house']), [])
+})
+
+test('An uncertain last word waits for the next English line, without skipping it', () => {
+  const song = [slide('one', 'We walk beside the river'), slide('two','The early bells are ringing'), slide('three','Home')]
+  const partial = 'we walk beside the driver'
+  assert.deepEqual(sing(song, 'one', [partial]), [])
+  assert.deepEqual(sing(song, 'one', [partial, partial + ' the early bells']), ['two'])
+  const targets = pageSongIndex(song, 'page', 'Song')('we walk beside the river')
+  const incomplete = { ...targets, tied:2 }
+  const suggestion = {data:incomplete, time:5000, local:true, heard:'we walk beside the river'}
+  assert.equal(followTarget(song, 'one', suggestion, {time:0, heard:''}), undefined)
+})

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { pageSongIndex, songPageKey } from './pageSongIndex'
+import { pageSongIndex, songPageKey, songWords } from './pageSongIndex'
 import { hold, recommend, type Suggestion } from './songRecommendation'
 import type { Lyrics, useVoice, VoiceMode } from '../scripture/useVoice'
 import { searchSongs, type SongResults } from '../transport/songs'
@@ -96,7 +96,7 @@ function useTracking(desk: SongDesk, quiet: boolean, lyrics?: Lyrics) {
     }
     const text = (memory.previous + ' ' + lyrics.text).trim().slice(-400)
     if (!quiet && elapsed < silence) hear(text)
-    const wordCount = text.match(/\p{L}+/gu)?.length ?? 0
+    const wordCount = songWords(text).length
     // Сохранённая строка доступна оператору и после длинной паузы,
     // но не служит бесконечной опорой для распознавания одного слова.
     const last = priorMatch.current

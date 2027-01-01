@@ -28,6 +28,16 @@ class LyricsTest(TestCase):
         self.assertEqual(words("he и she"), ["he", "и", "she"])
         self.assertEqual(words("B мирe Tex"), ["в", "мире", "тех"])
 
+    def test_english_contractions_and_split_words_are_search_only(self):
+        for sample in ["I'm ready", "I’m ready", "Iʼm ready", "im ready", "I am ready"]:
+            self.assertEqual(words(sample), ["i", "am", "ready"])
+        self.assertEqual(words("Can't cannot don't dont"), words("can not can not do not do not"))
+        self.assertEqual(words("to morrow to gether"), ["tomorrow", "together"])
+        self.assertEqual(words("a way now here well were ill shell"), "a way now here well were ill shell".split())
+        self.assertNotEqual(words("we'll"), words("well"))
+        self.assertNotEqual(words("we're"), words("were"))
+        self.assertNotEqual(words("John's"), words("John is"))
+
     def test_languages_and_parallel_tracks(self):
         box = dict(x=0, y=0, width=600, height=80, font="Arial", size=40, color="#ffffff")
         composition = dict(width=1920, height=1080, primary=box, additional=[
@@ -73,6 +83,39 @@ class SongSearchTest(TestCase):
         state = self.store.state
         return self.send("save_deck", presentation_id=state.library.presentation_id,
                          before=state.plan, slides=slides)
+
+    def test_english_library_and_live_search_preserve_text_and_order(self):
+        original = "We’re waiting at the green door"
+        self.deck([lyric("a", original), lyric("b", "I will see you tomorrow")])
+        before = self.store.state.model_dump()
+        for live in [False, True]:
+            for text, expected in [("we are waiting at the greeeen doooor", "a"),
+                                   ("I'll see you to morrow", "b"),
+                                   ("I will see you tomorrow", "b")]:
+                data = self.search.search(SongQuery(text=text, live=live), self.store.state.library,
+                                          self.store.library.content_version)
+                hit = data.hits[0]
+                self.assertEqual(data.tied, 1)
+                self.assertEqual(hit.slide_id, expected)
+                self.assertEqual(hit.exact_words, hit.word_count)
+                if expected == "a":
+                    self.assertEqual(hit.excerpt, original)
+                    self.assertEqual(hit.next_slide.slide_id, "b")
+        self.assertEqual(self.store.state.model_dump(), before)
+
+    def test_english_live_syllables_and_ambiguous_vowel(self):
+        def live(text):
+            return self.search.search(SongQuery(text=text, live=True), self.store.state.library,
+                                      self.store.library.content_version)
+        self.deck([lyric("echo", "Glo glo glowing lights over the hill"),
+                   lyric("short", "see the son"), lyric("long", "see the soon")])
+        hit = live("glow glow glowing lights over the hill").hits[0]
+        self.assertEqual((hit.slide_id, hit.exact_words), ("echo", 5))
+        self.assertEqual(live("see the son").hits[0].slide_id, "short")
+        self.assertEqual(live("see the soon").hits[0].slide_id, "long")
+        self.assertTrue(all(hit.exact_words < 3 for hit in live("see the sooooOn").hits))
+        self.deck([lyric("long", "see the soon")])
+        self.assertEqual(live("see the soooon").hits[0].exact_words, 3)
 
     def test_errors_and_order(self):
         for query in ["ведешь нас сквозь тишину", "ведёшь сквозь тишину", "ведёшь нас через тишину",

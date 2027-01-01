@@ -1,3 +1,4 @@
+import { heardWords } from './englishLyrics.ts'
 import type { Slide } from '../protocol'
 import type { Suggestion } from './songRecommendation'
 
@@ -13,20 +14,22 @@ export interface FollowMemory {
   time: number
 }
 
-function words(text: string) {
-  return text.normalize('NFC').toLowerCase().match(/\p{L}+/gu) ?? []
+// Align full forms and contractions, but count a contraction only once.
+// Otherwise a two-word utterance such as "we're ready" could advance a slide.
+function count(words: ReturnType<typeof heardWords>) {
+  return words.filter(item => item.first).length
 }
 
 // Новая расшифровка продолжает прежнюю, но её начало могло быть отрезано, а отдельные слова уточнены.
 // Ищем самое длинное наложение. Без него возвращаем undefined: фраза началась заново.
 export function newWords(heard: string, before: string) {
-  const now = words(heard)
-  const old = words(before)
-  if (!old.length) return now.length
+  const now = heardWords(heard)
+  const old = heardWords(before)
+  if (!old.length) return count(now)
   for (let size = Math.min(old.length, now.length); size > 0; size--) {
     const tail = old.slice(-size)
-    const same = tail.filter((word, i) => word === now[i]).length
-    if (same >= size * .7) return now.length - size
+    const same = tail.filter(({word}, i) => word === now[i].word).length
+    if (same >= size * .7) return count(now.slice(size))
   }
 }
 
@@ -37,8 +40,13 @@ export function newWords(heard: string, before: string) {
 export function followTarget(slides: Slide[], shown: string, match: Suggestion, memory: FollowMemory) {
   const { data, held, approximate, local, time, heard } = match
   if (!local || held || approximate || time <= memory.time) return
+  if (data.tied > data.hits.length) return
   const hits = data.hits.slice(0, data.tied)
   if (!hits.length || hits[0].exact_words < enough) return
+  if (count(heardWords(heard).slice(-hits[0].exact_words)) < enough) return
+  // A repeated chorus can follow the current slide. Different lines with the
+  // same ending cannot decide an automatic transition.
+  if (hits.length > 1 && hits.some(hit => hit.excerpt !== hits[0].excerpt || hit.remaining !== hits[0].remaining)) return
   const fresh = newWords(heard, memory.heard) ?? (time - memory.time > restart ? enough : 0)
   if (fresh < enough) return
   const active = slides.filter(slide => !slide.disabled)

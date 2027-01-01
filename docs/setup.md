@@ -68,6 +68,15 @@ Only one language runs at a time on the shared microphone. Switching the speech 
 
 See the [audio test](../CONTRIBUTING.md#check-english-speech-with-a-wav-file) to exercise the microphone path without a live input.
 
+## Following English songs
+
+1. [Install English speech](#english-speech) once. Open a presentation with song slides in performance order. If you sing the chorus twice, include both occurrences. The desk searches visible lyrics, including a second text track.
+2. Open **Follow vocals** and stop the microphone. In **Song recognition settings** choose **Spoken language → English · Zipformer** and the audio source. Select **Songs** to listen for lyrics only, or **Auto** to include Scripture. The selected language applies to both.
+3. Start the microphone with **Follow the singer** off. Check the suggested slide and the transcript. Use a clean vocal feed if possible. Test the actual singers and backing music in rehearsal.
+4. Put the first song slide on screen, then turn on **Follow the singer**. An exact ending can bring up the next slide. If an ending is missed, the next line can catch up. Selecting a slide manually pauses automatic following.
+
+The matcher understands common contractions such as “we’re” and “we are”, sustained vowels, and some words split across beats. It leaves the original lyrics unchanged. Short phrases, approximate endings and conflicting matches do not authorize a transition. A missed final line may require a manual advance. The English model is a speech recognizer. Music, harmony and strong reverberation can reduce accuracy.
+
 ## Russian speech
 
 Optional. Install Git and uv. Review the [GigaAM project](https://github.com/salute-developers/GigaAM) and the [pinned dependencies](../app/asr/pilot-win-cpu.txt). From the root with internet access run
