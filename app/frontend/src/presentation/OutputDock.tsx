@@ -43,7 +43,7 @@ import type { ShowStep } from './useShowStep'
 import type { SystemKeys } from './useSystemKeys'
 
 export type MonitorMode = 'program' | 'draft' | 'live'
-export type DockPane = 'songs' | 'show' | 'audio' | 'outputs' | 'layers' | 'media' | 'voice' | 'translation' | 'stage' | 'messages' | 'props' | 'timers' | 'macros'
+export type DockPane = 'songs' | 'show' | 'audio' | 'outputs' | 'layers' | 'media' | 'voice' | 'stage' | 'messages' | 'props' | 'timers' | 'macros'
 
 interface Props {
   step: ShowStep
@@ -325,7 +325,7 @@ export function OutputDock({ step, systemKeys, songs, status, onStatus, preferen
           onClick={() => void command({ action: 'background', targets: preview ? 'program' : [monitored], asset_id: null })}>{uiText("Снять фон")}</button>
       </section>
       </PanelBoundary>
-      <PanelBoundary><SpeechPanels songs={songs} onAutomatic={setAutomatic} showNamed={verse => command({ action:'overlay', targets:'program', material:verseMaterial(verse, true) })} onStatus={onStatus} preferences={preferences} translation={{ ...controls, visible:pane === 'translation', error }}
+      <PanelBoundary><SpeechPanels songs={songs} onAutomatic={setAutomatic} showNamed={verse => command({ action:'overlay', targets:'program', material:verseMaterial(verse, true) })} onStatus={onStatus} preferences={preferences}
         scripture={{ visible:pane === 'voice', current:program.overlay, enabled, prepared:draftVerse, designer,
           onPreview:onVerse, onShow:showVerse, onCancel:() => { onClearPreview(); onMonitorMode('program') } }}/></PanelBoundary>
       {queue.players}

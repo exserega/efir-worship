@@ -4,7 +4,7 @@ import { api } from './http'
 export type Values = Record<string, string>
 
 // Черновики и недавний выбор остаются в окне. Остальные ключи «Эфира» считаются настройками.
-const temporary = [languageKey, 'efir.phrases.v1.', 'efir.transitions.', 'efir.audio.folder', 'efir-recent-colors',
+const temporary = [languageKey, 'efir.translation.', 'efir.phrases.v1.', 'efir.transitions.', 'efir.audio.folder', 'efir-recent-colors',
   'efir-slide-transition-recent']
 const path = '/api/desk-settings'
 

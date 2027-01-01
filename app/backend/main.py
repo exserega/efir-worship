@@ -41,9 +41,6 @@ from backend.transitions import InvalidCommand
 from backend.usage_api import router as usage_router
 from backend.dante_audio import named_capture
 from backend.audio_hub import AudioHub
-from backend.translation.api import router as translation_router
-from backend.translation.profile import Profile
-from backend.translation.service import TranslationService
 from backend.voice import voice_socket
 from backend.voice_engine import VoiceEngine, router as engine_router
 
@@ -111,7 +108,6 @@ async def lifespan(app: FastAPI):
     app.state.voice = asyncio.Lock()
     app.state.engine = VoiceEngine()
     app.state.audio = AudioHub(ROOT)
-    app.state.translation = TranslationService(app.state.audio, Profile.load())
     app.state.auto_clear = None
     schedule_timed_layers(app)
     warmup = asyncio.create_task(asyncio.to_thread(
@@ -123,7 +119,6 @@ async def lifespan(app: FastAPI):
             app.state.auto_clear.cancel()
         try:
             await app.state.catalog.close()
-            await app.state.translation.close()
             await app.state.audio.close()
             await app.state.engine.close()
             await app.state.semantic.invalidate()
@@ -141,7 +136,6 @@ app.include_router(input_router)
 app.include_router(catalog_router)
 app.include_router(song_care_router)
 app.include_router(semantic_router)
-app.include_router(translation_router)
 app.include_router(data_router)
 app.include_router(desk_settings_router)
 app.include_router(usage_router)

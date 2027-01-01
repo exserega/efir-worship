@@ -1,5 +1,5 @@
 import { language, uiText } from '../i18n.ts'
-import { Globe, Languages, Monitor, Settings2, Video, Volume2 } from 'lucide-react'
+import { Globe, Monitor, Settings2, Video, Volume2 } from 'lucide-react'
 
 export const pages = [
   { id: 'general', name: uiText("Общее"), icon: Settings2 },
@@ -7,7 +7,6 @@ export const pages = [
   { id: 'audio', name: uiText("Аудио"), icon: Volume2 },
   { id: 'video', name: uiText("Видеоввод"), icon: Video },
   { id: 'network', name: uiText("Сеть"), icon: Globe },
-  { id: 'translation', name: uiText("Перевод"), icon: Languages },
 ] as const
 
 export type PageId = typeof pages[number]['id']
@@ -34,19 +33,15 @@ export const settings = {
   'audio.device': { page: 'audio', label: uiText("Устройство") },
   'audio.channels': { page: 'audio', label: uiText("Каналы"), hint: uiText("Моно на один канал удобно, когда пара заведена в микшер как два отдельных входа.") },
   'audio.volume': { page: 'audio', label: uiText("Громкость"), hint: uiText("Меняется сразу. Щелчок по проценту возвращает исходное значение.") },
-  'speech.source': { page: 'audio', label: uiText("Вход"), hint: uiText("Отсюда «Стих по речи» и подсказки песен слышат пастора и вокал. Dante Via позволяет переводу слушать тот же сигнал."), terms: uiText("вход для речи аудиовход микрофон dante распознавание источник речи") },
+  'speech.source': { page: 'audio', label: uiText("Вход"), hint: uiText("Отсюда «Стих по речи» и подсказки песен слышат пастора и вокал."), terms: uiText("вход для речи аудиовход микрофон dante распознавание источник речи") },
   'speech.autostart': { page: 'audio', label: uiText("Слушать при запуске пульта"), hint: uiText("Общий звуковой вход для песен и Писания включается сам после запуска пульта."), terms: uiText("речь микрофон автозапуск") },
-  'speech.level': { page: 'audio', label: uiText("Уровень"), hint: uiText("Проверка 10 секунд без записи и перевода. Хороший уровень речи — от −40 до −15 дБFS."), terms: uiText("сигнал проверить вход") },
-  'speech.users': { page: 'audio', label: uiText("Кто слушает"), hint: uiText("Запуск и остановка на вкладках «Тексты» и «Писание». Устный перевод запускается отдельно.") },
+  'speech.level': { page: 'audio', label: uiText("Уровень"), hint: uiText("Проверка 10 секунд без записи. Хороший уровень речи — от −40 до −15 дБFS."), terms: uiText("сигнал проверить вход") },
+  'speech.users': { page: 'audio', label: uiText("Кто слушает"), hint: uiText("Запуск и остановка на вкладках «Тексты» и «Писание».") },
   'video.sources': { page: 'video', label: uiText("Источники"), hint: uiText("Именованные камеры, телефоны, NDI и страницы. Слайд хранит ссылку на источник. Устройство можно заменить для всех связанных слайдов."), terms: uiText("камера телефон ndi qr веб захват") },
   'network.addresses': { page: 'network', label: uiText("Адреса"), hint: uiText("По ним телефоны открывают страницу камеры. Для доступа к камере браузеру телефона нужен доверенный HTTPS."), terms: uiText("ip wifi сеть https сертификат этот пк") },
   'network.propresenter': { page: 'network', label: uiText("Порт"), hint: uiText("Сеть → Порт в настройках ProPresenter. Пустое поле — порт по умолчанию. «Эфир» управляет только сообщением «Эфир — Писание»."), terms: 'propresenter api 50001 61818' },
   'network.message': { page: 'network', label: uiText("Сообщение «Эфир — Писание»"), hint: uiText("В ProPresenter создайте сообщение с этим именем и полем текста. Остальными сообщениями управляет оператор."), terms: uiText("propresenter писание стих") },
   'network.agape': { page: 'network', label: uiText("Каталог"), hint: uiText("Обновляет песни и сет-листы филиала. Местные планы и правки сохраняются."), terms: uiText("agape песни сет-листы firestore") },
-  'translation.source': { page: 'translation', label: uiText("Язык спикера"), hint: uiText("«Авто» определяет язык по речи. Языки можно менять, пока перевод остановлен."), terms: uiText("спикер оригинал") },
-  'translation.languages': { page: 'translation', label: uiText("Для слушателей"), hint: uiText("Языки, которые слушатели выбирают по QR. Меняются, пока перевод остановлен."), terms: uiText("устный agape qr перевод языки") },
-  'translation.service': { page: 'translation', label: uiText("Сервис перевода"), terms: uiText("vertex ai google облако модель") },
-  'translation.input': { page: 'translation', label: uiText("Звуковой вход"), hint: uiText("Перевод слушает Dante Via. Канал настраивается на странице «Аудио»."), terms: uiText("вход dante") },
 } satisfies Record<string, Entry>
 
 export type SettingId = keyof typeof settings

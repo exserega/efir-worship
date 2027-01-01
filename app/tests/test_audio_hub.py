@@ -150,21 +150,21 @@ class AudioHubTest(unittest.IsolatedAsyncioTestCase):
         async with self.subscribe() as consumer:
             self.assertEqual(await consumer.read(), packet(1))
 
-    async def test_asr_waits_for_ready_without_blocking_translation(self):
+    async def test_asr_waits_for_ready_without_blocking_monitor(self):
         self.reader.feed_data(packet(1))
-        scripture, translation = await asyncio.gather(
+        scripture, monitor = await asyncio.gather(
             self.enterAsyncContext(self.subscribe()), self.enterAsyncContext(self.subscribe()))
         ready = asyncio.Event()
         pipe = Mock(drain=AsyncMock())
         socket = SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(audio=self.hub)), send_json=AsyncMock())
         task = asyncio.create_task(relay_dante_audio(scripture, pipe, ready, socket))
         try:
-            self.assertEqual(await translation.read(), packet(1))
+            self.assertEqual(await monitor.read(), packet(1))
             await asyncio.sleep(0)
             pipe.write.assert_not_called()
             ready.set()
             self.reader.feed_data(packet(16384))
-            self.assertEqual(await translation.read(), packet(16384))
+            self.assertEqual(await monitor.read(), packet(16384))
             async with asyncio.timeout(1):
                 while not pipe.write.called:
                     await asyncio.sleep(0)
@@ -174,7 +174,7 @@ class AudioHubTest(unittest.IsolatedAsyncioTestCase):
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
         self.reader.feed_data(packet(2))
-        self.assertEqual(await translation.read(), packet(2))
+        self.assertEqual(await monitor.read(), packet(2))
 
     async def test_discontinuous_audio_does_not_join_unrelated_verses(self):
         reader = SimpleNamespace(read=AsyncMock(return_value=packet(1)), dropped=1)
@@ -193,9 +193,32 @@ class AudioHubTest(unittest.IsolatedAsyncioTestCase):
                                query_params={"capture": "dante", "endpoint": "efir", "channel": channel},
                                send_json=AsyncMock(), receive=AsyncMock(return_value={"type": "websocket.disconnect"}))
 
+    async def test_meter_releases_receiver_on_disconnect_without_asr_or_another_packet(self):
+        socket = self.voice_client(channel="1")
+        socket.query_params["capture"] = "meter"
+        disconnect = asyncio.Event()
+        socket.receive = disconnect.wait
+        socket.send_json.side_effect = lambda _: disconnect.set()
+        self.reader.feed_data(packet(4096))
+        with patch("backend.voice.paths") as models:
+            await asyncio.wait_for(voice_socket(socket), 1)
+            models.assert_not_called()
+        socket.send_json.assert_awaited_once_with({"type": "level", "dbfs": -18})
+        self.assertEqual(self.opened, [(True, 1)])
+        self.assertEqual(self.closed, 1)
+        self.assertIsNone(self.hub.source)
+        self.assertFalse(socket.app.state.voice.locked())
+
+    async def test_meter_rejects_unknown_channel_before_capture(self):
+        socket = self.voice_client(channel="2")
+        socket.query_params["capture"] = "meter"
+        await asyncio.wait_for(voice_socket(socket), 1)
+        self.assertEqual(socket.send_json.await_args.args[0]["type"], "error")
+        self.assertFalse(self.opened)
+
     async def test_conflicting_voice_input_reports_active_channel_without_opening_gigaam(self):
         self.reader.feed_data(packet(1))
-        async with self.subscribe() as translation:
+        async with self.subscribe() as monitor:
             socket = self.voice_client(channel="1")
             socket.receive = asyncio.Event().wait
             with patch("backend.voice.asyncio.create_subprocess_exec") as launch:
@@ -204,7 +227,7 @@ class AudioHubTest(unittest.IsolatedAsyncioTestCase):
             error = socket.send_json.await_args.args[0]
             self.assertEqual(error["type"], "error")
             self.assertRegex(error["message"], "Efir.Audio.*левый")
-            self.assertEqual(await translation.read(), packet(1))
+            self.assertEqual(await monitor.read(), packet(1))
 
     async def test_disconnect_while_dante_starts_does_not_launch_gigaam(self):
         socket = self.voice_client()
@@ -215,7 +238,7 @@ class AudioHubTest(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(socket.app.state.voice.locked())
         socket.send_json.assert_not_awaited()
 
-    async def test_translation_keeps_capture_after_voice_socket_closes(self):
+    async def test_monitor_keeps_capture_after_voice_socket_closes(self):
         socket = self.voice_client()
         incoming = asyncio.Queue()
         socket.receive = incoming.get
@@ -223,19 +246,19 @@ class AudioHubTest(unittest.IsolatedAsyncioTestCase):
         worker = SimpleNamespace(stdin=pipe, stdout=asyncio.StreamReader(), returncode=0, communicate=AsyncMock())
         worker.stdout.feed_data(b'{"type":"ready"}\n')
         self.reader.feed_data(packet(1))
-        async with self.subscribe() as translation:
-            await translation.read()
+        async with self.subscribe() as monitor:
+            await monitor.read()
             with patch("backend.voice.asyncio.create_subprocess_exec", return_value=worker):
                 task = asyncio.create_task(voice_socket(socket))
                 try:
                     async with asyncio.timeout(1):
                         while not socket.send_json.await_count:
                             self.reader.feed_data(packet(2))
-                            await translation.read()
+                            await monitor.read()
                             await asyncio.sleep(0)
                         self.assertEqual(socket.send_json.await_args_list[0].args[0]["type"], "ready")
                         self.reader.feed_data(packet(3))
-                        self.assertEqual(await translation.read(), packet(3))
+                        self.assertEqual(await monitor.read(), packet(3))
                         while not any(call.args[0] == packet(3) for call in pipe.write.call_args_list):
                             await asyncio.sleep(0)
                         incoming.put_nowait({"type": "websocket.disconnect"})
@@ -247,5 +270,5 @@ class AudioHubTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(self.opened, [(True, 0)])
             worker.communicate.assert_awaited_once()
             self.reader.feed_data(packet(4))
-            self.assertEqual(await translation.read(), packet(4))
+            self.assertEqual(await monitor.read(), packet(4))
         self.assertEqual(self.closed, 1)

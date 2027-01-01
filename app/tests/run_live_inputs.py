@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from playwright.sync_api import expect, sync_playwright
 from run_editor_browser import drag, open_editor, prepare, preview, send
-from run_qr_browser import DECODER
+from browser_helpers import DECODER
 
 
 def scan_invitation(page, code):

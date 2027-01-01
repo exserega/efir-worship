@@ -3,7 +3,7 @@
 from playwright.sync_api import expect
 
 from run_catalog_browser import capture, state
-from run_qr_browser import close_feeds
+from browser_helpers import close_feeds
 
 
 def mock_origins(page, missing):

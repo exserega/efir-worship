@@ -110,7 +110,7 @@ export function SlideActions({ state, item, change, initial }: {
           operation => patch({ operation:operation as Actions['operation'] }))}
         <small>{uiText("Выходы для цифр задаются в разделе «Таймеры».")}</small></>}
       {tab === 'macro' && resource('macro',state.macros)}
-      {tab === 'prop' && resource('prop',state.props?.filter(p => !p.qr && p.blocks.length))}
+      {tab === 'prop' && resource('prop',state.props?.filter(p => p.blocks.length))}
       {tab === 'message' && <>{(['message','stage_note'] as const).map(k => <label key={k}>
         {k === 'message' ? uiText("Сообщение в зале и OBS") : uiText("Подсказка на сцене")}
         <textarea rows={3} maxLength={240} value={a[k] ?? ''} onChange={e => patch({ [k]:e.target.value })}/></label>)}</>}

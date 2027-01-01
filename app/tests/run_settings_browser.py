@@ -9,10 +9,10 @@ from local_preview import preview
 from run_catalog_browser import capture, state
 from run_editor_browser import prepare, send
 from run_media_menu import track_feeds
-from run_qr_browser import close_feeds
+from browser_helpers import close_feeds
 from run_screens_browser import HOST
 
-PAGES = ("Общее", "Экраны", "Аудио", "Видеоввод", "Сеть", "Перевод")
+PAGES = ("Общее", "Экраны", "Аудио", "Видеоввод", "Сеть")
 VIEWPORTS = ((1920, 1080), (1366, 768), (390, 844))
 COMMANDS = "**/api/commands"
 

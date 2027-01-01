@@ -58,7 +58,7 @@ export function PresentationConsole() {
   const [themes, showThemes] = useState(false)
   const [panel, setPanel] = useState<RailTab>('plans')
   const [catalogCollapsed, setCatalogCollapsed] = useState(false)
-  const [status, setStatus] = useState<ServiceStatus>({ voice: 'idle', translation: 'connecting' })
+  const [status, setStatus] = useState<ServiceStatus>({ voice: 'idle' })
   const [overlay, setOverlay] = useState<Material | null>(null)
   const targets = surfaces.filter((name) => state?.armed && state.outputs[name].enabled !== false)
   const [monitorTarget, setMonitorTarget] = useState('audience')

@@ -8,7 +8,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from run_editor_browser import drag, prepare, preview, send
 from run_media_menu import track_feeds
-from run_qr_browser import close_feeds
+from browser_helpers import close_feeds
 
 
 def check(page, shots):

@@ -1,4 +1,4 @@
-import { Languages, Radio } from 'lucide-react'
+import { Radio } from 'lucide-react'
 
 // Draw each symbol in the same 24-unit box, using the button's current color.
 const symbols = {
@@ -56,10 +56,9 @@ const symbols = {
   </>,
 }
 
-type Name = keyof typeof symbols | 'translation' | 'obs'
+type Name = keyof typeof symbols | 'obs'
 
 function Glyph({ name }: { name: Name }) {
-  if (name === 'translation') return <Languages/>
   if (name === 'obs') return <Radio/>
   return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9"
     strokeLinecap="round" strokeLinejoin="round">{symbols[name]}</svg>

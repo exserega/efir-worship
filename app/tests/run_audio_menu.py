@@ -12,7 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 from audio_player_browser import check_effect, check_player, check_preview
 from run_editor_browser import preview
 from run_media_menu import populate_media, track_feeds
-from run_qr_browser import close_feeds
+from browser_helpers import close_feeds
 
 BEHAVIOR = "Поведение при воспроизведении"
 

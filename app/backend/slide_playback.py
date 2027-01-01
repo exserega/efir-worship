@@ -129,7 +129,7 @@ def publish_actions(state, command, slide, outputs, now_ms, media, pending, miss
             edit_timer(state, TimerControl(id=command.id, epoch=state.epoch, revision=state.revision,
                        action="timer_control", operation=operation, timer_id=cue.timer), now_ms)
     if cue.prop and "оверлей" not in skipped:
-        item = next((p for p in state.props if p.id == cue.prop and not p.qr), None)
+        item = next((p for p in state.props if p.id == cue.prop), None)
         if item:
             edit_props(state, TriggerProp(kind="show", id=item.id, collection=item.collections[0]), now_ms)
         else:

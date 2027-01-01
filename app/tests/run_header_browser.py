@@ -60,10 +60,7 @@ def check(page, shots):
     expect(app).to_be_visible()
     expect(header.locator(".server-state")).to_be_hidden()
     voice = header.get_by_role("button", name="Стих по речи", exact=True)
-    translation = header.get_by_role("button", name="Перевод", exact=True)
     expect(voice).to_be_visible()
-    expect(translation).to_be_visible()
-    generation = page.request.get("/api/translation/status").json()["generation"]
     revision = page.request.get("/api/state").json()["revision"]
     expect(voice.locator("small")).to_be_hidden()
     expect(voice).to_have_attribute("aria-description", "Выключен")
@@ -71,11 +68,11 @@ def check(page, shots):
         page.set_viewport_size({"width": 2560, "height": 1362})
         header.screenshot(path=shots / "idle.png")
     failures = []
-    for width in (2560, 1480, 1479, 1440, 1366, 1300, 1299, 1200, 1199, 1100, 1099, 1024, 1021, 960, 959, 941, 940, 921, 881, 880,
+    for width in (2560, 1980, 1480, 1479, 1440, 1366, 1300, 1299, 1200, 1199, 1100, 1099, 1024, 1021, 960, 959, 941, 940, 921, 881, 880,
                   761, 760, 701, 700, 681, 680, 611, 610, 541, 540, 390, 380, 379, 360, 320):
         page.set_viewport_size({"width": width, "height": 860})
         box = header.bounding_box()
-        expect(header.get_by_role("button")).to_have_count(14)
+        expect(header.get_by_role("button")).to_have_count(13)
         expect(header.get_by_role("button", name="Темы", exact=True)).to_be_visible()
         expect(header.get_by_role("button", name="Панели", exact=True)).to_be_visible()
         expect(header.get_by_role("button", name="По вокалу", exact=True)).to_be_visible()
@@ -84,14 +81,6 @@ def check(page, shots):
             voice.click()
             expect(page.locator("#output-voice")).to_be_visible()
             expect(voice).to_have_attribute("aria-pressed", "true")
-            expect(translation).to_have_attribute("aria-pressed", "false")
-            translation.click()
-            expect(page.locator("#output-translation")).to_be_visible()
-            expect(page.locator("#output-voice")).to_be_hidden()
-            expect(translation).to_have_attribute("aria-pressed", "true")
-            expect(voice).to_have_attribute("aria-pressed", "false")
-            if shots and width == 1366:
-                page.screenshot(path=shots / "translation.png")
         sizes = header.evaluate("""header => {
             const buttons = [...header.querySelectorAll('button:not([role="menuitem"])')]
             const rects = buttons.map(b => b.getBoundingClientRect())
@@ -130,7 +119,6 @@ def check(page, shots):
     expect(dialog).to_be_visible()
     page.keyboard.press("Escape")
     assert page.request.get("/api/state").json()["revision"] == revision
-    assert page.request.get("/api/translation/status").json()["generation"] == generation
     assert not failures, failures
 
     page.goto("/scripture")

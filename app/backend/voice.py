@@ -198,6 +198,26 @@ async def subscribe_voice(socket, stack):
     return opening.result()
 
 
+async def monitor_input(socket, stack):
+    """Check the selected receiver without loading a recognition model."""
+    reader = await subscribe_voice(socket, stack)
+
+    async def levels():
+        while True:
+            packet = await reader.read()
+            await socket.send_json({"type": "level", "dbfs": dbfs(packet)})
+
+    tasks = [asyncio.create_task(levels()), asyncio.create_task(socket.receive())]
+    try:
+        done, _ = await asyncio.wait(tasks, timeout=10, return_when=asyncio.FIRST_COMPLETED)
+        for task in done:
+            task.result()
+    finally:
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
 async def voice_socket(socket: WebSocket):
     await socket.accept()
     worker = None
@@ -209,6 +229,9 @@ async def voice_socket(socket: WebSocket):
         return
     async with lock, AsyncExitStack() as capture_stack:
         try:
+            if socket.query_params.get("capture") == "meter":
+                await monitor_input(socket, capture_stack)
+                return
             engine = getattr(socket.app.state, "engine", None)
             try:
                 language = socket.query_params.get("language", "ru")

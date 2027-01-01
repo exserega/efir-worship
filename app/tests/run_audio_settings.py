@@ -1,6 +1,8 @@
 """Проверка настроек звука. Вся работа на временной базе с имитацией устройств."""
 
 import argparse
+import asyncio
+from contextlib import asynccontextmanager
 from io import BytesIO
 from pathlib import Path
 import sys
@@ -12,7 +14,15 @@ from playwright.sync_api import expect, sync_playwright
 from run_editor_browser import preview, send
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from test_translation import synthetic
+
+
+@asynccontextmanager
+async def synthetic(*args, **kwargs):
+    class Reader:
+        async def readexactly(self, size):
+            await asyncio.sleep(.03)
+            return b"\x00\x10" * (size // 2)
+    yield Reader()
 
 
 DEVICES = """if (navigator.mediaDevices) {
@@ -138,17 +148,12 @@ def check(ctx, shots):
     layout("input")
     dialog.get_by_role("button", name="Экраны", exact=True).click()
     expect(dialog.get_by_role("region", name="Выходы", exact=True)).to_be_visible()
-    dialog.get_by_role("button", name="Перевод", exact=True).click()
-    expect(dialog.get_by_text("Dante Via · Efir.Audio · правый канал")).to_be_visible()
-    dialog.get_by_label("Спикер").select_option("en")
-    layout("translation")
-    dialog.get_by_role("button", name="Изменить", exact=True).click()
+    audio_settings.click()
     expect(dialog.get_by_label("Приёмник в Via")).to_have_value("efir")
     expect(page.locator("#output-audio")).to_be_visible()
     page.keyboard.press("Escape")
     expect(dialog).to_have_count(0)
     assert before == api.get("/api/state").json()["revision"]
-    assert not api.get("/api/translation/status").json()["run_id"]
     page.reload()
     page.locator(".audio-tracks button").first.click()
     page.wait_for_function("window.sinks.includes('via') && window.channel === 0")

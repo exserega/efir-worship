@@ -22,8 +22,7 @@ def check():
         if key.startswith("EFIR_"):
             del os.environ[key]
     with TemporaryDirectory() as tmp, socket.socket() as listener:
-        os.environ.update(EFIR_DB_PATH=str(Path(tmp) / "check.sqlite3"),
-                          EFIR_TRANSLATION_ENV=str(Path(tmp) / "disabled.env"))
+        os.environ["EFIR_DB_PATH"] = str(Path(tmp) / "check.sqlite3")
         listener.bind(("127.0.0.1", 0))
         base = f"http://127.0.0.1:{listener.getsockname()[1]}"
         server = uvicorn.Server(uvicorn.Config("backend.main:app", log_level="warning"))

@@ -17,7 +17,6 @@ import { VerseDesigner, type DesignerProps } from './templates/VerseDesigner'
 type Props = {
   designer: DesignerProps
   voice: ReturnType<typeof useVoice>
-  inputLocked: boolean
   named: NamedVerse
   visible: boolean
   current: Material | null
@@ -34,7 +33,7 @@ function shortName(name: string) {
   return name.match(/\((ASV|BSB|WEBP)\)$/)?.[1] ?? name
 }
 
-function Microphone({ voice, designer, inputLocked }: Pick<Props, 'voice' | 'designer' | 'inputLocked'>) {
+function Microphone({ voice, designer }: Pick<Props, 'voice' | 'designer'>) {
   const [settings, configure] = useState(false)
   const { phase, translations, translation, selectTranslation, error } = voice
   const last = voice.transcript.at(-1)
@@ -67,7 +66,7 @@ function Microphone({ voice, designer, inputLocked }: Pick<Props, 'voice' | 'des
         onClick={() => configure(!settings)}><Settings2 size={17}/></button>
     </div>
     {settings && <div className="speech-settings">
-      <VoiceInputFields voice={voice} locked={inputLocked}/>
+      <VoiceInputFields voice={voice}/>
       {translations.length > 1 && <label>{uiText("Искать в")}
         <select value={translation} onChange={event => selectTranslation(event.target.value)}>
           <option value="">{uiText("Все переводы")}</option>
@@ -94,7 +93,7 @@ function DraftTranslations({ verses, selected, choose }: {
   </div>
 }
 
-export function VoiceDock({ visible, current, prepared, enabled, onPreview, onShow, onCancel, designer, voice, named, inputLocked }: Props) {
+export function VoiceDock({ visible, current, prepared, enabled, onPreview, onShow, onCancel, designer, voice, named }: Props) {
   const [pinned, setPinned] = useState<VoiceMatch>()
   const [handled, setHandled] = useState<VoiceMatch[]>()
   const [manual, setManual] = useState(false)
@@ -127,7 +126,7 @@ export function VoiceDock({ visible, current, prepared, enabled, onPreview, onSh
   }
 
   return <section id="output-voice" hidden={!visible} aria-label={uiText("Голосовые подсказки")}>
-    <Microphone voice={voice} inputLocked={inputLocked} designer={{...designer, verse:selected ?? designer.verse}}/>
+    <Microphone voice={voice} designer={{...designer, verse:selected ?? designer.verse}}/>
     <AutoSwitch label={uiText("Показывать названный стих")} checked={named.on} onChange={named.set}
       title={uiText("Стих выходит на экран, когда проповедник ясно назвал книгу, главу и стих. Цитаты и пересказ остаются подсказкой.")}/>
     <Bible onSearching={setManual} onConfirm={pending && enabled ? () => void take(pending) : undefined} compact canImport={false} focus={false} onSelect={verse => preview(verse)}/>

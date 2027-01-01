@@ -2,7 +2,6 @@ import { showNow } from '../transport/showClock'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { mediaUrl } from '../media/types'
-import { QrFrame } from '../translation/QrFrame'
 import { Artboard, bounds, Fitted } from '../stage/StageCanvas'
 import type { ActiveProp, Prop, PropBlock } from './types'
 import './canvas.css'
@@ -38,7 +37,6 @@ function Clock({ block, frozen }: { block: PropBlock; frozen?: number | null }) 
 export function PropCanvas({ item, children, frozen, started }: {
   item: Prop; children?: ReactNode; frozen?: number | null; started?: number
 }) {
-  if (item.qr) return <QrFrame design={item.qr} image={item.blocks[0]}/>
   return <Artboard>
     {item.blocks.map(b => {
       const url = b.asset_id && mediaUrl({id:b.asset_id})

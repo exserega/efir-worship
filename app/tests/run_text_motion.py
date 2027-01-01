@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright, expect
 
 from run_editor_browser import preview, send, open_editor
 from run_media_menu import track_feeds
-from run_qr_browser import close_feeds
+from browser_helpers import close_feeds
 
 
 def inspect_frame(page, root, editor, shots, surface):

@@ -1,7 +1,7 @@
 import { uiText } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import { useEffect, useRef, useState } from 'react'
-import { AlignLeft, AudioLines, BookOpen, Ellipsis, Images, Languages, Layers3, Monitor, Presentation,
+import { AlignLeft, AudioLines, BookOpen, Ellipsis, Images, Layers3, Monitor, Presentation,
   Send, Settings2, SlidersHorizontal, SquareStack, Timer, Workflow, X } from 'lucide-react'
 import { timerStatus, timerText } from '../display/TimerReadout'
 import type { ShowTimer } from '../protocol'
@@ -20,7 +20,6 @@ const tools = [
   { id: 'messages', label: uiText("Сообщения"), Icon: Send },
   { id: 'props', label: uiText("Оверлеи"), Icon: Layers3 },
   { id: 'macros', label: uiText("Макросы"), Icon: Workflow },
-  { id: 'translation', label: uiText("Устный перевод"), Icon: Languages },
   { id: 'show', label: uiText("Показ"), Icon: SlidersHorizontal },
   { id: 'layers', label: uiText("Слои"), Icon: SquareStack },
   { id: 'media', label: uiText("Фон и видео"), Icon: Images },
@@ -39,10 +38,7 @@ function readLayout(view: Side, reset = false): Layout {
   if (!reset) {
     try {
       saved = JSON.parse(localStorage.getItem(layoutKey(view)) ?? 'null')
-      if (!saved && view === 'side') {
-        const classic = readLayout('classic')
-        return { ...classic, tabs: [...new Set<DockPane>([...classic.tabs, 'translation'])] }
-      }
+      if (!saved && view === 'side') return readLayout('classic')
     } catch { /* Открыть с исходным набором вкладок. */ }
   }
   if (Array.isArray(saved?.tabs) && Array.isArray(saved.hidden)) {
@@ -50,7 +46,6 @@ function readLayout(view: Side, reset = false): Layout {
     if (tabs.length) return { tabs, hidden: Object.keys(layers).filter(id => saved.hidden.includes(id)) }
   }
   const tabs: DockPane[] = ['audio', 'timers', 'songs', 'voice']
-  if (view === 'side') tabs.push('translation')
   return { tabs, hidden: [] }
 }
 
@@ -149,13 +144,12 @@ export function DockNavigation({ view, switchView, layout, save, pane, choose, s
   const other = more.find(t => t.id === pane)
 
   function item({ id, label, Icon }: typeof tools[number]) {
-    const phase = id === 'voice' ? status.voice : id === 'songs' ? status.songs :
-      id === 'translation' ? status.translation : undefined
+    const phase = id === 'voice' ? status.voice : id === 'songs' ? status.songs : undefined
     const signal = phase === 'found' ? 'active' : phase ? indicator(phase) : id === 'audio' && playing ? 'active' : 'off'
     const description = phase ? summaries[phase] : id === 'audio' && playing ? uiText("Воспроизведение") : undefined
     const title = id === 'voice' ? uiText("Стих по речи и ручной поиск") : id === 'songs' ? uiText("Тексты песен · Поиск по словам и вокалу")
       : id === 'audio' ? uiText("Аудио · Дорожки и эффекты") : label
-    const short: Partial<Record<DockPane, string>> = { translation: uiText("Перевод"), media: uiText("Фон"), messages: uiText("Сообщ.") }
+    const short: Partial<Record<DockPane, string>> = { media: uiText("Фон"), messages: uiText("Сообщ.") }
     const caption = side && layout.tabs.includes(id) ? short[id] ?? label : label
     return <button key={id} type="button" title={description && phase && signal !== 'off' ? title + ' · ' + description : title}
       aria-label={label} aria-description={description}

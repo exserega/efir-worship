@@ -10,9 +10,7 @@ import { AudioPage } from './AudioPage'
 import { GeneralPage } from './GeneralPage'
 import { NetworkPage } from './NetworkPage'
 import { useDevices } from './devices'
-import { TranslationSettings } from './TranslationSettings'
 import { VideoPage } from './VideoPage'
-import type { TranslationFeed } from '../translation/useTranslation'
 import { screenCommand } from '../screens/outputs'
 import { IconButton, PageHead } from './ui'
 import './settings.css'
@@ -30,8 +28,8 @@ export type SettingsHost = {
 
 const pageName = (id: PageId) => pages.find(page => page.id === id)?.name ?? ''
 
-export function SettingsDialog({ host, voice, feed }: {
-  host: SettingsHost; voice: ReturnType<typeof useVoice>; feed: TranslationFeed
+export function SettingsDialog({ host, voice }: {
+  host: SettingsHost; voice: ReturnType<typeof useVoice>
 }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -136,12 +134,9 @@ export function SettingsDialog({ host, voice, feed }: {
           </PageHead>}
           {tab === 'general' && <GeneralPage state={host.state} connected={host.connected} command={host.command}
             displays={host.displays}/>}
-          <AudioPage voice={voice} devices={devices} feed={feed} active={audio}/>
+          <AudioPage voice={voice} devices={devices} connected={host.connected} active={audio}/>
           {tab === 'video' && <VideoPage/>}
           {tab === 'network' && <NetworkPage state={host.state} connected={host.connected} command={host.command}/>}
-          {tab === 'translation' && (feed.connected && feed.snapshot
-            ? <TranslationSettings voice={voice} status={feed.snapshot} openInput={() => revealSetting('speech.source')}/>
-            : <p className="pref-banner" role="status">{uiText("Нет связи с модулем перевода. Языки можно выбрать после подключения.")}</p>)}
         </div>
       </div>
     </div>

@@ -25,8 +25,7 @@ def check(page, root):
 
     expect(tab("Аудио")).to_be_visible()
     before = read()
-    expect(tabs.get_by_role("button")).to_have_count(6)
-    expect(tab("Устный перевод")).to_be_visible()
+    expect(tabs.get_by_role("button")).to_have_count(5)
     expect(dock.locator(".monitor-actions")).to_be_hidden()
     assert dock.locator(".monitor-controls").bounding_box()["height"] <= 36
     dock.locator(".monitor-well").click(button="right")

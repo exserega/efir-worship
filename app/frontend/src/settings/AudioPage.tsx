@@ -1,13 +1,12 @@
 import { uiText } from '../i18n.ts'
 import type { useVoice } from '../scripture/useVoice'
-import type { TranslationFeed } from '../translation/useTranslation'
 import type { Devices } from './devices'
 import { InputSettings } from './InputSettings'
 import { OutputSettings } from './OutputSettings'
 import { Group, Row } from './ui'
 
-export function AudioPage({ voice, devices, feed, active }: {
-  voice: ReturnType<typeof useVoice>; devices: Devices; feed: TranslationFeed; active: boolean
+export function AudioPage({ voice, devices, connected, active }: {
+  voice: ReturnType<typeof useVoice>; devices: Devices; connected: boolean; active: boolean
 }) {
   const missing = !devices.outputs.length || (voice.input === 'browser' && !devices.inputs.length)
   // Маршруты звука продолжают работать и на других страницах, поэтому страница только скрывается.
@@ -21,6 +20,6 @@ export function AudioPage({ voice, devices, feed, active }: {
       </Row>
     </Group>}
     <OutputSettings devices={devices}/>
-    {active && <InputSettings voice={voice} devices={devices} feed={feed}/>}
+    {active && <InputSettings voice={voice} devices={devices} connected={connected}/>}
   </div>
 }

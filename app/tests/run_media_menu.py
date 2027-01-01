@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from playwright.sync_api import expect, sync_playwright
 from run_catalog_browser import capture, populate, state
 from run_editor_browser import prepare, preview, send
-from run_qr_browser import close_feeds
+from browser_helpers import close_feeds
 from media_properties_browser import check_properties, check_replacement, check_video_replacement, mock_origins
 
 

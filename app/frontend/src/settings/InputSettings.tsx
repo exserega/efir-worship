@@ -3,8 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import { ChannelSelect, LanguageSelect, ReceiverSelect, SourceSelect, usesVia } from '../scripture/VoiceInputSettings'
 import type { useVoice } from '../scripture/useVoice'
 import { microphoneSource, openVoiceInput, usesDesktopDante } from '../scripture/voiceInput'
-import { translationControl } from '../transport/translation'
-import type { TranslationFeed } from '../translation/useTranslation'
 import type { Devices } from './devices'
 import { Group, Pill, Row, Switch, labelId } from './ui'
 
@@ -16,8 +14,9 @@ function useTestMeter(voice: Voice) {
   const [error, report] = useState('')
   const stop = useRef<() => void>(() => {})
   useEffect(() => () => stop.current(), [])
-  async function test() {
+  async function test(dante: boolean) {
     let closed = false
+    let socket: WebSocket | undefined
     let context: AudioContext | undefined
     let stream: MediaStream | undefined
     let interval: number | undefined
@@ -27,6 +26,7 @@ function useTestMeter(voice: Voice) {
       closed = true
       window.clearTimeout(timeout)
       window.clearInterval(interval)
+      socket?.close()
       stream?.getTracks().forEach(t => t.stop())
       void context?.close()
       meter(undefined)
@@ -35,6 +35,25 @@ function useTestMeter(voice: Voice) {
     start(true)
     report('')
     try {
+      if (dante) {
+        const address = new URL('/ws/voice', location.href)
+        address.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:'
+        address.searchParams.set('capture', 'meter')
+        address.searchParams.set('channel', voice.channel)
+        if (voice.input === 'efir') address.searchParams.set('endpoint', 'efir')
+        socket = new WebSocket(address)
+        socket.onmessage = message => {
+          if (closed) return
+          const event = JSON.parse(message.data)
+          if (event.type === 'level') meter(event.dbfs)
+          if (event.type === 'error') report(uiText(event.message))
+        }
+        socket.onerror = () => {
+          if (!closed) report(uiText("Проверка Dante недоступна. Проверьте связь с сервером."))
+        }
+        socket.onclose = () => { if (!closed) stop.current() }
+        return
+      }
       context = new AudioContext()
       const system = voice.input === 'browser'
       const side = system ? voice.side : 'mix'
@@ -59,11 +78,8 @@ function useTestMeter(voice: Voice) {
 
 const voiceState = { listening: uiText("Слушает"), starting: uiText("Подключение…"), stopping: uiText("Остановка…") } as Record<string, string>
 
-export function InputSettings({ voice, devices, feed }: { voice: Voice; devices: Devices; feed: TranslationFeed }) {
-  const { snapshot, connected, accept } = feed
+export function InputSettings({ voice, devices, connected }: { voice: Voice; devices: Devices; connected: boolean }) {
   const [auto, detect] = useState<boolean>()
-  const [error, report] = useState('')
-  const [waiting, wait] = useState(false)
   const mic = useTestMeter(voice)
   useEffect(() => {
     let current = true
@@ -74,48 +90,26 @@ export function InputSettings({ voice, devices, feed }: { voice: Voice; devices:
   }, [devices.inputs, connected])
   const system = voice.input === 'browser'
   const dante = !system && (voice.input !== 'auto' || auto)
-  const locked = !connected || !!snapshot?.run_id || !!snapshot?.probing || snapshot?.named != null ||
-    voice.phase !== 'idle' || waiting || mic.active || devices.busy
-  const disabled = locked || voice.phase !== 'idle'
+  const locked = voice.phase !== 'idle' || mic.active || devices.busy
   const missing = system && voice.device && !devices.inputs.some(d => d.deviceId === voice.device)
-  const level = mic.level ?? (voice.phase === 'listening' ? voice.level : null) ?? (dante && connected ? snapshot?.level : null)
+  const level = mic.level ?? (voice.phase === 'listening' ? voice.level : null)
   const unknown = voice.input === 'auto' && auto == null
-  const testing = mic.active || !!snapshot?.probing
-  const failure = error || mic.error || (dante ? snapshot?.input_error : '')
-
-  async function probe() {
-    if (locked || unknown) return
-    report('')
-    if (!dante) return mic.test()
-    if (!connected || !snapshot) return
-    wait(true)
-    try {
-      accept(await translationControl(snapshot.epoch, {
-        action: 'probe', named: voice.input === 'efir', channel: Number(voice.channel),
-      }))
-    } catch { report(uiText("Проверка Dante недоступна. Проверьте связь с сервером.")) }
-    finally { wait(false) }
-  }
-
   const sourceDetail = unknown ? uiText("Ждём сведения о входе. Можно выбрать источник вручную") :
     locked && connected ? uiText("Сменить вход можно после проверки или остановки захвата") : undefined
   const speech = voice.phase === 'listening'
-  const translation = !connected ? uiText("Нет связи") : snapshot?.phase === 'running' ? uiText("Переводит") :
-    snapshot?.phase === 'waiting' ? uiText("Ждёт слушателей") : snapshot?.run_id ? uiText("Подключение…") :
-    system ? uiText("Нужен Dante Via") : uiText("Выключен")
 
-  return <Group title={uiText("Речь")} note={uiText("общий вход для песен, Писания и перевода")} label={uiText("Речь")} error={failure || undefined}>
+  return <Group title={uiText("Речь")} note={uiText("общий вход для песен и Писания")} label={uiText("Речь")} error={mic.error || undefined}>
     <Row name="speech.language" label={uiText("Язык речи")} hint={uiText("Для смены языка остановите микрофон. Английская модель устанавливается через app/asr/setup-english.ps1.")}>
       <LanguageSelect voice={voice} labelledBy={labelId('speech.language')}/>
     </Row>
     <Row id="speech.source" detail={sourceDetail}>
-      <SourceSelect voice={voice} disabled={disabled} labelledBy={labelId('speech.source')}/>
+      <SourceSelect voice={voice} disabled={locked} labelledBy={labelId('speech.source')}/>
     </Row>
     {usesVia(voice) && <Row name="speech.receiver" label={uiText("Приёмник в Via")}>
-      <ReceiverSelect voice={voice} disabled={disabled} labelledBy={labelId('speech.receiver')}/>
+      <ReceiverSelect voice={voice} disabled={locked} labelledBy={labelId('speech.receiver')}/>
     </Row>}
     {voice.input !== 'browser' && <Row name="speech.channel" label={uiText("Канал Dante")}>
-      <ChannelSelect voice={voice} disabled={disabled} labelledBy={labelId('speech.channel')}/>
+      <ChannelSelect voice={voice} disabled={locked} labelledBy={labelId('speech.channel')}/>
     </Row>}
     {system && <>
       <Row id="audio.device" scope="speech">
@@ -140,19 +134,18 @@ export function InputSettings({ voice, devices, feed }: { voice: Voice; devices:
       <Switch labelledBy={labelId('speech.autostart')} checked={voice.autoStart}
         onChange={value => voice.selectAutoStart(value)}/>
     </Row>}
-    <Row id="speech.level" detail={testing ? <span role="status">{uiText("Проверка · 10 с")}</span> : uiText("Речь: от −40 до −15 дБFS")}>
+    <Row id="speech.level" detail={mic.active ? <span role="status">{uiText("Проверка · 10 с")}</span> : uiText("Речь: от −40 до −15 дБFS")}>
       <div className="pref-meter">
         <meter aria-labelledby={labelId('speech.level')} min={-90} max={0} low={-40} high={-15} optimum={-25}
           value={level ?? -90}/>
         <output>{level == null ? '—' : level + uiText(" дБFS")}</output>
       </div>
       {mic.active ? <button onClick={mic.stop}>{uiText("Остановить")}</button> :
-        <button disabled={locked || unknown || !!missing || (!!dante && !connected)} onClick={probe}>{uiText("Проверить")}</button>}
+        <button disabled={locked || unknown || !!missing || (!!dante && !connected)} onClick={() => void mic.test(!!dante)}>{uiText("Проверить")}</button>}
     </Row>
     <Row id="speech.users">
       <div className="pref-pills">
         <Pill tone={speech ? 'ok' : 'off'}>{uiText("Песни и Писание · ")}{voiceState[voice.phase] ?? uiText("Выключен")}</Pill>
-        <Pill tone={snapshot?.phase === 'running' ? 'ok' : system && connected ? 'warn' : 'off'}>{uiText("Перевод · ")}{translation}</Pill>
       </div>
     </Row>
   </Group>

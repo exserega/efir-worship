@@ -47,10 +47,10 @@ export function ChannelSelect({voice, disabled, labelledBy}: FieldProps) {
   </select>
 }
 
-export function VoiceInputFields({voice, locked = false, compact = false}:{
-  voice:Voice; locked?: boolean; compact?: boolean
+export function VoiceInputFields({voice, compact = false}:{
+  voice:Voice; compact?: boolean
 }) {
-  const disabled = locked || voice.phase !== 'idle'
+  const disabled = voice.phase !== 'idle'
   const via = usesVia(voice)
   return <>
     <label>{uiText("Язык речи")}<LanguageSelect voice={voice}/></label>
@@ -61,6 +61,6 @@ export function VoiceInputFields({voice, locked = false, compact = false}:{
       <input type="checkbox" checked={voice.autoStart} onChange={e => voice.selectAutoStart(e.target.checked)}/>
       {uiText("Слушать при запуске пульта")}
     </label>}
-    {!compact && via && <p>{uiText("Один приёмник и канал для песен, Писания и устного перевода.")}</p>}
+    {!compact && via && <p>{uiText("Один приёмник и канал для песен и Писания.")}</p>}
   </>
 }

@@ -26,7 +26,7 @@ export function AutoStatus({ song, verse }: { song: SongFollow; verse: NamedVers
         <Play size={12}/>{uiText("По голосу")}</button>}
     </div>}
     {verse.on && <div data-state={verse.status === 'silent' ? 'silent' : 'following'} role="status"><BookOpen size={14}/>
-      <span>{verse.shown ? <><b>{uiText("По голосу")}</b> {verse.shown}</>
+      <span>{verse.shown ? <><b>{uiText("Автопоказ")}</b> {verse.shown}</>
         : <><b>{uiText("Стих")}</b> {verse.status === 'silent' ? uiText("микрофон выключен") : uiText("жду названное место")}</>}</span>
     </div>}
   </div>

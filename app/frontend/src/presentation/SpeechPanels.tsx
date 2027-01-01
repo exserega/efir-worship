@@ -12,8 +12,6 @@ import type { ComponentProps } from 'react'
 import { VoiceDock } from '../scripture/VoiceDock'
 import { useVoice } from '../scripture/useVoice'
 import { SettingsDialog, type SettingsHost } from '../settings/SettingsDialog'
-import { TranslationDock } from '../translation/TranslationDock'
-import { useTranslationFeed } from '../translation/useTranslation'
 
 type Props = {
   songs: SongDesk
@@ -22,16 +20,13 @@ type Props = {
   // Состояние автоматического показа выводится рядом с кнопкой «Дальше».
   onAutomatic: (value: { song: SongFollow; verse: NamedVerse }) => void
   showNamed: (verse: Verse) => Promise<boolean>
-  scripture: Omit<ComponentProps<typeof VoiceDock>, 'voice' | 'inputLocked' | 'named'>
-  translation: Omit<ComponentProps<typeof TranslationDock>, 'feed'>
+  scripture: Omit<ComponentProps<typeof VoiceDock>, 'voice' | 'named'>
 }
 
-export function SpeechPanels({ songs, onStatus, onAutomatic, showNamed, preferences, scripture, translation }: Props) {
-  const feed = useTranslationFeed()
-  const status = feed.snapshot
+export function SpeechPanels({ songs, onStatus, onAutomatic, showNamed, preferences, scripture }: Props) {
   const current = scripture.current
   const [mode, change] = useState(initialMode)
-  const voice = useVoice(current?.kind === 'scripture' ? current : null, 'program', feed.connected ? status : null, mode)
+  const voice = useVoice(current?.kind === 'scripture' ? current : null, 'program', mode)
   const guide = useSongGuide(songs, voice, mode, change)
   const follow = useSongFollow(songs, guide)
   const named = useNamedVerse(voice, mode, songs.state, songs.enabled, showNamed)
@@ -44,20 +39,16 @@ export function SpeechPanels({ songs, onStatus, onAutomatic, showNamed, preferen
     queueMicrotask(() => { if (active) void voice.start() })
     return () => { active = false }
   }, [])
-  const inputLocked = !!status?.run_id || !!status?.probing || status?.named != null
   const microphone = mode === 'songs' ? 'idle' : voice.error ? 'error' : voice.phase
-  const session = !feed.connected || !status ? 'offline'
-    : status.warning && status.phase === 'running' ? 'warning' : status.phase
   useEffect(() => {
-    onStatus({ songs:guide.status, voice: microphone, translation: session })
-  }, [microphone, session, onStatus, guide.status])
+    onStatus({ songs:guide.status, voice: microphone })
+  }, [microphone, onStatus, guide.status])
   return <>
-    {songs.visible && <SongSearch {...songs} guide={guide} follow={follow} inputLocked={inputLocked}/>}
+    {songs.visible && <SongSearch {...songs} guide={guide} follow={follow}/>}
     {scripture.visible && mode === 'songs' && <div className="song-route-note">{uiText("Выбран режим «Песни»")}
       <button type="button" onClick={() => guide.setMode('auto')}>{uiText("Включить «Авто»")}</button>
     </div>}
-    <TranslationDock {...translation} feed={feed}/>
-    <VoiceDock {...scripture} named={named} voice={voice} inputLocked={inputLocked}/>
-    {preferences && <PanelBoundary close={preferences.close}><SettingsDialog host={preferences} voice={voice} feed={feed}/></PanelBoundary>}
+    <VoiceDock {...scripture} named={named} voice={voice}/>
+    {preferences && <PanelBoundary close={preferences.close}><SettingsDialog host={preferences} voice={voice}/></PanelBoundary>}
   </>
 }

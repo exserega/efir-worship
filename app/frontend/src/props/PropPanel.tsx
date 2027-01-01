@@ -9,7 +9,6 @@ import { uniqueName } from '../stage/layout'
 import { PropCanvas } from './PropCanvas'
 import { PropStudio } from './PropStudio'
 import { PropMenu } from './PropMenu'
-import { qrCollection } from './types'
 import type { Popup } from './PropMenu'
 import type { ActiveProp, Prop, PropOperation } from './types'
 import './panel.css'
@@ -36,7 +35,7 @@ export function PropPanel({state,enabled,command,error}: Props) {
   const [popup, menu] = useState<Popup>()
   const [draft, edit] = useState<Draft>()
   const [copied, copy] = useState<{item: Prop; cutFrom?: string}>()
-  const groups = state.prop_collections?.filter(c => c.id !== qrCollection) ?? []
+  const groups = state.prop_collections ?? []
   const current = groups.find(c => c.id === group) ?? groups[0]
   if (!current) return <p>{uiText("Для оверлеев обновите сервер «Эфира».")}</p>
   const library = state.props ?? []

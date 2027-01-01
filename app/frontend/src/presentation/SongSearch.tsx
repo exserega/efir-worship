@@ -42,8 +42,8 @@ function liveRows(matches: SongHit[], showNext: boolean) {
   })
 }
 
-export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFollow; inputLocked: boolean }) {
-  const { state, anchor, enabled, connected, close, guide, follow, inputLocked } = props
+export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFollow }) {
+  const { state, anchor, enabled, connected, close, guide, follow } = props
   const input = useRef<HTMLInputElement>(null)
   const [text, setText] = useState('')
   const [active, select] = useState(0)
@@ -139,7 +139,7 @@ export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFol
     close()
     document.querySelector<HTMLElement>('[aria-controls="output-songs"]')?.focus()
   }}>
-    <SongControls guide={guide} follow={follow} locked={inputLocked}/>
+    <SongControls guide={guide} follow={follow}/>
     <div className="song-field">
       <Search size={16} aria-hidden="true"/>
       <input ref={input} aria-label={uiText("Слова песни")} placeholder={uiText("Слова песни")} value={text} maxLength={400}

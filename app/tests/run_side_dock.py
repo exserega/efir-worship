@@ -37,13 +37,11 @@ def check(page, shots, source):
         expect(dock.locator(".output-tools")).to_have_attribute("data-view", mode)
 
     expect(tab("Сцена")).to_be_visible()
-    expect(tab("Устный перевод")).to_be_visible()
     tab("Аудио").press("ArrowDown")
     expect(tab("Таймеры")).to_be_focused()
     expect(tab("Аудио")).to_have_attribute("aria-pressed", "true")
     view("classic")
     page.reload()
-    expect(tab("Устный перевод")).to_be_hidden()
     expect(tab("Сцена")).to_be_visible()
     expect(dock.locator(".folder-trigger")).to_be_visible()
     view("side")

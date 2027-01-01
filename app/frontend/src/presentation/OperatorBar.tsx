@@ -18,13 +18,15 @@ interface Props {
   onBible: () => void
   onMedia: () => void
   pane: DockPane
-  onPane: (pane: 'voice' | 'translation' | 'songs') => void
+  onPane: (pane: 'voice' | 'songs') => void
   onOutputs: () => void
 }
 
 export function OperatorBar({ status, canSearch, canEdit, bibleOpen, mediaOpen,
   onSearch, onText, canFormat, onEdit, onThemes, onBible, onMedia, onOutputs, pane, onPane }: Props) {
   const songState = status.songs ?? 'idle'
+  const label = uiText("Стих по речи")
+  const summary = summaries[status.voice]
   return <nav className="operator-bar" aria-label={uiText("Быстрые команды")}>
     <div className="operator-actions">
       <button type="button" onClick={onSearch} disabled={!canSearch} title={uiText("Общий поиск (Ctrl+F)")}><ToolbarIcon name="search"/>{uiText("Поиск")}</button>
@@ -36,15 +38,11 @@ export function OperatorBar({ status, canSearch, canEdit, bibleOpen, mediaOpen,
       <button type="button" onClick={() => pane === 'songs' ? document.querySelector<HTMLInputElement>('#output-songs input')?.focus() : onPane('songs')}
         className="song-quick" data-mode={songState} aria-description={summaries[songState]}
         aria-pressed={pane === 'songs'} aria-controls="output-songs" title={uiText("Поиск песен по словам и вокалу · ") + summaries[songState]}><ToolbarIcon name="songs"/>{uiText("По вокалу")}</button>
-      {(['voice', 'translation'] as const).map(key => {
-        const label = key === 'voice' ? uiText("Стих по речи") : uiText("Перевод")
-        const summary = summaries[status[key]]
-        return <button type="button" key={key} className="service-action" data-status={indicator(status[key])}
-          onClick={() => onPane(key)} aria-pressed={pane === key} aria-controls={'output-' + key}
-          aria-label={label} aria-description={summary} title={label + ' · ' + summary}>
-          <ToolbarIcon name={key} status={summary}/>{label}
-        </button>
-      })}
+      <button type="button" className="service-action" data-status={indicator(status.voice)}
+        onClick={() => onPane('voice')} aria-pressed={pane === 'voice'} aria-controls="output-voice"
+        aria-label={label} aria-description={summary} title={label + ' · ' + summary}>
+        <ToolbarIcon name="voice" status={summary}/>{label}
+      </button>
     </div>
     <div className="operator-actions operator-output-actions">
       <DeskMenu/>

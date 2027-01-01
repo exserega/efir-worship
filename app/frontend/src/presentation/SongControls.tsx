@@ -9,7 +9,7 @@ import { AutoSwitch } from './AutoSwitch'
 import type { SongFollow } from './useSongFollow'
 import '../styles/song-guide.css'
 
-export function SongControls({ guide, follow, locked }: { guide: SongGuide; follow: SongFollow; locked: boolean }) {
+export function SongControls({ guide, follow }: { guide: SongGuide; follow: SongFollow }) {
   const { voice, mode } = guide
   const [settings, configure] = useState(false)
   const idle = voice.phase === 'idle'
@@ -43,7 +43,7 @@ export function SongControls({ guide, follow, locked }: { guide: SongGuide; foll
     {error && <p role="alert">{error}</p>}
     {settings && <div className="song-options">
       {voice.source && !idle && <span className="song-source" title={voice.source}>{voice.source}</span>}
-      <VoiceInputFields voice={voice} locked={locked} compact/>
+      <VoiceInputFields voice={voice} compact/>
       <label><input type="checkbox" checked={guide.mark} onChange={e => guide.setMark(e.target.checked)}/>{uiText("Метка на слайде")}</label>
       <label><input type="checkbox" checked={guide.transcript}
         onChange={e => guide.setTranscript(e.target.checked)}/>{uiText("Распознанные слова")}</label>

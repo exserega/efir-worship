@@ -67,8 +67,7 @@ function sendSettings(session: Session, settings: VoiceSettings) {
 
 const emptyMatches: VoiceMatch[] = []
 
-type SharedCapture = { named: boolean | null; channel: number | null }
-export function useVoice(shown: ScriptureText | null | undefined, destination: string, shared?: SharedCapture | null, mode: VoiceMode = 'scripture') {
+export function useVoice(shown: ScriptureText | null | undefined, destination: string, mode: VoiceMode = 'scripture') {
   const current = useRef<Session | null>(null)
   const [language, setLanguage] = useState(() => localStorage.getItem('efir-speech-language') === 'en' ? 'en' : 'ru')
   const [phase, setPhase] = useState<Phase>('idle')
@@ -79,9 +78,8 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
   const [isCommand, setCommand] = useState(false)
   const [source, setSource] = useState('')
   const choice = useAudioChoice()
-  const sharing = choice.input !== 'browser' && shared?.named != null && shared.channel != null
-  const input = current.current?.input ?? (sharing ? (shared.named ? 'efir' : 'python') : choice.input)
-  const channel = current.current?.channel ?? (sharing ? String(shared.channel) : choice.channel)
+  const input = current.current?.input ?? choice.input
+  const channel = current.current?.channel ?? choice.channel
   const [level, setLevel] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [translations, setTranslations] = useState<string[]>([])
@@ -146,7 +144,7 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
     try {
       const native = input === 'auto' ? await usesDesktopDante() : input !== 'browser'
       session.input = native ? (input === 'efir' ? 'efir' : 'python') : 'browser'
-      if (native && input === 'efir' && !sharing) {
+      if (native && input === 'efir') {
         const available = await fetch('/api/voice/input', {cache:'no-store'}).then(r => r.json())
         if (!available.named || available.capture !== 'dante') throw new Error(uiText("Вход Efir.Audio или устройство Dante Via Receive недоступны."))
       }

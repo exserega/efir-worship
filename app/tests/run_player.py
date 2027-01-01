@@ -9,7 +9,7 @@ from run_audio_settings import upload
 from run_catalog_browser import capture, state
 from run_editor_browser import prepare, preview, send
 from run_media_menu import track_feeds
-from run_qr_browser import close_feeds
+from browser_helpers import close_feeds
 
 
 def fixture(api):
