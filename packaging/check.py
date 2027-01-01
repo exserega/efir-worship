@@ -169,46 +169,55 @@ def listener(port):
     return None
 
 
-def speak(folder: Path) -> bytes:
-    audio = folder / "spoken.wav"
+def speak(folder: Path) -> dict[str, bytes]:
+    """The same words in every English voice of this computer."""
     script = f"""
 Add-Type -AssemblyName System.Speech
 $speaker = New-Object System.Speech.Synthesis.SpeechSynthesizer
-$speaker.SelectVoiceByHints('NotSet', 'NotSet', 0, [Globalization.CultureInfo]'en-US')
 $format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, 'Sixteen', 'Mono')
-$speaker.SetOutputToWaveFile('{audio}', $format)
-$speaker.Speak('{SPOKEN}')
+foreach ($voice in $speaker.GetInstalledVoices([Globalization.CultureInfo]'en-US')) {{
+  $speaker.SelectVoice($voice.VoiceInfo.Name)
+  $speaker.SetOutputToWaveFile((Join-Path '{folder}' ($voice.VoiceInfo.Name + '.wav')), $format)
+  $speaker.Speak('{SPOKEN}')
+}}
 $speaker.Dispose()
 """
     subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script], check=True)
-    with wave.open(str(audio)) as source:
-        return source.readframes(source.getnframes())
+    spoken = {}
+    for audio in sorted(folder.glob("*.wav")):
+        with wave.open(str(audio)) as source:
+            spoken[audio.stem] = source.readframes(source.getnframes())
+    assert spoken, "This computer has no English voice to test with"
+    return spoken
 
 
 async def recognize(address, speech):
-    """Sends speech through the same socket as the microphone button."""
+    """Sends speech through the same socket as the microphone button and reads until the last answer."""
     silence = bytes(PACKET)
     packets = [silence] * 3 + [speech[i:i + PACKET].ljust(PACKET, b"\0") for i in range(0, len(speech), PACKET)] + [silence] * 12
     url = address.replace("http", "ws") + "/ws/voice?language=en&mode=scripture&transcript=1"
-    heard = []
-    async with websockets.connect(url, origin=address, proxy=None) as socket, asyncio.timeout(90):
-        sender = None
+    heard, references, sender = [], [], None
+
+    async def send(socket):
+        for packet in packets:
+            await socket.send(packet)
+            await asyncio.sleep(0.16)
+        await socket.send("finish")
+
+    async with asyncio.timeout(120), websockets.connect(url, origin=address, proxy=None) as socket:
         async for message in socket:
             event = json.loads(message)
             if event["type"] == "error":
                 raise AssertionError(event["message"])
             if event["type"] == "ready":
-                async def send():
-                    for packet in packets:
-                        await socket.send(packet)
-                        await asyncio.sleep(0.04)
-                sender = asyncio.create_task(send())
+                sender = asyncio.create_task(send(socket))
             if event["type"] == "transcript":
                 heard.append(event["text"])
-            if event["type"] == "suggestions" and event["matches"]:
-                await sender
-                return heard, [match["reference"] for match in event["matches"]]
-    raise AssertionError(f"No reference in {heard}")
+            if event["type"] == "suggestions":
+                references += [match["reference"] for match in event["matches"]]
+    assert sender, "Speech recognition did not start"
+    await sender
+    return heard, references
 
 
 def describe_failure(folder: Path):
@@ -291,9 +300,11 @@ def check(program: Path, data: Path, *, shots=None, hidden=False, language=None,
                 describe_failure(shots)
             raise
         print("Desk window, Bible search and English editions work")
-        heard, references = asyncio.run(recognize(address, speak(Path(folder))))
-        assert "John 3:16" in references, (heard, references)
-        print(f"Recognized {heard} as {references}")
+        started, results = time.monotonic(), {}
+        for voice, speech in speak(Path(folder)).items():
+            results[voice] = asyncio.run(recognize(address, speech))
+            print(f"{voice}, {time.monotonic() - started:.0f} s: heard {results[voice][0]}, found {results[voice][1]}")
+        assert any(references == ["John 3:16"] for _, references in results.values()), results
 
         second = desk.launch()
         assert kernel32.WaitForSingleObject(second.process, 15000) == 0, "A second start must only show the open desk"
