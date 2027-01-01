@@ -47,7 +47,7 @@ export function ScriptureAssistant() {
       <div><h2>Расшифровка</h2><span>{voice.phase === 'listening' ? 'Слушаю' : voice.phase === 'starting' ? voice.startup + '…'
         : voice.phase === 'stopping' ? 'Останавливаю…' : 'Микрофон выключен'}</span></div>
       {voice.transcript.length > 0 ? <ul>{[...voice.transcript].reverse().map((text, line) => <li key={line}>{text}</li>)}</ul>
-        : <p className="muted">{voice.phase === 'listening' ? 'Жду речь' : 'После паузы здесь появится распознанный текст.'}</p>}
+        : <p className="muted">{voice.phase === 'listening' ? (voice.language === 'en' ? 'John chapter three verse sixteen' : 'Жду речь') : 'После паузы здесь появится распознанный текст.'}</p>}
     </section>
     {voice.error && <p className="assistant-notice" role="alert">{voice.error}</p>}
     {presenter.notice && <p className="assistant-notice" role={presenter.notice.error ? 'alert' : 'status'}>

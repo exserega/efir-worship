@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChannelSelect, ReceiverSelect, SourceSelect, usesVia } from '../scripture/VoiceInputSettings'
+import { ChannelSelect, LanguageSelect, ReceiverSelect, SourceSelect, usesVia } from '../scripture/VoiceInputSettings'
 import type { useVoice } from '../scripture/useVoice'
 import { microphoneSource, openVoiceInput, usesDesktopDante } from '../scripture/voiceInput'
 import { translationControl } from '../transport/translation'
@@ -104,6 +104,9 @@ export function InputSettings({ voice, devices, feed }: { voice: Voice; devices:
     system ? 'Нужен Dante Via' : 'Выключен'
 
   return <Group title="Речь" note="общий вход для песен, Писания и перевода" label="Речь" error={failure || undefined}>
+    <Row name="speech.language" label="Язык речи" hint="Для смены языка остановите микрофон. Английская модель устанавливается через app/asr/setup-english.ps1.">
+      <LanguageSelect voice={voice} labelledBy={labelId('speech.language')}/>
+    </Row>
     <Row id="speech.source" detail={sourceDetail}>
       <SourceSelect voice={voice} disabled={disabled} labelledBy={labelId('speech.source')}/>
     </Row>

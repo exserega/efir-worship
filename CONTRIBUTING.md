@@ -6,7 +6,7 @@ Use the [setup guide](docs/setup.md) and reproduce the problem on the sample ser
 
 - `app/backend` stores the service in SQLite and decides what reaches each output.
 - `app/frontend/src/presentation` contains the desk, editor and song following logic.
-- `app/scripture` interprets written English and Russian references and Russian speech.
+- `app/scripture` interprets written and spoken English and Russian references.
 - `app/translations` contains the edition catalog and [English data verification tool](docs/setup.md#english-bible-data).
 - `app/asr` and `app/semantic` are optional local speech and search adapters.
 - `app/desktop` hosts the desk and display windows on Windows.
@@ -33,6 +33,17 @@ uv run --locked python tests/run_voice_show.py --dist frontend/dist --shots ../.
 ```
 
 Keep raw screenshots out of commits. Review any proposed documentation image for identifying information before adding it.
+
+## Check English speech with a WAV file
+
+Build the desk and [install English speech](docs/setup.md#english-speech). Use Chrome and a short mono PCM16 WAV at 16 kHz saying “John chapter three verse sixteen”. Use a test recording you can share or synthesize it locally. From the root run
+
+```powershell
+cd app
+uv run --locked python tests/run_english_voice.py C:\path\to\john.wav
+```
+
+Chrome reads the file through its test microphone. This exercises the audio worklet, WebSocket, English worker and real bundled texts in a temporary library. The check expects three English results, no change to the program and a successful switch back to Russian. No worship recording or model weights are committed. The regular unit suite checks both parsers without downloading models.
 
 ## Reproduce the Russian speech check
 

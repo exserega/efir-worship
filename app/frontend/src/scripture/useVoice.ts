@@ -69,6 +69,7 @@ const emptyMatches: VoiceMatch[] = []
 type SharedCapture = { named: boolean | null; channel: number | null }
 export function useVoice(shown: ScriptureText | null | undefined, destination: string, shared?: SharedCapture | null, mode: VoiceMode = 'scripture') {
   const current = useRef<Session | null>(null)
+  const [language, setLanguage] = useState(() => localStorage.getItem('efir-speech-language') === 'en' ? 'en' : 'ru')
   const [phase, setPhase] = useState<Phase>('idle')
   const [lyrics, setLyrics] = useState<Lyrics>()
   const [startup, setStartup] = useState('')
@@ -180,6 +181,7 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
         address.searchParams.set('channel',channel)
         if (input === 'efir') address.searchParams.set('endpoint','efir')
       }
+      if (language === 'en') address.searchParams.set('language', 'en')
       address.searchParams.set('transcript', '1')
       address.searchParams.set('mode', settings.current.mode)
       const socket = new WebSocket(address)
@@ -200,7 +202,7 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
         if (current.current !== session) return
         const event = JSON.parse(data) as VoiceEvent
         if (event.type === 'startup') {
-          setStartup({ engine: 'Готовим движок речи', weights: 'Загружаем модель GigaAM',
+          setStartup({ engine: 'Готовим движок речи', weights: language === 'en' ? 'Загружаем Zipformer' : 'Загружаем модель GigaAM',
             warmup: 'Проверяем обработку звука' }[event.stage])
         } else if (event.type === 'ready' && !session.stopping) {
           clearTimeout(session.timer)
@@ -272,12 +274,25 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
     setPhase('idle')
   }
 
+  function selectLanguage(value: string) {
+    if (current.current || (value !== 'ru' && value !== 'en')) return
+    localStorage.setItem('efir-speech-language', value)
+    setLanguage(value)
+    setTranslation('')
+    setTranslations([])
+    setError('')
+    setSuggestion(undefined)
+    setLyrics(undefined)
+    setTranscript([])
+    setCommand(false)
+  }
+
   function selectTranslation(value: string) {
     setTranslation(value)
     setSuggestion(undefined)
   }
 
   const liveLyrics = phase === 'listening' && lyrics?.context === config.context ? lyrics : undefined
-  return { ...choice, input, channel, source, level, phase, startup, matches, transcript, lyrics:liveLyrics,
+  return { ...choice, language, selectLanguage, input, channel, source, level, phase, startup, matches, transcript, lyrics:liveLyrics,
     isCommand, notice: visible?.notice, error, start, stop, translations, translation, selectTranslation }
 }

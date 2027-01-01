@@ -30,7 +30,7 @@ type Props = {
 function shortName(name: string) {
   if (name === 'Синодальный перевод') return 'Синодальный'
   if (name === 'НРП 2023') return 'НРП'
-  return name
+  return name.match(/\((ASV|BSB|WEBP)\)$/)?.[1] ?? name
 }
 
 function Microphone({ voice, designer, inputLocked }: Pick<Props, 'voice' | 'designer' | 'inputLocked'>) {
@@ -43,11 +43,13 @@ function Microphone({ voice, designer, inputLocked }: Pick<Props, 'voice' | 'des
     <div className="speech-tools">
       <div className="speech-source" data-listening={listening} title={voice.source || undefined}>
         {listening ? <AudioLines size={17}/> : <Mic size={16}/>}
-        <span role="status">{idle ? 'Микрофон выключен' : listening ? 'Слушаю'
+        <span role="status">{idle ? (voice.language === 'en' ? 'Микрофон выключен · EN' : 'Микрофон выключен')
+          : listening ? (voice.language === 'en' ? 'Слушаю EN' : 'Слушаю')
           : phase === 'stopping' ? 'Останавливаем…' : voice.startup + '…'}</span>
       </div>
       {listening && <div className="speech-heard" title={last}>
-        <span>{voice.isCommand ? last : last ? voice.source : 'Назовите книгу, главу и стих'}</span>
+        <span>{voice.language === 'en' ? last || 'John chapter three verse sixteen' :
+          voice.isCommand ? last : last ? voice.source : 'Назовите книгу, главу и стих'}</span>
         {translation && <button type="button" title="Искать во всех переводах"
           onClick={() => selectTranslation('')}>{shortName(translation)} <X size={12}/></button>}
       </div>}
@@ -157,7 +159,7 @@ export function VoiceDock({ visible, current, prepared, enabled, onPreview, onSh
           disabled={!enabled} onClick={() => void take(selected)}>{isPassage(selected) ? 'Показать отрывок' : 'Показать стих'} <ArrowRight size={19}/></button>
       </div>
     </div>}
-    {!manual && last && <MeaningSearch key={voice.translation} last={voice.isCommand ? '' : last} translation={voice.translation}
+    {!manual && voice.language === 'ru' && last && <MeaningSearch key={voice.translation} last={voice.isCommand ? '' : last} translation={voice.translation}
       preferred={selected?.translation ?? current?.translation} onPreview={preview}/>}
     {remaining.map(match => {
       const variant = match.verses.find(v => v.translation === selected?.translation) ?? match.verses[0]

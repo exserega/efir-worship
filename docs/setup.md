@@ -41,6 +41,27 @@ dotnet run --no-restore --project app/desktop/Efir.Desktop.csproj -c Release -- 
 
 Rehearsal mode avoids reusing saved output placements. Check the audience and stage screens before omitting `--rehearsal`. The desk can also feed OBS via a Browser Source at `http://127.0.0.1:8765/display/obs`. Use `/display/scripture` for the independent Scripture overlay. To use the ProPresenter bridge, enable its local network API, configure its port in the assistant and create a message named **Эфир — Писание** with **Scripture** and **Reference** tokens.
 
+## English speech
+
+English speech is optional and runs on the CPU. The core application starts without speech packages. From the repository root on Windows x64 with uv and internet access, run
+
+```powershell
+.\app\asr\setup-english.ps1
+```
+
+The installer uses a separate Python 3.12 environment in `.local/asr-en`. It downloads about 73 MB of [Zipformer model files](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/tree/672fbf1b30579d6585301139bb363f42a0ad4a24), checks their SHA-256 digests and keeps them in `.local/models/zipformer-en`. Run the script again to repair a missing file. Recognition and Scripture lookup then run locally. Neither a cloud account nor a GPU is required.
+
+1. Stop the microphone. In **Стих по речи** open **Настройки распознавания** and select **Язык речи → English · Zipformer**. In the separate Scripture assistant, expand **Звуковой вход**. The choice is saved in this browser. Russian is the default.
+2. Use the Scripture or automatic listening mode. Start the microphone and wait for **Слушаю EN** on the desk. Choose an English Bible under **Искать в**, or leave the filter on all translations.
+3. Say “John chapter three verse sixteen” and pause briefly. Try “First Corinthians thirteen verses four through seven” or “Romans eight twenty eight”. Efir looks up existing verses in the selected editions. It can also suggest a passage from a quotation such as “For God so loved the world”.
+4. With a verse on screen, try “next verse”, “previous verse” or “verse seventeen”. Review the suggestion before sending it to the audience.
+
+![The desk suggests John 3:16 across three English editions after a spoken reference](english-voice.png)
+
+Only one language runs at a time on the shared microphone. Switching the speech language does not translate speech or convert verse numbering. Keep automatic display off during rehearsal. If the operator enables it, only a single explicit address with available text is eligible. Quotes, split references and uncertain readings require review. Check real microphones, speaker accents, room noise and timing before a service.
+
+See the [audio test](../CONTRIBUTING.md#check-english-speech-with-a-wav-file) to exercise the microphone path without a live input.
+
 ## Russian speech
 
 Optional. Install Git and uv. Review the [GigaAM project](https://github.com/salute-developers/GigaAM) and the [pinned dependencies](../app/asr/pilot-win-cpu.txt). From the root with internet access run

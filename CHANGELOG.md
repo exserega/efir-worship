@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Choose English or Russian for local speech recognition. The optional English CPU worker suggests spoken Bible references, ranges, quotations and follow-up verses on the desk and in the Scripture assistant. See [setup](docs/setup.md#english-speech).
+
 - Search three English editions offline. Berean Standard Bible and American Standard Version (1901) join World English Bible Updated.
 - Use short book names in searches and passage lists, including `Jn 3:16`, `1 Cor 13:4-7` and `Ps 23:1`. Exact address lookups use a dedicated SQLite index.
 - Switching editions opens a valid chapter even when the new edition uses different book names. A selection never follows a fallback to a different chapter.

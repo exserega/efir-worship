@@ -14,6 +14,15 @@ export function VoiceInputSettings({voice}:{voice:Voice}) {
 
 export const usesVia = (voice: Voice) => voice.input === 'efir' || voice.input === 'python'
 
+export function LanguageSelect({voice, labelledBy}: Omit<FieldProps, 'disabled'>) {
+  return <select aria-labelledby={labelledBy} disabled={voice.phase !== 'idle'} value={voice.language}
+    title={voice.phase === 'idle' ? 'Один язык для всего звукового входа' : 'Сначала остановите микрофон'}
+    onChange={e => voice.selectLanguage(e.target.value)}>
+    <option value="ru">Русский · GigaAM</option>
+    <option value="en">English · Zipformer</option>
+  </select>
+}
+
 export function SourceSelect({voice, disabled, labelledBy}: FieldProps) {
   return <select aria-labelledby={labelledBy} disabled={disabled} value={usesVia(voice) ? 'dante' : voice.input}
     title={voice.input === 'browser' ? 'Микрофон Windows / DVS' : undefined}
@@ -43,6 +52,7 @@ export function VoiceInputFields({voice, locked = false, compact = false}:{
   const disabled = locked || voice.phase !== 'idle'
   const via = usesVia(voice)
   return <>
+    <label>Язык речи<LanguageSelect voice={voice}/></label>
     <label>Источник<SourceSelect voice={voice} disabled={disabled}/></label>
     {via && <label>Приёмник в Via<ReceiverSelect voice={voice} disabled={disabled}/></label>}
     {voice.input !== 'browser' && <label>Канал Dante<ChannelSelect voice={voice} disabled={disabled}/></label>}
