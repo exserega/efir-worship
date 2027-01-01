@@ -209,6 +209,20 @@ async def recognize(address, speech):
     raise AssertionError(f"No reference in {heard}")
 
 
+def describe_failure(folder: Path):
+    """Saves what a person at the computer would see, plus the browser processes and their arguments."""
+    script = f"""
+Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+$area = [Windows.Forms.SystemInformation]::VirtualScreen
+$picture = New-Object Drawing.Bitmap $area.Width, $area.Height
+[Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
+$picture.Save('{folder / "failure.png"}')
+Get-CimInstance Win32_Process | Where-Object Name -in 'EfirWorship.exe', 'msedgewebview2.exe', 'python.exe' |
+    Select-Object ProcessId, ParentProcessId, CommandLine | Format-List | Out-File '{folder / "failure.txt"}' -Width 2000 -Encoding utf8
+"""
+    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script])
+
+
 def debugger():
     try:
         return read(f"http://127.0.0.1:{DEBUG_PORT}", "/json/version")
@@ -253,7 +267,12 @@ def check(program: Path, data: Path, *, shots=None, hidden=False, language=None,
         assert len(read(address, "/api/bible/translations")) == 4
         found = read(address, "/api/bible/search?" + urlencode(dict(q="God so loved the world")))
         assert any(row["reference"] == "John 3:16" for row in found), found
-        check_page(address, shots, language)
+        try:
+            check_page(address, shots, language)
+        except Exception:
+            if shots and not hidden:
+                describe_failure(shots)
+            raise
         print("Desk window, Bible search and English editions work")
         heard, references = asyncio.run(recognize(address, speak(Path(folder))))
         assert "John 3:16" in references, (heard, references)
