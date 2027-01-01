@@ -22,4 +22,4 @@ Built from the version developed for a local church. This repository starts with
 - Use the optional local Russian speech adapter to suggest Scripture and follow lyrics. Manual intervention pauses automatic song following.
 - Run the included smoke check against a temporary library without enabling any live display or microphone.
 
-The interface is Russian. English Scripture search uses English book names. The optional cloud interpreter, hosted catalog and local model weights are not part of this source release. The automated voice scenario uses simulated transcripts. Rehearse on your own equipment before a live service.
+The interface is Russian. English Scripture search uses English book names. The optional hosted catalog and local model weights are not part of this source release. The automated voice scenario uses simulated transcripts. Rehearse on your own equipment before a live service.

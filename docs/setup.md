@@ -58,13 +58,13 @@ English speech is optional and runs on the CPU. The core application starts with
 The installer uses a separate Python 3.12 environment in `.local/asr-en`. It downloads about 73 MB of [Zipformer model files](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/tree/672fbf1b30579d6585301139bb363f42a0ad4a24), checks their SHA-256 digests and keeps them in `.local/models/zipformer-en`. Run the script again to repair a missing file. Recognition and Scripture lookup then run locally. Neither a cloud account nor a GPU is required.
 
 1. Stop the microphone. Open **Spoken verses → Speech recognition settings → Spoken language → English · Zipformer**. In the separate Scripture assistant, expand **Audio input**. The choice is saved in this browser. Russian is the default.
-2. Use the Scripture or automatic listening mode. Start the microphone and wait for **Слушаю EN** on the desk. Choose an English Bible under **Искать в**, or leave the filter on all translations.
+2. Use the Scripture or automatic listening mode. Start the microphone and wait for **Listening EN** on the desk. Choose an English Bible under **Search in**, or leave the filter on all translations.
 3. Say “John chapter three verse sixteen” and pause briefly. Try “First Corinthians thirteen verses four through seven” or “Romans eight twenty eight”. Efir looks up existing verses in the selected editions. It can also suggest a passage from a quotation such as “For God so loved the world”.
 4. With a verse on screen, try “next verse”, “previous verse” or “verse seventeen”. Review the suggestion before sending it to the audience.
 
-![The desk suggests John 3:16 across three English editions after a spoken reference](english-voice.png)
+With **Auto-show spoken references** enabled, a single clear reference can go straight to the audience. [See John 3:16 on screen](scripture-live.png).
 
-Only one language runs at a time on the shared microphone. Switching the speech language does not translate speech or convert verse numbering. Keep automatic display off during rehearsal. If the operator enables it, only a single explicit address with available text is eligible. Quotes, split references and uncertain readings require review. Check real microphones, speaker accents, room noise and timing before a service.
+Only one language runs at a time on the shared microphone. The Bible edition determines verse numbering. Keep automatic display off during rehearsal. If the operator enables it, only a single explicit address with available text is eligible. Quotes, split references and uncertain readings require review. Check real microphones, speaker accents, room noise and timing before a service.
 
 See the [audio test](../CONTRIBUTING.md#check-english-speech-with-a-wav-file) to exercise the microphone path without a live input.
 
@@ -106,4 +106,4 @@ Set the same environment variable in future shells. This optional workflow depen
 
 ## What stays separate
 
-This edition retains adapters for the Agape catalog and a separate live interpretation agent. Their services, credentials, deployment configuration and commercial implementation are outside this repository. Leave those integrations unconfigured for local use. Optional camera pairing and network sources require their own permissions. Only enable them on a trusted network. Third-party integrations are independent of this project.
+The Agape catalog adapter is optional. Leave it unconfigured for local use. Optional camera pairing and network sources require their own permissions. Only enable them on a trusted network. Third-party integrations are independent of this project.

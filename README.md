@@ -2,11 +2,35 @@
 
 [Руководство на русском](docs/ru.md) · [Setup and optional features](docs/setup.md) · [Contribute](CONTRIBUTING.md)
 
-Efir is a Windows worship presentation desk for volunteers running slides, Scripture and livestreams. It runs locally. An operator can prepare a verse while the congregation still sees the current song, then send it to the room or to OBS.
+**Find a Bible verse from a few words. Show it when the preacher names it. Follow a song line by line.** Efir is a free, open-source worship presentation app for Windows, built and used in our church.
 
-Built and used in our own church. The public edition includes a **Russian and English interface**, a sample service and four searchable Bible editions. A church can try the core workflow without an account, API key, model download or paid presentation software.
+Search works offline with four included Bible editions and your own song library. The desk and local speech recognition support English and Russian. [Start on Windows](#try-it-on-windows) · [Set up English speech](docs/setup.md#english-speech) · [Set up Russian speech](docs/setup.md#russian-speech)
 
-![Operator desk with the six slides from the demo service](docs/console.png)
+## Find Scripture by the words you remember
+
+Press **Ctrl+K** and type `God so loved the world`. The results highlight the words in John 3:16 across three English editions. Press **Enter** once to prepare a verse. The song on the audience screen stays in place while you check the wording.
+
+[![The operator searches for “God so loved the world” while the audience still sees the song. John 3:16 is highlighted in WEBP, ASV and BSB.](docs/scripture-search.png)](docs/scripture-search.png)
+
+## Show a spoken reference automatically
+
+Open **Spoken verses**, start the microphone and enable **Auto-show spoken references**. When the preacher says “John chapter three verse sixteen”, Efir can put John 3:16 on screen. **Next** leads to John 3:17. A quotation without a clear reference gives the operator a suggestion to review.
+
+[![The desk heard “John chapter three verse sixteen”. Auto-show is on, John 3:16 is live and John 3:17 is next.](docs/scripture-live.png)](docs/scripture-live.png)
+
+## Find a song by its lyrics
+
+Open **Follow vocals** and type a line into **Song lyrics**. In this example, `every voice` finds both repeats of the chorus in *Morning Light* on slides 2 and 7. Use **↑ ↓** and **Enter** to prepare the matching slide without changing the live output.
+
+[![A search for “every voice” finds both occurrences of the chorus while the opening line remains on screen.](docs/lyrics-search.png)](docs/lyrics-search.png)
+
+## See what’s being sung and what comes next
+
+The **Lyrics** panel shows the words Efir heard, the matching line (**Now**) and the next line (**Next**). Start the song on its first slide. With **Follow the singer** enabled, Efir can advance to the next slide in that song as the current line ends. Select a slide manually to pause automatic switching.
+
+[![Efir recognizes “Every voice will sing Your praise” on slide 2. The audience already sees the next line on slide 3.](docs/lyrics-live.png)](docs/lyrics-live.png)
+
+These 1980 × 1080 screenshots use an original demo song and synthesized speech. Try the [song workflow](docs/setup.md#following-english-songs) with your singers and backing music in rehearsal. Manual search works without a microphone or speech model.
 
 ## Try it on Windows
 
@@ -20,8 +44,6 @@ The first build uses the internet to install locked dependencies and Python 3.12
 
 The desk starts in Russian. Open **Эфир → English** in the browser, or press **Ctrl+,** and choose **Общее → Язык приложения → English**. Save any edits before confirming the reload. The interface, speech recognition and Bible edition are separate choices. [More about languages](docs/setup.md#interface-language).
 
-![English desk with a John 3:16 search across three Bible editions](docs/english-interface.png)
-
 1. Stay in **Prepare** mode. Select a slide to see its preview.
 2. Press **Ctrl+K** for the Bible. Select **World English Bible Updated (WEBP)** and type `Jn 3:16`. Press Enter once to prepare it. Check the preview before sending anything live.
 3. Choose **Berean Standard Bible (BSB)**, search for `Ps 23:1` and press Enter once. Now select **American Standard Version 1901 (ASV)** as the second translation to compare the texts. You can also search by phrase, such as `God so loved the world`.
@@ -29,19 +51,13 @@ The desk starts in Russian. Open **Эфир → English** in the browser, or pre
 
 Efir builds its offline index on startup for missing editions. Written passage lists also accept abbreviations and ranges such as `Jn 3:16; 1 Cor 13:4-7; Rom 8:28`. See the [sources and redistribution terms](NOTICE.md#included-bible-editions).
 
-![John 3:16 in the Berean Standard Bible and American Standard Version side by side](docs/scripture.png)
-
 ## During a service
 
 | Operator task | What Efir does |
 | --- | --- |
 | Prepare the next item | Edit slides, arrange a playlist and rehearse with the outputs disabled. |
 | Run multiple displays | Send separate views to the audience, stage and OBS. The Windows host manages output windows. |
-| Follow a sermon | Find references and quotations with optional local [English](docs/setup.md#english-speech) or [Russian](docs/setup.md#russian-speech) speech recognition. |
-| Follow the singers | Match recognized words against local songs in [English](docs/setup.md#following-english-songs) or Russian. Optional automatic following moves between adjacent slides of the same song. A manual slide change pauses it. |
 | Keep the existing setup | Use the [Scripture assistant](http://127.0.0.1:8765/scripture/assistant) with an optional local ProPresenter integration. |
-
-Try saying “John chapter three verse sixteen” after [installing English speech](docs/setup.md#english-speech). The desk suggests the matching text in the installed English editions. Test your microphone, room noise and timing in rehearsal. Manual control stays available. This release does not include an external church catalog, cloud interpreting service or private media. Some controls for optional integrations remain visible. See [scope and limitations](docs/setup.md).
 
 ## Maintaining Efir
 
