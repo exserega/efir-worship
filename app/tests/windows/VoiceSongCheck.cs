@@ -28,6 +28,7 @@ internal static class VoiceSongCheck
                     }
                   }
                 }
+                localStorage.getItem('efir-voice-autostart') ?? localStorage.setItem('efir-voice-autostart','on')
                 window.fakeInput=async () => {
                   const context = new AudioContext({sampleRate:16000})
                   await context.resume()
@@ -61,7 +62,7 @@ internal static class VoiceSongCheck
         if (bytes.Length > 2_000_000) throw new Exception("Подайте короткий пример WAV");
         eval($"window.localWav='{Convert.ToBase64String(bytes)}';void 0");
         Click(".song-transport button[aria-expanded]");
-        wait("!!document.querySelector('.voice-autostart input:checked')", "Включено по умолчанию");
+        wait("!!document.querySelector('.voice-autostart input:checked')", "Автозапуск включён");
         shot("voice-settings");
         Click(".song-transport button[aria-expanded]");
         var deadline = Environment.TickCount64 + 94000;
