@@ -50,8 +50,7 @@ internal sealed class DisplayProfiles
 
     internal DisplayProfiles(Uri address, bool rehearsal)
     {
-        _path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "Efir", $"screens-{address.Host}-{address.Port}.json");
+        _path = Path.Combine(DeskFolder.Root, $"screens-{address.Host}-{address.Port}.json");
         if (rehearsal) return;
         try
         {

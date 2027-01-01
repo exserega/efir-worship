@@ -8,6 +8,12 @@ internal static class Program
     private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
+        if (args.Length == 0 && LocalServer.Find() is { } server)
+        {
+            using (server) RunInstalled(server);
+            return;
+        }
+        DesktopLanguage.Start();
         var address = args.Length == 0 ? "http://127.0.0.1:8772/" : args[0];
         var rehearsal = args.Length == 2 && args[1] == "--rehearsal";
         if ((args.Length > 1 && !rehearsal) || !Uri.TryCreate(address, UriKind.Absolute, out var uri) ||
@@ -15,10 +21,60 @@ internal static class Program
             uri.AbsolutePath is not ("/" or "/scripture/assistant") ||
             (uri.AbsolutePath == "/" && uri.Query.Length != 0) || uri.Fragment.Length != 0 || uri.UserInfo.Length != 0)
         {
-            MessageBox.Show("Укажите адрес локального пульта, например http://127.0.0.1:8772/.", "Эфир");
+            MessageBox.Show(DesktopLanguage.T("Укажите адрес локального пульта, например http://127.0.0.1:8772/."), DesktopLanguage.T("Эфир"));
             return;
         }
+        Run(() => uri.AbsolutePath == "/scripture/assistant"
+            ? OperatorWindow.CreateAssistant(uri) : new OperatorWindow(uri, rehearsal));
+    }
 
+    /// <summary>One icon starts both the server and the desk. Closing the desk stops the server.</summary>
+    private static void RunInstalled(LocalServer server)
+    {
+        DesktopLanguage.Start();
+        using var instance = new SingleInstance(DeskFolder.Root);
+        if (!instance.First) return;
+        // Setup looks for this name and asks to close the desk instead of replacing files under it.
+        using var running = new Mutex(initiallyOwned: false, "EfirWorship");
+        ConsoleWindow? current = null;
+        Task? start = null;
+        instance.OnSecondStart(() =>
+        {
+            var window = current;
+            try { window?.BeginInvoke(() => BringForward(window)); }
+            catch (InvalidOperationException) { }
+        });
+        Run(() =>
+        {
+            var window = new OperatorWindow(server.Address);
+            current = window;
+            server.Progress += text => { if (ReferenceEquals(window, current)) window.ShowProgress(text); };
+            // The window owns the questions about a damaged library, so the server starts after it exists.
+            window.Ready = start ??= server.StartAsync(window);
+            if (server.UsesOtherPort) window.Shown += async (_, _) => await ExplainPort(window, server.Address);
+            return window;
+        });
+    }
+
+    private static async Task ExplainPort(ConsoleWindow window, Uri address)
+    {
+        try { await window.Ready; }
+        catch (ServerFailure) { return; }
+        if (window.IsDisposed) return;
+        MessageBox.Show(window, DesktopLanguage.English
+            ? $"Another program uses the usual address, so Efir opened at {address}\nIf OBS shows an Efir Browser Source, change its address for this session."
+            : $"Обычный адрес занят другой программой. «Эфир» открыт по адресу {address}\nЕсли в OBS есть браузерный источник «Эфира», на этот сеанс измените его адрес.",
+            DesktopLanguage.T("Эфир"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+    }
+
+    private static void BringForward(Form window)
+    {
+        if (window.WindowState == FormWindowState.Minimized) window.WindowState = FormWindowState.Maximized;
+        window.Activate();
+    }
+
+    private static void Run(Func<ConsoleWindow> open)
+    {
         try
         {
             CoreWebView2Environment.GetAvailableBrowserVersionString();
@@ -27,8 +83,7 @@ internal static class Program
             OperatorWindow.Session? session = null;
             while (true)
             {
-                using var window = uri.AbsolutePath == "/scripture/assistant"
-                    ? OperatorWindow.CreateAssistant(uri) : new OperatorWindow(uri, rehearsal);
+                using var window = open();
                 window.Limit = limit;
                 placement?.Apply(window);
                 if (session != null && window is OperatorWindow desk) desk.Resume(session);
@@ -41,13 +96,13 @@ internal static class Program
                 Application.Run(window);
                 if (!window.RestartRequested) break;
                 if (limit.TryStart(Environment.TickCount64)) continue;
-                MessageBox.Show("Окно «Эфира» несколько раз закрылось из-за сбоя. Запустите «Эфир» заново.", "Эфир");
+                MessageBox.Show(DesktopLanguage.T("Окно «Эфира» несколько раз закрылось из-за сбоя. Запустите «Эфир» заново."), DesktopLanguage.T("Эфир"));
                 break;
             }
         }
         catch (WebView2RuntimeNotFoundException)
         {
-            MessageBox.Show("Для запуска «Эфира» установите Microsoft Edge WebView2 Runtime.", "Эфир");
+            MessageBox.Show(DesktopLanguage.T("Для запуска «Эфира» установите Microsoft Edge WebView2 Runtime."), DesktopLanguage.T("Эфир"));
         }
     }
 }

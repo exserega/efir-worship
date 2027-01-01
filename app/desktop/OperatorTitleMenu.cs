@@ -16,13 +16,13 @@ internal sealed class OperatorTitleMenu : MenuStrip
         Height = 30;
         Padding = new Padding(5, 0, 0, 0);
         ShowItemToolTips = true;
-        _sizeButton = CaptionButton(DesktopLanguage.T("Восстановить"), "\uE923", () =>
+        _sizeButton = CaptionButton("Восстановить", "\uE923", () =>
             owner.WindowState = owner.WindowState == FormWindowState.Maximized
                 ? FormWindowState.Normal : FormWindowState.Maximized);
         if (!CustomFrame) return;
-        Items.Add(CaptionButton(DesktopLanguage.T("Закрыть"), "\uE8BB", () => owner.BeginInvoke(owner.Close)));
+        Items.Add(CaptionButton("Закрыть", "\uE8BB", () => owner.BeginInvoke(owner.Close)));
         Items.Add(_sizeButton);
-        Items.Add(CaptionButton(DesktopLanguage.T("Свернуть"), "\uE921", () => owner.WindowState = FormWindowState.Minimized));
+        Items.Add(CaptionButton("Свернуть", "\uE921", () => owner.WindowState = FormWindowState.Minimized));
         owner.Resize += UpdateSizeButton;
         UpdateSizeButton(owner, EventArgs.Empty);
     }
