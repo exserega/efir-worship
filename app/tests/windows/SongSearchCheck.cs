@@ -191,7 +191,7 @@ internal static class SongSearchCheck
                   ?Promise.resolve(new Response('{"capture":"browser"}')):original(url,options);
                 """;
             Call("Page.addScriptToEvaluateOnNewDocument", System.Text.Json.JsonSerializer.Serialize(new { source=stub }));
-            eval("localStorage.setItem('efir-voice-input','browser'); localStorage.setItem('efir-voice-device','test-device')");
+            eval("localStorage.setItem('efir-voice-input','browser'); localStorage.setItem('efir-voice-device','test-device'); localStorage.setItem('efir-voice-autostart','on')");
             Call("Page.reload", "{}");
             Wait("window.opens===1 && window.selected==='test-device' && !!document.querySelector('.song-quick[data-mode=error]')", "Однократный автозапуск с разрешением");
             Wait("!!document.querySelector('.slide-tile:enabled')", "Ручной пульт после ошибки входа");

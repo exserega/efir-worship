@@ -19,8 +19,9 @@ function select(name: string, value: string) {
 }
 
 export function useAudioChoice() {
+  // The desk never opens a microphone on its own until the operator asks for it once.
   const autoStart = useSyncExternalStore(subscribe, () =>
-    desktop ? localStorage.getItem(startupKey) !== 'off' : undefined)
+    desktop ? localStorage.getItem(startupKey) === 'on' : undefined)
   const input = useSyncExternalStore(subscribe, () => localStorage.getItem('efir-voice-input') ?? 'auto')
   const channel = useSyncExternalStore(subscribe, () => localStorage.getItem('efir-voice-channel') === '1' ? '1' : '0')
   const device = useSyncExternalStore(subscribe, () => localStorage.getItem('efir-voice-device') ?? '')
