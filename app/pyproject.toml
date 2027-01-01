@@ -8,13 +8,26 @@ dependencies = [
     "cryptography>=46",
     "fastapi>=0.135,<1",
     "fonttools>=4.60,<5",
-    "google-cloud-firestore>=2.21,<3",
-    "ndi-python==6.3.2.6 ; platform_machine == 'AMD64' and sys_platform == 'win32'",
-    "numpy>=2.2 ; platform_machine == 'AMD64' and sys_platform == 'win32'",
-    "pillow>=11,<14",
     "playwright>=1.55,<2",
-    "python-dotenv>=1.2,<2",
     "uvicorn[standard]>=0.41,<1",
+]
+
+[project.optional-dependencies]
+# Local English recognition. The release includes it.
+speech = [
+    "numpy>=2.2",
+    "sherpa-onnx==1.12.40",
+    "sherpa-onnx-core==1.12.40",
+]
+# NDI input. The package contains the proprietary NDI runtime, so the release leaves it out.
+ndi = [
+    "ndi-python==6.3.2.6 ; platform_machine == 'AMD64' and sys_platform == 'win32'",
+    "numpy>=2.2",
+    "pillow>=11,<14",
+]
+# Adapter for a church catalog in Firestore.
+firestore = [
+    "google-cloud-firestore>=2.21,<3",
 ]
 
 [tool.uv]

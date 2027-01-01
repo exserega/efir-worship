@@ -731,7 +731,7 @@ export const english: Record<string, string> = {
   "Для распределения нужен свободный промежуток между крайними блоками.": "The distribution requires a free interval between the extreme blocks.",
   "Для смены материала задайте длительность.": "To change material, ask for a long time.",
   "Для смены песни остановите автопереход.": "To change the song, stop the road crossing.",
-  "Для смены языка остановите микрофон. Английская модель устанавливается через app/asr/setup-english.ps1.": "Stop the microphone before changing languages. Install the English model with app/asr/setup-english.ps1.",
+  "Для смены языка остановите микрофон.": "Stop the microphone to change the language.",
   "Для телефонов-камер в той же сети": "For phone cameras on the same network",
   "Для этих переводов нужно собрать индекс USER2.": "For these translations, you have to collect the USER2 index.",
   "Для этой фразы нет готовой разбивки. Проверьте переводы.": "There's no complete breakdown for this phrase. Check the translations.",
