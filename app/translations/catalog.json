@@ -11,6 +11,26 @@
     "file": "webp.json.xz",
     "verses": 31098,
     "rights": "Public domain. World English Bible is a trademark of eBible.org.",
-    "source": "https://ebible.org/engwebp/copyright.htm"
+    "source": "https://ebible.org/engwebp/copyright.htm",
+    "vpl": "engwebp_vpl",
+    "vpl_sha256": "4331867f59782c19f011577589f4e6d2f053d826eb69f30eb763e63810ceda7e"
+  },
+  {
+    "translation": "Berean Standard Bible (BSB)",
+    "file": "bsb.json.xz",
+    "verses": 31086,
+    "rights": "Public domain. Contributed by BSB Publishing, LLC.",
+    "source": "https://ebible.org/engbsb/copyright.htm",
+    "vpl": "engbsb_vpl",
+    "vpl_sha256": "5a7306db92b3152ca3bb8c1fd6d28177172845c08c67db205337ae731aaabaab"
+  },
+  {
+    "translation": "American Standard Version 1901 (ASV)",
+    "file": "asv.json.xz",
+    "verses": 31086,
+    "rights": "Public domain. American Standard Version, 1901.",
+    "source": "https://ebible.org/eng-asv/copyright.htm",
+    "vpl": "eng-asv_vpl",
+    "vpl_sha256": "8924ef74086d572425b1e335f531c7c529a561969e5c851e456b84c2ce6ad858"
   }
 ]

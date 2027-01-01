@@ -16,8 +16,12 @@ Third-party dependencies, texts, trademarks and imported user content retain the
 | --- | --- | --- |
 | Синодальный перевод | 66 books, 31,169 verses | [eBible.org RUSSYN, public domain](https://ebible.org/russyn/copyright.htm) |
 | World English Bible Updated | 66 books, 31,098 nonempty entries | [eBible.org ENGWEBP, public domain](https://ebible.org/engwebp/copyright.htm) |
+| Berean Standard Bible (BSB) | 66 books, 31,086 entries | [eBible.org ENGBSB, public domain, BSB Publishing, LLC](https://ebible.org/engbsb/copyright.htm) |
+| American Standard Version (1901) | 66 books, 31,086 nonempty entries | [eBible.org ENG-ASV, public domain](https://ebible.org/eng-asv/copyright.htm) |
 
-The [English VPL file](https://ebible.org/Scriptures/engwebp_vpl.zip) contains five empty rows at Luke 17:36, Acts 8:37, Acts 15:34, Acts 24:7 and Romans 16:25. These were skipped without renumbering or filling gaps from another edition. World English Bible is a trademark of eBible.org. Preserve the text if using that name. The two editions are indexed separately.
+The [WEBP VPL file](https://ebible.org/Scriptures/engwebp_vpl.zip) contains five empty rows at Luke 17:36, Acts 8:37, Acts 15:34, Acts 24:7 and Romans 16:25. These were skipped without renumbering or filling gaps from another edition. World English Bible is a trademark of eBible.org. Preserve the text if using that name.
+
+The [BSB VPL file](https://ebible.org/Scriptures/engbsb_vpl.zip) has no empty rows. The [ASV VPL file](https://ebible.org/Scriptures/eng-asv_vpl.zip) contains 16 empty rows. Efir preserves each edition's text and verse numbers, skipping empty rows. See [reproduction instructions](docs/setup.md#english-bible-data) for the three English editions.
 
 ## Dependencies
 

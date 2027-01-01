@@ -17,6 +17,19 @@ cd ..
 
 Wait for startup, then open [the operator desk](http://127.0.0.1:8765/). Keep the service bound to loopback. Use a separate port and `EFIR_DB_PATH` for a second instance. Stop the service before copying the complete `app/.data` folder, including media, to a private backup. A new installation starts with an example playlist. Keep an existing database outside source archives when upgrading.
 
+## English Bible data
+
+Startup imports missing editions from the bundled files and indexes the text with SQLite FTS5. An existing edition with the same name stays intact. No separate download is needed to search by address or phrase. Different editions may omit different verses. Check both texts before projecting a parallel passage.
+
+To verify the bundled data, save the three original ZIPs linked in [NOTICE](../NOTICE.md#included-bible-editions) to a separate folder. Keep their original filenames. From the project root run
+
+```powershell
+cd app
+uv run --locked python -m translations.build_english C:\path\to\archives --check
+```
+
+The converter checks the SHA-256 of each uncompressed VPL file against [the catalog](../app/translations/catalog.json), validates the book order and addresses, then compares the JSON with the bundled edition. Omit `--check` to regenerate the three compressed files. If eBible updates an archive, review the text changes, rights and counts before changing the pinned digest.
+
 ## Windows host
 
 The browser desk is sufficient for a first rehearsal. For managed display windows, install .NET 10 SDK and Microsoft Edge WebView2 Runtime. Start the server, then run these commands from the repository root in another terminal.

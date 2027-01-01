@@ -6,7 +6,8 @@ Use the [setup guide](docs/setup.md) and reproduce the problem on the sample ser
 
 - `app/backend` stores the service in SQLite and decides what reaches each output.
 - `app/frontend/src/presentation` contains the desk, editor and song following logic.
-- `app/scripture` interprets Russian references and quotation fragments.
+- `app/scripture` interprets written English and Russian references and Russian speech.
+- `app/translations` contains the edition catalog and [English data verification tool](docs/setup.md#english-bible-data).
 - `app/asr` and `app/semantic` are optional local speech and search adapters.
 - `app/desktop` hosts the desk and display windows on Windows.
 - `app/tests` contains unit and headless browser scenarios. Some hardware tests need a separate installation.
