@@ -9,6 +9,7 @@ Run it with the Python inside the package, which also proves that the package is
 
 import argparse
 import asyncio
+from contextlib import contextmanager
 import ctypes
 from ctypes import wintypes
 import json
@@ -21,6 +22,7 @@ import time
 from urllib.parse import urlencode
 from urllib.request import urlopen
 import wave
+import winreg
 
 from playwright.sync_api import expect, sync_playwright
 import websockets
@@ -223,6 +225,22 @@ Get-CimInstance Win32_Process | Where-Object Name -in 'EfirWorship.exe', 'msedge
     subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script])
 
 
+@contextmanager
+def browser_arguments(text: str):
+    """Opens the desk page to this check. WebView2 in an elevated program, as on GitHub, listens only to a machine policy."""
+    os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = text
+    if not ctypes.windll.shell32.IsUserAnAdmin():
+        yield
+        return
+    path = r"SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+    with winreg.CreateKey(winreg.HKEY_LOCAL_MACHINE, path) as key:
+        winreg.SetValueEx(key, "EfirWorship.exe", 0, winreg.REG_SZ, text)
+        try:
+            yield
+        finally:
+            winreg.DeleteValue(key, "EfirWorship.exe")
+
+
 def debugger():
     try:
         return read(f"http://127.0.0.1:{DEBUG_PORT}", "/json/version")
@@ -258,10 +276,9 @@ def check_page(address, shots, language):
 def check(program: Path, data: Path, *, shots=None, hidden=False, language=None, kept=False):
     database = data / "library" / "efir.sqlite3"
     assert database.exists() == kept, f"Unexpected library state: {database}"
-    os.environ["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = (
-        f"--remote-debugging-port={DEBUG_PORT} --disable-features=CalculateNativeWinOcclusion")
+    arguments = f"--remote-debugging-port={DEBUG_PORT} --disable-features=CalculateNativeWinOcclusion"
     started = time.monotonic()
-    with TemporaryDirectory() as folder, Desk(program, hidden) as desk:
+    with TemporaryDirectory() as folder, browser_arguments(arguments), Desk(program, hidden) as desk:
         address = desk.address()
         print(f"Server ready in {time.monotonic() - started:.1f} s at {address}")
         assert len(read(address, "/api/bible/translations")) == 4
