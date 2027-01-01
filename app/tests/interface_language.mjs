@@ -11,6 +11,31 @@ test('Russian remains the default and never rewrites Bible text', () => {
   assert.equal(uiText('Настройки'), 'Настройки')
 })
 
+test('the first start follows the system language and a saved choice wins', async () => {
+  const saved = {}
+  globalThis.window = {}
+  globalThis.location = { search: '' }
+  globalThis.localStorage = { getItem: key => saved[key] ?? null }
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  try {
+    for (const [index, [system, choice, expected]] of [
+      ['en-US', undefined, 'en'], ['pt-BR', undefined, 'en'], ['ru-RU', undefined, 'ru'], ['kk-KZ', undefined, 'ru'],
+      ['ru-RU', 'en', 'en'], ['en-US', 'ru', 'ru'],
+    ].entries()) {
+      Object.defineProperty(globalThis, 'navigator', { value: { language: system }, configurable: true })
+      saved['efir-ui-language'] = choice
+      const desk = await import(`../frontend/src/i18n.ts?system=${index}`)
+      assert.equal(desk.language, expected, `${system} with ${choice}`)
+    }
+  } finally {
+    if (original) Object.defineProperty(globalThis, 'navigator', original)
+    else delete globalThis.navigator
+    delete globalThis.localStorage
+    delete globalThis.location
+    delete globalThis.window
+  }
+})
+
 test('English translates known labels and preserves surrounding spaces', async () => {
   globalThis.window = {}
   globalThis.location = { search: '?lang=en' }

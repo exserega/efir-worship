@@ -4,6 +4,7 @@ from uuid import uuid4
 
 from pydantic import TypeAdapter
 
+from backend import starter_content
 from backend.bible_shelf import book_names, canonical_book, passage_slides
 from backend.domain import Slide, State
 from backend.catalog.commands import add_catalog, fork_song
@@ -62,7 +63,7 @@ class Library:
                 output.base_next = state.plan[index + 1] if 0 <= index < len(state.plan) - 1 else None
 
         presentation = self.create_presentation(state.title, state.plan)
-        plan = self.create_plan("План собрания")
+        plan = self.create_plan(starter_content.name("plan"))
         item = self.append(plan, presentation)
         self.activate(state, plan, presentation, item)
 
@@ -141,7 +142,7 @@ class Library:
             state.title = record["title"]
             state.plan = SLIDES.validate_json(record["slides"])
         else:
-            state.title = "Выберите презентацию"
+            state.title = starter_content.name("empty")
             state.plan = []
         state.library = self.view(plan, presentation, item)
 

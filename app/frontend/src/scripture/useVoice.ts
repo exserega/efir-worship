@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { language as interfaceLanguage, uiText } from '../i18n.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ScriptureText, Verse } from '../protocol'
 import { microphoneSource, openVoiceInput, usesDesktopDante } from './voiceInput'
@@ -67,9 +67,15 @@ function sendSettings(session: Session, settings: VoiceSettings) {
 
 const emptyMatches: VoiceMatch[] = []
 
+// Until the operator picks a spoken language, listen in the language of the interface.
+function savedLanguage(): string {
+  const saved = localStorage.getItem('efir-speech-language')
+  return saved === 'en' || saved === 'ru' ? saved : interfaceLanguage
+}
+
 export function useVoice(shown: ScriptureText | null | undefined, destination: string, mode: VoiceMode = 'scripture') {
   const current = useRef<Session | null>(null)
-  const [language, setLanguage] = useState(() => localStorage.getItem('efir-speech-language') === 'en' ? 'en' : 'ru')
+  const [language, setLanguage] = useState(savedLanguage)
   const [phase, setPhase] = useState<Phase>('idle')
   const [lyrics, setLyrics] = useState<Lyrics>()
   const [startup, setStartup] = useState('')

@@ -6,16 +6,18 @@ Run from the repository root on Windows x64 with uv and Node.js 22.22+ on PATH. 
 
 ```powershell
 cd app
-uv sync --locked --python 3.12
+uv sync --locked --python 3.12 --all-extras
 cd frontend
 npm.cmd ci
 npm.cmd run build
 cd ..
 .\.venv\Scripts\python.exe tests\smoke_public.py
-.\.venv\Scripts\python.exe -m backend.supervisor --host 127.0.0.1 --port 8765
+.\.venv\Scripts\python.exe -m backend.supervisor --host 127.0.0.1 --port 8772
 ```
 
-Wait for startup, then open [the operator desk](http://127.0.0.1:8765/). Keep the service bound to loopback. Use a separate port and `EFIR_DB_PATH` for a second instance. Stop the service before copying the complete `app/.data` folder, including media, to a private backup. A new installation starts with an example playlist. Keep an existing database outside source archives when upgrading.
+`--all-extras` adds English speech, NDI input and the Firestore catalog adapter. Leave it out for a smaller installation. Name a single group with `--extra speech`, `--extra ndi` or `--extra firestore`.
+
+Wait for startup, then open [the operator desk](http://127.0.0.1:8772/). Keep the service bound to loopback. Use a separate port and `EFIR_DB_PATH` for a second instance. Stop the service before copying the complete `app/.data` folder, including media, to a private backup. A new installation starts with an example playlist. Keep an existing database outside source archives when upgrading.
 
 ## English Bible data
 
@@ -36,28 +38,28 @@ The browser desk is sufficient for a first rehearsal. For managed display window
 
 ```powershell
 dotnet restore app/desktop/Efir.Desktop.csproj --locked-mode
-dotnet run --no-restore --project app/desktop/Efir.Desktop.csproj -c Release -- http://127.0.0.1:8765/ --rehearsal
+dotnet run --no-restore --project app/desktop/Efir.Desktop.csproj -c Release -- http://127.0.0.1:8772/ --rehearsal
 ```
 
-Rehearsal mode avoids reusing saved output placements. Check the audience and stage screens before omitting `--rehearsal`. The desk can also feed OBS via a Browser Source at `http://127.0.0.1:8765/display/obs`. Use `/display/scripture` for the independent Scripture overlay. To use the ProPresenter bridge, enable its local network API, configure its port in the assistant and create a message named **Эфир — Писание** with **Scripture** and **Reference** tokens.
+Rehearsal mode avoids reusing saved output placements. Check the audience and stage screens before omitting `--rehearsal`. The desk can also feed OBS via a Browser Source at `http://127.0.0.1:8772/display/obs`. Use `/display/scripture` for the independent Scripture overlay. To use the ProPresenter bridge, enable its local network API, configure its port in the assistant and create a message named **Эфир — Писание** with **Scripture** and **Reference** tokens.
 
 ## Interface language
 
-The desk starts in Russian. In the browser choose **Эфир → English**. In the Windows operator window press **Ctrl+,** and choose **Общее → Язык приложения → English**. Save edits and stop the microphone before confirming the reload. Switch back using **Settings → General → Language → Русский**. The separate Scripture assistant also has a language button.
+The first start follows the language of Windows. Russian, Belarusian, Kazakh, Kyrgyz, Tajik and Uzbek systems open the desk in Russian, all others in English. To change it, press **Ctrl+,** and choose **General → Language** (**Общее → Язык приложения** in Russian). Save edits and stop the microphone before confirming the reload. The separate Scripture assistant also has a language button.
 
-Each browser profile remembers its choice. Reload other open windows to pick it up. For a one-time preview use `/?lang=en` or `/?lang=ru` on the local server. Changing the interface preserves slide text, songs, imported content and plan names. The sample service is in Russian. On a fresh English desk the Bible opens with BSB if installed. You can select another edition or a different speech language independently. Some server diagnostics and Windows startup dialogs may still appear in Russian.
+Each browser profile remembers its choice. Reload other open windows to pick it up. For a one-time preview use `/?lang=en` or `/?lang=ru` on the local server. Changing the interface preserves slide text, songs, imported content and plan names. The sample service is written once, in the language of the first start. On a fresh English desk the Bible opens with BSB if installed. You can select another edition or a different speech language independently.
 
 ## English speech
 
-English speech is optional and runs on the CPU. The core application starts without speech packages. From the repository root on Windows x64 with uv and internet access, run
+English speech runs on the CPU. The Windows release already includes it. When you work from source, run this once from the repository root on Windows x64 with uv and internet access
 
 ```powershell
 .\app\asr\setup-english.ps1
 ```
 
-The installer uses a separate Python 3.12 environment in `.local/asr-en`. It downloads about 73 MB of [Zipformer model files](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/tree/672fbf1b30579d6585301139bb363f42a0ad4a24), checks their SHA-256 digests and keeps them in `.local/models/zipformer-en`. Run the script again to repair a missing file. Recognition and Scripture lookup then run locally. Neither a cloud account nor a GPU is required.
+The script adds the recognizer to the desk environment. It downloads about 73 MB of [Zipformer model files](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/tree/672fbf1b30579d6585301139bb363f42a0ad4a24), checks their SHA-256 digests and keeps them in `.local/models/zipformer-en`. Run it again to repair a missing file. Recognition and Scripture lookup then run locally. Neither a cloud account nor a GPU is required.
 
-1. Stop the microphone. Open **Spoken verses → Speech recognition settings → Spoken language → English · Zipformer**. In the separate Scripture assistant, expand **Audio input**. The choice is saved in this browser. Russian is the default.
+1. Stop the microphone. Open **Spoken verses → Speech recognition settings → Spoken language → English · Zipformer**. In the separate Scripture assistant, expand **Audio input**. The choice is saved in this browser. Until you make one, speech follows the language of the interface.
 2. Use the Scripture or automatic listening mode. Start the microphone and wait for **Listening EN** on the desk. Choose an English Bible under **Search in**, or leave the filter on all translations.
 3. Say “John chapter three verse sixteen” and pause briefly. Try “First Corinthians thirteen verses four through seven” or “Romans eight twenty eight”. Efir looks up existing verses in the selected editions. It can also suggest a passage from a quotation such as “For God so loved the world”.
 4. With a verse on screen, try “next verse”, “previous verse” or “verse seventeen”. Review the suggestion before sending it to the audience.
