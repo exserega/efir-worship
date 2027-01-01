@@ -37,6 +37,10 @@ def exercise(page):
     page.keyboard.press("Control+,")
     settings = page.locator(".efir-settings")
     expect(settings.get_by_role("combobox", name="Language", exact=True)).to_have_value("en")
+    page.set_viewport_size({"width": 1920, "height": 1080})
+    content = settings.locator(".pref-content")
+    assert content.evaluate("e => e.scrollHeight <= e.clientHeight + 1")
+    page.set_viewport_size({"width": 1366, "height": 768})
     for tab in settings.locator(".pref-body nav button").all():
         tab.click()
         assert not page.evaluate("document.documentElement.scrollWidth > innerWidth")

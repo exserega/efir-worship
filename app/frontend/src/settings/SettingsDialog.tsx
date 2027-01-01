@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { changeLanguage, language, uiText } from '../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { RefreshCw, Search, WifiOff, X } from 'lucide-react'
@@ -124,6 +124,12 @@ export function SettingsDialog({ host, voice, feed }: {
         {screensVisited && <div className="pref-page pref-wide" hidden={tab !== 'screens'}>{host.screens}</div>}
         <div className="pref-page" hidden={tab === 'screens'}>
           {tab !== 'screens' && <PageHead title={pageName(tab)}>
+            {tab === 'general' && <label className="pref-language" data-setting="ui.language">
+              {settings['ui.language'].label}
+              <select value={language} onChange={e => changeLanguage(e.target.value === 'en' ? 'en' : 'ru')}>
+                <option value="ru">Русский</option><option value="en">English</option>
+              </select>
+            </label>}
             {audio && <IconButton label={uiText("Обновить устройства")} onClick={() => void devices.refresh()}>
               <RefreshCw size={15} aria-hidden="true"/>
             </IconButton>}

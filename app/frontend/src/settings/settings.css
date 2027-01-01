@@ -86,6 +86,8 @@
 .pref-body > nav p { padding: 6px 10px; color: var(--muted); font-size: 12px; }
 .pref-content { min-height: 0; padding: 16px 24px 22px; overflow: auto; scrollbar-width: thin; }
 .pref-page { max-width: 640px; }
+.pref-language { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.pref-language select { width: auto; }
 .pref-page.pref-wide { max-width: 720px; }
 .pref-page > .pref-group:first-of-type > h3 { margin-top: 10px; }
 

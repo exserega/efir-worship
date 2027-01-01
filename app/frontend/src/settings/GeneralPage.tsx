@@ -1,4 +1,4 @@
-import { changeLanguage, language, uiText, uiLocale } from '../i18n.ts'
+import { uiText, uiLocale } from '../i18n.ts'
 import { FolderOpen, ImageIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { mediaUrl, type MediaAsset } from '../media/types'
@@ -118,14 +118,6 @@ export function GeneralPage({ state, connected, command, displays }: Props) {
   const backups = info?.last_backup ? uiText("последняя копия ") + stamp(info.last_backup) : uiText("копий нет")
 
   return <>
-    <Group title={language === 'en' ? 'Interface' : 'Интерфейс'}>
-      <Row id="ui.language">
-        <select aria-labelledby={labelId('ui.language')} value={language}
-          onChange={event => changeLanguage(event.target.value === 'en' ? 'en' : 'ru')}>
-          <option value="ru">Русский</option><option value="en">English</option>
-        </select>
-      </Row>
-    </Group>
     <Group title={uiText("Логотип")} {...groupIssue(uiText("Логотип"))}>
       <Row id="logo.file" detail={logoDetail} warn={!!logo && missing === logo}
         lead={<Thumbnail key={logo} id={logo} onMissing={() => setMissing(logo ?? '')}/>}>
