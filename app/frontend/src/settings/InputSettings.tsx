@@ -99,7 +99,7 @@ export function InputSettings({ voice, devices, connected }: { voice: Voice; dev
   const speech = voice.phase === 'listening'
 
   return <Group title={uiText("Речь")} note={uiText("общий вход для песен и Писания")} label={uiText("Речь")} error={mic.error || undefined}>
-    <Row name="speech.language" label={uiText("Язык речи")} hint={uiText("Для смены языка остановите микрофон. Английская модель устанавливается через app/asr/setup-english.ps1.")}>
+    <Row name="speech.language" label={uiText("Язык речи")} hint={uiText("Для смены языка остановите микрофон.")}>
       <LanguageSelect voice={voice} labelledBy={labelId('speech.language')}/>
     </Row>
     <Row id="speech.source" detail={sourceDetail}>

@@ -2,13 +2,16 @@
 
 import asyncio
 from contextlib import suppress
+from importlib.util import find_spec
 import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 from fastapi import APIRouter, HTTPException, Request
 
+from asr.models import MODELS
 from backend.origin import permitted_origin
 
 
@@ -19,13 +22,11 @@ router = APIRouter()
 
 def paths(env=os.environ, language="ru"):
     if language == "en":
-        executable = "Scripts/python.exe" if os.name == "nt" else "bin/python"
-        python = Path(env.get("EFIR_ASR_EN_PYTHON", LOCAL / "asr-en" / executable)).resolve()
-        model = Path(env.get("EFIR_ASR_EN_MODEL_DIR", LOCAL / "models" / "zipformer-en")).resolve()
-        files = ("tokens.txt", "encoder.onnx", "decoder.onnx", "joiner.onnx")
-        if not python.is_file() or not all((model / name).is_file() for name in files):
+        speech = MODELS["en"]
+        model = Path(env.get("EFIR_ASR_EN_MODEL_DIR", LOCAL / "models" / speech.folder)).resolve()
+        if find_spec("sherpa_onnx") is None or not all((model / file.name).is_file() for file in speech.files):
             raise FileNotFoundError("Для English запустите app/asr/setup-english.ps1 из папки проекта.")
-        return python, model
+        return Path(sys.executable), model
     if language != "ru":
         raise ValueError("Unsupported speech language")
     python = Path(env.get("EFIR_ASR_PYTHON", LOCAL / "asr" / "venv" /
