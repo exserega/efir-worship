@@ -52,8 +52,7 @@ internal sealed partial class OperatorWindow : ConsoleWindow
             return group;
         }
         var app = new ToolStripMenuItem("Эфир") { Font = new Font(menu.Font, FontStyle.Bold) };
-        app.DropDownItems.Add("О приложении", null, (_, _) => MessageBox.Show(this,
-            DesktopLanguage.T("Эфир · Пульт служения\n") + _address, DesktopLanguage.T("О приложении")));
+        app.DropDownItems.Add("О приложении", null, (_, _) => ProjectLinks.ShowAbout(this, _address));
         app.DropDownItems.Add(new ToolStripSeparator());
         var settings = new ToolStripMenuItem("Настройки…", null,
             (_, _) => View.CoreWebView2?.PostWebMessageAsString("settings")) { ShortcutKeyDisplayString = "Ctrl+," };
@@ -127,6 +126,9 @@ internal sealed partial class OperatorWindow : ConsoleWindow
             DesktopLanguage.T("F9 — дальше, F8 — назад. При включённых экранах работают и из других программ.\n") +
             DesktopLanguage.T("Другие клавиши назначьте в «Эфир → Настройки → Общее»."),
             DesktopLanguage.T("Управление показом")));
+        help.DropDownItems.Add("Руководство", null, (_, _) => ProjectLinks.OpenGuide());
+        help.DropDownItems.Add("Сообщить о проблеме", null, (_, _) => ProjectLinks.Open("issues"));
+        help.DropDownItems.Add("Проверить обновления", null, (_, _) => ProjectLinks.Open("releases/latest"));
         menu.Items.AddRange([file, edit, presentation, screens, view, window, help]);
         _audienceMenu = CreateScreenMenu("Зал", Audience);
         _audienceMenu.Alignment = ToolStripItemAlignment.Right;

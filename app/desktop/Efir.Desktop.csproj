@@ -8,6 +8,13 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>../frontend/public/assets/ether.ico</ApplicationIcon>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <AssemblyTitle>Efir Worship</AssemblyTitle>
+    <Product>Efir Worship</Product>
+    <Company>Efir contributors</Company>
+    <Copyright>Copyright © 2026–2027 Efir contributors. GPL-3.0-only</Copyright>
+    <!-- One version for the server, the desk and the installer. -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../pyproject.toml')), 'version = "([^"]+)"').Groups[1].Value)</Version>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="../frontend/public/assets/ether.png" LogicalName="ether.png" />

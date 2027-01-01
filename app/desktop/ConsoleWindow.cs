@@ -13,6 +13,8 @@ internal class ConsoleWindow : Form
     internal event Action<Uri>? LinkRequested;
     internal Uri Address => _address;
     internal RecoveryLimit Limit = new();
+    /// <summary>The page opens only after the local server answers.</summary>
+    internal Task Ready = Task.CompletedTask;
     internal bool RestartRequested { get; private set; }
     internal ConsoleWindow? MainWindow;
 
@@ -44,18 +46,21 @@ internal class ConsoleWindow : Form
 
     protected override bool ShowWithoutActivation => _output;
 
+    internal void ShowProgress(string text)
+    {
+        if (_startup is { IsDisposed: false } panel) panel.Explain(text);
+    }
+
     private async Task OpenPage()
     {
         try
         {
-            var data = Environment.GetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER");
-            if (string.IsNullOrWhiteSpace(data))
-                data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Efir", "WebView2");
             // По окну зала никто не щёлкает. Без этого разрешения звук ролика на выбранный выход не запускается.
             var options = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
-            var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: data, options: options);
+            var environment = await CoreWebView2Environment.CreateAsync(userDataFolder: DeskFolder.WebView, options: options);
             if (IsDisposed) return;
             await View.EnsureCoreWebView2Async(environment);
+            await Ready;
             if (IsDisposed) return;
             var browser = View.CoreWebView2;
             browser.Settings.AreBrowserAcceleratorKeysEnabled = false;
@@ -112,6 +117,11 @@ internal class ConsoleWindow : Form
             if (!_output && page.Query.Length == 0 && page.AbsolutePath is ("/" or "/scripture" or "/scripture/assistant"))
                 page = new UriBuilder(page) { Query = "capture=desktop" }.Uri;
             browser.Navigate(page.AbsoluteUri);
+        }
+        catch (ServerFailure failure) when (!IsDisposed)
+        {
+            MessageBox.Show(this, failure.Message, DesktopLanguage.T("Эфир"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Close();
         }
         catch (Exception error) when (!IsDisposed)
         {

@@ -1,9 +1,35 @@
+using System.Globalization;
+
 namespace Efir.Desktop;
 
 // The desk owns the language choice. Only translate known UI strings, never command IDs.
 internal static class DesktopLanguage
 {
     internal static bool English { get; private set; }
+    // The same list as in frontend/src/i18n.ts.
+    private static readonly string[] RussianFirst = ["ru", "be", "kk", "ky", "tg", "uz"];
+    private static string Saved => Path.Combine(DeskFolder.Root, "language");
+
+    /// <summary>Until the page reports its choice, use the last one or the language of Windows.</summary>
+    internal static void Start()
+    {
+        var code = "";
+        try { if (File.Exists(Saved)) code = File.ReadAllText(Saved).Trim(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        if (code is not ("en" or "ru")) code = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        English = !RussianFirst.Contains(code);
+    }
+
+    private static void Remember(bool english)
+    {
+        try
+        {
+            Directory.CreateDirectory(DeskFolder.Root);
+            File.WriteAllText(Saved, english ? "en" : "ru");
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+    }
+
     private static readonly Dictionary<string, string> Labels = new()
     {
         [" · занят залом"] = " · audience output",
@@ -11,6 +37,17 @@ internal static class DesktopLanguage
         [".\nИзменить его можно в меню «Эфир → Доступ к микрофону»."] = ".\nTo change this, go to Efir → Microphone access.",
         ["/ — поиск слайда, F2 — редактор, Ctrl+K — Библия, B — затемнение, F — удержание, L — снять до логотипа.\n"] = "/ finds a slide, F2 opens the editor, Ctrl+K opens the Bible. B blacks out the screen, F freezes it, L clears to logo.\n",
         ["F9 — дальше, F8 — назад. При включённых экранах работают и из других программ.\n"] = "F9 goes forward and F8 goes back, even in other apps while outputs are active.\n",
+        ["Библиотека повреждена, исправных копий нет."] = "The library is damaged and there is no good copy.",
+        ["Библиотека создана более новой версией «Эфира». Установите последнюю версию."] = "The library was made by a newer version of Efir. Install the latest version.",
+        ["Библиотека уже открыта другим окном «Эфира». Закройте его и повторите."] = "Another Efir window is using this library. Close it and try again.",
+        ["Готовим библиотеку и переводы Библии. При первом запуске это может занять до минуты."] = "Preparing the library and Bible translations. The first start can take up to a minute.",
+        ["Журнал: "] = "Log: ",
+        ["Не удалось запустить «Эфир»."] = "Efir could not start.",
+        ["Проверить обновления"] = "Check for updates",
+        ["Руководство"] = "User guide",
+        ["Сообщить о проблеме"] = "Report a problem",
+        ["Свободная программа под лицензией GNU GPL версии 3. Поставляется без гарантий."] = "Free software under the GNU GPL version 3. It comes with no warranty.",
+        ["Версия"] = "Version",
         ["Аудио"] = "Audio",
         ["Аудиофайлы|*.mp3;*.wav;*.m4a;*.flac;*.ogg;*.opus"] = "Audio files|*.mp3;*.wav;*.m4a;*.flac;*.ogg;*.opus",
         ["Библия"] = "Bible",
@@ -132,9 +169,8 @@ internal static class DesktopLanguage
             }
         }
         Capture(menu.Items);
-        return english =>
+        void Apply()
         {
-            English = english;
             owner.Text = T(title);
             foreach (var (item, label) in entries)
             {
@@ -143,6 +179,13 @@ internal static class DesktopLanguage
                 else item.Text = T(label);
             }
             menu.RefreshCaption();
+        }
+        if (English) Apply();
+        return english =>
+        {
+            if (English != english) Remember(english);
+            English = english;
+            Apply();
         };
     }
 }
