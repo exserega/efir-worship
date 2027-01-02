@@ -10,7 +10,7 @@ registerHooks({resolve(name, context, next) {
   if (name.startsWith('@fontsource')) return next('data:text/javascript,',context)
   if (name === './textFit' || name === '../editor/textFit')
     return next('data:text/javascript,export function fitText(box,text){return {...box,height:box.size*text.split("\\n").length}}',context)
-  return next(name.startsWith('.') && !name.endsWith('.ts') ? name+'.ts' : name,context)
+  return next(name.startsWith('.') && !/\.(ts|json)$/.test(name) ? name+'.ts' : name,context)
 }})
 const { layoutEntries } = await import('../frontend/src/presentation/catalog/layout.ts')
 const { insertAfter } = await import('../frontend/src/presentation/editor/songEdit.ts')
@@ -149,3 +149,11 @@ test('deleting the last unavailable NDI source opens a phone draft',()=>{
   nodes(Inputs({})).find(p=>p['aria-label']==='Удалить источник').onClick()
   assert.equal(next.kind,'phone')
 })
+
+test('русские подписи нумерованных и следующих за припевом куплетов',async()=>{
+  const {prepareEntry} = await import('../frontend/src/presentation/catalog/search.ts')
+  const text = '1.\nХрупкий мостик из бумаги\nПрипев\nМелом нарисован снег\n2.\nДва бумажных берега\nПрипев\n\nМостик поднял паруса'
+  const {frames} = prepareEntry({id:'',title:'Мостик',text})
+  assert.deepEqual(frames.map(f=>f.section),['Куплет 1','Припев','Куплет 2','Припев','Куплет 3'])
+})
+

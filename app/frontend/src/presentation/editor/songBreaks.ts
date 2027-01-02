@@ -1,5 +1,5 @@
 import { closingQuote, uiText } from '../../i18n.ts'
-import { gap, section, songLines, songRows } from './songHeading.ts'
+import { gap, headingNumber, section, songLines, songRows, verseName } from './songHeading.ts'
 
 const ccli = /^(?:CCLI\s+(?:Song|License)\b|For use solely with the SongSelect)/i
 function songCredits(text:string) {
@@ -60,35 +60,58 @@ export function parseSong(input: string, fallback: string, agape = false) {
   const known = new Map<string, Line[]>()
   let section = fallback
   let pending = false
+  let played = false
   let current: Line[] = []
   let hard = false
   let pairs = 0
   let error = ''
+  let verses = 0
+  let apart = false
+  let marked = false
+  const compact = new Set<string>()
+  // «1 Куплет» и «Куплет 1» ссылаются на одни слова, подпись берём из каждого заголовка.
+  const name = () => section.toLowerCase().replace(/^(\d+|[ivx]+) (.+)$/, '$2 $1')
   function finish() {
-    // «1 Куплет» и «Куплет 1» ссылаются на одни слова, подпись берём из каждого заголовка.
-    const key = section.toLowerCase().replace(/^(\d+|[ivx]+) (.+)$/, '$2 $1')
+    const key = name()
     if (pending) {
       const repeat = known.get(key)
       if (repeat) {
         if (lines.length + repeat.length > 3000) error = uiText("Разделите текст на несколько песен")
         else lines.push(...repeat.map(line => ({ ...line, section })))
-      } else if (!agape && !instrumental.test(section)) error = uiText("Добавьте текст раздела «") + section + closingQuote
+      } else if (!agape && !played && !instrumental.test(section)) error = uiText("Добавьте текст раздела «") + section + closingQuote
     } else if (current.length) known.set(key, current)
     current = []
+    played = false
   }
-  for (const row of songRows(lyrics, agape)) {
-    if (row.kind === 'chords') continue
+  const rows = songRows(lyrics, agape)
+  const unmarked = !agape && !rows.some(row => row.kind === 'heading' && headingNumber(row.name) !== null)
+  for (const row of rows) {
+    if (row.kind === 'chords') { played ||= pending; continue }
     if (row.kind === 'break' || (row.kind === 'line' && /^[-—]$/.test(row.text))) {
-      hard = true
+      hard = apart = true
       continue
     }
     if (row.kind === 'heading') {
       finish()
       section = row.name
-      pending = true
+      const n = headingNumber(section)
+      if (n !== null) verses = Math.max(verses, n || 1)
+      pending = marked = true
+      apart = false
       continue
     }
-    pending = false
+    // Пустая строка отличает ссылку на припев от новой редакции его слов.
+    if (!agape && marked && apart) {
+      const key = name(), words = known.get(key)
+      const again = words && words[0].text !== row.text && headingNumber(section) === null && (unmarked || compact.has(key))
+      if (pending ? again : unmarked) {
+        finish()
+        section = verseName(++verses)
+        marked = false
+      }
+    } else if (pending && !known.has(name())) compact.add(name())
+    if (!marked && !verses) verses = 1
+    pending = apart = false
     const line = { text: row.text, section, start: !current.length, hard, pair: pairs++ }
     lines.push(line)
     current.push(line)
