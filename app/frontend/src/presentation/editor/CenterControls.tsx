@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { closingQuote, uiText } from '../../i18n.ts'
 import { AlignCenterHorizontal, AlignCenterVertical } from 'lucide-react'
 import { useState } from 'react'
 import type { SongLayout, TextBox } from '../../protocol'
@@ -18,7 +18,7 @@ export function CenterControls({ layout, index, change }: Props) {
   return <div className="center-controls">
     <label>{uiText("Центрировать по")}<select value={reference} onChange={event => setRelative(Number(event.target.value))}>
       <option value={-1}>{uiText("Холсту")}</option>
-      {objects.map((_, i) => i !== index && <option key={i} value={i}>{uiText("Блоку «Текст ")}{i + 1}»</option>)}
+      {objects.map((_, i) => i !== index && <option key={i} value={i}>{uiText("Блоку «Текст ")}{i + 1}{closingQuote}</option>)}
     </select></label>
     <button type="button" className="button" title={uiText("Центрировать по X")} aria-label={uiText("Центрировать по X")}
       onClick={() => change(centered(objects[index], target, 'x'))}><AlignCenterVertical size={15} />X</button>

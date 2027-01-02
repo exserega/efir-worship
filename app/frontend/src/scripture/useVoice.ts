@@ -1,4 +1,4 @@
-import { language as interfaceLanguage, uiText } from '../i18n.ts'
+import { language as interfaceLanguage, serverText, uiText } from '../i18n.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ScriptureText, Verse } from '../protocol'
 import { microphoneSource, openVoiceInput, usesDesktopDante } from './voiceInput'
@@ -236,7 +236,7 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
           setCommand(Boolean(event.command))
           setTranscript((recent) => [...recent.slice(-5), event.text])
         } else if (event.type === 'error') {
-          fail(uiText(event.message))
+          fail(serverText(event.message))
         }
       }
       socket.onerror = () => fail(uiText("Связь с распознаванием прервалась."))

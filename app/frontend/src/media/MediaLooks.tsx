@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { useState } from 'react'
 import type { ClipEdit } from './ClipControls'
 import { lookOptions, type Look } from './looks'
@@ -55,7 +55,7 @@ export function MediaLooks({options:o,set}:ClipEdit) {
       const next = {...mine}
       delete next[active.name]
       store(next)
-    }}>{uiText("Удалить предустановку «")}{active.name}»</button>}
+    }}>{uiText("Удалить предустановку «")}{active.name}{closingQuote}</button>}
     {error && <p role="alert">{error}</p>}
   </>
 }

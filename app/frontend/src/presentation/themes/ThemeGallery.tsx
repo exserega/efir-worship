@@ -1,4 +1,4 @@
-import { numberLabel, uiText } from '../../i18n.ts'
+import { openingQuote, closingQuote, numberLabel, uiText } from '../../i18n.ts'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Plus, RotateCcw, Search, X } from 'lucide-react'
 import { surfaceNames, surfaces, type Slide } from '../../protocol'
@@ -159,7 +159,7 @@ export function ThemeGallery({ mediaAsset, create, tools, enabled, slides, selec
     </header>
     <div className="theme-workspace">
       {confirm ? <section className="theme-confirm">
-          <strong>«{confirm.theme.name}{uiText("» подходит не всем слайдам")}</strong>
+          <strong>{openingQuote}{confirm.theme.name}{uiText("» подходит не всем слайдам")}</strong>
           <p>{uiText('Нет макета или текст не помещается. Останутся без изменений слайды ') + numberLabel}{confirm.skipped.join(', ')}.</p>
           <button className="button" disabled={busy} onClick={leave}>{uiText("Назад")}</button>
           <button className="button primary" disabled={!canApply} onClick={() => void save(confirm.theme,confirm.slides)}>
@@ -187,7 +187,7 @@ export function ThemeGallery({ mediaAsset, create, tools, enabled, slides, selec
           <label>{uiText("Применить к")}<select value={scope} disabled={busy} onChange={e => choose(e.target.value)}>
             <option value="all">{uiText("Всей презентации (")}{before.length})</option>
             <option value="one">{uiText('Текущему слайду (') + numberLabel}{before.indexOf(item)+1})</option>
-            {item.section && <option value="section">{uiText("Группа «")}{item.section}»</option>}
+            {item.section && <option value="section">{uiText("Группа «")}{item.section}{closingQuote}</option>}
             <option value="some">{uiText("Выбранным слайдам (")}{checked.length})</option>
           </select></label>
           {scope === 'some' && <div className="theme-selection">

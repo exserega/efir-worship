@@ -1,4 +1,4 @@
-import { countLabel, numberSign, numberLabel, uiText } from '../../i18n.ts'
+import { closingQuote, countLabel, numberSign, numberLabel, uiText } from '../../i18n.ts'
 import { label } from '../languages/types'
 import { Highlight } from './Highlight'
 import { CareButton } from '../care/SongCare.tsx'
@@ -246,7 +246,7 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
               </small>}
             </button>
             <button className="icon-button" disabled={!enabled || !song.text} aria-label={uiText("В план · ") + song.title}
-              title={uiText("Добавить в план «") + plan.title + '»'} onClick={() => {
+              title={uiText("Добавить в план «") + plan.title + closingQuote} onClick={() => {
                 const rows = group(song)
                 const check = rows.find(s => s.changed || !s.text)
                 if (check) open({kind:'song',song:check})

@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { useState, useSyncExternalStore } from 'react'
 import { Check, Pencil, X } from 'lucide-react'
 import { surfaceNames, type Surface } from '../protocol'
@@ -39,7 +39,7 @@ export function OutputName({ id }: { id: 'stage' | 'audience' }) {
   const names = useOutputNames()
   const [draft, edit] = useState<string | null>(null)
   const [error, report] = useState('')
-  const label = uiText("Подпись кнопки «") + surfaceNames[id] + '»'
+  const label = uiText("Подпись кнопки «") + surfaceNames[id] + closingQuote
   if (draft === null) return <button type="button" className="output-name" title={label}
     aria-label={label} onClick={() => { edit(names[id]); report('') }}>
     <Pencil size={13}/>{names[id]}

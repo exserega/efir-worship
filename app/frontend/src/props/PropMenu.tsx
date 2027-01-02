@@ -12,6 +12,10 @@ type Props = {
   send: (op: PropOperation) => Promise<boolean>; choose: (id: string) => void
   clipboard: (action: string) => void; canPaste: boolean
 }
+export function collectionName(name:string) {
+  return name === 'Коллекция по умолчанию' ? uiText("Коллекция по умолчанию") : name
+}
+
 type Page = 'root'|'add'|'move'|'transition'|'seconds'|'rename'|'new'|'groupName'
 
 export function PropMenu({popup,groups,current,cue,close,edit,enabled,send,choose,clipboard,canPaste,error}: Props) {
@@ -19,7 +23,7 @@ export function PropMenu({popup,groups,current,cue,close,edit,enabled,send,choos
   const ref = useRef<HTMLDialogElement>(null)
   const [page, go] = useState<Page>('root')
   const item = popup.item
-  const [name, setName] = useState(item?.name ?? current.name)
+  const [name, setName] = useState(item?.name ?? collectionName(current.name))
   const [seconds, setSeconds] = useState(item?.seconds || 0)
   useLayoutEffect(() => {
     const menu = ref.current!
@@ -51,7 +55,7 @@ export function PropMenu({popup,groups,current,cue,close,edit,enabled,send,choos
     }}>
     {page !== 'root' && <button className="prop-back" onClick={() => go('root')}><ChevronLeft/>{uiText("Назад")}</button>}
     {page === 'root' && popup.group && <>
-      {groups.map(c => <button key={c.id} onClick={() => { choose(c.id); close() }}>{c.name}{current.id === c.id && <Check/>}</button>)}
+      {groups.map(c => <button key={c.id} onClick={() => { choose(c.id); close() }}>{collectionName(c.name)}{current.id === c.id && <Check/>}</button>)}
       <hr/>
       <button disabled={!enabled} onClick={() => { setName(''); go('new') }}>{uiText("Новая коллекция…")}</button>
       <button disabled={!enabled} onClick={() => go('groupName')}>{uiText("Переименовать коллекцию…")}</button>
@@ -59,7 +63,7 @@ export function PropMenu({popup,groups,current,cue,close,edit,enabled,send,choos
         {uiText("Только один оверлей")}{current.single && <Check/>}
       </button>
       {current.id !== fallback && <button disabled={!enabled || locked} onClick={() => {
-        if (confirm(uiText("Удалить коллекцию «")+current.name+uiText("»? Оверлеи сохранятся."))) void apply({kind:'delete_collection',id:current.id})
+        if (confirm(uiText("Удалить коллекцию «")+collectionName(current.name)+uiText("»? Оверлеи сохранятся."))) void apply({kind:'delete_collection',id:current.id})
       }}>{uiText("Удалить коллекцию")}</button>}
     </>}
     {page === 'root' && !popup.group && <>
@@ -86,7 +90,7 @@ export function PropMenu({popup,groups,current,cue,close,edit,enabled,send,choos
     {item && (page === 'add' || page === 'move') && groups.map(c =>
       <button key={c.id} disabled={!enabled || c.id === current.id || (page === 'add' && item.collections.includes(c.id))}
         onClick={() => change({collections:[...item.collections.filter(id => id !== c.id && (page !== 'move' || id !== current.id)),c.id]})}>
-        {c.name}{item.collections.includes(c.id) && <Check/>}
+        {collectionName(c.name)}{item.collections.includes(c.id) && <Check/>}
       </button>)}
     {item && page === 'transition' && Object.entries(transitions).map(([key,label]) =>
       <button key={key} disabled={!enabled} onClick={() => change({transition:key as Prop['transition']})}>
@@ -100,6 +104,7 @@ export function PropMenu({popup,groups,current,cue,close,edit,enabled,send,choos
     </form>}
     {['new','rename','groupName'].includes(page) && <form onSubmit={async e => {
       e.preventDefault()
+      if (page === 'groupName' && name.trim() === collectionName(current.name)) { close(); return }
       if (page === 'rename') change({name:name.trim()})
       else {
         const group = page === 'new' ? {id:crypto.randomUUID(),single:false} : current

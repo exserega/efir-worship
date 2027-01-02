@@ -1,4 +1,4 @@
-import { numberSign, uiText } from '../../i18n.ts'
+import { closingQuote, numberSign, uiText } from '../../i18n.ts'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SlideContent } from '../../display/SlideContent'
 import type { Slide, SongLayout } from '../../protocol'
@@ -82,7 +82,7 @@ export function StyleDialog({ width, separate, marked, slides, selected, layout,
     <div className="style-options">
       <select aria-label={uiText("Какие блоки оформить")} value={mode} onChange={e => { setMode(e.target.value as typeof mode); allow(new Set()) }}>
         <option value="matching">{uiText("Совпадающие блоки")}</option>
-        <option value="selected">{uiText("Только блок «Текст ")}{index + 1}»</option>
+        <option value="selected">{uiText("Только блок «Текст ")}{index + 1}{closingQuote}</option>
         <option value="all">{uiText("Все блоки по порядку")}</option>
       </select>
       <label><input type="checkbox" checked={position} onChange={e => {

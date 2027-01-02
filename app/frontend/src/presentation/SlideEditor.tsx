@@ -1,4 +1,4 @@
-import { numberLabel, uiText } from '../i18n.ts'
+import { closingQuote, numberLabel, uiText } from '../i18n.ts'
 import { useDraftBackup } from './editor/useDraftBackup'
 import { sameDeck } from './editor/DraftDialog'
 import type { Draft } from './editor/draftStore'
@@ -415,7 +415,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
         {panel === 'styles' && <StylePanel slides={slides} selected={selected} marked={batchSelection.ids} saving={saving} preview={dress}
           fail={tips.notify} close={() => openPanel('slides')} apply={(next, name, skipped) => {
             history.commit(next)
-            tips.notify(uiText("Стиль «") + name + '»' + (skipped.length ? uiText(' применён. Без изменений ') + numberLabel + skipped.join(', ') : uiText(" применён")), true)
+            tips.notify(uiText("Стиль «") + name + closingQuote + (skipped.length ? uiText(' применён. Без изменений ') + numberLabel + skipped.join(', ') : uiText(" применён")), true)
           }}/>}
         {panel === 'check' && <CheckPanel issues={song.issues} slides={slides} saving={saving} go={go} fix={song.fix} close={() => openPanel('slides')}/>}
         {panel === 'insert' && <InsertPanel saving={saving} full={slides.length >= 300} close={() => openPanel('slides')} commands={{

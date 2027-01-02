@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import { ChevronRight, Check, Clock3, Minus, Pause, Pencil, Play, Plus, RotateCcw, Snowflake } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -120,7 +120,7 @@ function TimerRow({ timer, now, editing, edit, close, cards, expanded, toggle, .
         <strong>{timer.name}</strong><ChevronRight size={14}/>{!expanded && time}
       </button>}
       <button type="button" className="timer-edit" disabled={!enabled} aria-expanded={editing}
-        aria-label={uiText("Изменить таймер «") + timer.name + '»'} title={timer.name + uiText(" · Время и оформление")}
+        aria-label={uiText("Изменить таймер «") + timer.name + closingQuote} title={timer.name + uiText(" · Время и оформление")}
         onClick={e => editing ? close() : edit(e.currentTarget)}>
         {!cards && <strong>{timer.name}</strong>}<Pencil size={13}/>
       </button>

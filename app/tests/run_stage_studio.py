@@ -37,6 +37,7 @@ def check(page, shots):
     panel.get_by_title("Редактор макетов", exact=True).click()
     dialog = page.get_by_role("dialog", name="Редактор сценических макетов")
     expect(dialog).to_be_visible()
+    expect(dialog.locator('footer [role="status"]')).to_have_text("Черновик")
     handle = dialog.locator(".stage-handle").nth(2)
     handle.click()
     box = handle.bounding_box()

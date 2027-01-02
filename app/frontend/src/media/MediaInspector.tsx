@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ClipBounds, MarkerList } from './ClipControls'
 import { MediaLooks, validLook } from './MediaLooks'
@@ -156,7 +156,7 @@ export function MediaInspector({ actions, rows, fit, scope, stopMusic }: Props) 
               disabled={!!cropDraft} onClick={() => setTab(name)}><Icon size={16}/><span>{label}</span></button>)}</nav>}
         <button type="button" className="icon-button" aria-label={uiText("Закрыть")} onClick={leave}><X size={17}/></button></header>
       <div className="cue-body" inert={busy}>
-        {small ? deleting ? <p>{uiText("Убрать «")}{row.name}» {scope.includes('/') ? uiText("из этого списка") :
+        {small ? deleting ? <p>{uiText("Убрать «")}{row.name}{closingQuote} {scope.includes('/') ? uiText("из этого списка") :
           audio ? uiText("из аудиотеки и всех плейлистов") : uiText("из медиатеки и всех списков")}{uiText("? Файл останется на диске. ")}{audio ? uiText("Воспроизведение не прервётся.") : uiText("Текущий показ сохранится.")} {usage}</p> : rename : <>
           {gallery ? <TransitionGallery file={file} options={o} fit={fit} set={set}/> : <>
           {audio ? <AudioPreview key={file.previewUrl ?? file.id} file={file} options={previewOptions} set={set} jump={jump}

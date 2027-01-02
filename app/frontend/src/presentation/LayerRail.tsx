@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { BookOpen, Image, Layers3, Music2, Presentation, Send, Timer, Type } from 'lucide-react'
 import { surfaceNames, surfaces, type Command, type State } from '../protocol'
 
@@ -60,7 +60,7 @@ export function LayerRail({ state, enabled, hidden, playing, stopMusic, timerTar
     {([{ name: uiText("Стих"), action: 'dismiss', active: program.overlay, Icon: BookOpen },
       { name: uiText("Слайд"), action: 'clear_slide', active: program.base, Icon: Type },
       { name: uiText("Мультимедиа"), action: 'background', active: program.media, Icon: Image }] as const)
-      .map(({ name, action, active, Icon }) => <button key={action} type="button" aria-label={uiText("Снять слой «") + name + '»'}
+      .map(({ name, action, active, Icon }) => <button key={action} type="button" aria-label={uiText("Снять слой «") + name + closingQuote}
         title={active ? uiText("Снять слой «") + name + uiText("» из программы и подключённых выходов") : uiText("Слой «") + name + uiText("» пуст")}
         data-active={Boolean(active)} disabled={!enabled || !active} onClick={() => void clearLayer(action)}>
         <Icon/>
