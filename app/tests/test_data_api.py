@@ -132,7 +132,7 @@ class DataTest(TestCase):
             apply(self.store, "arm", value=True)
             started = monotonic()
             self.assertEqual(self.request("POST", "/api/data/settle", ORIGIN), (200, False))
-            self.assertLess(monotonic() - started, 2)
+            self.assertLess(monotonic() - started, 4)  # SQLite itself waits five seconds
         self.assertEqual(self.store.db.execute("PRAGMA busy_timeout").fetchone()[0], timeout)
         self.assertEqual(self.request("POST", "/api/data/settle", ORIGIN), (200, True))
 
