@@ -13,9 +13,9 @@ Use invented songs and names in reports. Never attach a church library, recorded
 
 ## More languages
 
-**Speech.** A new language needs a model that [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) can run on an ordinary processor, and the names of the Bible books and numbers as people say them in `app/scripture`. It also needs a list of phrases from sermons with the verse that each of them must give, like `app/tests/fixtures/spoken-en.txt`. The list takes no programming, and a native speaker is its best author.
+**Speech.** A new language needs a model that [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) can run on an ordinary processor, and the names of the Bible books and numbers as people say them in `app/scripture`. It also needs a list of ways to name a verse, each with the verse that it must give, like `app/tests/fixtures/spoken-en.txt`. The list takes no programming, and a native speaker is its best author.
 
-**Interface.** The desk is written in Russian and translated by `app/frontend/src/i18n/en.ts`. A third language needs one more such file and a change in `i18n.ts`. Open an issue first, so that we agree on the details before you translate.
+**Interface.** The desk is written in Russian and translated by `app/frontend/src/i18n/en.ts`. A third language needs one more such file, a change in `i18n.ts` and the Windows menus in `app/desktop/DesktopLanguage.cs`. Open an issue first, so that we agree on the details before you translate.
 
 ## Where things are
 
@@ -61,7 +61,7 @@ Wrap interface labels in `uiText("…")` and add the English copy to `app/fronte
 
 ## Measure speech recognition
 
-[Set up speech](docs/setup.md#speech-recognition) first. Phrases from sermons live in `app/tests/fixtures/spoken-*.txt` with the verse that each of them must give. `test_spoken_references.py` runs them through the parsers without any sound. To hear what the real models make of them, let a voice of Windows read the same list and measure the result
+[Set up speech](docs/setup.md#speech-recognition) first. Test phrases live in `app/tests/fixtures/spoken-*.txt` with the verse that each of them must give. `test_spoken_references.py` runs them through the parsers without any sound. To hear what the real models make of them, let a voice of Windows read the same list and measure the result
 
 ```powershell
 .\app\asr\new-prompts.ps1 -Language en -Out .local\prompts-en
