@@ -4,6 +4,7 @@ from contextlib import closing
 from datetime import datetime, timedelta
 import os
 from pathlib import Path
+import shutil
 import sqlite3
 import socket
 import subprocess
@@ -17,10 +18,11 @@ from uuid import uuid4
 
 from pydantic import TypeAdapter
 
-from backend.database_backup import KEEP, backups_of, protect
+from backend.database_backup import KEEP, backup, backups_of, protect
 from backend.database_repair import HEALTHY, LOST, REPAIRABLE, healthy, main, newest_copy, restore
 from backend.domain import Command, State
 from backend.store import COMMANDS_KEPT, SCHEMA_VERSION, Store
+from backend.supervisor import live_epoch
 from backend.usage_api import find_usage
 
 schema = TypeAdapter(Command)
@@ -47,6 +49,38 @@ class DatabaseSafetyTest(TestCase):
     def break_state(self):
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE state SET document = substr(document, 1, 500)")
+
+    def crashed_library(self):
+        target = self.path.parent / "Копия" / self.path.name
+        target.parent.mkdir()
+        with closing(Store(self.path)) as store:
+            self.send(store, "library", operation=dict(kind="create_presentation", title="Новая песня"))
+            self.send(store, "show_note", layer="message", text="Начинаем")
+            for suffix in ("", "-wal", "-shm"):
+                shutil.copyfile(f"{self.path}{suffix}", f"{target}{suffix}")
+        return target
+
+    def test_recent_journal_keeps_the_picture_even_if_the_main_file_is_old(self):
+        target = self.crashed_library()
+        os.utime(target, (time.time() - 7 * 86400,) * 2)
+        with closing(Store(target)) as store:
+            self.assertIn("Новая песня", [p.title for p in store.state.library.presentations])
+            self.assertEqual(store.state.program.layers.message, "Начинаем")
+        self.assertFalse(list(target.parent.glob("efir.sqlite3-wal.*.old")))
+        os.utime(target, (time.time() - 7 * 86400,) * 2)
+        with closing(Store(target)) as store:
+            self.assertEqual(store.state.program.layers.message, "")
+
+    def test_supervisor_epoch_restores_the_live_picture_even_after_a_week(self):
+        with closing(Store(self.path)) as store:
+            self.send(store, "arm", value=True)
+            self.send(store, "publish", targets="program", slide_id="chorus")
+        os.utime(self.path, (time.time() - 7 * 86400,) * 2)
+        state = self.reopen(resume_epoch=live_epoch(self.path))
+        self.assertTrue(state.armed)
+        self.assertEqual(state.outputs["audience"].base_id, "chorus")
+        os.utime(self.path, (time.time() - 7 * 86400,) * 2)
+        self.assertIsNone(self.reopen().program.base)
 
     def test_publish_reuses_reserved_pages_and_journal_on_full_disk(self):
         with closing(Store(self.path)) as store:
