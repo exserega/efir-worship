@@ -3,6 +3,7 @@
 import argparse
 from collections import deque
 import ctypes
+import locale
 import os
 from pathlib import Path
 import socket
@@ -15,6 +16,16 @@ from backend.database_backup import readonly
 
 ROOT = Path(__file__).resolve().parents[1]
 ATTEMPTS, WINDOW = 3, 60
+# На этих языках Windows первый запуск открывает русский пульт, на остальных английский.
+RUSSIAN_DESK = {"ru", "be", "kk", "ky", "tg", "uz"}
+
+
+def system_language() -> str:
+    if os.name == "nt":
+        name = locale.windows_locale.get(ctypes.windll.kernel32.GetUserDefaultUILanguage(), "")
+    else:
+        name = os.environ.get("LC_ALL") or os.environ.get("LANG") or ""
+    return "ru" if name[:2].lower() in RUSSIAN_DESK else "en"
 
 
 def live_epoch(database: Path) -> str | None:
@@ -91,6 +102,7 @@ def main():
     options.add_argument("--host", default="127.0.0.1")
     options.add_argument("--port", type=int, required=True)
     given = options.parse_args()
+    os.environ.setdefault("EFIR_LANGUAGE", system_language())
     if answers(given.host, given.port):
         sys.exit(f"Порт {given.port} уже занят")
     database = Path(os.environ.get("EFIR_DB_PATH", ROOT / ".data" / "efir.sqlite3")).resolve()

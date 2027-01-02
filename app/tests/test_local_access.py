@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from backend import main
+from backend import main, supervisor
 from backend.origin import permitted_origin
 
 
@@ -45,6 +45,12 @@ class LocalAccessTest(unittest.TestCase):
               self.assertLogs(level="ERROR")):
             self.assertEqual(asyncio.run(start()), [])
 
+    def test_first_start_follows_the_language_of_the_system(self):
+        for name, expected in [("ru_RU.UTF-8", "ru"), ("kk_KZ.UTF-8", "ru"), ("en_US.UTF-8", "en"), ("de_DE", "en"), ("", "en")]:
+            with (self.subTest(name=name), patch.object(supervisor.os, "name", "posix"),
+                  patch.dict(supervisor.os.environ, {"LC_ALL": "", "LANG": name})):
+                self.assertEqual(supervisor.system_language(), expected)
+        self.assertIn(supervisor.system_language(), {"en", "ru"})
 
 
 if __name__ == "__main__":

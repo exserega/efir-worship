@@ -22,9 +22,6 @@ try {
     if ($Check) {
         & .\.venv\Scripts\python.exe tests\smoke_public.py
     } else {
-        if (!$env:EFIR_LANGUAGE) {
-            $env:EFIR_LANGUAGE = if ((Get-UICulture).TwoLetterISOLanguageName -in 'ru', 'be', 'kk', 'ky', 'tg', 'uz') { 'ru' } else { 'en' }
-        }
         Write-Host "Open http://127.0.0.1:$Port/ in Chrome or Edge when startup completes. Ctrl+C stops the server."
         & .\.venv\Scripts\python.exe -m backend.supervisor --host 127.0.0.1 --port $Port
     }

@@ -360,6 +360,6 @@ async def favicon():
 @app.get("/display/{surface}")
 async def frontend(surface: Display | None = None):
     if not (DIST / "index.html").is_file():
-        raise HTTPException(503, "Соберите интерфейс командой npm run build в папке frontend")
+        raise HTTPException(503, "Run npm run build in app/frontend first. Сначала соберите интерфейс: npm run build в app/frontend")
     # Постоянный адрес WebView2 не должен удерживать ссылки на прошлую сборку.
     return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-store", **OWN_FRAMES})
