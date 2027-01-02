@@ -32,12 +32,30 @@ export function useShowKeys(step: ShowStep, active: boolean, enabled: boolean, c
   // До неё, выбранной с клавиатуры, пробел доходит как обычно.
   const pressed = useRef<Element | null>(null)
   useEffect(() => {
+    let walking = false
     function remember(event: PointerEvent) {
       queued.current = undefined
-      pressed.current = event.target instanceof Element ? event.target.closest('button, a, summary, [role=button]') : null
+      walking = false
+      const target = event.target instanceof Element ? event.target : undefined
+      // Закрытое окно или меню возвращает фокус кнопке, которая его открыла. Щелчки внутри её не меняют.
+      if (!target?.closest(overlays)) pressed.current = target?.closest('button, a, summary, [role=button]') ?? null
+    }
+    function walk(event: KeyboardEvent) {
+      walking = /^(Tab|Home|End|Arrow.+)$/.test(event.key)
+    }
+    // Ушли с нажатой кнопки стрелками или Tab — дальше и она выбирается с клавиатуры.
+    function moved(event: FocusEvent) {
+      if (walking && event.target instanceof Element && event.target !== pressed.current &&
+          !event.target.closest(overlays)) pressed.current = null
     }
     window.addEventListener('pointerdown', remember, true)
-    return () => window.removeEventListener('pointerdown', remember, true)
+    window.addEventListener('keydown', walk, true)
+    window.addEventListener('focusin', moved)
+    return () => {
+      window.removeEventListener('pointerdown', remember, true)
+      window.removeEventListener('keydown', walk, true)
+      window.removeEventListener('focusin', moved)
+    }
   }, [])
   function press(action: Action) {
     if (!connected) return

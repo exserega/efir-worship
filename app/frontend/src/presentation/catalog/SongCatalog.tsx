@@ -163,12 +163,19 @@ function Sources({catalog,source,select,children,library,enabled,error,command}:
   const issue = failed || data?.failed || catalog.error
   const feedback = message || (issue || !data || data.syncing || catalog.requested ? status : '')
   return <section className="catalog-source" onKeyDown={event => {
-    if (!(event.ctrlKey && event.code === 'Comma')) event.stopPropagation()
+    if (event.ctrlKey && event.code === 'Comma') return
+    if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]'))
+      event.stopPropagation()
   }}>
     {menu.menu}
     <nav aria-label={uiText("Источники")}>{(Object.keys(labels) as Source[]).filter(s => available || s !== 'lists').map(s =>
       <button type="button" key={s} aria-pressed={s === source} onClick={() => {
         notify(''); fail(false); mark(''); select(s)
+      }} onKeyDown={event => {
+        // После щелчка по вкладке сразу набирают название. Буквы идут в поиск, а не гасят экран зала.
+        if (source === 'materials' || event.ctrlKey || event.metaKey || event.altKey || !/^[\p{L}\p{N}]$/u.test(event.key)) return
+        event.stopPropagation()
+        search.current?.focus()
       }}>{labels[s]}</button>)}</nav>
     {source === 'materials' ? <div className="song-folders">{children}</div> : <>
       <div className="song-find">
@@ -204,7 +211,7 @@ function Sources({catalog,source,select,children,library,enabled,error,command}:
       {list && data && <PlanChanges library={library} lists={data.lists} songs={data.songs} scope={data.scope}
         command={command} enabled={enabled}/>}
       <div ref={results} className="catalog-matches" key={source + where + archive} onKeyDown={e => {
-        if (e.key === 'Escape') search.current?.focus()
+        if (e.key === 'Escape') { e.preventDefault(); search.current?.focus() }
         if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
         e.preventDefault()
         const all = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('.song-result'))
