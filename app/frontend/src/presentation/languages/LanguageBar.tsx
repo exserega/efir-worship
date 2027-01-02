@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowDownUp } from 'lucide-react'
 import type { Command, Output, State } from '../../protocol'
 import { actualPair, label } from './types'
-import { askLanguage, songLanguages } from './request'
+import { songLanguages } from './request'
 import { TranslationEditor } from './TranslationEditor'
 import './languages.css'
 
@@ -59,13 +59,13 @@ export function LanguageBar({state, enabled, command, error}:Props) {
     function menu(e:Event) {
       const request = (e as CustomEvent).detail
       if (request.id!==item?.id) return
-      if (!several || request.label===askLanguage) {open(true); return}
-      if (request.label===uiText("Без перевода")) prepare(pair.split('-')[0])
-      else if (request.label===uiText("Поменять местами")) {
+      if (!several || request.action==='edit') {open(true); return}
+      if (request.action==='hide') prepare(pair.split('-')[0])
+      else if (request.action==='swap') {
         if (pair.includes('-')) prepare(pair.split('-').reverse().join('-'))
         else warn(uiText("Сначала выберите второй язык"))
       } else {
-        const index = request.label===uiText("Основной язык")?1:2
+        const index = request.action==='primary'?1:2
         const select = root.current?.querySelector<HTMLSelectElement>('[data-language="item'+index+'"]')
         select?.focus()
         try { select?.showPicker?.() } catch { /* При потере активации остаётся фокус. */ }
@@ -96,7 +96,7 @@ export function LanguageBar({state, enabled, command, error}:Props) {
       <button type="button" aria-expanded={obs} onClick={()=>showObs(!obs)}>OBS</button>}
     {obs && state.armed && state.outputs.obs.enabled && outputPicker('obs',state.outputs.obs,'OBS')}
     {prepared && <Picker pair={pair} codes={codes}
-      disabled={!enabled} target="item" name="Подготовка" change={prepare}/>}
+      disabled={!enabled} target="item" name={uiText('Подготовка')} change={prepare}/>}
     {notice && <button type="button" onClick={()=>warn('')}>{notice} ×</button>}
     {edit && <TranslationEditor state={state} command={command} error={error} close={()=>open(false)}/>}
   </div>

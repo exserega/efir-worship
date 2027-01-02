@@ -106,7 +106,7 @@ export function FontPicker({ value, onChange, allowDefault, sample = '', preview
     { title: uiText("На этом компьютере"), names: filter ? system : suggested },
     added,
   ]).map(g => {
-    const names = scope || category || g === added || g.title === uiText("В презентации")
+    const names = scope || category || g === added || g.names === inUse
       ? g.names : g.names.filter(name => !inUse.includes(name))
     return { title: g.title, rows: families(names, faces, filter, selected) }
   })

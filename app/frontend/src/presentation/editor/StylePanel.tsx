@@ -89,7 +89,7 @@ export function StylePanel({ slides, selected, marked, saving, preview, apply, f
       <button type="button" aria-pressed={scope === 'one' || !lyrics && !marked.size} onClick={() => choose('one')}>{uiText("Этот слайд")}</button>
     </div>
     <div className="style-list">
-      {groups.map(([heading, list]) => (list.length > 0 || heading === uiText("Мои стили")) && <section key={heading}>
+      {groups.map(([heading, list]) => (list.length > 0 || list === presets.theme) && <section key={heading}>
         <h4>{heading}</h4>
         {!list.length && <p>{uiText("Оформите слайд и сохраните его вид. Здесь появится образец.")}</p>}
         <div className="style-grid">{list.map(theme => {

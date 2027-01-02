@@ -8,6 +8,7 @@ import { slideRatio } from './editor/songObjects'
 import { basicView } from './slideTools'
 
 type Effect = SlideView['transition']
+const tabs = { all: uiText('Все'), favorites: uiText('Избранные'), recent: uiText('Недавние') }
 const effects = Object.keys(transitions) as Effect[]
 
 function read(key:string): Effect[] {
@@ -29,9 +30,9 @@ export function SlideTransitions({ item, change, all, scope }: {
   const view = item.view ?? basicView
   const [hover, point] = useState<Effect>()
   const [stars, setStars] = useState(() => read(favorites))
-  const [tab, select] = useState(uiText("Все"))
+  const [tab, select] = useState('all')
   const [replay, repeat] = useState(0)
-  const visible = tab === uiText("Избранные") ? stars : tab === uiText("Недавние") ? read(recent) : effects
+  const visible = tab === 'favorites' ? stars : tab === 'recent' ? read(recent) : effects
   const sample = hover ?? view.transition
   function update(patch:Partial<SlideView>) {
     change({ ...item, view:{ ...view, ...patch } })
@@ -39,8 +40,8 @@ export function SlideTransitions({ item, change, all, scope }: {
   }
   return <div className="transition-gallery">
     <div>
-      <nav>{[uiText("Все"),uiText("Избранные"),uiText("Недавние")].map(name => <button key={name} type="button"
-        aria-pressed={tab === name} onClick={() => select(name)}>{name}</button>)}</nav>
+      <nav>{Object.entries(tabs).map(([id, name]) => <button key={id} type="button"
+        aria-pressed={tab === id} onClick={() => select(id)}>{name}</button>)}</nav>
       <div className="transition-grid">
         {visible.map(key => <div key={key} className="transition-example">
           <button type="button" aria-label={transitions[key]} aria-pressed={key === view.transition}
@@ -62,7 +63,7 @@ export function SlideTransitions({ item, change, all, scope }: {
             }}><Star size={13} fill={stars.includes(key) ? 'currentColor' : 'none'}/></button>
         </div>)}
       </div>
-      {!visible.length && <p>{tab === uiText("Избранные") ? uiText("Отметьте переход звёздочкой во вкладке «Все».") : uiText("Здесь появятся сохранённые переходы.")}</p>}
+      {!visible.length && <p>{tab === 'favorites' ? uiText("Отметьте переход звёздочкой во вкладке «Все».") : uiText("Здесь появятся сохранённые переходы.")}</p>}
     </div>
     <section>
       <strong>{transitions[sample]}</strong>
@@ -70,7 +71,7 @@ export function SlideTransitions({ item, change, all, scope }: {
         <div key={sample+replay} className="cue-in slide-entrance" data-transition={sample}
           style={{ animationDuration:(view.duration || 500)+'ms' }}><SlideContent material={item}/></div>
       </div>
-      <button className="button" type="button" onClick={() => repeat(n => n + 1)}><RotateCcw size={14}/>{uiText("Повторить")}</button>
+      <button className="button" type="button" onClick={() => repeat(n => n + 1)}><RotateCcw size={14}/>{uiText('Повторить', 'play')}</button>
       <label>{uiText("Длительность, мс")}<input type="number" min={100} max={10000} step={50} required disabled={view.transition === 'cut' || view.transition === 'instant'}
         value={view.duration || ''} onChange={e => update({ duration:Number(e.target.value) })}/></label>
       <label>{uiText("Применить")}<select value={all ? 'all' : 'one'} onChange={e => scope(e.target.value === 'all')}>

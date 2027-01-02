@@ -30,6 +30,12 @@ export const transitions = {
   wipe: uiText("Шторка"), curtain: uiText("От центра"), iris: uiText("Круг"), diagonal: uiText("По диагонали"),
   push: uiText("Сдвиг вправо"), slide_up: uiText("Сдвиг вверх"), zoom: uiText("Приближение"), blinds: uiText("Жалюзи"),
 }
+export const transitionGroups = {
+  all: { label: uiText('Все'), effects: Object.keys(transitions) as (keyof typeof transitions)[] },
+  dissolve: { label: uiText('Растворение'), effects: ['fade', 'scatter', 'blur'] },
+  reveal: { label: uiText('Раскрытие'), effects: ['wipe', 'curtain', 'iris', 'diagonal', 'blinds'] },
+  motion: { label: uiText('Движение'), effects: ['push', 'slide_up', 'zoom'] },
+} satisfies Record<string, { label: string; effects: (keyof typeof transitions)[] }>
 export const playback = { once: uiText("Остановить"), loop: uiText("Зацикливать"),
   count: uiText("Повторять указанное количество раз…"), time: uiText("Повторять в течение указанного времени…") }
 export const endings = {

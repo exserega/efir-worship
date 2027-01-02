@@ -16,6 +16,7 @@ export interface Look extends Partial<TextBox> {
   translation:string
   center?:number
   anchor?:number
+  stripe?:boolean
 }
 
 export const looks:Look[] = [
@@ -31,7 +32,7 @@ export const looks:Look[] = [
     effects:accent('split','#ff495e',23), translation:'#abfff7' },
   { name:uiText("Свет"), font:'Onest', size:78, caps:true, tracking:6, bold:false,
     effects:accent('neon','#62beff',50), translation:'#c6eeff' },
-  { name:uiText("Горизонт"), font:'Golos Text', size:74, align:'left', center:.72, tracking:-1,
+  { name:uiText("Горизонт"), stripe:true, font:'Golos Text', size:74, align:'left', center:.72, tracking:-1,
     line_accent:line('even','Golos Text','#e2f0ff',90), translation:'#a9d9ff' },
   { name:uiText("Голос"), font:'Oswald', size:96, caps:true, tracking:3, effects:accent('offset','#ffffff',30),
     color:'#ff8a52', translation:'#ffc6a8' },
@@ -54,7 +55,7 @@ export const looks:Look[] = [
     motion_seconds:20, motion_loop:true, translation:'#fff0bf' },
 ]
 
-export function lettering({ name,translation,center,anchor,...style }:Look):Partial<TextBox> {
+export function lettering({ name,translation,center,anchor,stripe,...style }:Look):Partial<TextBox> {
   return { bold:true, italic:false, caps:false, color:'#ffffff', align:'center', line_height:1.15,
     tracking:0, effects:shadow, line_accent:undefined, entrance:undefined, motion_seconds:undefined, motion_loop:false, ...style }
 }
@@ -83,7 +84,7 @@ export function worshipStyle(slide:Slide, look:Look) {
   const second = { ...base, x:primary.x, width:primary.width, y:y+size*1.6, height:size*.88, text:'',
     font:'Manrope', bold:false, size:Math.round(size*.72), color:look.translation, align:primary.align, effects:shadow }
   const objects:SceneObject[] = []
-  if (look.name === uiText("Горизонт")) objects.push({ ...decoration('rect',width,height), x:width*.055,
+  if (look.stripe) objects.push({ ...decoration('rect',width,height), x:width*.055,
     y:height*.58, width:width*.005, height:height*.28, color:look.translation })
   return { ...defaultStyle, scene:{ objects }, composition:{ width,height,primary,additional:paired ? [second] : [] } }
 }
