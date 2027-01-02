@@ -2,7 +2,6 @@ import asyncio
 from contextlib import AsyncExitStack, asynccontextmanager
 from pathlib import Path
 from struct import pack
-import sys
 from types import SimpleNamespace
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
@@ -186,8 +185,8 @@ class AudioHubTest(unittest.IsolatedAsyncioTestCase):
         pipe.write.assert_not_called()
 
     def voice_client(self, channel="0"):
-        env = {"EFIR_ASR_PYTHON": sys.executable, "EFIR_ASR_MODEL_DIR": "."}
-        self.enterContext(patch("backend.voice.os", SimpleNamespace(name="nt", environ=env)))
+        self.enterContext(patch("backend.voice.os", SimpleNamespace(name="nt")))
+        self.models = self.enterContext(patch("backend.voice.model_folder", return_value=Path("model")))
         state = SimpleNamespace(voice=asyncio.Lock(), audio=self.hub, store=Mock())
         return SimpleNamespace(app=SimpleNamespace(state=state), accept=AsyncMock(), close=AsyncMock(),
                                query_params={"capture": "dante", "endpoint": "efir", "channel": channel},
@@ -200,9 +199,8 @@ class AudioHubTest(unittest.IsolatedAsyncioTestCase):
         socket.receive = disconnect.wait
         socket.send_json.side_effect = lambda _: disconnect.set()
         self.reader.feed_data(packet(4096))
-        with patch("backend.voice.paths") as models:
-            await asyncio.wait_for(voice_socket(socket), 1)
-            models.assert_not_called()
+        await asyncio.wait_for(voice_socket(socket), 1)
+        self.models.assert_not_called()
         socket.send_json.assert_awaited_once_with({"type": "level", "dbfs": -18})
         self.assertEqual(self.opened, [(True, 1)])
         self.assertEqual(self.closed, 1)
@@ -216,7 +214,7 @@ class AudioHubTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(socket.send_json.await_args.args[0]["type"], "error")
         self.assertFalse(self.opened)
 
-    async def test_conflicting_voice_input_reports_active_channel_without_opening_gigaam(self):
+    async def test_conflicting_voice_input_reports_active_channel_without_opening_a_model(self):
         self.reader.feed_data(packet(1))
         async with self.subscribe() as monitor:
             socket = self.voice_client(channel="1")
@@ -229,7 +227,7 @@ class AudioHubTest(unittest.IsolatedAsyncioTestCase):
             self.assertRegex(error["message"], "Efir.Audio.*левый")
             self.assertEqual(await monitor.read(), packet(1))
 
-    async def test_disconnect_while_dante_starts_does_not_launch_gigaam(self):
+    async def test_disconnect_while_dante_starts_does_not_launch_a_model(self):
         socket = self.voice_client()
         with patch("backend.voice.asyncio.create_subprocess_exec") as launch:
             await asyncio.wait_for(voice_socket(socket), 1)

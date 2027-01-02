@@ -19,7 +19,7 @@ export type VoiceMatch = {
 }
 type VoiceEvent =
   | { type: 'lyrics'; context: string; text: string; final: boolean }
-  | { type: 'startup'; stage: 'engine' | 'weights' | 'warmup' }
+  | { type: 'startup'; stage: 'weights' | 'warmup' }
   | { type: 'ready'; translations: string[] }
   | { type: 'ack' }
   | { type: 'level'; dbfs:number }
@@ -207,8 +207,7 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
         if (current.current !== session) return
         const event = JSON.parse(data) as VoiceEvent
         if (event.type === 'startup') {
-          setStartup({ engine: uiText("Готовим движок речи"), weights: language === 'en' ? uiText("Загружаем Zipformer") : uiText("Загружаем модель GigaAM"),
-            warmup: uiText("Проверяем обработку звука") }[event.stage])
+          setStartup({ weights: uiText("Загружаем модель речи"), warmup: uiText("Проверяем обработку звука") }[event.stage])
         } else if (event.type === 'ready' && !session.stopping) {
           clearTimeout(session.timer)
           setTranslations(event.translations)

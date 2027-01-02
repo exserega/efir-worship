@@ -6,10 +6,11 @@ import os
 
 from fastapi import WebSocket, WebSocketDisconnect
 
+from asr.models import MODELS
 from asr.utterance import PACKET_BYTES
 from backend.audio_hub import AudioInputError, AudioSubscription, dbfs
 from backend.voice_suggestions import VoiceSuggestions
-from backend.voice_engine import launch, paths, stop_process
+from backend.voice_engine import launch, model_folder, stop_process
 
 
 logger = logging.getLogger(__name__)
@@ -235,10 +236,10 @@ async def voice_socket(socket: WebSocket):
             engine = getattr(socket.app.state, "engine", None)
             try:
                 language = socket.query_params.get("language", "ru")
-                if language not in ("ru", "en"):
+                if language not in MODELS:
                     await socket.send_json({"type": "error", "message": "Неизвестный язык речи."})
                     return
-                python, model = paths(os.environ, language)
+                model = model_folder(language)
             except FileNotFoundError as error:
                 await socket.send_json({"type": "error", "message": str(error)})
                 return
@@ -250,7 +251,7 @@ async def voice_socket(socket: WebSocket):
             if engine:
                 worker, warmed = await engine.take(language)
             else:
-                worker, warmed = await launch(python, model, framed=False, language=language), False
+                worker, warmed = await launch(model, framed=False), False
             await session(socket, worker, capture, framed=bool(engine), warmed=warmed)
         except (WebSocketDisconnect, ConnectionResetError):
             pass

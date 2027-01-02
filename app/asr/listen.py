@@ -6,8 +6,8 @@ import os
 from pathlib import Path
 import sys
 
-from .gigaam_adapter import GigaAM
-from .utterance import PACKET_BYTES, PACKET_MS, Utterance
+from .phrase import PhraseRecognizer
+from .utterance import PACKET_BYTES, Utterance
 
 
 def emit(kind, **fields):
@@ -15,10 +15,8 @@ def emit(kind, **fields):
 
 
 def configure_live_worker():
-    # Только процесс микрофона. В перегруженной системе барьеры между потоками
-    # PyTorch занимают больше времени, чем обработка пакета в одном потоке.
-    for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
-        os.environ[name] = "1"
+    # numpy здесь только переводит отсчёты, отдельный поток на каждое ядро ему не нужен.
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
     if sys.platform == "win32":
         import ctypes
 
@@ -32,18 +30,12 @@ def configure_live_worker():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", type=Path, required=True)
-    parser.add_argument("--language", choices=("ru", "en"), default="ru")
     parser.add_argument("--framed", action="store_true")
     args = parser.parse_args()
 
     configure_live_worker()
-    emit("startup", stage="engine")
-    if args.language == "en":
-        from .english import EnglishRecognizer
-        emit("startup", stage="weights")
-        model = EnglishRecognizer(args.model_dir)
-    else:
-        model = GigaAM(args.model_dir, "cpu", PACKET_MS, on_loading=lambda: emit("startup", stage="weights"))
+    emit("startup", stage="weights")
+    model = PhraseRecognizer(args.model_dir)
     emit("startup", stage="warmup")
     silence = bytes(PACKET_BYTES)
     for _ in range(3):

@@ -15,8 +15,9 @@ class VoiceSongTest(IsolatedAsyncioTestCase):
         flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
         for framed in (True, False):
             with self.subTest(framed=framed), patch("backend.voice_engine.asyncio.create_subprocess_exec") as spawn:
-                await launch("python", "model", framed=framed)
+                await launch("model", framed=framed)
                 options = spawn.await_args.kwargs
+                self.assertEqual("--framed" in spawn.await_args.args, framed)
                 self.assertEqual(options["creationflags"], flags)
                 self.assertEqual(options["stdin"], asyncio.subprocess.PIPE)
                 self.assertEqual(options["stdout"], asyncio.subprocess.PIPE)
@@ -26,7 +27,7 @@ class VoiceSongTest(IsolatedAsyncioTestCase):
         process.stdout.feed_data(b'{"type":"startup"}\n{"type":"ready"}\n')
         engine = VoiceEngine()
         lock = asyncio.Lock()
-        with patch("backend.voice_engine.paths", return_value=("python", "model")), \
+        with patch("backend.voice_engine.model_folder", return_value="model"), \
                 patch("backend.voice_engine.launch", AsyncMock(return_value=process)) as launch:
             await asyncio.gather(engine.warm(lock), engine.warm(lock))
             async with lock:
@@ -40,7 +41,7 @@ class VoiceSongTest(IsolatedAsyncioTestCase):
         process = SimpleNamespace(stdout=asyncio.StreamReader(), returncode=1)
         process.stdout.feed_eof()
         engine = VoiceEngine()
-        with patch("backend.voice_engine.paths", return_value=("python", "model")), \
+        with patch("backend.voice_engine.model_folder", return_value="model"), \
                 patch("backend.voice_engine.launch", AsyncMock(return_value=process)), \
                 patch("backend.voice_engine.stop_process", AsyncMock()) as stop:
             with self.assertRaises(RuntimeError):

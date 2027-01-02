@@ -107,7 +107,7 @@ internal sealed class LocalServer : IDisposable
         env["PYTHONDONTWRITEBYTECODE"] = "1";
         env["UVICORN_ACCESS_LOG"] = "false";
         env["EFIR_DB_PATH"] = Path.Combine(DeskFolder.Root, "library", "efir.sqlite3");
-        env["EFIR_ASR_EN_MODEL_DIR"] = Path.Combine(_root, "speech", "zipformer-en");
+        env["EFIR_SPEECH_DIR"] = Path.Combine(_root, "speech");
         env["EFIR_LANGUAGE"] = DesktopLanguage.English ? "en" : "ru";
         return start;
     }

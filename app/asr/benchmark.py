@@ -1,166 +1,97 @@
-"""Отдельный прогон потокового ASR на размеченных WAV."""
+"""Measures speech recognition on labelled WAV files, packet by packet like the live desk.
+
+    python -m asr.benchmark --language ru --manifest ../.local/prompts/manifest.json --out ../.local/score.json
+
+The manifest lists {"audio": "01.wav", "expected": "Иоанна 3:16"}. "-" means that no verse may appear by itself.
+asr/new-prompts.ps1 creates such a folder from text with a voice of Windows.
+"""
 
 import argparse
-import hashlib
 import json
-import math
 from pathlib import Path
 import platform
-import sys
-from time import perf_counter, sleep
+from time import perf_counter
 import wave
 
-from .gigaam_adapter import GigaAM, MODEL, MODEL_FILES, SAMPLE_RATE
-from .references import candidates
+from scripture.english_speech import EnglishContext
+from scripture.resolve import SpeechContext
+
+from .models import LOCAL, MODELS
+from .phrase import PhraseRecognizer
+from .utterance import PACKET_BYTES, PACKET_MS, SAMPLE_RATE, Utterance, is_voiced
 
 
-def replay(path, adapter, packet_ms, realtime):
-    frames_per_packet = SAMPLE_RATE * packet_ms // 1000
-    adapter.reset()
-    previous = ()
-    events = []
-    elapsed_compute = 0.0
-    sample_count = 0
+def packets(path: Path):
+    """The recording with a little silence around it. The pause at the end closes the last phrase."""
+    with wave.open(str(path), "rb") as source:
+        if (source.getnchannels(), source.getsampwidth(), source.getframerate()) != (1, 2, SAMPLE_RATE):
+            raise ValueError(f"A mono PCM16 WAV at 16 kHz is needed: {path}")
+        sound = bytes(PACKET_BYTES * 2) + source.readframes(source.getnframes())
+    sound += bytes(-len(sound) % PACKET_BYTES + PACKET_BYTES * 8)
+    return [sound[at:at + PACKET_BYTES] for at in range(0, len(sound), PACKET_BYTES)]
 
-    with wave.open(str(path), "rb") as wav:
-        if (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) != (1, 2, SAMPLE_RATE):
-            raise ValueError(f"Нужен WAV PCM mono 16-bit, 16 кГц: {path}")
-        if not wav.getnframes():
-            raise ValueError(f"Пустой WAV: {path}")
+
+def replay(sound, recognizer, context):
+    """Verses that would appear by themselves and verses that wait for the operator, in milliseconds after the last word."""
+    recognizer.reset()
+    stream = Utterance(recognizer)
+    heard, shown, offered, compute = [], {}, {}, 0.0
+    spoken = max((number for number, packet in enumerate(sound, 1) if is_voiced(packet)), default=0)
+    for number, packet in enumerate(sound, 1):
         started = perf_counter()
-        final = False
-        while not final:
-            chunk = wav.readframes(frames_per_packet)
-            final = not chunk
-            sample_count += len(chunk) // 2
-            audio_elapsed = sample_count / SAMPLE_RATE
-            if realtime:
-                sleep(max(0, started + audio_elapsed - perf_counter()))
-            before_compute = perf_counter()
-            transcript = adapter.finish() if final else adapter.feed(chunk)
-            elapsed_compute += perf_counter() - before_compute
-            current = candidates(transcript)
-            if previous != current:
-                events.append({
-                    "audio_ms": round(audio_elapsed * 1000, 1),
-                    "elapsed_ms": round((perf_counter() - started) * 1000, 1),
-                    "references": list(current),
-                    "final": final,
-                })
-                previous = current
-
-    return {
-        "audio_sha256": file_sha256(path),
-        "audio_ms": round(audio_elapsed * 1000, 1),
-        "compute_ms": round(elapsed_compute * 1000, 1),
-        "rtf": round(elapsed_compute / audio_elapsed, 4),
-        "transcript": transcript,
-        "references": list(current),
-        "candidate_events": events,
-    }
-
-
-def file_sha256(path: Path) -> str:
-    with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
-
-
-def first_correct_delay(case, result, realtime):
-    if not realtime or not case["expected"] or "reference_end_ms" not in case:
-        return None
-    for event in result["candidate_events"]:
-        if event["references"] == case["expected"]:
-            return round(event["elapsed_ms"] - case["reference_end_ms"], 1)
-    return None
+        heads = stream.feed(packet)
+        took = perf_counter() - started
+        compute += took
+        if heads:
+            heard.append(heads["raw"])
+            decision = context.accept(heads)
+            # The same rule as frontend/src/scripture/namedVerse.ts.
+            certain = (decision.evidence == "exact" and len(decision.addresses) == 1
+                       and decision.intent in {"mention", "show", "read"})
+            for address in decision.addresses:
+                (shown if certain else offered).setdefault(
+                    address.reference, round((number - spoken) * PACKET_MS + took * 1000))
+    return {"heard": heard, "shown": shown, "offered": offered,
+            "load": round(compute * 1000 / (len(sound) * PACKET_MS), 3)}
 
 
 def score(cases):
-    expected = sum(len(case["expected"]) for case in cases)
-    proposed = sum(len(case["references"]) for case in cases)
-    correct = sum(len(set(case["expected"]) & set(case["references"])) for case in cases)
-    delays = sorted(case["delay_ms"] for case in cases if case["delay_ms"] is not None)
-    return {
-        "cases": len(cases),
-        "exact_cases": sum(case["expected"] == case["references"] for case in cases),
-        "precision": correct / proposed if proposed else None,
-        "recall": correct / expected if expected else None,
-        "false_candidates_on_negatives": sum(
-            any(event["references"] for event in case["candidate_events"])
-            for case in cases if not case["expected"]
-        ),
-        "delay_samples": len(delays),
-        "delay_p50_ms": delays[math.ceil(len(delays) * 0.5) - 1] if delays else None,
-        "delay_p95_ms": delays[math.ceil(len(delays) * 0.95) - 1] if delays else None,
-    }
-
-
-def read_manifest(path: Path) -> list[dict]:
-    cases = json.loads(path.read_text(encoding="utf-8-sig"))
-    if not isinstance(cases, list) or not cases:
-        raise ValueError("Манифест должен содержать непустой список записей")
+    totals = {"references": 0, "shown": 0, "offered": 0, "missed": 0, "other_phrases": 0, "wrong": 0}
+    delays = []
     for case in cases:
-        if not isinstance(case, dict) or not isinstance(case.get("audio"), str) or not (
-            isinstance(case.get("expected"), list) and all(isinstance(ref, str) for ref in case["expected"])
-        ):
-            raise ValueError("Для каждой записи укажите audio и список expected")
-        delay = case.get("reference_end_ms")
-        if "reference_end_ms" in case and (type(delay) not in (int, float) or not math.isfinite(delay) or delay < 0):
-            raise ValueError("reference_end_ms должен быть конечным числом не меньше нуля")
-    return cases
-
-
-def run(args):
-    cases = read_manifest(args.manifest)
-    started = perf_counter()
-    adapter = GigaAM(args.model_dir, args.device, args.context_ms)
-    model_load_ms = round((perf_counter() - started) * 1000, 1)
-    results = []
-    for case in cases:
-        audio = args.manifest.parent / case["audio"]
-        result = replay(audio, adapter, args.packet_ms, args.realtime)
-        if case.get("reference_end_ms", 0) > result["audio_ms"]:
-            raise ValueError(f"reference_end_ms выходит за границы WAV: {audio}")
-        results.append({**case, **result, "delay_ms": first_correct_delay(case, result, args.realtime)})
-
-    return {
-        "model": MODEL,
-        "model_sha256": {name: file_sha256(args.model_dir / name) for name in MODEL_FILES},
-        "manifest_sha256": file_sha256(args.manifest),
-        "platform": platform.platform(),
-        "python": platform.python_version(),
-        "torch": adapter.torch.__version__,
-        "device": args.device,
-        "context_ms": args.context_ms,
-        "packet_ms": args.packet_ms,
-        "realtime": args.realtime,
-        "model_load_ms": model_load_ms,
-        "summary": score(results),
-        "cases": results,
-    }
+        verse = case["expected"].removesuffix(" ?")
+        totals["wrong"] += bool(case["shown"].keys() - {verse})
+        if verse == "-":
+            totals["other_phrases"] += 1
+            continue
+        totals["references"] += 1
+        found = next((kind for kind in ("shown", "offered") if verse in case[kind]), "missed")
+        totals[found] += 1
+        if found != "missed":
+            delays.append(case[found][verse])
+    return {**totals, "median_delay_ms": sorted(delays)[len(delays) // 2] if delays else None,
+            "load": round(sum(case["load"] for case in cases) / len(cases), 3)}
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--language", choices=MODELS, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
-    parser.add_argument("--model-dir", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
-    parser.add_argument("--context-ms", choices=(160, 320, 640), type=int, default=160)
-    parser.add_argument("--packet-ms", choices=(160, 320, 640), type=int, default=160)
-    parser.add_argument("--realtime", action="store_true")
+    parser.add_argument("--model-dir", type=Path)
+    parser.add_argument("--out", type=Path, help="save every phrase, not only the totals")
     args = parser.parse_args()
-    try:
-        result = run(args)
+    cases = json.loads(args.manifest.read_text(encoding="utf-8-sig"))
+    model = args.model_dir or LOCAL / MODELS[args.language].folder
+    recognizer = PhraseRecognizer(model)
+    context = EnglishContext if args.language == "en" else SpeechContext
+    results = [{**case, **replay(packets(args.manifest.parent / case["audio"]), recognizer, context())} for case in cases]
+    summary = score(results)
+    if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
-        with args.out.open("x", encoding="utf-8") as stream:
-            json.dump(result, stream, ensure_ascii=False, indent=2)
-            stream.write("\n")
-    except (OSError, ValueError, RuntimeError, wave.Error, ModuleNotFoundError) as error:
-        print(f"Стенд ASR: {error}", file=sys.stderr)
-        return 1
-    print(json.dumps(result["summary"], ensure_ascii=False))
-    return 0
+        args.out.write_text(json.dumps({"model": model.name, "computer": platform.processor(), "summary": summary,
+                                        "cases": results}, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(summary))
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    main()

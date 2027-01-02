@@ -4,7 +4,7 @@
 
 **Find a Bible verse from a few words. Show it when the preacher names it. Follow a song line by line.** Efir is a free, open-source worship presentation app for Windows, built and used in our church.
 
-Search works offline with four included Bible editions and your own song library. The desk and local speech recognition support English and Russian. [Start on Windows](#try-it-on-windows) · [Set up English speech](docs/setup.md#english-speech) · [Set up Russian speech](docs/setup.md#russian-speech)
+Search works offline with four included Bible editions and your own song library. The desk and local speech recognition support English and Russian. [Start on Windows](#try-it-on-windows) · [Speech recognition](docs/setup.md#speech-recognition)
 
 ## Find Scripture by the words you remember
 
@@ -30,7 +30,7 @@ The **Lyrics** panel shows the words Efir heard, the matching line (**Now**) and
 
 [![Efir recognizes “Every voice will sing Your praise” on slide 2. The audience already sees the next line on slide 3.](docs/lyrics-live.png)](docs/lyrics-live.png)
 
-These 1980 × 1080 screenshots use an original demo song and synthesized speech. Try the [song workflow](docs/setup.md#following-english-songs) with your singers and backing music in rehearsal. Manual search works without a microphone or speech model.
+These 1980 × 1080 screenshots use an original demo song and synthesized speech. Try the [song workflow](docs/setup.md#following-a-song) with your singers and backing music in rehearsal. Manual search works without a microphone or speech model.
 
 ## Try it on Windows
 
