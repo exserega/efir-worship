@@ -1429,6 +1429,7 @@ export const english: Record<string, string> = {
   "Название или строка песни": "Song title or lyrics",
   "Название или текст слайда": "Title or slide text",
   "Название книги": "Book name",
+  "Название книги на слух · проверьте": "Book name by sound · check it",
   "Название коллекции": "Collection name",
   "Название копии": "Copy name",
   "Название макета": "Layout name",

@@ -135,7 +135,7 @@ export function VoiceDock({ visible, current, prepared, enabled, onPreview, onSh
       <header>
         <strong>{selected.reference}</strong>
         <ChapterLink verse={selected}/>
-        <span className="speech-evidence" data-caution={candidate?.evidence === 'semantic' || candidate?.evidence === 'single' ||
+        <span className="speech-evidence" data-caution={['semantic', 'single', 'similar_name'].includes(candidate?.evidence ?? '') ||
           candidate?.quote_stats?.[selected.translation]?.exact === false}>
           {candidate ? evidenceLabel(candidate, selected.translation) : uiText("В предпросмотре")}
         </span>

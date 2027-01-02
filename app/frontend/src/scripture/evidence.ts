@@ -6,6 +6,7 @@ const labels: Record<Evidence, string> = {
   semantic: uiText("По смыслу · проверьте"),
   context: uiText("По контексту"),
   single: uiText("Проверьте ссылку"),
+  similar_name: uiText("Название книги на слух · проверьте"),
   quote: uiText("Совпадение по цитате"),
   similar_quote: uiText("Похожая цитата"),
 }

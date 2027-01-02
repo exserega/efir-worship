@@ -78,6 +78,52 @@ class ScriptureParserTest(unittest.TestCase):
         result = stream.accept(heads("Четырнадцатый стих."), now=6)
         self.assertEqual([a.reference for a in result.addresses], ["1 Царств 9:14"])
 
+    def test_book_names_are_understood_as_they_sound(self):
+        # Ослышки двух распознавателей на синтезированной речи.
+        for text, expected in (
+            ("послание к голатам глава 28 стих 25", "Галатам 28:25"),
+            ("откроем послание к голатам пятнадцать двадцать девять", "Галатам 15:29"),
+            ("послание к колосянам четвёртая глава шестнадцатый стих", "Колоссянам 4:16"),
+            ("второе послание к фиссолоникийцам пятнадцатая глава стих 6", "2 Фессалоникийцам 15:6"),
+            ("вторая книга паралепоменон шестая глава четвёртый стих", "2 Паралипоменон 6:4"),
+            ("первая книга паралипомен глава 27 стих 22", "1 Паралипоменон 27:22"),
+            ("в послании к филиппейцам глава тринадцать стих тринадцать", "Филиппийцам 13:13"),
+            ("есферь глава 2 стих 20", "Есфирь 2:20"),
+            ("Эсфирь 2:20", "Есфирь 2:20"),
+            ("яздра глава 12 стих 4", "Ездра 12:4"),
+            ("ниемие третья глава девятнадцатый стих", "Неемия 3:19"),
+            ("екатлесиаст глава 6 стих 23", "Екклесиаст 6:23"),
+            ("плач еремеи глава четыре стих семнадцать", "Плач Иеремии 4:17"),
+            ("иезикиль пятая глава стих 16", "Иезекииль 5:16"),
+            ("асия 25 глава стих 18", "Осия 25:18"),
+            ("иоэль глава 29 стих 27", "Иоиль 29:27"),
+            ("омоз 23 глава двенадцатый стих", "Амос 23:12"),
+            ("авдей глава 15 стих 3", "Авдий 15:3"),
+            ("иисус новин восьмая глава третий стих", "Иисус Навин 8:3"),
+            ("деяние 14 28", "Деяния 14:28"),
+            ("песнь песни третья глава девятнадцатый стих", "Песнь песней 3:19"),
+            ("псалам одиннадцать пятнадцать", "Псалом 11:15"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual([a.reference for a in interpret(text).addresses], [expected])
+
+    def test_an_unclear_name_needs_both_chapter_and_verse(self):
+        for text in (
+            "Откроем вакуум девятнадцать двадцать два",
+            "Марака один три",
+            "авдей 15 3",
+            "Асия два пять",
+            "Левин, пять, шесть",
+            "сути три пять",
+            "Наша третья глава и пятый стих",
+            "Сегодня вторая глава, третий стих",
+            "Пришли филиппинцы, пять и шесть человек",
+            "Галантный кавалер, глава 3 книги, стихи на странице 5",
+            "И вот что было приготовляемо на один день: один бык",
+        ):
+            with self.subTest(text=text):
+                self.assertFalse(interpret(text).addresses)
+
     def test_conflicting_heads_and_cancel(self):
         stream = SpeechContext()
         result = stream.accept({"raw": "Иоанна 1:1", "e2e": "Первое Иоанна 1:1"}, now=0)
@@ -88,7 +134,9 @@ class ScriptureParserTest(unittest.TestCase):
     def test_repair_is_bound_to_an_active_book_and_explicit_markers(self):
         active = interpret("Марка 1:1").addresses[0]
         text = "марака глава одна стих третий"
-        self.assertFalse(interpret(text).addresses)
+        unsure = interpret(text)
+        # Показ без подтверждения разрешён только для evidence «exact».
+        self.assertEqual((unsure.addresses[0].reference, unsure.evidence), ("Марка 1:3", "similar_name"))
         self.assertEqual(interpret(text, active).addresses[0].reference, "Марка 1:3")
         self.assertFalse(interpret("марака один три", active).addresses)
         self.assertEqual(interpret("Луки глава одна стих третий", active).addresses[0].reference, "Луки 1:3")

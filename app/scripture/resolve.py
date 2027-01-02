@@ -124,7 +124,7 @@ def interpret(text, active=None, previous=None) -> Decision:
             Token("colon"), Token("num", previous.spans[-1][1]), *tokens,
         ]
     matches = []
-    contextual = False
+    contextual = similar = False
     for group in blocks(tokens):
         if any(token.kind == "correct" for token in group):
             if matches and not any(token.kind == "book" for token in group):
@@ -140,8 +140,10 @@ def interpret(text, active=None, previous=None) -> Decision:
                 contextual |= bool(options)
             if len(options) == 1:
                 matches.append(options[0])
+                similar |= any(token.similar for token in clause)
     if matches:
-        return Decision(tuple(dict.fromkeys(matches)), intent, "suggest", "context" if contextual else "exact")
+        evidence = "context" if contextual else "similar_name" if similar else "exact"
+        return Decision(tuple(dict.fromkeys(matches)), intent, "suggest", evidence)
     if not any(token.kind == "book" for token in tokens):
         if options := relative(normalized, active, text):
             return Decision(options, "relative", "suggest", "context")

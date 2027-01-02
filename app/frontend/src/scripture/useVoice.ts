@@ -8,7 +8,7 @@ import captureURL from './pcm-worklet.js?url&no-inline'
 export type VoiceMode = 'auto' | 'scripture' | 'songs'
 export type Lyrics = { text: string; final: boolean; time: number; context: string }
 type Phase = 'idle' | 'starting' | 'listening' | 'stopping'
-export type Evidence = 'exact' | 'context' | 'single' | 'quote' | 'similar_quote' | 'semantic'
+export type Evidence = 'exact' | 'context' | 'single' | 'similar_name' | 'quote' | 'similar_quote' | 'semantic'
 type QuoteStats = { matched: number; total: number; consecutive: number; exact: boolean }
 export type VoiceMatch = {
   reference: string
