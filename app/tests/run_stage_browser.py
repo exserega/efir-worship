@@ -126,7 +126,7 @@ def check_displays(page, shots):
               x:0, y:0, width:2560, height:1440 },
         ]
         host.postMessage = message => {
-            if (message.startsWith('header:') || message.startsWith('show-keys:')) return
+            if (/^(header|show-keys|ui-language):/.test(message)) return
             if (message !== 'stage-monitor') {
                 window.sent.push(message)
                 if (message === 'stage-target::right') devices[1].route = '/display/stage'
