@@ -1,11 +1,14 @@
-import { uiText } from '../../i18n.ts'
+import { numberLabel, uiText } from '../../i18n.ts'
 import type { Slide } from '../../protocol'
 import { checkSong, songStandards, type Issue } from '../editor/songCheck'
 import { songOf } from '../editor/songEdit'
 import { editObject } from '../editor/songObjects'
 import { editorFrame, outsideFrame } from '../editor/songStack'
 import { textsOf, withTexts } from '../editor/songText'
+import { correctLetters } from './songLetters'
 import type { CareSong, SongEdit } from '../libraryProtocol'
+
+export { correctLetters }
 
 export const labels = {
   spaces: uiText("Пробелы"), letters: uiText("Буквы"), fonts: uiText("Шрифт"), sizes: uiText("Размер"), overflow: uiText("За краем"),
@@ -24,26 +27,6 @@ export interface Review extends Group {
   findings: Finding[]
   changes: Map<number, Slide>
 }
-
-// Латинская i в казахском слове — это «і».
-const doubles: Record<string, string> = {
-  a:uiText("а"), c:uiText("с"), e:'е', i:'і', o:uiText("о"), p:uiText("р"), x:uiText("х"), y:uiText("у"),
-  A:uiText("А"), B:uiText("В"), C:uiText("С"), E:uiText("Е"), H:uiText("Н"), I:'І', K:uiText("К"), M:uiText("М"), O:uiText("О"), P:uiText("Р"), T:uiText("Т"), X:uiText("Х"), Y:uiText("У"),
-}
-const twins = new Set(Object.values(doubles))
-// Буква, которую с латинской не спутать. Строка с ней точно набрана кириллицей.
-const own = (text: string) => (text.match(/\p{Script=Cyrillic}/gu) ?? []).some(c => !twins.has(c))
-
-function correctLine(line: string) {
-  if (!own(line)) return line
-  return line.replace(/[\p{L}\p{M}]+/gu, word => {
-    if (!/\p{Script=Cyrillic}/u.test(word)) return word
-    const latin = word.match(/\p{Script=Latin}/gu)
-    if (!latin?.every(c => doubles[c])) return word
-    return word.replace(/[a-z]/gi, c => doubles[c])
-  })
-}
-export const correctLetters = (text: string) => text.split('\n').map(correctLine).join('\n')
 
 function hasTranslation(slide: Slide) {
   const phrase = slide.languages?.phrase
@@ -92,7 +75,7 @@ export function groups(deck: CareSong): Group[] {
   if (result.length < 2) return result
   for (const group of result) {
     const first = deck.slides[group.numbers[0] - 1]
-    group.title += ' · ' + first.title + ' (№ ' + group.numbers[0] + ')'
+    group.title += ' · ' + first.title + ' (' + numberLabel + group.numbers[0] + ')'
   }
   return result
 }
