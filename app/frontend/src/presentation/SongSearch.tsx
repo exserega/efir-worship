@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { numberSign, uiText } from '../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { prepareSong, type SongDesk } from './songDesk'
@@ -116,7 +116,7 @@ export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFol
     ? targets.find(hit => hit.slide_id === anchor && hit.presentation_id === library?.presentation_id)
     : undefined
   const info = !connected ? uiText("Нет связи с пультом")
-    : prepared ? uiText("Подготовлен слайд №") + prepared.number
+    : prepared ? uiText('Подготовлен слайд ') + numberSign + prepared.number
     : live?.held ? other ? uiText("Последнее совпадение · Другая песня") : uiText("Последнее совпадение")
     : other ? uiText("Возможно, другая песня") + (count > 1 ? uiText(" · Выберите слайд") : '')
     : live?.reason === 'ambiguous' ? uiText("Похожие строки · Выберите слайд")
@@ -191,10 +191,10 @@ export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFol
                   const i = targets.indexOf(hit)
                   return <button type="button" key={hit.slide_id} data-active={i === selected}
                     id={'song-match-' + i} onFocus={() => select(i)} disabled={!enabled || blocked(hit)}
-                    aria-label={label + uiText(" · Подготовить слайд №") + hit.number + ' · ' + hit.excerpt}
-                    title={uiText("Подготовить слайд №") + hit.number + uiText(" без показа\n") + hit.excerpt}
+                    aria-label={label + uiText(' · Подготовить слайд ') + numberSign + hit.number + ' · ' + hit.excerpt}
+                    title={uiText('Подготовить слайд ') + numberSign + hit.number + uiText(" без показа\n") + hit.excerpt}
                     onClick={() => open(hit)}>
-                    {single && copy}<b>№{hit.number}</b>
+                    {single && copy}<b>{numberSign}{hit.number}</b>
                   </button>
                 })}
               </div>
@@ -212,7 +212,7 @@ export function SongSearch(props: SongDesk & { guide: SongGuide; follow: SongFol
             disabled={!enabled || blocked(hit)} onClick={() => open(hit)}>
             <span className="song-heading"><strong>{hit.title}</strong><span>{scope}</span></span>
             <span className="song-words">{excerpt(hit.excerpt, live?.heard ?? query)}</span>
-            <span className="song-detail"><b>№{hit.number}</b><span>{hit.section}</span>
+            <span className="song-detail"><b>{numberSign}{hit.number}</b><span>{hit.section}</span>
               {hit.additional && <span>{uiText("Доп. текст")}</span>}<span>{uiText("Совпало ")}{hit.exact_words}/{hit.word_count}</span></span>
           </button>
         })}

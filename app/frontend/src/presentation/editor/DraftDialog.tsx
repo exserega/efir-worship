@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { numberLabel, uiText } from '../../i18n.ts'
 import { useLayoutEffect, useRef, type ReactNode } from 'react'
 import type { Slide } from '../../protocol'
 import { sameSlide } from './songStyles'
@@ -14,7 +14,7 @@ function Version({ slide, index }: { slide?: Slide; index: number }) {
   const layout = slide.style?.composition
   const boxes = layout && [layout.primary, ...layout.additional]
   return <div>
-    <strong>№ {index + 1} · {slide.section} · {slide.title}</strong>
+    <strong>{numberLabel}{index + 1} · {slide.section} · {slide.title}</strong>
     {texts.map((text, i) => {
       const box = boxes?.[i]
       return <div key={i}>

@@ -25,7 +25,7 @@ export function AppMenu({ onSettings }: { onSettings: () => void }) {
       <button type="button" role="menuitem" onClick={() => {
         menu.current?.hidePopover()
         changeLanguage(language === 'en' ? 'ru' : 'en')
-      }}>{language === 'ru' ? 'English' : 'Русский'}</button>
+      }}>{language === 'ru' ? 'English' : uiText('Русский')}</button>
     </div>
   </div>
 }

@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { countLabel, uiText } from '../i18n.ts'
 import { LayoutGrid, List } from 'lucide-react'
 import { useState } from 'react'
 import type { Book } from '../transport/bible'
@@ -12,7 +12,7 @@ export function Contents({books, selected, choose}:{books:Book[]; selected:strin
   }
   return <>
     <div className="bw-line">
-      <span className="bw-muted">{books.length}{uiText(" книг")}</span>
+      <span className="bw-muted">{countLabel(books.length, uiText('книг', 'one'), uiText('книг'))}</span>
       <div className="bw-switch">
         <button aria-pressed={!list} onClick={() => view(false)}><LayoutGrid size={14}/>{uiText("Сетка")}</button>
         <button aria-pressed={list} onClick={() => view(true)}><List size={14}/>{uiText("Список")}</button>

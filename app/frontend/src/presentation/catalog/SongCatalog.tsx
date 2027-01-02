@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { countLabel, numberSign, numberLabel, uiText } from '../../i18n.ts'
 import { label } from '../languages/types'
 import { Highlight } from './Highlight'
 import { CareButton } from '../care/SongCare.tsx'
@@ -28,8 +28,7 @@ interface Props {
 }
 
 function size(n:number) {
-  const form = new Intl.PluralRules('ru').select(n)
-  return n + ' ' + (form === 'one' ? uiText("песня") : form === 'few' ? uiText("песни") : uiText("песен"))
+  return countLabel(n, uiText('песня'), uiText('песни'), uiText('песен'))
 }
 
 const labels = {materials:uiText("Материалы"),lists:uiText("Сет-листы"),songs:uiText("Песни")}
@@ -106,7 +105,7 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
       if (target.new_plan) notify(uiText("Создан план · ") + target.new_plan)
       else if (target.destination) notify(uiText("Добавлено в план · ") + library.plans.find(p => p.id === target.destination)?.title)
       else if (mode === 'append') {
-        notify(rows.length === 1 ? uiText("Добавлено · №") + (place.before ? library.items.findIndex(i => i.id === place.before)+1 : library.items.length+1) : uiText("Добавлено песен · ") + rows.length)
+        notify(rows.length === 1 ? uiText('Добавлено · ') + numberSign + (place.before ? library.items.findIndex(i => i.id === place.before)+1 : library.items.length+1) : uiText("Добавлено песен · ") + rows.length)
         mark(rows.length === 1 ? rows[0].id : '')
         requestAnimationFrame(() => {
           const deck = document.querySelector('.catalog-plan-items .catalog-entries')
@@ -234,11 +233,11 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
               onClick={e => { if (!selection.toggle(e,keyOf(song))) open({kind:'song',song,edition,sample,term}) }}>
               <span className="song-title"><strong>
                 {rank === 5 && <b>{uiText("Возможно · ")}</b>}
-                {heading !== song.title && <>№ <Highlight text={song.title} query={query}/> · </>}
+                {heading !== song.title && <>{numberLabel}<Highlight text={song.title} query={query}/> · </>}
                 <Highlight text={heading} query={query}/>{!hasLyrics && uiText(" · Нет текста")}</strong>
                 <span className="song-origin" data-updated={song.changed}
                   title={song.changed ? uiText("В Agape доступна новая версия") : undefined}>
-                  {!query.trim() && languageList(song)}{song.editions && <b title={uiText("Выберите версию в карточке песни")}>{song.editions.length}{uiText(" верс. · ")}</b>}
+                  {!query.trim() && languageList(song)}{song.editions && <b title={uiText("Выберите версию в карточке песни")}>{countLabel(song.editions.length, uiText('верс. ·', 'one'), uiText('верс. ·'))} </b>}
                   {song.version ? song.changed ? 'Agape ↑' : 'Agape' : song.imported ? uiText("Копия") : uiText("Местная")}
                 </span>
               </span>

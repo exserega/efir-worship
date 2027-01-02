@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { numberSign, uiText } from '../../i18n.ts'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Plus, Search } from 'lucide-react'
 import { useCatalog, type CatalogSong } from '../../transport/catalog'
@@ -110,7 +110,7 @@ export function QuickFind({library,enabled,connected,error,command,close}:Props)
         reset('songs',title)
       }
       const number = intent === 'next' ? selected+2 : library.items.length+1
-      inform(intent === 'save' ? uiText("Песня сохранена · ") + title : uiText("Добавлено · №") + number + ' · ' + title)
+      inform(intent === 'save' ? uiText("Песня сохранена · ") + title : uiText('Добавлено · ') + numberSign + number + ' · ' + title)
       if (!creating) input.current?.select()
       return true
     } catch (e) { fail((e as Error).message); return false }
@@ -207,7 +207,7 @@ export function QuickFind({library,enabled,connected,error,command,close}:Props)
         onClick={() => apply(hit,'open',true)}>{uiText("Редактировать")}</button>}
       {hit && hit.kind !== 'plan' && <>
         {selected >= 0 && <button className="button" disabled={blocked} onClick={() => void apply(hit,'next')}
-          title={uiText("Вставить после №") + (selected+1)}>{uiText("Добавить следующим")}</button>}
+          title={uiText('Вставить после ') + numberSign + (selected+1)}>{uiText("Добавить следующим")}</button>}
         <button className="button" disabled={blocked} onClick={() => void apply(hit,'append')}>{uiText("В конец плана")}</button>
       </>}
       {hit && <button className="button find-open" disabled={hit.kind === 'file' ? busy : blocked}

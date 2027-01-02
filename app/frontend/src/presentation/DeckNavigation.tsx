@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { numberLabel, uiText } from '../i18n.ts'
 import { useState, type CSSProperties } from 'react'
 import { Check, ListTree, Pencil, X } from 'lucide-react'
 import type { Slide } from '../protocol'
@@ -62,7 +62,7 @@ export function DeckNavigation({ slides, colors, title, enabled, hasPresentation
         const label = slide.section + (count === 1 ? uiText(", слайд ") : uiText(", слайды ")) + range
         return <button key={slide.id} type="button" style={colors.get(slide.id)} aria-label={label}
           title={label + uiText(" · перейти без показа")} onClick={() => onJump(slide.id)}>
-          <span>{slide.section}</span><small>№ {range}</small>
+          <span>{slide.section}</span><small>{numberLabel}{range}</small>
         </button>
       })}
     </nav>

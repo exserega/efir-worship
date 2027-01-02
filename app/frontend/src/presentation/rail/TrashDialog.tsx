@@ -1,4 +1,4 @@
-import { uiText, uiLocale } from '../../i18n.ts'
+import { countLabel, uiText, uiLocale } from '../../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { RefreshCw, RotateCcw, Search, Trash2, X } from 'lucide-react'
@@ -9,12 +9,6 @@ import './trash.css'
 
 type Props = { command: LibraryCommand; enabled: boolean; error: string }
 const stamp = new Intl.DateTimeFormat(uiLocale, { dateStyle:'short', timeStyle:'short' })
-
-const plural = new Intl.PluralRules('ru')
-function count(value: number, one: string, few: string, many: string) {
-  const form = plural.select(value)
-  return value + ' ' + (form === 'one' ? one : form === 'few' ? few : many)
-}
 
 export function TrashButton(props: Props) {
   const [open, show] = useState(false)
@@ -111,8 +105,8 @@ function TrashDialog({ command, enabled, error, close }: Props & { close: () => 
           <div>
             <strong>{item.title}</strong>
             {item.preview && <p title={item.preview}>{item.preview}</p>}
-            <small>{stamp.format(item.deleted_ms)} · {item.folder ?? uiText("Без папки")} · {count(item.slides,uiText("слайд"),uiText("слайда"),uiText("слайдов"))}
-              {item.versions > 0 && ' · ' + count(item.versions,uiText("версия"),uiText("версии"),uiText("версий"))}</small>
+            <small>{stamp.format(item.deleted_ms)} · {item.folder ?? uiText("Без папки")} · {countLabel(item.slides,uiText("слайд"),uiText("слайда"),uiText("слайдов"))}
+              {item.versions > 0 && ' · ' + countLabel(item.versions,uiText("версия"),uiText("версии"),uiText("версий"))}</small>
           </div>
           <button className="button" disabled={!enabled || locked || !!pending}
             aria-label={uiText("Вернуть «") + item.title + '»'} onClick={() => void restore(item)}>

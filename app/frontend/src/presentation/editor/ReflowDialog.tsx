@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { numberLabel, uiText } from '../../i18n.ts'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Scissors, X } from 'lucide-react'
 import { SlideContent } from '../../display/SlideContent'
@@ -74,7 +74,7 @@ export function ReflowDialog({ slides, index, close, apply }: {
           <label className="song-existing"><input type="checkbox" checked={paired} onChange={e => pair(e.target.checked)}/>
             {uiText("Второй блок — построчный перевод")}</label>}
         <p>{uiText("Каждый раздел и смена оформления начинают новый кадр. Связанные повторы сохраняют связь при одинаковой разбивке.")}</p>
-        {!!protectedAt.length && <p role="status">{uiText("Без изменений — № ")}{protectedAt.join(', ')}{uiText(". Проверьте пустые строки, блоки, перевод и повторы вне диапазона.")}</p>}
+        {!!protectedAt.length && <p role="status">{uiText('Без изменений — ') + numberLabel}{protectedAt.join(', ')}{uiText(". Проверьте пустые строки, блоки, перевод и повторы вне диапазона.")}</p>}
       </div>
       <div className="song-results"><strong>{uiText("Предпросмотр · ")}{result.length}</strong>
         <div className="reflow-preview">{result.slice(0, 300).map((s, i) => <Sample key={i} slide={s} number={first + i + 1}/>)}</div>

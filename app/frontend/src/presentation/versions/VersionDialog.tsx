@@ -1,4 +1,4 @@
-import { uiText, uiLocale } from '../../i18n.ts'
+import { numberLabel, uiText, uiLocale } from '../../i18n.ts'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Copy, History, RefreshCw, RotateCcw, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
@@ -82,7 +82,7 @@ export function VersionDialog({id, command, enabled, error, close}: Props) {
         : {kind:'save_draft_copy', id, title:title.trim(), slides:data.slides})
       if (!ok) { reject(true); return }
       if (action === 'restore') {
-        inform(uiText("Версия № ") + selected.number + uiText(" восстановлена. Предыдущая доступна в истории."))
+        inform(uiText('Версия ') + numberLabel + selected.number + uiText(" восстановлена. Предыдущая доступна в истории."))
         compare(false)
         refresh()
       } else {
@@ -115,7 +115,7 @@ export function VersionDialog({id, command, enabled, error, close}: Props) {
         {data.versions.map((row, i) => <button key={row.number} disabled={busy || !!action}
           aria-pressed={row.number === (loading ? request.number ?? data.selected : data.selected)}
           onClick={() => { inform(''); compare(!i); refresh(row.number) }}>
-          <span>№ {row.number} · {row.saved_ms ? stamp.format(row.saved_ms) : uiText("Без даты")}</span>
+          <span>{numberLabel}{row.number} · {row.saved_ms ? stamp.format(row.saved_ms) : uiText("Без даты")}</span>
           {!i && <b>{uiText("Текущая")}</b>}
           <strong>{row.summary}</strong>
         </button>)}
@@ -135,7 +135,7 @@ export function VersionDialog({id, command, enabled, error, close}: Props) {
     {data && selected && <footer>
       {action === 'copy' ? <label>{uiText("Название копии")}<input value={title} maxLength={100} disabled={busy}
         onChange={e => rename(e.target.value)}/></label> :
-        <p>{action === 'restore' ? uiText("Вернуть № ") + selected.number + uiText(" во всех планах? Текущая версия останется в истории.") :
+        <p>{action === 'restore' ? uiText('Вернуть ', 'version') + numberLabel + selected.number + uiText(" во всех планах? Текущая версия останется в истории.") :
           locked ? uiText("Режим служения защищает оригинал. Можно сохранить копию.") :
           uiText("До 30 версий. Кадр в зале останется прежним.")}</p>}
       {action ? <>

@@ -77,7 +77,7 @@ export function Inputs({ initial, onSelect }: { initial?: Kind; onSelect?: (sour
         disabled={active} onChange={e => set({...draft,address:e.target.value === 'clock' ? 'efir:clock' : ''})}>
         <option value="clock">{uiText("Часы и дата · без сети")}</option><option value="url">{uiText("Адрес HTTPS")}</option>
       </select></label>
-      {address !== 'efir:clock' && <label>{uiText("Адрес")}<input value={address} disabled={active} placeholder="https://…"
+      {address !== 'efir:clock' && <label>{uiText('Адрес', 'web')}<input value={address} disabled={active} placeholder="https://…"
         onChange={e => set({...draft,address:e.target.value})}/></label>}
     </>}
     <div className="live-control" ref={editor.controls}>

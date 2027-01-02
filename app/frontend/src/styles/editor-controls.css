@@ -121,7 +121,7 @@
 .effect-settings output { min-width: 4ch; text-align: right; }
 
 @media (min-width: 1580px) {
-  .studio-save-status[data-backup]::after { content: ' · На ПК ' attr(data-backup); }
+  .studio-save-status[data-backup]::after { content: attr(data-backup); }
 }
 .editor-leave {
   width: min(590px, 94vw); border: 1px solid var(--tool-stroke); border-radius: 12px; padding: 22px;

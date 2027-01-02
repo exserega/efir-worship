@@ -44,7 +44,7 @@ export function StageInspector({ block, index, count, patch, reorder, duplicate,
         {[...bundledFonts,'Segoe UI','Arial','Georgia'].map(font => <option key={font}>{font}</option>)}
       </select></label>
       <div className="stage-fields">
-        <NumberField name="Размер" value={block.size} change={size => patch({size})}/>
+        <NumberField name={uiText('Размер')} value={block.size} change={size => patch({size})}/>
         <label>{uiText("Цвет текста")}<input type="color" value={block.color} onChange={e => patch({color:e.target.value})}/></label>
       </div>
       <div className="stage-icons">

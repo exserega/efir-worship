@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { countLabel, uiText } from '../../i18n.ts'
 import { Check, ChevronDown } from 'lucide-react'
 import { useId, useMemo, useRef, useState } from 'react'
 import type { Slide } from '../../protocol'
@@ -58,7 +58,7 @@ function Choices({ slides, at, marked, whole, choose }: Pick<Props, 'slides' | '
   const other = usual.filter(name => !present.some(s => s.section.toLowerCase() === name.toLowerCase()))
   const pick = (name: string) => choose(several ?? new Set(all ? group.map(s => s.id) : [slide.id]), name)
   return <>
-    {several ? <strong>{uiText("Раздел для ")}{several.size}{uiText(" слайдов")}</strong> : group.length > 1 ? <div className="scope-switch" role="group" aria-label={uiText("Что изменить")}>
+    {several ? <strong>{uiText("Раздел для ")}{countLabel(several.size, uiText('слайдов', 'one'), uiText('слайдов'))}</strong> : group.length > 1 ? <div className="scope-switch" role="group" aria-label={uiText("Что изменить")}>
       <button type="button" aria-pressed={!all} onClick={() => setAll(false)}>{uiText("Слайд ")}{at + 1}</button>
       <button type="button" aria-pressed={all} onClick={() => setAll(true)}>{uiText("Вся группа · ")}{group.length}</button>
     </div> : <strong>{uiText("Раздел слайда ")}{at + 1}</strong>}

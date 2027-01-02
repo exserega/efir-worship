@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { countLabel, numberSign, uiText } from '../i18n.ts'
 import { currentInProgram } from '../display/frame'
 import { LanguageBar } from './languages/LanguageBar'
 import { LanguageButton } from './languages/LanguageButton'
@@ -161,11 +161,12 @@ export function SlideDeck({ play, songHint, openSongs, history, state, command, 
       title={state.advance_ms ? uiText("Сначала остановите автопереход") : uiText("Открыть без показа · ") + songHint.title}
       aria-label={uiText("Открыть без показа · ") + songHint.title} onClick={() => openSongs(songHint)}>
       <AudioLines size={18}/>
-      <span className="song-notice-text">{songHint.held ? uiText("Последнее совпадение") : uiText("Возможно, другая песня")}</span>
+      <span className="song-notice-text" data-short={songHint.held ? uiText('Было') : uiText('Другая песня')}>
+        {songHint.held ? uiText('Последнее совпадение') : uiText('Возможно, другая песня')}</span>
       <strong>{songHint.title}</strong>
       <span className="song-place">{repeats
-        ? songHint.positions.length > 3 ? songHint.positions.length + uiText(" вариантов") : '№' + songHint.positions.join(uiText(" или №"))
-        : <>{songHint.section && <span>{songHint.section} · </span>}№{songHint.number}</>}</span>
+        ? songHint.positions.length > 3 ? songHint.positions.length + uiText(" вариантов") : numberSign + songHint.positions.join(uiText(" или №"))
+        : <>{songHint.section && <span>{songHint.section} · </span>}{numberSign}{songHint.number}</>}</span>
       <span className="song-open-label">{uiText("Открыть")}</span><ChevronRight size={16}/>
     </button>
     <button type="button" aria-label={uiText("Скрыть подсказку о песне")} title={uiText("Скрыть подсказку")}
@@ -249,7 +250,7 @@ export function SlideDeck({ play, songHint, openSongs, history, state, command, 
           <span className="step-label">{uiText("Подготовить")}</span>
           <button type="button" className="icon-button" title={uiText("Подготовить предыдущий слайд")} aria-label={uiText("Подготовить предыдущий слайд")}
             disabled={!previous} onClick={() => { if (previous) prepare(previous) }}><ChevronLeft size={17} /></button>
-          <span>{activeIndex >= 0 ? `${activeIndex + 1} / ${visibleSlides.length}` : `${visibleSlides.length}${uiText(" слайдов")}`}</span>
+          <span>{activeIndex >= 0 ? `${activeIndex + 1} / ${visibleSlides.length}` : countLabel(visibleSlides.length, uiText('слайдов', 'one'), uiText('слайдов'))}</span>
           <button type="button" className="icon-button" title={uiText("Подготовить следующий слайд")} aria-label={uiText("Подготовить следующий слайд")}
             disabled={!next} onClick={() => { if (next) prepare(next) }}><ChevronRight size={17} /></button>
         </div>

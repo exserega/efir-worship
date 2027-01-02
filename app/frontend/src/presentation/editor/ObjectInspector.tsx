@@ -79,7 +79,7 @@ export function PositionFields({layout, autoHeight, box, index, change}:
       <Metric label="X" value={box.x} onChange={x => change({ x })} />
       <Metric label="Y" value={box.y} onChange={y => change({ y })} />
       <Metric symbol={uiText("Ш")} label={uiText("Ширина")} min={.01} max={32768} value={box.width} onChange={width => change({ width })} />
-      <Metric readOnly={autoHeight} symbol={uiText("В")} label={uiText("Высота")} min={.01} max={32768} value={box.height} onChange={height => change({ height })} />
+      <Metric readOnly={autoHeight} symbol={uiText('В', 'height')} label={uiText("Высота")} min={.01} max={32768} value={box.height} onChange={height => change({ height })} />
     </div>
   </>
 }

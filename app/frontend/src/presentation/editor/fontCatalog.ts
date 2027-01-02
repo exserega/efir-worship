@@ -1,10 +1,11 @@
+import { uiText } from '../../i18n.ts'
 import { bundledFonts, fontName } from '../../display/fonts'
 
 export const categories = {
-  'Рукописные': ['Caveat', 'Pacifico', 'Marck Script', 'Lobster', 'Bad Script'],
-  'Акцентные': ['Russo One', 'Rubik Mono One', 'Amatic SC', 'Unbounded', 'Press Start 2P'],
-  'С засечками': ['Lora', 'Playfair Display', 'PT Serif', 'Merriweather', 'Bitter', 'Noto Serif Display'],
-  'Узкие': ['Oswald', 'Roboto Condensed', 'Alumni Sans', 'Sofia Sans Extra Condensed', 'Yanone Kaffeesatz'],
+  [uiText('Рукописные')]: ['Caveat', 'Pacifico', 'Marck Script', 'Lobster', 'Bad Script'],
+  [uiText('Акцентные')]: ['Russo One', 'Rubik Mono One', 'Amatic SC', 'Unbounded', 'Press Start 2P'],
+  [uiText('С засечками')]: ['Lora', 'Playfair Display', 'PT Serif', 'Merriweather', 'Bitter', 'Noto Serif Display'],
+  [uiText('Узкие')]: ['Oswald', 'Roboto Condensed', 'Alumni Sans', 'Sofia Sans Extra Condensed', 'Yanone Kaffeesatz'],
 }
 
 export const recommended = ['Manrope', 'Lora', 'Oswald', 'Pacifico', 'Russo One', 'Montserrat', 'Golos Text', 'Caveat']

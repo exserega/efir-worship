@@ -61,6 +61,7 @@ export function usePlanDrag(library:LibraryView, enabled:boolean, command:Librar
     }
     return {
       'data-edge':mark?.id === id ? mark.edge : undefined,
+      'data-replace':mark?.id === id && mark.edge === 'replace' ? uiText('Заменить…') : undefined,
       onDragOver(e:DragEvent) {
         const target = accept(e)
         if (target && (target.id !== mark?.id || target.edge !== mark.edge)) setMark(target)

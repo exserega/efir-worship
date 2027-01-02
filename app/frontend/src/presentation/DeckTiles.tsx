@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { numberSign, uiText } from '../i18n.ts'
 import { withPair } from './languages/types'
 import { AudioLines, BookOpen, CircleDot, Search } from 'lucide-react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
@@ -112,7 +112,7 @@ export function DeckTiles({ layout, tileSize, lineWidth, additional, styled, bac
         (!state.program.base_item_id || state.program.base_item_id === (neighbor?.id ?? state.library?.item_id))
       const action = item.disabled ? uiText("Подготовить без показа") : inProgram(item.id)
         ? uiText("Снять слайд с программы и подключённых выходов, оставить фон")
-        : uiText("Показать в программе · №") + number
+        : uiText('Показать в программе · ') + numberSign + number
       const hint = [action, routes && uiText("На выходе · ") + routes.join(', '), item.section, item.label].filter(Boolean).join(' · ')
       const caption = item.kind === 'song' && item.reference ? item.reference
         : item.section

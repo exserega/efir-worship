@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { numberLabel, uiText } from '../../i18n.ts'
 import { useMemo } from 'react'
 import type { Slide } from '../../protocol'
 import type { VersionHistory } from '../../transport/versions'
@@ -23,7 +23,7 @@ function Sample({ slide, other, index }: { slide?: Slide; other?: Slide; index: 
   const ctrl = [slide.hotkey && uiText("Клавиша ") + slide.hotkey, slide.disabled && uiText("Отключён"),
     slide.label, slide.actions && uiText("Есть действия"), slide.reprise && uiText("Связанный повтор")]
   return <div className="version-sample">
-    <strong>№ {index + 1} · {slide.section}</strong>
+    <strong>{numberLabel}{index + 1} · {slide.section}</strong>
     <div className="song-sample" style={{aspectRatio:slideRatio(slide)}}><SlideContent material={slide}/></div>
     {slide.title !== other?.title && slide.title !== slide.text && <small>{slide.title}</small>}
     <p>{difference(slide.text, other?.text)}</p>
@@ -58,9 +58,9 @@ export function VersionComparison({ data, previous }: { data: VersionHistory; pr
   }, [left, slides, first])
   return <section className="version-pages" tabIndex={0} data-single={first} aria-label={uiText("Сравнение версий")}>
     <div className="version-columns">
-      {!first && <div><strong>{previous ? uiText("До правки") : uiText("Текущая")} · № {before.number}</strong>
+      {!first && <div><strong>{previous ? uiText("До правки") : uiText("Текущая")} · {numberLabel}{before.number}</strong>
         <span>{before.title}{uiText(" · Слайдов ")}{left.length}</span></div>}
-      <div><strong>{first ? uiText("Слайды") : previous ? uiText("После правки") : uiText("Выбранная")} · № {selected}</strong>
+      <div><strong>{first ? uiText("Слайды") : previous ? uiText("После правки") : uiText("Выбранная")} · {numberLabel}{selected}</strong>
         <span>{version.title}{uiText(" · Слайдов ")}{slides.length}</span></div>
     </div>
     {rows.length ? rows : <p>{first ? uiText("В этой версии нет слайдов.") :
