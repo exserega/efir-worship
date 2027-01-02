@@ -11,6 +11,7 @@ internal static class Program
         if (args.Length == 0 && LocalServer.Find() is { } server)
         {
             RunInstalled(server);
+            Updates.StartPending();
             return;
         }
         DesktopLanguage.Start();
@@ -53,6 +54,7 @@ internal static class Program
             server.Progress += text => { if (ReferenceEquals(window, current)) window.ShowProgress(text); };
             // The window owns the questions about a damaged library, so the server starts after it exists.
             window.Ready = start ??= server.StartAsync(window);
+            window.Shown += async (_, _) => await window.WatchUpdatesAsync();
             if (server.UsesOtherPort) window.Shown += async (_, _) => await ExplainPort(window, server.Address);
             return window;
         });

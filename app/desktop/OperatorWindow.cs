@@ -132,7 +132,7 @@ internal sealed partial class OperatorWindow : ConsoleWindow
             DesktopLanguage.T("Управление показом")));
         help.DropDownItems.Add("Руководство", null, (_, _) => ProjectLinks.OpenGuide());
         help.DropDownItems.Add("Сообщить о проблеме", null, (_, _) => ProjectLinks.Open("issues"));
-        help.DropDownItems.Add("Проверить обновления", null, (_, _) => ProjectLinks.Open("releases/latest"));
+        AddUpdateCommands(help);
         menu.Items.AddRange([file, edit, presentation, screens, view, window, help]);
         _audienceMenu = CreateScreenMenu("Зал", Audience);
         _audienceMenu.Alignment = ToolStripItemAlignment.Right;
