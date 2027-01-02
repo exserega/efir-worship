@@ -44,6 +44,17 @@ class Conflict(Exception):
     pass
 
 
+def set_foreign_journal_aside(path: Path):
+    journal = path.with_name(path.name + "-wal")
+    if not path.is_file() or not journal.is_file() or not journal.stat().st_size:
+        return
+    # Копии «Эфира» записаны без WAL (1, 1). Журнал остался от прежней базы.
+    with path.open("rb") as file:
+        mark = file.read(20)[18:20]
+    if mark == b"\1\1":
+        journal.rename(path.with_name(f"{journal.name}.{time_ns()}.old"))
+
+
 def same_service(path: Path) -> bool:
     # После сбоя последние изменения могут быть только в журнале.
     journal = path.with_name(path.name + "-wal")
@@ -73,6 +84,7 @@ class Store:
         path.parent.mkdir(parents=True, exist_ok=True)
         with ExitStack() as resources:
             resources.enter_context(DatabaseLease(path))
+            set_foreign_journal_aside(path)
             recent = same_service(path)
             protect(path, SCHEMA_VERSION)
             self.db = resources.enter_context(closing(sqlite3.connect(path)))

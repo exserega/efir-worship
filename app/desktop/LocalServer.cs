@@ -24,7 +24,7 @@ internal sealed class LocalServer : IDisposable
     private Process? _process;
     private ProcessJob? _job;
     private StreamWriter? _log;
-    private bool _disposed, _tied;
+    private bool _disposed, _tied, _answered;
 
     internal Uri Address { get; }
     internal bool UsesOtherPort => Address.Port != FirstPort;
@@ -161,7 +161,7 @@ internal sealed class LocalServer : IDisposable
             try
             {
                 using var reply = await http.GetAsync("api/state");
-                if (reply.IsSuccessStatusCode) return true;
+                if (reply.IsSuccessStatusCode) return _answered = true;
             }
             catch (Exception e) when (e is HttpRequestException or TaskCanceledException) { }
             if (!patient && clock.Elapsed > TimeSpan.FromSeconds(3))
@@ -225,9 +225,26 @@ internal sealed class LocalServer : IDisposable
         }
     }
 
+    private void Settle()
+    {
+        if (!_answered || _process is not { HasExited: false }) return;
+        try
+        {
+            using var http = new HttpClient(new SocketsHttpHandler { UseProxy = false, AllowAutoRedirect = false });
+            using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Address, "api/data/settle"));
+            request.Headers.Add("Origin", Address.GetLeftPart(UriPartial.Authority));
+            // Ограничиваем само ожидание, даже если запрос не реагирует на отмену.
+            using var reply = http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead)
+                .WaitAsync(TimeSpan.FromSeconds(2)).GetAwaiter().GetResult();
+        }
+        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or TimeoutException) { }
+    }
+
     public void Dispose()
     {
+        if (_disposed) return;
         _disposed = true;
-        Stop();
+        try { Settle(); }
+        finally { Stop(); }
     }
 }

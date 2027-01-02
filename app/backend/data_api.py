@@ -114,3 +114,18 @@ async def reveal(request: Request, target: Literal["database", "media", "backups
     except (KeyError, OSError) as error:
         raise HTTPException(500, "Не удалось открыть Проводник.") from error
     return True
+
+
+@router.post("/settle")
+async def settle(request: Request) -> bool:
+    require_local_origin(request)
+    store = request.app.state.store
+    # Окно ждёт две секунды. Оставляем время на запись после освобождения блокировки.
+    timeout = store.db.execute("PRAGMA busy_timeout").fetchone()[0]
+    try:
+        store.db.execute("PRAGMA busy_timeout=1000")
+        busy, _, _ = store.db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+        store.path.touch()
+    finally:
+        store.db.execute(f"PRAGMA busy_timeout={timeout}")
+    return not busy

@@ -60,6 +60,19 @@ class DatabaseSafetyTest(TestCase):
                 shutil.copyfile(f"{self.path}{suffix}", f"{target}{suffix}")
         return target
 
+    def test_backup_replaces_library_even_with_a_foreign_journal(self):
+        with closing(Store(self.path)) as store:
+            self.send(store, "publish", targets="program", slide_id="welcome")
+            copy = backup(self.path, self.path.parent, datetime.now())
+        target = self.crashed_library()
+        shutil.copyfile(copy, target)
+        os.utime(target, (time.time() - 7 * 86400,) * 2)
+        with closing(Store(target)) as store:
+            self.assertNotIn("Новая песня", [p.title for p in store.state.library.presentations])
+            self.assertIsNone(store.state.program.base)
+        saved, = target.parent.glob("efir.sqlite3-wal.*.old")
+        self.assertGreater(saved.stat().st_size, 0)
+
     def test_recent_journal_keeps_the_picture_even_if_the_main_file_is_old(self):
         target = self.crashed_library()
         os.utime(target, (time.time() - 7 * 86400,) * 2)
@@ -70,6 +83,16 @@ class DatabaseSafetyTest(TestCase):
         os.utime(target, (time.time() - 7 * 86400,) * 2)
         with closing(Store(target)) as store:
             self.assertEqual(store.state.program.layers.message, "")
+
+    def test_empty_journal_is_not_archived(self):
+        with closing(Store(self.path)) as store:
+            self.send(store, "publish", targets="program", slide_id="welcome")
+        copy = backup(self.path, self.path.parent, datetime.now())
+        os.utime(copy, (time.time() - 7 * 86400,) * 2)
+        Path(f"{copy}-wal").touch()
+        with closing(Store(copy)) as store:
+            self.assertIsNone(store.state.program.base)
+        self.assertFalse(list(copy.parent.glob(f"{copy.name}-wal.*.old")))
 
     def test_supervisor_epoch_restores_the_live_picture_even_after_a_week(self):
         with closing(Store(self.path)) as store:
