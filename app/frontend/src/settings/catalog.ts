@@ -51,10 +51,11 @@ export function entry(id: SettingId): Entry {
   return settings[id]
 }
 
-export function findSettings(query: string) {
+export function findSettings(query: string, available = true) {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   if (!words.length) return []
   return (Object.keys(settings) as SettingId[]).flatMap(id => {
+    if (!available && id === 'network.agape') return []
     const item = entry(id)
     const page = pages.find(p => p.id === item.page)?.name
     const text = [page, item.label, item.hint, item.terms].join(' ').toLowerCase()

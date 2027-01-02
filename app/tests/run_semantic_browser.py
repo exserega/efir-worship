@@ -23,6 +23,7 @@ def check(context, width, shots):
         socket.send(json.dumps({"type": "ready", "translations": ["Первый", "Второй"]}))
 
     page.route_web_socket("**/ws/voice*", voice)
+    page.route("**/api/features", lambda route: route.fulfill(json=dict(meaning=True, web=False, ndi=False)))
     page.goto("/")
     page.locator("button[aria-controls='output-voice']").click()
     page.locator(".deck-desk").evaluate("(el,w) => el.style.setProperty('--outputs-width', w+'px')", width)

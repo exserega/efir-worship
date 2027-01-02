@@ -4,7 +4,7 @@ import { Highlight } from './Highlight'
 import { CareButton } from '../care/SongCare.tsx'
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Check, Copy, Eye, ListPlus, Plus, RefreshCw, Search, SquarePen } from 'lucide-react'
-import { useCatalog, type CatalogSong, type Setlist } from '../../transport/catalog'
+import { hasCatalog, type useCatalog, type CatalogSong, type Setlist } from '../../transport/catalog'
 import type { LibraryOperation, LibraryView } from '../libraryProtocol'
 import { catalogIndex, findLists, findSongs, prepareEntry } from './search'
 import { CatalogDialog, type Detail } from './CatalogDialog'
@@ -17,6 +17,7 @@ import './catalog.css'
 
 export type Source = 'songs' | 'lists' | 'materials'
 interface Props {
+  catalog:ReturnType<typeof useCatalog>
   classic:boolean
   source:Source
   select:(s:Source) => void
@@ -45,11 +46,14 @@ export function SongCatalog(props:Props) {
   return props.classic ? <>{props.children}</> : <Sources {...props}/>
 }
 
-function Sources({source,select,children,library,enabled,error,command}:Props) {
+function Sources({catalog,source,select,children,library,enabled,error,command}:Props) {
   const menu = useRowMenu(enabled,error,command)
-  const catalog = useCatalog(library.catalog_version)
   const data = catalog.data
+  const available = hasCatalog(data)
   const [where, filter] = useState('all')
+  useEffect(() => {
+    if (!available && (where === 'agape' || where === 'copies')) filter('all')
+  }, [available,where])
   const [archive, archived] = useState(false)
   const [queries, change] = useState({songs:'', lists:'', materials:''})
   const [detail, show] = useState<Detail>()
@@ -162,7 +166,7 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
     if (!(event.ctrlKey && event.code === 'Comma')) event.stopPropagation()
   }}>
     {menu.menu}
-    <nav aria-label={uiText("Источники")}>{(Object.keys(labels) as Source[]).map(s =>
+    <nav aria-label={uiText("Источники")}>{(Object.keys(labels) as Source[]).filter(s => available || s !== 'lists').map(s =>
       <button type="button" key={s} aria-pressed={s === source} onClick={() => {
         notify(''); fail(false); mark(''); select(s)
       }}>{labels[s]}</button>)}</nav>
@@ -184,15 +188,16 @@ function Sources({source,select,children,library,enabled,error,command}:Props) {
             }
           }}/></label>
         {!list && <CareButton compact enabled={enabled} error={error} command={command}/>}
-        <button type="button" className="icon-button" disabled={!data?.configured || data.syncing || catalog.requested}
+        {available && <button type="button" className="icon-button" disabled={!data?.configured || data.syncing || catalog.requested}
           aria-label={uiText("Обновить Agape")} title={[data?.configured ? uiText("Обновить Agape") : status,stamp].filter(Boolean).join(' · ')}
-          onClick={() => { notify(''); fail(false); void catalog.refresh() }}><RefreshCw size={14}/></button>
+          onClick={() => { notify(''); fail(false); void catalog.refresh() }}><RefreshCw size={14}/></button>}
       </div>
       <div className="song-tools">
         {list ? <><button aria-pressed={!archive} onClick={() => archived(false)}>{uiText("Активные")}</button>
           <button aria-pressed={archive} onClick={() => archived(true)}>{uiText("Архив")}</button></>
           : <><select aria-label={uiText("Источник песен")} value={where} onChange={e => { filter(e.target.value); notify(''); fail(false); mark('') }}>
-            <option value="all">{uiText("Все песни")}</option><option value="local">{uiText("Местные")}</option><option value="agape">Agape</option><option value="copies">{uiText("Копии Agape")}</option>
+            <option value="all">{uiText("Все песни")}</option><option value="local">{uiText("Местные")}</option>
+            {available && <><option value="agape">Agape</option><option value="copies">{uiText("Копии Agape")}</option></>}
           </select><button id="catalog-new-song" disabled={!enabled} onClick={() => open({kind:'new'})}>{uiText("Новая песня")}</button></>}
         <small>{list ? lists.length : songs.length}</small>
       </div>

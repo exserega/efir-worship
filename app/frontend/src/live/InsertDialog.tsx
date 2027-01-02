@@ -1,3 +1,4 @@
+import { useFeatures } from '../transport/features'
 import { uiText } from '../i18n.ts'
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { Globe, Maximize, Plus, Trash2, Video, X } from 'lucide-react'
@@ -21,6 +22,7 @@ const clamp = (n: number, low: number, high: number) => Math.round(Math.max(low,
 type Drag = { frame: InputFrame; x: number; y: number; edge: string; bounds: DOMRect }
 
 export function InsertDialog({ material, kind, close, apply }: Props) {
+  const features = useFeatures()
   const dialog = useRef<HTMLDialogElement>(null)
   const drag = useRef<Drag | null>(null)
   const { sources, connections } = useInputs()
@@ -82,8 +84,8 @@ export function InsertDialog({ material, kind, close, apply }: Props) {
     <header><h2>{uiText("Вставка в слайд")}</h2>
       <button type="button" disabled={frames.length >= 6} aria-pressed={creating === 'camera'}
         onClick={() => add('camera')}><Video size={16}/>{uiText("Видеоввод")}</button>
-      <button type="button" disabled={frames.length >= 6} aria-pressed={creating === 'web'}
-        onClick={() => add('web')}><Globe size={16}/>{uiText("Веб-страница")}</button>
+      {features?.web !== false && <button type="button" disabled={frames.length >= 6} aria-pressed={creating === 'web'}
+        onClick={() => add('web')}><Globe size={16}/>{uiText("Веб-страница")}</button>}
       <button type="button" aria-label={uiText("Закрыть вставку")} onClick={close}><X size={16}/></button>
     </header>
     <div className="insert-body">

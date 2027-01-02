@@ -196,7 +196,8 @@ def exercise(page, shots):
         expect(dialog.get_by_label("Название метки 1")).to_have_value("Начало куплета")
         if name=="video":
             button("Коррекция").click()
-            expect(dialog.get_by_role("combobox", name="Предустановка", exact=True)).to_have_value("Мягче")
+            look = dialog.get_by_role("combobox", name="Предустановка", exact=True)
+            expect(look.locator("option:checked")).to_have_text("Мягче")
         button("Закрыть").click()
         expect(dialog).to_have_count(0)
     after = api.get("/api/state").json()

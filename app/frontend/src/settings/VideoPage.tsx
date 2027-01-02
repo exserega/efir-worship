@@ -1,3 +1,4 @@
+import { missingInput, useFeatures } from '../transport/features'
 import { uiText } from '../i18n.ts'
 import { Camera, Globe, Plus, Radio, Smartphone } from 'lucide-react'
 import { useState } from 'react'
@@ -9,6 +10,7 @@ import { VideoEditor, kindNames } from './VideoEditor'
 const icons: Record<Kind, typeof Camera> = { phone: Smartphone, ndi: Radio, windows: Camera, web: Globe }
 
 export function VideoPage() {
+  const features = useFeatures()
   const { sources, connections, phases } = useInputs()
   const [selection, select] = useState<string | null>(sources[0]?.id ?? null)
   const [creating, create] = useState(false)
@@ -22,7 +24,8 @@ export function VideoPage() {
         {sources.map(source => {
           const active = connections.has(source.id)
           const phase = phases.get(source.id)
-          const [tone, status]: [Tone, string] = !active ? ['off', uiText("Отключён")] : phase?.url || phase?.pending ? ['warn', uiText("Ожидание")] :
+          const [tone, status]: [Tone, string] = missingInput(features,source.kind)
+            ? ['warn', uiText("Компонент не установлен")] : !active ? ['off', uiText("Отключён")] : phase?.url || phase?.pending ? ['warn', uiText("Ожидание")] :
             phase?.connecting || (source.kind === 'phone' && !phase?.transport) ?
               ['off', uiText("Подключение…")] : ['ok', uiText("Подключён")]
           const Icon = icons[source.kind]
@@ -40,7 +43,7 @@ export function VideoPage() {
         </div>}
         {!sources.length && <div className="pref-empty">
           <strong>{uiText("Добавьте первый источник")}</strong>
-          <span>{uiText("Телефон по QR, камера Windows, NDI или веб-страница")}</span>
+          <span>{(Object.keys(kindNames) as Kind[]).filter(k => !missingInput(features,k)).map(k => kindNames[k]).join(', ')}</span>
           <button className="pref-primary" aria-current={creating ? 'true' : undefined} onClick={() => create(true)}>
             <Plus size={14} aria-hidden="true"/>{uiText("Новый источник")}</button>
         </div>}

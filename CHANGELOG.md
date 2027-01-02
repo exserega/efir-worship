@@ -10,6 +10,7 @@
 - Show errors of the server, notices of the recognizer and quotation marks in the language of the desk.
 - Paste a whole song from SongSelect or a web page. A line such as “The bridge is silver” stays a lyric, more ways to write *Verse 1* and *Chorus* are understood, and the authors with the CCLI number go to a last slide that the show skips.
 - Recognize the language of a song and of its second text by the letters. Change it for the whole song at once.
+- Offer NDI, web pages, search by meaning and the hosted song catalog only where they are installed.
 - Start in English or Russian, following the language of Windows, with a sample service in the same language.
 - Recognize speech when the Windows user name or the program folder contains non-English letters.
 - Keep the microphone off until the operator starts it. **Start listening when the desk opens** is now a choice instead of the default.

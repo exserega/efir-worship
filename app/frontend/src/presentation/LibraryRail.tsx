@@ -4,6 +4,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useLibraryVisibility } from '../settings/libraryVisibility'
+import { useCatalog, hasCatalog } from '../transport/catalog'
 import { SongCatalog, type Source } from './catalog/SongCatalog'
 import type { LibraryCommand, LibraryView, PlanExtra } from './libraryProtocol'
 import { PaneSplit } from './PaneSplit'
@@ -41,6 +42,11 @@ export function LibraryRail({ library, tab, enabled, collapsed, onTab, onCollaps
     try { return localStorage.getItem('efir-catalog-view') === 'catalog-classic' } catch { return false }
   })
   const [source,setSource] = useState<Source>('materials')
+  const catalog = useCatalog(library?.catalog_version)
+  const available = hasCatalog(catalog.data)
+  useEffect(() => {
+    if (!available && source === 'lists') setSource('materials')
+  }, [available,source])
   const [draft,edit] = useState<Draft>()
   const [folded,fold] = useState(false)
   const [query,setFilter] = useState<string>()
@@ -136,7 +142,7 @@ export function LibraryRail({ library, tab, enabled, collapsed, onTab, onCollaps
         id={classic ? 'service-navigation' : 'song-navigation'} label={uiText("Высота библиотеки и плейлистов")}
         fitFirst={classic && !browsing} defaultSize={Math.min(405,Math.round(innerHeight * (classic ? .38 : .34)))}
         minFirst={browsing ? 195 : classic ? 100 : 155} minRest={145}
-        first={<SongCatalog classic={classic} source={source} select={next => switchTab('plans',next)}
+        first={<SongCatalog catalog={catalog} classic={classic} source={source} select={next => switchTab('plans',next)}
           library={library} {...tools}>
           <div className="service-navigation" data-browsing={browsing}>
             <div className="catalog-heading rail-create">
@@ -150,7 +156,7 @@ export function LibraryRail({ library, tab, enabled, collapsed, onTab, onCollaps
                 <div className={showLibrary ? 'create-column' : undefined} role="group" aria-label={uiText("Плейлисты")}>
                   {showLibrary && <div className="create-label">{uiText("Плейлисты")}</div>}
                   <button type="button" onClick={() => create('new-plan')}>{uiText("Новый плейлист")}</button>
-                  <button type="button" onClick={() => create('from-list')}>{uiText("Из сет-листа…")}</button>
+                  {available && <button type="button" onClick={() => create('from-list')}>{uiText("Из сет-листа…")}</button>}
                   <button type="button" aria-label={uiText("Папка плейлистов")} onClick={() => create('new-plan-folder')}>
                     {showLibrary ? uiText("Папка") : uiText("Папка плейлистов")}</button>
                 </div>

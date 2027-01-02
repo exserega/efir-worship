@@ -2,11 +2,11 @@ import { uiText, uiLocale } from '../i18n.ts'
 import { RefreshCw } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { defaultPreferences, type Command, type State } from '../protocol'
-import { presenterPort, presenterStatus, refreshCatalog, useCatalogStatus, type CatalogStatus, type PresenterStatus } from '../transport/data'
+import { presenterPort, presenterStatus, refreshCatalog, type CatalogStatus, type PresenterStatus } from '../transport/data'
 import { networkCards } from '../transport/liveInputs'
 import { Group, IconButton, Pill, Row, labelId, requestError, type Tone } from './ui'
 
-type Props = { state: State; connected: boolean; command: (cmd: Command) => Promise<boolean> }
+type Props = { agape?: CatalogStatus; available: boolean; state: State; connected: boolean; command: (cmd: Command) => Promise<boolean> }
 type Issue = { message: string; retry?: () => void }
 
 const stamp = (iso: string) => new Date(iso).toLocaleString(uiLocale,
@@ -25,7 +25,7 @@ const templates = {
   ready: ['ok', uiText("Найдено")], missing: ['warn', uiText("Нужно создать")], invalid: ['warn', uiText("Проверьте поля")],
 } satisfies Record<PresenterStatus['template'], [Tone, string]>
 
-export function NetworkPage({ state, connected, command }: Props) {
+export function NetworkPage({ agape, available, state, connected, command }: Props) {
   const prefs = state.preferences ?? defaultPreferences
   const [cards, setCards] = useState<string[] | null>()
   const [addressRequest, requestAddresses] = useState(0)
@@ -37,7 +37,6 @@ export function NetworkPage({ state, connected, command }: Props) {
   const [refreshing, setRefreshing] = useState(false)
   const [notice, report] = useState('')
   const [issue, setIssue] = useState<Issue | null>(null)
-  const agape = useCatalogStatus(connected)
   const port = draft ?? String(prefs.propresenter_port ?? effective ?? '')
   const validPort = port === '' || (Number(port) >= 1 && Number(port) <= 65535)
 
@@ -141,12 +140,12 @@ export function NetworkPage({ state, connected, command }: Props) {
         <Pill tone={messageTone as Tone}>{messageText}</Pill>
       </Row>
     </Group>
-    <Group title="Agape" error={issue?.message} onRetry={issue?.retry}>
+    {available && <Group title="Agape" error={issue?.message} onRetry={issue?.retry}>
       <Row id="network.agape" detail={notice || catalogDetail || uiText("Песни и сет-листы филиала")}>
         <span role="status"><Pill tone={catalogTone}>{catalogText}</Pill></span>
         <button disabled={!connected || !agape?.configured || agape.syncing || refreshing}
           title={agape && !agape.configured ? uiText("Каталог Agape не подключён на этом ПК") : undefined} onClick={() => void refresh()}>{uiText("Обновить")}</button>
       </Row>
-    </Group>
+    </Group>}
   </>
 }

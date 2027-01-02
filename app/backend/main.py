@@ -1,4 +1,5 @@
 import asyncio
+import importlib.util
 import logging
 from lzma import LZMAError
 import os
@@ -22,6 +23,7 @@ from backend.data_api import router as data_router
 from backend.desk_settings import router as desk_settings_router
 from backend.domain import Command, Display, Frame, State, output_frame
 from backend.media_api import router as media_router
+from backend.live.web import browser_installed
 from backend.live.api import router as input_router, Inputs
 from backend.catalog.api import Catalog, router as catalog_router
 from backend.media_playback import deadlines
@@ -151,6 +153,13 @@ async def search_songs(query: SongQuery, request: Request) -> SongResults:
     store = request.app.state.store
     return await asyncio.to_thread(request.app.state.songs.search, query,
                                    store.state.library, store.library.content_version)
+
+
+@app.get("/api/features")
+def features(request: Request) -> dict[str, bool]:
+    return {"meaning": request.app.state.semantic.installed(),
+            "ndi": importlib.util.find_spec("NDIlib") is not None,
+            "web": browser_installed()}
 
 
 @app.get("/api/voice/input")
