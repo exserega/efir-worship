@@ -33,6 +33,10 @@ export interface Catalog {
   generation:number
 }
 
+export function hasCatalog(data?:Catalog) {
+  return !data || data.configured || !!data.synced || !!data.songs.length || !!data.lists.length
+}
+
 export function useCatalog(version:number | undefined) {
   const [data,set] = useState<Catalog>()
   const [error,report] = useState('')

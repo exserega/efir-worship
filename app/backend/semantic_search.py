@@ -30,8 +30,11 @@ class SemanticSearch:
         self.worker = None
         self.generation = 0
 
+    def installed(self) -> bool:
+        return self.python.is_file() and (self.models / "USER2-small").is_dir()
+
     async def _start(self):
-        if not self.python.is_file() or not (self.models / "USER2-small").is_dir():
+        if not self.installed():
             raise SearchUnavailable("Установите локальный поиск USER2. Поиск по словам доступен.")
         env = dict(os.environ, HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1",
                    TOKENIZERS_PARALLELISM="false", OMP_NUM_THREADS="4", OPENBLAS_NUM_THREADS="2")

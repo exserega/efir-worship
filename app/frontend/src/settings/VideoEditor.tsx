@@ -40,10 +40,10 @@ export function VideoEditor({ selected, onSaved }: { selected: string | null; on
 
   return <>
     <Group title={stored?.name || uiText("Новый источник")} label={uiText("Параметры источника")} error={error || undefined} footer={footer}>
-      <Row name="video.kind" label={uiText("Тип")} hint={help}>
+      <Row name="video.kind" label={uiText("Тип")} hint={help} detail={editor.missing ? uiText("Компонент не установлен") : undefined}>
         <Segmented labelledBy={labelId('video.kind')} value={kind} onChange={code => change({ ...blank(code), id, name: draft.name })}
-          options={kinds.map(([code, label]) => ({ value: code, label, title: kindNames[code],
-            disabled: busy || active || (!!stored && (code === 'web') !== (stored.kind === 'web')) }))}/>
+          options={kinds.filter(([code]) => editor.available(code) || stored?.kind === code).map(([code, label]) => ({ value: code, label, title: kindNames[code],
+            disabled: !editor.available(code) || busy || active || (!!stored && (code === 'web') !== (stored.kind === 'web')) }))}/>
       </Row>
       <Row name="video.name" label={uiText("Название")}>
         <input aria-labelledby={labelId('video.name')} maxLength={80} disabled={active} value={draft.name}
@@ -76,7 +76,7 @@ export function VideoEditor({ selected, onSaved }: { selected: string | null; on
           {kind === 'windows' ? devices.map((d, i) => <option key={d.deviceId} value={d.deviceId}>{d.label || uiText("Камера ") + (i + 1)}</option>)
             : senders.map(name => <option key={name}>{name}</option>)}
         </select>
-        <button type="button" onClick={() => void editor.scan()} disabled={active || busy}>
+        <button type="button" onClick={() => void editor.scan()} disabled={editor.missing || active || busy}>
           {busy ? uiText("Поиск…") : kind === 'windows' ? uiText("Найти камеры") : uiText("Найти NDI")}
         </button>
       </Row>}

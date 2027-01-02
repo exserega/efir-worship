@@ -1,6 +1,7 @@
 """Пульт на мониторах оператора и команды плейлиста без изменения эфира."""
 
 import argparse
+import os
 from collections import Counter
 from pathlib import Path
 
@@ -339,6 +340,8 @@ if __name__ == "__main__":
     parser.add_argument("--dist", type=Path, required=True)
     parser.add_argument("--shots", type=Path)
     args = parser.parse_args()
+    os.environ.update(EFIR_AGAPE_FILE=str(Path(__file__).parent / "fixtures" / "agape.json"),
+                      EFIR_AGAPE_PROJECT="example", EFIR_AGAPE_BRANCH="test")
     with preview(args.dist.resolve()) as address, sync_playwright() as pw:
         browser = pw.chromium.launch(channel="chrome", ignore_default_args=["--hide-scrollbars"])
         check(browser, address, args.shots)

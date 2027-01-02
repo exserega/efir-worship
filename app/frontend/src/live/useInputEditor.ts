@@ -1,3 +1,4 @@
+import { missingInput, useFeatures } from '../transport/features'
 import { uiText } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { connect, findNdi, networkCards, storeInput, useInputs, type Kind, type Source } from '../transport/liveInputs'
@@ -52,7 +53,10 @@ export function useInputEditor({ initial, selected, listed, onSaved }: {
   const phone = kind === 'phone'
   const defaultName = phone ? stored?.name || nextPhoneName(sources) : ''
   const name = draft.name.trim() || defaultName
-  const valid = !!name && (kind === 'windows' || (phone ? !!cards?.includes(ip) : !!address.trim()))
+  const features = useFeatures()
+  const available = (code:Kind) => !missingInput(features,code)
+  const missing = !available(kind)
+  const valid = !missing && !!name && (kind === 'windows' || (phone ? !!cards?.includes(ip) : !!address.trim()))
   const inputs = sources.filter(s => !initial || (initial === 'web') === (s.kind === 'web'))
 
   useEffect(() => {
@@ -139,7 +143,7 @@ export function useInputEditor({ initial, selected, listed, onSaved }: {
   }
 
   return {
-    sources, inputs, connections, phases, draft, set, change, cards, refreshCards, devices, senders,
+    available, missing, sources, inputs, connections, phases, draft, set, change, cards, refreshCards, devices, senders,
     error, fail, busy, signal, report, received, mark, stored, phase, active, dirty, web, phone,
     defaultName, name, valid, help: inputHelp[kind], scan, save, remove, invitation, controls,
   }

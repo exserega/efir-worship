@@ -8,6 +8,7 @@ import type { Displays } from '../screens/outputs'
 import { findSettings, pages, settings, type PageId, type SettingId } from './catalog'
 import { AudioPage } from './AudioPage'
 import { GeneralPage } from './GeneralPage'
+import { useCatalogStatus } from '../transport/data'
 import { NetworkPage } from './NetworkPage'
 import { useDevices } from './devices'
 import { VideoPage } from './VideoPage'
@@ -38,7 +39,11 @@ export function SettingsDialog({ host, voice }: {
   const [target, setTarget] = useState<{ id: SettingId }>()
   const [query, search] = useState('')
   const devices = useDevices()
-  const matches = findSettings(query).slice(0, 8)
+  const agape = useCatalogStatus(host.connected)
+  // Пропущенный ответ сервера не возвращает раздел, которого на этом компьютере нет.
+  const [available, know] = useState(true)
+  useEffect(() => { if (agape) know(agape.configured || !!agape.synced_at) }, [agape])
+  const matches = findSettings(query, available).slice(0, 8)
   const audio = tab === 'audio'
 
   function navigate(id: PageId, setting?: SettingId) {
@@ -136,7 +141,7 @@ export function SettingsDialog({ host, voice }: {
             displays={host.displays}/>}
           <AudioPage voice={voice} devices={devices} connected={host.connected} active={audio}/>
           {tab === 'video' && <VideoPage/>}
-          {tab === 'network' && <NetworkPage state={host.state} connected={host.connected} command={host.command}/>}
+          {tab === 'network' && <NetworkPage agape={agape} available={available} state={host.state} connected={host.connected} command={host.command}/>}
         </div>
       </div>
     </div>

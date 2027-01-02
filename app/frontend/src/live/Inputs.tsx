@@ -18,31 +18,33 @@ export function Inputs({ initial, onSelect }: { initial?: Kind; onSelect?: (sour
     received, mark, stored, phase, active, dirty, web, phone, defaultName, valid, help, inputs,
     connections, phases } = editor
   const { id, kind, address, ip } = draft
+  const newSource = () => blank(editor.missing ? 'phone' : kind)
   return <div className="live-inputs">
     <div className="live-picker">
       <select aria-label={uiText("Сохранённые источники")} value={stored ? id : ''} disabled={busy}
-        onChange={e => change(editor.sources.find(item => item.id === e.target.value) ?? blank(kind))}>
+        onChange={e => change(editor.sources.find(item => item.id === e.target.value) ?? newSource())}>
         {!stored && <option value="">{uiText("Новый источник")}</option>}
         {inputs.map(item => <option key={item.id} value={item.id}>
           {item.name}{connections.has(item.id) ? (phases.get(item.id)?.url ? uiText(" · ожидание") : uiText(" · подключён")) : ''}
         </option>)}
       </select>
-      <button type="button" disabled={busy} onClick={() => change(blank(kind))}><Plus size={16}/>{uiText("Добавить")}</button>
+      <button type="button" disabled={busy} onClick={() => change(newSource())}><Plus size={16}/>{uiText("Добавить")}</button>
       {stored && <button type="button" className="live-remove" aria-label={uiText("Удалить источник")}
         title={uiText("Удалить источник")} disabled={active || busy}
-        onClick={() => editor.remove(() => change(inputs.find(item => item.id !== id) ?? blank(kind)))}>
+        onClick={() => editor.remove(() => change(inputs.find(item => item.id !== id) ?? newSource()))}>
         <Trash2 size={16}/></button>}
     </div>
     <div className="input-types">{choices.filter(([code]) =>
-      initial ? (initial === 'web') === (code === 'web') : true).map(([code, label, Icon]) =>
+      (editor.available(code) || stored?.kind === code) && (!initial || (initial === 'web') === (code === 'web'))).map(([code, label, Icon]) =>
       <div className="input-type" key={code}>
         <button type="button" aria-pressed={kind === code}
-          disabled={busy || active || !!stored && (code === 'web') !== (stored.kind === 'web')}
+          disabled={!editor.available(code) || busy || active || !!stored && (code === 'web') !== (stored.kind === 'web')}
           onClick={() => {
             if (kind !== code) change({ ...blank(code), id, name:draft.name })
           }}><Icon size={16}/>{label}</button>
       </div>)}
     </div>
+    {editor.missing && <p role="status">{uiText("Компонент не установлен")}</p>}
     <label>{uiText("Название")}<input placeholder={phone ? uiText("Автоматически — ") + defaultName : web ? uiText("Например, часы") : uiText("Например, камера у сцены")} value={draft.name}
       maxLength={80} disabled={active} onChange={e => set({...draft,name:e.target.value})}/></label>
     {phone && !active && <details key={id} className="live-network">
@@ -69,7 +71,7 @@ export function Inputs({ initial, onSelect }: { initial?: Kind; onSelect?: (sour
         {kind === 'windows' ? devices.map((d,i) => <option key={d.deviceId} value={d.deviceId}>{d.label || uiText("Камера ") + (i+1)}</option>)
           : senders.map(name => <option key={name}>{name}</option>)}
       </select>
-      <button type="button" onClick={() => void editor.scan()} disabled={active || busy}>
+      <button type="button" onClick={() => void editor.scan()} disabled={editor.missing || active || busy}>
         {busy ? uiText("Поиск…") : kind === 'windows' ? uiText("Найти камеры") : uiText("Найти NDI")}
       </button>
     </div>}

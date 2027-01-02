@@ -4,10 +4,18 @@ import asyncio
 import os
 import socket
 from ipaddress import ip_address
+from pathlib import Path
 from string import Template
 from urllib.parse import urlsplit
 
 from playwright.async_api import Error as BrowserError, async_playwright
+
+
+def browser_installed() -> bool:
+    paths = ("Microsoft/Edge/Application/msedge.exe", "Google/Chrome/Application/chrome.exe")
+    return any((Path(root) / path).is_file()
+               for key in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA")
+               if (root := os.getenv(key)) for path in paths)
 
 
 CLOCK = Template("""<!doctype html><html lang="$language"><meta charset=utf-8><style>
