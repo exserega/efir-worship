@@ -10,7 +10,7 @@ internal static class Program
         ApplicationConfiguration.Initialize();
         if (args.Length == 0 && LocalServer.Find() is { } server)
         {
-            using (server) RunInstalled(server);
+            RunInstalled(server);
             return;
         }
         DesktopLanguage.Start();
@@ -33,9 +33,11 @@ internal static class Program
     {
         DesktopLanguage.Start();
         using var instance = new SingleInstance(DeskFolder.Root);
-        if (!instance.First) return;
         // Setup looks for this name and asks to close the desk instead of replacing files under it.
         using var running = new Mutex(initiallyOwned: false, "EfirWorship");
+        // До записи базы и остановки сервера не пускаем второй экземпляр.
+        using var lifetime = server;
+        if (!instance.First) return;
         ConsoleWindow? current = null;
         Task? start = null;
         instance.OnSecondStart(() =>
@@ -46,7 +48,7 @@ internal static class Program
         });
         Run(() =>
         {
-            var window = new OperatorWindow(server.Address);
+            var window = new OperatorWindow(server.Address, rehearsal: false, profilePort: LocalServer.FirstPort);
             current = window;
             server.Progress += text => { if (ReferenceEquals(window, current)) window.ShowProgress(text); };
             // The window owns the questions about a damaged library, so the server starts after it exists.
@@ -54,6 +56,7 @@ internal static class Program
             if (server.UsesOtherPort) window.Shown += async (_, _) => await ExplainPort(window, server.Address);
             return window;
         });
+        instance.StopAnswering();
     }
 
     private static async Task ExplainPort(ConsoleWindow window, Uri address)
@@ -75,6 +78,12 @@ internal static class Program
 
     private static void Run(Func<ConsoleWindow> open)
     {
+        if (Path.GetFileName(Environment.ProcessPath)?.Equals("EfirWorship.exe", StringComparison.OrdinalIgnoreCase) == true &&
+            !File.Exists(Path.Combine(AppContext.BaseDirectory, "WebView2Loader.dll")))
+        {
+            MissingFiles();
+            return;
+        }
         try
         {
             CoreWebView2Environment.GetAvailableBrowserVersionString();
@@ -87,9 +96,9 @@ internal static class Program
                 window.Limit = limit;
                 placement?.Apply(window);
                 if (session != null && window is OperatorWindow desk) desk.Resume(session);
-                window.FormClosing += (_, _) =>
+                window.FormClosing += (_, e) =>
                 {
-                    if (!window.RestartRequested) return;
+                    if (e.Cancel || !window.RestartRequested) return;
                     placement = WindowPlacement.Capture(window);
                     session = (window as OperatorWindow)?.CaptureSession();
                 };
@@ -104,5 +113,13 @@ internal static class Program
         {
             MessageBox.Show(DesktopLanguage.T("Для запуска «Эфира» установите Microsoft Edge WebView2 Runtime."), DesktopLanguage.T("Эфир"));
         }
+        catch (DllNotFoundException)
+        {
+            MissingFiles();
+        }
     }
+
+    private static void MissingFiles() => MessageBox.Show(
+        DesktopLanguage.T("Не хватает файлов «Эфира». Распакуйте архив целиком или запустите установщик ещё раз."),
+        DesktopLanguage.T("Эфир"));
 }

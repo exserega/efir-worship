@@ -70,6 +70,7 @@ internal static class DesktopLanguage
         ["Закрыть все выходы и снять сохранённые назначения мониторов?"] = "Close all output windows and clear saved monitor assignments?",
         ["Закрыть окна вывода"] = "Close output windows",
         ["Закрыть «Эфир»? Экраны погаснут, распознавание речи остановится."] = "Close Efir? The screens go dark and speech recognition stops.",
+        ["Не хватает файлов «Эфира». Распакуйте архив целиком или запустите установщик ещё раз."] = "Some files of Efir are missing. Unpack the whole ZIP or run the setup program again.",
         ["Зал"] = "Audience",
         ["Зал · выбрать монитор"] = "Audience · Select monitor",
         ["Звук обрабатывается на этом компьютере. Выбор сохранится для "] = "Audio is processed locally. Your choice will be saved for ",

@@ -48,14 +48,16 @@ internal sealed class DisplayProfiles
     internal Dictionary<string, DisplayProfile> Saved { get; } = new();
     internal string Error { get; private set; } = "";
 
-    internal DisplayProfiles(Uri address, bool rehearsal)
+    internal DisplayProfiles(Uri address, bool rehearsal, int profilePort)
     {
-        _path = Path.Combine(DeskFolder.Root, $"screens-{address.Host}-{address.Port}.json");
+        // У встроенного сервера порт может меняться от запуска к запуску.
+        _path = Path.Combine(DeskFolder.Root, $"screens-{address.Host}-{profilePort}.json");
         if (rehearsal) return;
         try
         {
-            if (!File.Exists(_path)) return;
-            var items = JsonSerializer.Deserialize<Dictionary<string, DisplayProfile>>(File.ReadAllText(_path));
+            var path = File.Exists(_path) ? _path : Path.Combine(DeskFolder.Root, $"screens-{address.Host}-{address.Port}.json");
+            if (!File.Exists(path)) return;
+            var items = JsonSerializer.Deserialize<Dictionary<string, DisplayProfile>>(File.ReadAllText(path));
             if (items == null) return;
             foreach (var (slot, profile) in items)
             {

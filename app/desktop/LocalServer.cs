@@ -14,19 +14,22 @@ internal sealed class ServerFailure(string message) : Exception(message);
 /// <summary>Runs the server shipped with the installed application. A source checkout starts it separately.</summary>
 internal sealed class LocalServer : IDisposable
 {
-    private const int FirstPort = 8772, PortCount = 10;
+    internal const int FirstPort = 8772;
+    private const int PortCount = 10;
     private const int Repairable = 4, Lost = 5;
     private static readonly TimeSpan StartLimit = TimeSpan.FromMinutes(3);
     private static readonly UTF8Encoding Text = new(encoderShouldEmitUTF8Identifier: false);
 
     private readonly string _root, _python, _app;
+    // Chosen on first use, when a desk that was closing has already released the usual port.
+    private readonly Lazy<Uri> _address = new(() => new Uri($"http://127.0.0.1:{FreePort()}/"));
     private readonly Queue<string> _recent = new();
     private Process? _process;
     private ProcessJob? _job;
     private StreamWriter? _log;
     private bool _disposed, _tied, _answered;
 
-    internal Uri Address { get; }
+    internal Uri Address => _address.Value;
     internal bool UsesOtherPort => Address.Port != FirstPort;
     internal event Action<string>? Progress;
     private static string Logs => Path.Combine(DeskFolder.Root, "logs");
@@ -40,7 +43,6 @@ internal sealed class LocalServer : IDisposable
         // A portable copy carries its library in the data folder next to the program.
         var portable = Path.Combine(root, "data");
         if (Directory.Exists(portable)) DeskFolder.Use(portable);
-        Address = new Uri($"http://127.0.0.1:{FreePort()}/");
     }
 
     /// <summary>Looks for the packaged server next to the program.</summary>
@@ -63,7 +65,9 @@ internal sealed class LocalServer : IDisposable
             catch (SocketException) { }
             finally { probe.Stop(); }
         }
-        return FirstPort;
+        using var any = new TcpListener(IPAddress.Loopback, 0);
+        any.Start();
+        return ((IPEndPoint)any.LocalEndpoint).Port;
     }
 
     /// <summary>Returns when the desk can be opened. Offers the newest good copy if the library is damaged.</summary>
