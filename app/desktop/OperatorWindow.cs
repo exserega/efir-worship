@@ -26,11 +26,14 @@ internal sealed partial class OperatorWindow : ConsoleWindow
         UpdatePower();
     }
 
-    internal OperatorWindow(Uri address, bool rehearsal = false) : base(address, rehearsal ? "Эфир — репетиция" : "Эфир — пульт оператора")
+    internal OperatorWindow(Uri address, bool rehearsal = false) : this(address, rehearsal, address.Port) { }
+
+    internal OperatorWindow(Uri address, bool rehearsal, int profilePort)
+        : base(address, rehearsal ? "Эфир — репетиция" : "Эфир — пульт оператора")
     {
         _address = address;
         _rehearsal = rehearsal;
-        _profiles = new DisplayProfiles(address, rehearsal);
+        _profiles = new DisplayProfiles(address, rehearsal, profilePort);
         _showKeys = new ShowKeys(() => View.CoreWebView2);
         MinimumSize = new Size(760, 520);
         WindowState = FormWindowState.Maximized;
