@@ -15,7 +15,7 @@ Download [Efir-Worship-Setup.exe](https://github.com/exserega/efir-worship/relea
 - **Calm themes.** Seven clean styles replace the decorative ones. Your own themes and slides that already use an older style stay as they are.
 - The slide grid shows plain words on black, or the background that you assigned to a slide yourself.
 
-An existing library is not changed. To try the new hymns and backgrounds next to it, start the [portable copy](https://github.com/exserega/efir-worship/releases/download/v0.3.0/Efir-Worship-Portable.zip) from an empty folder.
+Nothing is added to an existing library. Its slides and verses without a style of their own lose the painted panel as well. To try the new hymns and backgrounds next to it, start the [portable copy](https://github.com/exserega/efir-worship/releases/download/v0.3.0/Efir-Worship-Portable.zip) from an empty folder.
 
 ## 0.2.0 · First Windows release
 
