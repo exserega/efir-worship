@@ -2,9 +2,12 @@ from dataclasses import dataclass
 import re
 from time import monotonic
 
-from .books import ALIASES, words
+from .books import ALIASES, hanging_title, words
 from .commands import verse_request
-from .grammar import Address, CHAPTER, Token, VERSE, addresses, blocks, lex, split_books
+from .grammar import (
+    Address, CHAPTER, LETTERS_OF_JOHN, ONE_CHAPTER, Token, VERSE, addresses, blocks, counting, lex, split_books,
+    spoken_blocks,
+)
 
 
 INTENTS = {
@@ -21,6 +24,11 @@ CHAPTER_STEP = re.compile(r"\b(следующ\w+|предыдущ\w+) глав\w
 REPEAT = re.compile(r"\b(?:повтори|повторите|повторим)(?: этот| тот же)? стих\b")
 MORE = re.compile(r"(?:^|\b)(?:еще|прочитаем|покажи|покажите|начнем|перейдем)\b")
 CONTEXT_TTL = 20.0
+# «Иуды три сына» и «Левит два три человека»: после числа идёт то, что считают.
+COUNTED = re.compile(r"(?:человек|люд|процент|рубл|тысяч|миллион|минут|секунд|недел|месяц|брат|сест|дет|раза?$|лет$|"
+                     r"д(?:ень|ня|ней)$|год(?:а|у|ов)?$|час(?:а|ов|у)?$|сын(?:а|ов|овей)$)")
+MEETING = re.compile(r"\b(?:встреч|собира|соберем|увидимся|приход|приед|приезж|утра\b|вечера\b|завтра|послезавтра|"
+                     r"понедельник|вторник|четверг|пятниц|суббот|воскресень|час(?:а|ов)\b)")
 
 
 @dataclass(frozen=True)
@@ -47,6 +55,19 @@ def corrected(block):
     if sum(token.kind == "num" for token in after) == 1 and nums:
         return [anchor, Token("chapter"), nums[0], *after]
     return [anchor, *after]
+
+
+def doubtful(clause, found, following, text):
+    """Без слов «глава» и «стих» числа могут быть временем встречи или счётом."""
+    if any(token.kind == "book" and token.unsure for token in clause):
+        return True
+    if any(token.kind in {"chapter", "verse", "colon"} for token in clause):
+        return False
+    first = found.spans[0][0]
+    alone = sum(token.kind == "num" for token in clause) == 1
+    return (any(token.unsure for token in clause) or counting(clause, found) or bool(COUNTED.match(following))
+            or found.book_id in ONE_CHAPTER and alone and bool(following)
+            or found.chapter <= 24 and first in {15, 30, 45} and bool(MEETING.search(text)))
 
 
 def relative(text, active, original):
@@ -124,8 +145,8 @@ def interpret(text, active=None, previous=None) -> Decision:
             Token("colon"), Token("num", previous.spans[-1][1]), *tokens,
         ]
     matches = []
-    contextual = similar = False
-    for group in blocks(tokens):
+    contextual = similar = doubt = False
+    for group, following in spoken_blocks(tokens):
         if any(token.kind == "correct" for token in group):
             if matches and not any(token.kind == "book" for token in group):
                 last = matches[-1]
@@ -135,14 +156,18 @@ def interpret(text, active=None, previous=None) -> Decision:
             group = corrected(group)
         for clause in split_books(group):
             options = addresses(clause)
+            if {option.book_id for option in options} == LETTERS_OF_JOHN and options[0].chapter > 1:
+                # Вторая и третья главы есть только в Первом послании Иоанна.
+                options, doubt = tuple(option for option in options if option.book_id == "1JO"), True
             if len(options) > 1:
                 options = tuple(option for option in options if active and option.book_id == active.book_id)
                 contextual |= bool(options)
             if len(options) == 1:
                 matches.append(options[0])
                 similar |= any(token.similar for token in clause)
+                doubt |= doubtful(clause, options[0], following, normalized)
     if matches:
-        evidence = "context" if contextual else "similar_name" if similar else "exact"
+        evidence = "context" if contextual else "similar_name" if similar else "single" if doubt else "exact"
         return Decision(tuple(dict.fromkeys(matches)), intent, "suggest", evidence)
     if not any(token.kind == "book" for token in tokens):
         if options := relative(normalized, active, text):
@@ -190,6 +215,12 @@ class SpeechContext:
         pending, last = self.pending.pop(key, ("", 0.0))
         if now - last > CONTEXT_TTL:
             pending = ""
+        if pending and parsed.expected_action != "dismiss" and hanging_title(pending):
+            # «Первое послание апостола» — пауза — «Иоанна, четвертая глава, восьмой стих».
+            joined = interpret(pending + " " + fragment, active, previous)
+            if joined.addresses:
+                found = tuple(dict.fromkeys((*joined.addresses, *parsed.addresses)))
+                return Decision(found, joined.intent, "suggest", "context")
         if parsed.expected_action != "none":
             return parsed
         previous_has_book = any(token.kind == "book" for token in lex(pending))
@@ -211,6 +242,8 @@ class SpeechContext:
             sorted(token.kind for token in clean(clause)) in (["chapter", "num"], ["num", "verse"])
             for clause in blocks(tokens)
         ):
+            self.pending[key] = (fragment, now)
+        elif hanging_title(fragment):
             self.pending[key] = (fragment, now)
         elif pending and len(words(value)) <= 12:
             self.pending[key] = (pending, last)

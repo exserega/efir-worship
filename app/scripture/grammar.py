@@ -1,12 +1,14 @@
 from dataclasses import dataclass
 from itertools import permutations
 
-from .books import DISPLAY, KINGDOM_ALIASES, match_book, words
+from .books import ALIASES, DISPLAY, KINGDOM_ALIASES, match_book, unread_letter, words
 from .numbers import VALUES, match_number
 from .english import ENGLISH, ORDER
-from .soundalike import heard_book
+from .soundalike import WRITTEN_ONLY, heard_book
 
 ENGLISH_NAMES = dict(zip(ORDER, ENGLISH, strict=True))
+ONE_CHAPTER = {"OBA", "PHM", "2JO", "3JO", "JUD"}
+LETTERS_OF_JOHN = {"1JO", "2JO", "3JO"}
 
 
 @dataclass(frozen=True)
@@ -39,6 +41,7 @@ class Token:
     value: object = None
     requires_explicit_address: bool = False
     similar: bool = False  # Название книги узнано по звучанию.
+    unsure: bool = False  # Слово может значить и другое, ссылку подтверждает оператор.
 
 
 CHAPTER = "глава главы главе главу главой главою гл".split()
@@ -47,14 +50,31 @@ FILLERS = set((
     "в во из с со к ко у от по книге евангелие евангелия да так значит ну вот ага а аа э эм "
     "где же это было вроде тут здесь наверное наверно кажется моему пожалуйста таак ааа нуу "
     "сейчас смотрим ищем одну минутку дальше тогда прочитаем читаем смотреть возьмем "
-    "начнем начнемте откроем смотрите посмотрите ища найдено"
+    "начнем начнемте начиная откроем смотрите посмотрите ища найдено "
+    "святое святого святом благовествование благовествования благовествовании"
 ).split())
 SYMBOLS = {":": "colon", ",": "comma", "и": "and", "или": "and",
            "-": "range", "–": "range", "—": "range", "по": "range", "до": "range",
            "нет": "correct", "точнее": "correct", "извините": "correct",
            "вернее": "correct", "поправка": "correct", "простите": "correct"}
+# «Марк в десять тридцать» — это время встречи.
+BEFORE_TIME = {"в", "к", "до", "после", "около", "на"}
+# «Ис» и «пет» бывают только в записи, на слух это обрывки других слов.
+WRITTEN = {alias[-1] for alias in ALIASES if len(alias[-1]) <= 3 and alias[-1] != "иов"} | WRITTEN_ONLY
 ORDINARY = {*CHAPTER, *VERSE, *FILLERS, *SYMBOLS, *VALUES}
 GRAMMAR_KINDS = {"book", "num", "chapter", "verse", "colon", "comma", "and", "range", "correct"}
+
+
+def correction(raw, position):
+    """«Ой» и «то есть» исправляют ссылку, только если дальше названа её часть."""
+    size = 1 if raw[position] == "ой" else 2 if raw[position:position + 2] == ["то", "есть"] else 0
+    following = position + size
+    while following < len(raw) and raw[following] == ",":
+        following += 1
+    if not size or following == len(raw):
+        return 0
+    part = raw[following] in {*CHAPTER, *VERSE} or match_number(raw, following)[1] or match_book(raw, following)[1]
+    return size if part else 0
 
 
 def lex(text: str) -> list[Token]:
@@ -80,7 +100,11 @@ def lex(text: str) -> list[Token]:
             position += size
             continue
         if books:
-            result.append(Token("book", books))
+            psalter = [token.kind for token in result[-3:] if token.kind != "comma"] == ["book", "num"]
+            if books == {"PSA"} and psalter and raw[position].startswith("псал"):
+                # «Псалтирь, двадцать второй псалом»: книга названа дважды.
+                del result[next(i for i in range(len(result) - 1, -1, -1) if result[i].kind == "book")]
+            result.append(Token("book", books, unsure=books == {"JOH"} and unread_letter(raw, position)))
             position += size
             continue
         if books := KINGDOM_ALIASES.get(tuple(raw[position:position + 2])):
@@ -89,7 +113,13 @@ def lex(text: str) -> list[Token]:
             continue
         number, size = match_number(raw, position)
         if number is not None:
-            result.append(Token("num", number))
+            named = result[-1:] and result[-1].kind == "book"
+            date = named and result[-1].value == {"NUM"} and value.endswith(("ого", "его"))
+            result.append(Token("num", number, unsure=bool(named and raw[position - 1] in BEFORE_TIME | WRITTEN or date)))
+            position += size
+            continue
+        if size := correction(raw, position):
+            result.append(Token("correct"))
             position += size
             continue
         if value in CHAPTER:
@@ -98,21 +128,27 @@ def lex(text: str) -> list[Token]:
             result.append(Token("verse"))
         elif value in SYMBOLS and not (value == "по" and raw[position:position + 2] == ["по", "моему"]):
             result.append(Token(SYMBOLS[value]))
-        elif value not in FILLERS:
-            result.append(Token("break"))
+        elif (value not in FILLERS or value == "из" and [token.kind for token in result[-1:]] == ["num"]
+              and [token.kind for token in result[-2:-1]] not in (["verse"], ["chapter"])):
+            # «Иуда, один из двенадцати» — не глава и стих.
+            result.append(Token("break", value))
         position += 1
     return result
 
 
-def blocks(tokens: list[Token]):
+def spoken_blocks(tokens: list[Token]):
+    """Непрерывные части ссылок и слово, которое прозвучало сразу после каждой."""
     start = 0
-    for index, token in enumerate(tokens):
+    for index, token in enumerate([*tokens, Token("break", "")]):
         if token.kind not in GRAMMAR_KINDS:
             if start < index:
-                yield tokens[start:index]
+                yield tokens[start:index], token.value
             start = index + 1
-    if start < len(tokens):
-        yield tokens[start:]
+
+
+def blocks(tokens: list[Token]):
+    for block, _ in spoken_blocks(tokens):
+        yield block
 
 
 def skip(tokens, position, kinds=("comma",)):
@@ -192,7 +228,42 @@ def variants(tokens, order, start=0, parts=None, score=0, colon=False):
         yield from variants(tokens, remaining, end, {**parts, key: value}, score + labeled, colon)
 
 
+def only_chapter(tokens):
+    """В Послании Иуды одна глава, поэтому «Иуды, стихи 24 и 25» называет стихи."""
+    kinds = [token.kind for token in tokens]
+    if not {"book", "num"} <= {*kinds} or {"chapter", "colon"} & {*kinds}:
+        return tokens
+    book, first = kinds.index("book"), kinds.index("num")
+    if not tokens[book].value <= ONE_CHAPTER:
+        return tokens
+    if tokens[first].value == 1:
+        following = skip(tokens, first + 1, ("comma", "verse"))
+        # «Иуды один, три» называет главу и стих, а «Иуды один» может быть и главой.
+        if kind_at(tokens, following) == "num" or "verse" not in kinds and following == len(tokens):
+            return tokens
+    return [*tokens[:book + 1], Token("chapter"), Token("num", 1), *tokens[book + 1:]]
+
+
+def counting(tokens, found):
+    """«Мария и Марк, один, два, три» может быть просто счётом."""
+    labels = {"chapter", "verse", "colon"} & {token.kind for token in tokens}
+    first, last = found.spans[0][0], found.spans[-1][1]
+    return not labels and first == found.chapter + 1 and last > first
+
+
+def neighbours(tokens):
+    """«Римлянам двенадцать, один, два» называет два соседних стиха одной главы."""
+    for index in range(len(tokens) - 1, 1, -1):
+        first, second = tokens[index - 1:index + 1]
+        before = tokens[index - 2].kind
+        inside = before == "verse" or before != "range" and any(token.kind == "num" for token in tokens[:index - 1])
+        if first.kind == second.kind == "num" and second.value == first.value + 1 and inside:
+            tokens = [*tokens[:index], Token("and"), *tokens[index:]]
+    return tokens
+
+
 def addresses(tokens) -> tuple[Address, ...]:
+    tokens = neighbours(only_chapter(tokens))
     compact = [token for token in tokens if token.kind not in {"comma", "and"}]
     requires_explicit_address = any(token.requires_explicit_address for token in compact)
     if ([token.kind for token in compact] == ["book", "num", "chapter", "num", "verse", "num"]
@@ -204,11 +275,6 @@ def addresses(tokens) -> tuple[Address, ...]:
         pair = tokens[end - 1:end + 1]
         if pair == tokens[end - 3:end - 1] and {tok.kind for tok in pair} == {"num", "verse"}:
             tokens = [*tokens[:end - 1], *tokens[end + 1:]]
-    if (len(compact) == 3 and {token.kind for token in compact} == {"book", "num", "verse"}):
-        books = next(token.value for token in compact if token.kind == "book")
-        number = next(token.value for token in compact if token.kind == "num")
-        if number > 0 and books <= {"OBA", "PHM", "2JO", "3JO", "JUD"}:
-            return tuple(Address(book, 1, ((number, number),)) for book in sorted(books))
     best = -1
     found = set()
     for order in permutations(("book", "chapter", "verse")):
