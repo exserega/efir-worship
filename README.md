@@ -1,3 +1,5 @@
+<img src="docs/icon.png" alt="" width="72" align="right">
+
 # Efir (Эфир): free church presentation software for Windows
 
 [На русском](docs/ru.md) · [Setup guide](docs/setup.md) · [What’s new](CHANGELOG.md) · [Contribute](CONTRIBUTING.md)
