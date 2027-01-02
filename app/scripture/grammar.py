@@ -2,8 +2,9 @@ from dataclasses import dataclass
 from itertools import permutations
 
 from .books import DISPLAY, KINGDOM_ALIASES, match_book, words
-from .numbers import match_number
+from .numbers import VALUES, match_number
 from .english import ENGLISH, ORDER
+from .soundalike import heard_book
 
 ENGLISH_NAMES = dict(zip(ORDER, ENGLISH, strict=True))
 
@@ -37,6 +38,7 @@ class Token:
     kind: str
     value: object = None
     requires_explicit_address: bool = False
+    similar: bool = False  # Название книги узнано по звучанию.
 
 
 CHAPTER = "глава главы главе главу главой главою гл".split()
@@ -51,11 +53,13 @@ SYMBOLS = {":": "colon", ",": "comma", "и": "and", "или": "and",
            "-": "range", "–": "range", "—": "range", "по": "range", "до": "range",
            "нет": "correct", "точнее": "correct", "извините": "correct",
            "вернее": "correct", "поправка": "correct", "простите": "correct"}
+ORDINARY = {*CHAPTER, *VERSE, *FILLERS, *SYMBOLS, *VALUES}
 GRAMMAR_KINDS = {"book", "num", "chapter", "verse", "colon", "comma", "and", "range", "correct"}
 
 
 def lex(text: str) -> list[Token]:
     raw = words(text)
+    explicit = ":" in raw or not {*CHAPTER}.isdisjoint(raw) and not {*VERSE}.isdisjoint(raw)
     result = []
     position = 0
     while position < len(raw):
@@ -68,6 +72,13 @@ def lex(text: str) -> list[Token]:
             position += 1
             continue
         books, size = match_book(raw, position)
+        heard = heard_book(raw, position, explicit, ORDINARY)
+        # «Плач еремеи» длиннее, чем «Плач».
+        if heard and heard[1] > size:
+            books, size, clear, same = heard
+            result.append(Token("book", books, requires_explicit_address=not clear, similar=not same))
+            position += size
+            continue
         if books:
             result.append(Token("book", books))
             position += size
