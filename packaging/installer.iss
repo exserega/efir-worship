@@ -61,6 +61,8 @@ Name: "{autodesktop}\{#Name}"; Filename: "{app}\{#Program}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#Program}"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: nowait postinstall skipifsilent
+; The desk starts setup with /RELAUNCH=1 when it updates itself.
+Filename: "{app}\{#Program}"; Flags: nowait; Check: UpdatedFromDesk
 
 [Code]
 const
@@ -69,6 +71,11 @@ const
 
 var
   Download: TDownloadWizardPage;
+
+function UpdatedFromDesk: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:RELAUNCH|0}') = '1');
+end;
 
 function HasWebView: Boolean;
 var

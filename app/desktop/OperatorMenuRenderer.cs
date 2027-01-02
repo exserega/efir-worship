@@ -6,6 +6,7 @@ internal sealed class OperatorMenuRenderer : ToolStripProfessionalRenderer
 {
     // The menu and the operator toolbar share one neutral surface.
     internal static readonly Color Bar = Color.FromArgb(52, 52, 52);
+    internal const string UpdateMark = "update";
     private static readonly Color Panel = Color.FromArgb(42, 43, 46);
     private static readonly Color Hover = Color.FromArgb(61, 80, 94);
     private static readonly Color Selected = Color.FromArgb(53, 92, 123);
@@ -42,6 +43,7 @@ internal sealed class OperatorMenuRenderer : ToolStripProfessionalRenderer
     protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
     {
         e.TextColor = !e.Item.Enabled ? Color.Silver :
+            e.Item.Name == UpdateMark && !e.Item.Selected ? Color.FromArgb(125, 190, 255) :
             e.ToolStrip is MenuStrip && !e.Item.Selected ? Color.Gainsboro : Color.WhiteSmoke;
         base.OnRenderItemText(e);
     }
