@@ -1,4 +1,7 @@
-"""Phrases from sermons and announcements against the real parsers, without a recognizer."""
+"""Phrases from sermons and announcements against the real parsers, without a recognizer.
+
+fixtures/spoken-* say what a preacher means, fixtures/heard-* say how the recognizer may write it.
+"""
 from pathlib import Path
 import unittest
 
@@ -10,11 +13,12 @@ SPOKEN = {"mention", "show", "read"}  # The same rule as frontend/src/scripture/
 
 
 def phrases(language):
-    lines = Path(__file__).with_name("fixtures").joinpath(f"spoken-{language}.txt").read_text(encoding="utf-8").splitlines()
-    for line in lines:
-        if line and not line.startswith("#"):
-            phrase, _, expected = line.partition(" -> ")
-            yield phrase, expected
+    for kind in ("spoken", "heard"):
+        lines = Path(__file__).with_name("fixtures").joinpath(f"{kind}-{language}.txt").read_text(encoding="utf-8")
+        for line in lines.splitlines():
+            if line and not line.startswith("#"):
+                phrase, _, expected = line.partition(" -> ")
+                yield phrase, expected
 
 
 class SpokenReferencesTest(unittest.TestCase):

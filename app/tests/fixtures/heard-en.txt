@@ -1,0 +1,29 @@
+# What the recognizer wrote for a spoken reference, one phrase a line. The notation is the same as in spoken-en.txt.
+john three hundred sixteen -> John 3:16
+wait a second john three hundred sixteen -> John 3:16
+lamentations of jeremiah three hundred twenty two -> Lamentations 3:22
+second timothy three hundred sixteen and seventeen -> 2 Timothy 3:16–17
+john chapter three hundred sixteen -> John 3:16
+john one hundred eighteen -> John 1:18
+psalm one hundred eighteen twenty four -> Psalms 118:24
+psalm three hundred sixteen -> -
+mark three hundred people came -> -
+acts two hundred years later -> -
+john iii chapter the sixteenth verse -> John 3:16
+first john for eight -> 1 John 4:8 ?
+jude won three -> Jude 1:3 ?
+james won five -> James 1:5 ?
+mark to ten -> -
+salm one hundred nineteen verse one hundred and five -> Psalms 119:105
+some one eighteen twenty four -> Psalms 118:24 ?
+some one nineteen one hundred five -> Psalms 119:105 ?
+some twenty five people came -> -
+obediah verse fifteen -> Obadiah 1:15 ?
+gallations five twenty two -> Galatians 5:22 ?
+first thessaloneians five sixteen -> 1 Thessalonians 5:16
+second chronicle seven fourteen -> 2 Chronicles 7:14
+thir john verse four -> 3 John 1:4
+psalm ninety one and two -> Psalms 91:2 ?
+jude twenty four and twenty five -> Jude 1:24–25
+the revolution of seventeen seventy six -> -
+in the philippines two five -> -

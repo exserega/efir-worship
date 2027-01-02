@@ -17,6 +17,7 @@ COMMON = {word for group in (*ORDINAL, *QUALIFIERS) for word in group.split()}
 # На слух «деян» не отличить от «день».
 WRITTEN_ONLY = {"втор", "неем", "прит", "еккл", "песн", "софон", "иоан", "деян", "откр"}
 CLEAR = 6  # Столько звуков имени не спутать с обычным словом.
+LONG = 11  # Имя такой длины узнаётся и с ошибкой: «паралипомина».
 
 
 def sound(word: str) -> str:
@@ -59,7 +60,8 @@ def near(heard: str) -> tuple[str, ...]:
 
 
 def heard_book(tokens: list[str], start: int, explicit: bool, ordinary):
-    """Книги, длина названия, признак ясного имени и признак точного звучания."""
+    """Книги, длина названия, признак ясного имени и признак точного звучания. Без слов «глава» и «стих»
+    короткое похожее имя не годится: им оказывается обычное слово."""
     for position in range(start, min(start + ALIAS_WIDTH, len(tokens))):
         word = tokens[position]
         if word in SPELLED:
@@ -68,7 +70,7 @@ def heard_book(tokens: list[str], start: int, explicit: bool, ordinary):
             break
         key = sound(word)
         same = key in NAMES
-        if not same and not explicit:
+        if not same and not explicit and len(key) < LONG:
             break
         matches = {}
         for name in NAMES[key] if same else near(key):
@@ -77,6 +79,6 @@ def heard_book(tokens: list[str], start: int, explicit: bool, ordinary):
                 matches[books] = max(size, matches.get(books, 0))
         if len(matches) == 1:
             (books, size), = matches.items()
-            return books, size, same and (len(key) >= CLEAR or size > 1), same
+            return books, size, len(key) >= (CLEAR if same else LONG) or same and size > 1, same
         break
     return None
