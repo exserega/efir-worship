@@ -1,6 +1,6 @@
 import { uiText } from '../../i18n.ts'
-import { normalized } from './songMatches.ts'
-export { catalogIndex, findSongs, normalized } from './songMatches.ts'
+import { separated as normalized } from './songMatches.ts'
+export { catalogIndex, findSongs, separated as normalized } from './songMatches.ts'
 import type { CatalogSong, Setlist } from '../../transport/catalog'
 import type { CatalogEntry } from '../libraryProtocol'
 import { automatic, byStanza, defaultSongLines, parseSong, pieces } from '../editor/songBreaks.ts'

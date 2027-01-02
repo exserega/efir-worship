@@ -1,11 +1,11 @@
 import type { Slide } from '../../protocol'
-import { normalized } from '../catalog/songMatches.ts'
+import { normalized, songWords } from '../catalog/songMatches.ts'
 
 type Found = { kind:string; match?:number; sample?:string; term?:string }
 
 function texts(slide:Slide) {
   return [slide.text, ...(slide.style?.composition?.additional ?? []).map(box => box.text),
-    ...Object.values(slide.languages?.phrase.texts ?? {})].map(normalized)
+    ...Object.values(slide.languages?.phrase.texts ?? {})]
 }
 
 // Песня, найденная по названию, открывается с начала, а найденная по строке — на слайде с этой строкой.
@@ -19,9 +19,9 @@ export function foundSlide(slides:Slide[], hit:Found, query:string):string|undef
   for (const slide of slides) {
     if (slide.disabled) continue
     const score = Math.max(...texts(slide).map(text => {
-      if (text.includes(phrase)) return words.size+1
-      const own = new Set(text.split(' '))
-      return [...words].filter(word => own.has(word)).length
+      const {key,parts,tokens} = songWords(text)
+      if (key.includes(phrase) || parts.includes(phrase)) return words.size+1
+      return [...words].filter(word => tokens.has(word)).length
     }))
     if (score > most) { best = slide.id; most = score }
   }

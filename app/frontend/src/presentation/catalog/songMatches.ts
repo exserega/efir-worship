@@ -6,31 +6,64 @@ import { songRows } from '../editor/songHeading.ts'
 import { unified } from './families.ts'
 
 const word = /[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu
+// Сам знак стоит первым: так шаблон быстро проходит тексты всей библиотеки.
+const joiner = /['’‘ʼ](?<=\p{L}.)(?=\p{L})|[, \u00a0\u202f](?<=\d.)(?=\d{3}(?!\d))/gu
+const joinerHere = new RegExp(joiner.source,'uy')
 const clean = (s:string) => s.normalize('NFC').replace(/\u0301/g,'')
-export function normalized(value:string) {
-  // An English verse elsewhere in the song must not change how we read Cyrillic lookalikes.
+
+export function separated(value:string) {
+  // Язык соседней строки не должен влиять на замену похожих букв.
   return clean(value).split('\n').flatMap(line =>
     line.match(word)?.map(normalizer(line)) ?? []
   ).join(' ').replace(/(^| )[xх](?=\d)/gu,'$1x')
 }
 
-// Positions in the folded string are not offsets into the original lyrics.
-export function matchRange(text:string, query:string, folded?:string) {
-  const key = folded === undefined ? normalized(query) : query
-  if (!key) return
-  const start = (folded ?? normalized(text)).indexOf(key)
+export function normalized(value:string) {
+  return separated(value.replace(joiner,''))
+}
+
+// Ищем и «dont», и «don t». Буквенный апостроф ʼ тоже разделяет части слова.
+export function songWords(text:string) {
+  const rows = text.split('\n').flatMap(line => {
+    const key = normalized(line)
+    return key ? [[key, line.search(joiner) < 0 ? key : separated(line.replace(/ʼ/g,"'"))]] : []
+  })
+  const [key,parts] = [0,1].map(i => rows.map(row => row[i]).join(' '))
+  const tokens = new Set((parts === key ? key : key+' '+parts).split(' '))
+  return {key,parts,tokens}
+}
+
+// Смещения в поисковом ключе не учитывают апострофы, разделители тысяч и ударения.
+function range(text:string, key:string, value:string, joined:boolean) {
+  const start = value.indexOf(key)
   if (start < 0) return
-  let offset = 0
-  let left = -1
+  let offset = 0, left = -1
   for (const token of text.matchAll(word)) {
     const length = clean(token[0]).length
-    if (left < 0 && offset+length > start) left = token.index! + Math.max(0,start-offset)
-    if (offset+length >= start+key.length) {
-      const end = token.index! + token[0].length - (offset+length-start-key.length)
-      return [left,end] as const
-    }
-    offset += length+1
+    if (left < 0 && offset+length > start) left = token.index + Math.max(0,start-offset)
+    const end = token.index + token[0].length
+    if (offset+length >= start+key.length) return [left,end - (offset+length-start-key.length)] as const
+    joinerHere.lastIndex = end
+    offset += length + (joined && joinerHere.test(text) ? 0 : 1)
   }
+}
+
+export function matchRange(text:string, query:string, known?:{key:string;parts:string}) {
+  const key = known ? query : normalized(query)
+  if (!key) return
+  const source = text.replace(/ʼ/g,"'")
+  return range(source,key,known?.key ?? normalized(source),true) ?? range(source,key,known?.parts ?? separated(source),false)
+}
+
+const compound = new RegExp('('+word.source+'(?:(?:'+joiner.source+')'+word.source+')*)','gu')
+const separator = new RegExp('('+joiner.source+')','gu')
+export function highlightParts(text:string, tokens:string[]) {
+  const matches = (part:string) => tokens.includes(normalized(part))
+  return text.split(compound).flatMap((part,i) => {
+    if (i%2 === 0) return {text:part,mark:false}
+    if (matches(part)) return {text:part,mark:true}
+    return part.split(separator).map((text,j)=>({text,mark:j%2 === 0 && matches(text)}))
+  })
 }
 
 function lyrics(text:string, agape=false) {
@@ -41,8 +74,7 @@ function lyrics(text:string, agape=false) {
 
 function field(value:string, code?:string) {
   const text = value.normalize('NFC').replace(/[^\S\n]+/g,' ').trim()
-  const key = normalized(text)
-  return {text,key,code,tokens:new Set(key.split(' '))}
+  return {text,code,...songWords(text)}
 }
 
 function fields(song:CatalogSong) {
@@ -94,8 +126,8 @@ export function catalogIndex(data?:Catalog, where='all') {
 type Field = ReturnType<typeof field>
 type Match = {rank:number; field:Field; edition:number; term:string}
 function fragment({field,term}:Match) {
-  const {text,code,key} = field
-  const [start,stop] = matchRange(text,term,key) ?? matchRange(text,term.split(' ')[0],key) ?? [0,0]
+  const {text,code} = field
+  const [start,stop] = matchRange(text,term,field) ?? matchRange(text,term.split(' ')[0],field) ?? [0,0]
   const line = text.lastIndexOf('\n',start-1)+1
   const next = text.indexOf('\n',stop)
   const end = next < 0 ? text.length : next
@@ -129,7 +161,7 @@ export function findSongs(index:ReturnType<typeof catalogIndex>,input:string) {
         let term = query
         let rank = !isName ? 3 : f.key===query ? 0 : f.key.startsWith(query) ? 1 : 2
         if (best && best.rank<=rank) continue
-        if (!f.key.includes(query)) {
+        if (!f.key.includes(query) && (f.parts === f.key || !f.parts.includes(query))) {
           const correction = loose(f,tokens)
           if (correction===undefined) continue
           rank = correction ? 5 : isName ? 2 : 4
@@ -141,7 +173,7 @@ export function findSongs(index:ReturnType<typeof catalogIndex>,input:string) {
     if (query && !best) return []
     const rank = best?.rank ?? 0
     const inHeading = heading!==song.title && normalized(heading).includes(query)
-    const sample = best && !inHeading && best.field.text!==song.title ? fragment(best) : ''
+    const sample = best && !inHeading && best.field!==variants[0].title && best.field.text!==song.title ? fragment(best) : ''
     const detail = sample || subtitle
     return [{song,rank,heading,detail,sample,term:best?.term || '',edition:best?.edition ?? 0,
       hasLyrics:variants[0].tracks.length>0}]
