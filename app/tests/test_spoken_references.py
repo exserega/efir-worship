@@ -68,17 +68,17 @@ class SpokenReferencesTest(unittest.TestCase):
                 self.assertEqual(decision.evidence, "context")
 
     def test_verse_of_the_same_chapter(self):
-        """The chapter is the one that was named last, or else the one on the screen. The operator confirms the verse."""
+        """In the chapter that was named last and in the one on the screen. The operator chooses the verse."""
         english, russian = Address("JOH", 3, ((16, 16),), "en"), Address("JOH", 3, ((16, 16),))
         cases = [
             (EnglishContext, english, ["verse seventeen", "and the eighteenth verse"], ["John 3:17", "John 3:18"]),
             (EnglishContext, english, ["romans chapter eight", "verse twenty eight", "now verse twenty nine"],
-             ["Romans 8:28", "Romans 8:29"]),
+             ["Romans 8:28", "Romans 8:29", "John 3:29"]),
             (EnglishContext, english, ["seventeen verses"], []),
             (SpeechContext, russian, ["Стих семнадцатый.", "Восемнадцатый стих.", "Прочитаем девятнадцатый стих"],
              ["Иоанна 3:17", "Иоанна 3:18", "Иоанна 3:19"]),
             (SpeechContext, russian, ["Римлянам, восьмая глава", "двадцать восьмой стих", "двадцать девятый стих"],
-             ["Римлянам 8:28", "Римлянам 8:29"]),
+             ["Римлянам 8:28", "Римлянам 8:29", "Иоанна 3:29"]),
             (SpeechContext, russian, ["двадцать восьмой стих", "Римлянам, восьмая глава"], ["Иоанна 3:28", "Римлянам 8:28"]),
             (SpeechContext, russian, ["Стихи с семнадцатого по девятнадцатый"], ["Иоанна 3:17–19"]),
             (SpeechContext, russian, ["семнадцать стихов"], []),
@@ -90,6 +90,23 @@ class SpokenReferencesTest(unittest.TestCase):
                 decisions = [speech.accept({"raw": part, "e2e": part}, active) for part in parts]
                 self.assertEqual([address.reference for item in decisions for address in item.addresses], expected)
                 self.assertNotIn("exact", {item.evidence for item in decisions if item.addresses})
+
+    def test_verse_after_a_passing_quote(self):
+        """The sermon goes on in the chapter that the operator has shown since."""
+        cases = [
+            (EnglishContext, "en", "john three sixteen says god so loved the world", "verse {}", ["twenty nine", "thirty"], "John", "Romans"),
+            (SpeechContext, "ru", "Как сказано в Иоанна три шестнадцать", "{} стих", ["двадцать девятый", "тридцатый"], "Иоанна", "Римлянам"),
+        ]
+        for context, language, quote, phrase, numbers, quoted, shown in cases:
+            with self.subTest(quote=quote):
+                speech = context()
+                screen = [Address("ROM", 8, ((verse, verse),), language) for verse in (28, 29)]
+                speech.accept({"raw": quote, "e2e": quote}, screen[0])
+                found = []
+                for active, number in zip(screen, numbers):
+                    text = phrase.format(number)
+                    found.append([address.reference for address in speech.accept({"raw": text, "e2e": text}, active).addresses])
+                self.assertEqual(found, [[f"{quoted} 3:29", f"{shown} 8:29"], [f"{shown} 8:30"]])
 
 
 if __name__ == "__main__":

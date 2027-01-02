@@ -80,13 +80,14 @@ def doubtful(clause, found, following, text):
             or found.chapter <= 24 and first in {15, 30, 45} and bool(MEETING.search(text)))
 
 
-def another_verse(tokens, place):
+def another_verse(tokens, *places):
     """«Стих семнадцатый», «стихи с 17 по 19»: глава та же, что названа только что или стоит на экране."""
     kinds = {token.kind for token in tokens}
     if not {"verse", "num"} <= kinds <= {"verse", "num", "range", "and", "comma"} or any(token.unsure for token in tokens):
         return ()
-    found = addresses([Token("book", frozenset({place.book_id})), Token("chapter"), Token("num", place.chapter), *tokens])
-    return found if len(found) == 1 else ()
+    found = [addresses([Token("book", frozenset({place.book_id})), Token("chapter"), Token("num", place.chapter), *tokens])
+             for place in places if place]
+    return tuple(dict.fromkeys(options[0] for options in found if len(options) == 1))
 
 
 def relative(text, active, original):
@@ -202,7 +203,7 @@ def interpret(text, active=None, previous=None) -> Decision:
     if not any(token.kind == "book" for token in tokens):
         options = relative(normalized, active, text)
         if not options and MORE.search(normalized):
-            options = next(filter(None, (another_verse(group, previous or active) for group in blocks(tokens))), ())
+            options = next(filter(None, (another_verse(group, previous, active) for group in blocks(tokens))), ())
         if options:
             return Decision(options, "relative", "suggest", "context")
         if options := repair_in_active_book(raw, active):
@@ -215,10 +216,13 @@ class SpeechContext:
         self.pending: dict[str, tuple[str, float]] = {}
         self.previous: Address | None = None
         self.previous_time = 0.0
+        self.screen: Address | None = None  # Стих, который был на экране, когда назвали ссылку.
 
     def accept(self, heads, active=None, now=None) -> Decision:
         now = monotonic() if now is None else now
         previous = self.previous if now - self.previous_time <= CONTEXT_TTL else None
+        if previous and active and active != self.screen:
+            previous = active  # После названного места оператор показал другое.
         decisions = [
             self._head(key, value, active, previous, now)
             for key, value in heads.items() if value.strip()
@@ -235,8 +239,9 @@ class SpeechContext:
         result = valid[0]
         # Остаётся только что услышанный «семнадцатый стих»: следом могут назвать книгу.
         self.pending = {key: item for key, item in self.pending.items() if result.intent == "relative" and item[1] == now}
-        self.previous = result.addresses[-1]
-        self.previous_time = now
+        # «Двадцать девятый стих» предложен в двух главах, первой идёт названная последней.
+        self.previous = result.addresses[0 if result.intent == "relative" else -1]
+        self.previous_time, self.screen = now, active
         if len(valid) == 1 and len(decisions) > 1 and (result.evidence == "exact" or result.counted):
             return Decision(result.addresses, result.intent, "suggest", "single")
         return result
@@ -284,7 +289,7 @@ class SpeechContext:
             self.pending[key] = (fragment, now)
         elif pending and len(words(value)) <= 12:
             self.pending[key] = (pending, last)
-        found = another_verse(tokens, previous or active)
+        found = another_verse(tokens, previous, active)
         if found and {"book", "chapter"}.isdisjoint(token.kind for token in lex(pending)):
             self.pending[key] = (fragment, now)
             return Decision(found, "relative", "suggest", "context")
