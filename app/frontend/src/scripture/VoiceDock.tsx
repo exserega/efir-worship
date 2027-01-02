@@ -51,7 +51,7 @@ function Microphone({ voice, designer }: Pick<Props, 'voice' | 'designer'>) {
           : phase === 'stopping' ? uiText("Останавливаем…") : voice.startup + '…'}</span>
       </div>
       {listening && <div className="speech-heard" title={last}>
-        <span>{last || (voice.language === 'en' ? 'John chapter three verse sixteen' : uiText("Назовите книгу, главу и стих"))}</span>
+        <span><bdi>{last || (voice.language === 'en' ? 'John chapter three verse sixteen' : uiText("Назовите книгу, главу и стих"))}</bdi></span>
         {translation && <button type="button" title={uiText("Искать во всех переводах")}
           onClick={() => selectTranslation('')}>{shortName(translation)} <X size={12}/></button>}
       </div>}
