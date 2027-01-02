@@ -1,0 +1,39 @@
+name: Something does not work
+description: A mistake, a crash or a screen that looks wrong. Что-то не работает, можно писать по-русски.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. English and Russian are both fine.
+        Please do not attach your library, recordings or keys. Check screenshots for names and song texts.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do, and what happened?
+      description: The last few steps are usually enough. Say what the operator saw and what the room saw.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: version
+    attributes:
+      label: Efir version
+      description: In the menu of the program, Efir → About Efir. В меню «Эфир → О приложении».
+      placeholder: 0.2.0
+    validations:
+      required: true
+  - type: input
+    id: computer
+    attributes:
+      label: Windows version, screens and scaling
+      placeholder: Windows 11, desk 1920×1080 at 125 %, projector 1280×720
+  - type: textarea
+    id: log
+    attributes:
+      label: Messages and log
+      description: The log is in `%LOCALAPPDATA%\Efir Worship\logs`, or in the `data` folder of the portable copy. Remove anything private.
+      render: text
