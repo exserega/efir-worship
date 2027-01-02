@@ -55,6 +55,37 @@ def check_restored_verse(page, api):
     send(api, "dismiss", targets="program")
 
 
+def check_silent_input(ctx, shots):
+    """Через двадцать секунд без звука пульт говорит об этом и снова слушает, как только звук появился."""
+    page = ctx.new_page()
+    page.clock.install()
+    page.add_init_script("localStorage.setItem('efir-voice-input','python')")
+    sockets = []
+
+    def mock_voice(ws):
+        sockets.append(ws)
+        ws.send(json.dumps({"type": "ready", "translations": ["Первый"]}))
+
+    page.route_web_socket("**/ws/voice*", mock_voice)
+    page.goto("/")
+    page.locator("button[aria-controls='output-voice']").click()
+    dock = page.locator("#output-voice")
+    dock.get_by_role("button", name="Включить микрофон").click()
+    expect(dock.get_by_text("Слушаю", exact=True)).to_be_visible()
+    sockets[0].send(json.dumps({"type": "level", "dbfs": -70}))
+    page.clock.fast_forward(15_000)
+    expect(dock.get_by_text("Слушаю", exact=True)).to_be_visible()
+    page.clock.fast_forward(6_000)
+    expect(dock.get_by_text("Нет сигнала", exact=True)).to_be_visible()
+    expect(dock.get_by_text("Проверьте вход и громкость", exact=True)).to_be_visible()
+    expect(page.locator("button[aria-controls='output-voice']")).to_have_attribute("data-status", "attention")
+    if shots:
+        dock.screenshot(path=shots / "silent-input.png")
+    sockets[0].send(json.dumps({"type": "level", "dbfs": -20}))
+    expect(dock.get_by_text("Слушаю", exact=True)).to_be_visible()
+    page.close()
+
+
 def check(ctx, shots):
     page = ctx.new_page()
     api = ctx.request
@@ -294,9 +325,10 @@ if __name__ == "__main__":
         errors = []
         ctx.on("weberror", lambda event: errors.append(str(event.error)))
         try:
+            check_silent_input(ctx, args.shots)
             check(ctx, args.shots)
             assert not errors, errors
-            print("OK: voice, program, OBS, assistant, history, translation, offline, mock ProPresenter")
+            print("OK: silent input, voice, program, OBS, assistant, history, translation, offline, mock ProPresenter")
         finally:
             ctx.close()
             browser.close()

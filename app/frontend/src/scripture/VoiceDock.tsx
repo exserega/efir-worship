@@ -38,20 +38,20 @@ function shortName(name: string) {
 
 function Microphone({ voice, designer }: Pick<Props, 'voice' | 'designer'>) {
   const [settings, configure] = useState(false)
-  const { phase, translations, translation, selectTranslation, error } = voice
+  const { phase, silent, translations, translation, selectTranslation, error } = voice
   const last = voice.transcript.at(-1)
   const listening = phase === 'listening'
   const idle = phase === 'idle'
   return <>
     <div className="speech-tools">
-      <div className="speech-source" data-listening={listening} title={voice.source || undefined}>
+      <div className="speech-source" data-listening={listening} data-silent={silent} title={voice.source || undefined}>
         {listening ? <AudioLines size={17}/> : <Mic size={16}/>}
         <span role="status">{idle ? (voice.language === 'en' ? uiText("Микрофон выключен · EN") : uiText("Микрофон выключен"))
-          : listening ? (voice.language === 'en' ? uiText("Слушаю EN") : uiText("Слушаю"))
+          : silent ? uiText("Нет сигнала") : listening ? (voice.language === 'en' ? uiText("Слушаю EN") : uiText("Слушаю"))
           : phase === 'stopping' ? uiText("Останавливаем…") : voice.startup + '…'}</span>
       </div>
       {listening && <div className="speech-heard" title={last}>
-        <span><bdi>{last || (voice.language === 'en' ? 'John chapter three verse sixteen' : uiText("Назовите книгу, главу и стих"))}</bdi></span>
+        <span><bdi>{silent ? uiText("Проверьте вход и громкость") : last || (voice.language === 'en' ? 'John chapter three verse sixteen' : uiText("Назовите книгу, главу и стих"))}</bdi></span>
         {translation && <button type="button" title={uiText("Искать во всех переводах")}
           onClick={() => selectTranslation('')}>{shortName(translation)} <X size={12}/></button>}
       </div>}

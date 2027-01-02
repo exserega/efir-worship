@@ -2843,6 +2843,7 @@ export const english: Record<string, string> = {
   "Слушать при запуске пульта": "Start listening when the desk opens",
   "Слушаю": "Listening",
   "Слушаю EN": "Listening EN",
+  "Проверьте вход и громкость": "Check the input and its volume",
   "Смена перевода": "Change translation",
   "Сменился план": "The plan has changed",
   "Сменился план. Повторите поиск.": "The plan has changed. Search again.",

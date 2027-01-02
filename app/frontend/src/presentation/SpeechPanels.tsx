@@ -39,7 +39,7 @@ export function SpeechPanels({ songs, onStatus, onAutomatic, showNamed, preferen
     queueMicrotask(() => { if (active) void voice.start() })
     return () => { active = false }
   }, [])
-  const microphone = mode === 'songs' ? 'idle' : voice.error ? 'error' : voice.phase
+  const microphone = mode === 'songs' ? 'idle' : voice.error ? 'error' : voice.silent ? 'silent' : voice.phase
   useEffect(() => {
     onStatus({ songs:guide.status, voice: microphone })
   }, [microphone, onStatus, guide.status])

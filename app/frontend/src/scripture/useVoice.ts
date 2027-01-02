@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ScriptureText, Verse } from '../protocol'
 import { microphoneSource, openVoiceInput, usesDesktopDante } from './voiceInput'
 import { useAudioChoice } from './useAudioChoice'
+import { useSilence } from './useSilence'
 import captureURL from './pcm-worklet.js?url&no-inline'
 
 export type VoiceMode = 'auto' | 'scripture' | 'songs'
@@ -87,6 +88,8 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
   const input = current.current?.input ?? choice.input
   const channel = current.current?.channel ?? choice.channel
   const [level, setLevel] = useState<number | null>(null)
+  // Проповедник делает паузы, поэтому пустой вход отмечаем не сразу.
+  const silent = useSilence(phase === 'listening', level, 20000)
   const [error, setError] = useState('')
   const [translations, setTranslations] = useState<string[]>([])
   const [translation, setTranslation] = useState('')
@@ -297,6 +300,6 @@ export function useVoice(shown: ScriptureText | null | undefined, destination: s
   }
 
   const liveLyrics = phase === 'listening' && lyrics?.context === config.context ? lyrics : undefined
-  return { ...choice, language, selectLanguage, input, channel, source, level, phase, startup, matches, transcript, lyrics:liveLyrics,
+  return { ...choice, language, selectLanguage, input, channel, source, level, silent, phase, startup, matches, transcript, lyrics:liveLyrics,
     isCommand, notice: visible?.notice, error, start, stop, translations, translation, selectTranslation }
 }

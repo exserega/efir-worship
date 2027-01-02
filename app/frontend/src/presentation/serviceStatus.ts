@@ -3,7 +3,7 @@ import type { useVoice } from '../scripture/useVoice'
 
 export type ServiceStatus = {
   songs?: ReturnType<typeof useVoice>['phase'] | 'error' | 'silent' | 'found'
-  voice: ReturnType<typeof useVoice>['phase'] | 'error'
+  voice: ReturnType<typeof useVoice>['phase'] | 'error' | 'silent'
 }
 
 export const summaries = {
