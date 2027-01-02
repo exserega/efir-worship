@@ -17,7 +17,7 @@ export function slideRatio(material: Material) {
 export function newLayout(style: SlideStyle, text: string): SongLayout {
   const wide = style.layout === 'lyrics_1920x720'
   const primary: TextBox = {
-    effects: style.effects, x: 96, y: 270, width: 1728, height: 540, font: style.font || 'Montserrat',
+    effects: style.effects, x: 96, y: 270, width: 1728, height: 540, font: style.font || 'Manrope',
     size: style.text_size ?? 84, bold: !!style.bold, color: '#ffffff', caps: false,
     align: style.align, vertical: style.vertical ?? 'center', line_height: 1.15, tracking: 0,
   }

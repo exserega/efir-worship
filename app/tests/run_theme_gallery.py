@@ -1,5 +1,6 @@
 """Применение тем, отмена и сохранность текстов и опубликованных снимков."""
 import argparse
+import re
 import subprocess
 from tempfile import TemporaryDirectory
 from pathlib import Path
@@ -65,7 +66,7 @@ def check(page, shots):
     page.context.set_offline(False)
     expect(button("Сверху")).to_be_enabled(timeout=10000)
     assert state()["revision"] == before["revision"]
-    button("Изменить Мараната").click()
+    button("Изменить С засечками").click()
     expect(editor.locator(".theme-layout")).to_have_count(2)
     # Esc сначала снимает выбор на холсте, затем закрывает нетронутую копию без вопроса.
     page.keyboard.press("Escape")
@@ -96,7 +97,7 @@ def check(page, shots):
     rail("Стили").click()
     editor.locator(".look-grid button").nth(1).click()
     tool("Расположение").click()
-    expect(editor.get_by_label("Акцент в тексте", exact=True)).to_have_value("word")
+    expect(editor.get_by_label("Акцент в тексте", exact=True)).to_have_value("")
     rail("Вставка").click()
     editor.locator(".insert-list").get_by_role("button", name="Надпись").click()
     page.keyboard.type("Пример")
@@ -132,7 +133,7 @@ def check(page, shots):
     assert preset["style"]["composition"]["additional"][0]["text"] == ""
     assert "media" not in preset and "sample.mp4" not in str(preset)
     assert preset["style"]["scene"]["objects"][0]["caption"] == "Пример"
-    assert preset["style"]["composition"]["primary"]["line_accent"]["target"] == "word"
+    assert preset["style"]["composition"]["primary"]["caps"]
     assert state()["revision"] == before["revision"]
     # Копия, название с папкой и удаление с подтверждением. Исходная тема не меняется.
     button("Действия · Основная LED").click()
@@ -158,9 +159,9 @@ def check(page, shots):
     dialog.get_by_label("Найти тему").fill("")
     assert presets() == [preset]
     scope.select_option("some")
-    changed = apply("Хвоя")
+    changed = apply("Чёрный")
     unchanged(changed)
-    assert changed["plan"][0]["style"]["theme"] == "pine"
+    assert changed["plan"][0]["style"]["theme"] == "black"
     assert changed["plan"][1:] == before["plan"][1:]
     with page.expect_response("**/api/commands"):
         page.keyboard.press("Control+z")
@@ -184,11 +185,11 @@ def check(page, shots):
     open_themes.click()
     scope.select_option("one")
     target.select_option("obs")
-    apply("Чернила")
+    apply("Тёмно-синий")
     open_themes.click()
     scope.select_option("one")
     target.select_option("stage")
-    apply("Хвоя")
+    apply("Чёрный")
     open_themes.click()
     scope.select_option("one")
     target.select_option("audience")
@@ -196,7 +197,7 @@ def check(page, shots):
     unchanged(changed)
     send(api, "screen", surface="stage", value=True)
     send(api, "publish", targets="program", slide_id="welcome")
-    for surface, theme in (("obs", "ink"), ("audience", "charcoal"), ("stage", "pine")):
+    for surface, theme in (("obs", "ink"), ("audience", "charcoal"), ("stage", "black")):
         output = page.context.new_page()
         track_feeds(output)
         response = output.goto("/display/" + surface)
@@ -231,10 +232,10 @@ def check(page, shots):
     open_themes.click()
     scope.select_option("one")
     page.route("**/api/commands", lambda route: route.fulfill(status=503, json={"detail": "Сбой записи"}), times=1)
-    button("Хвоя").click()
+    button("Чёрный").click()
     expect(dialog.get_by_role("alert")).to_be_visible()
     expect(scope).to_have_value("one")
-    unchanged(apply("Хвоя"))
+    unchanged(apply("Чёрный"))
     close_feeds(page)
     words = "Пример первой длинной строки\nВторая строка текста"
     send(api, "edit", slide_id="welcome", section="Куплет",
@@ -242,25 +243,24 @@ def check(page, shots):
     before = state()
     page.reload()
     open_themes.click()
-    button("Изменить Мараната").click()
+    button("Изменить С засечками").click()
     rail("Фон").click()
     editor.get_by_label("Футаж для примерки").select_option(index=1)
     tool("Смотреть футаж").click()
     page.wait_for_function("document.querySelector('.theme-studio .studio-canvas video')?.currentTime > .1")
-    expect(editor.locator(".studio-canvas .canvas-copy span").last).to_have_css("font-style", "italic")
+    expect(editor.locator(".studio-canvas .canvas-copy").last).to_have_css("font-family", re.compile("Lora"))
     if shots:
         editor.screenshot(path=shots / "worship.png")
     tool("Сохранить").click()
     tool("Темы").click()
     scope.select_option("one")
-    result = apply("Мараната · копия")
+    result = apply("С засечками · копия")
     unchanged(result)
     active = result["plan"][0]
     assert active["text"] == words and not active.get("actions", {}).get("media")
     assert active["style"]["theme"] == "original"
-    assert active["style"]["composition"]["primary"]["line_accent"]["target"] == "even"
-    for name in ("Свет", "Дыхание", "Импульс", "Села", "Пульс", "Горизонт", "Голос", "В эфире",
-                 "Начало", "Письмо", "Вестник", "Ритм", "Бегущая строка", "Перспектива"):
+    assert active["style"]["composition"]["primary"]["font"] == "Lora"
+    for name in ("Классика", "Заглавные", "Лёгкая", "Крупная", "Слева", "У нижнего края"):
         open_themes.click()
         scope.select_option("one")
         result = apply(name)

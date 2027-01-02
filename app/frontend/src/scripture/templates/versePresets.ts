@@ -50,44 +50,35 @@ export function versePresets(surface:Surface):Record<string,VerseTemplate> {
   return {
     [uiText("Адрес сверху")]:{...classic,composition:layout},
     [uiText("Книга")]:theme(
-      [[9,7,82,61],{font:'Lora',size:92,italic:true,align:'left',vertical:'bottom',color:'#fff9eb',line_height:1.21}],
-      [[[9,72,82,17],{font:'Manrope',size:45,bold:true,caps:true,tracking:6,color:'#f6ce88',align:'left'}]]),
+      [[9,7,82,61],{font:'Lora',size:92,align:'left',vertical:'bottom',line_height:1.21}],
+      [[[9,72,82,17],{font:'Manrope',size:45,bold:true,caps:true,tracking:6,color:'#e8d9b0',align:'left'}]]),
     [uiText("Глава и стих")]:theme(
       [[34,9,60,82],{font:'Golos Text',size:78,align:'left',line_height:1.19}],
       [
         [[4,13,26,30],{font:'Oswald',size:50,caps:true,tracking:4,vertical:'bottom'},'{{книга}}'],
-        [[4,44,26,40],{font:'Oswald',size:126,bold:true,color:'#96e8db',vertical:'top'},'{{глава и стих}}'],
+        [[4,44,26,40],{font:'Oswald',size:126,bold:true,color:'#e8d9b0',vertical:'top'},'{{глава и стих}}'],
       ]),
     [uiText("Нижняя треть")]:theme(
       [[6,59,88,33],{font:'Golos Text',size:65,bold:true,vertical:'top',align:'left',effects:ink(45)}],
-      [[[6,46,88,12],{font:'Montserrat',size:42,bold:true,caps:true,tracking:3,color:'#ffe29b',align:'left',effects:ink(40)}]]),
+      [[[6,46,88,12],{font:'Montserrat',size:42,bold:true,caps:true,tracking:3,color:'#e8d9b0',align:'left',effects:ink(40)}]]),
     [uiText("Крупно")]:theme(
       [[5,6,90,69],{font:'Roboto Condensed',size:132,bold:true,caps:true,line_height:1.05,effects:ink(31)}],
-      [[[7,78,86,15],{font:'PT Serif',size:56,italic:true,color:'#f8d2b7'}]]),
+      [[[7,78,86,15],{font:'PT Serif',size:56,italic:true,color:'#e8d9b0'}]]),
     [uiText("Адрес снизу")]:theme(
       [[7,6,86,62],{font:'PT Serif',size:99,vertical:'bottom',line_height:1.17}],
-      [[[10,70,80,23],{font:'Caveat',size:86,bold:true,color:'#abdcff',align:'right',effects:ink(12)}]]),
+      [[[10,70,80,23],{font:'PT Serif',size:54,italic:true,color:'#e8d9b0',align:'right',effects:ink(12)}]]),
     [uiText("Две колонки")]:theme(
       [[5,10,61,80],{font:'Bitter',size:86,align:'right'}],
-      [[[70,10,26,80],{font:'Sofia Sans Extra Condensed',size:84,bold:true,caps:true,align:'left',color:'#ffd478'}]]),
+      [[[70,10,26,80],{font:'Sofia Sans Extra Condensed',size:84,bold:true,caps:true,align:'left',color:'#e8d9b0'}]]),
     [uiText("По центру")]:theme(
-      [[7,21,86,56],{font:'Noto Serif Display',size:94,bold:true,line_height:1.2}],
+      [[7,21,86,56],{font:'Montserrat',size:84,bold:true,line_height:1.2}],
       [
-        [[6,5,88,14],{font:'Manrope',size:50,bold:true,caps:true,tracking:6,color:'#d6c0ff'}],
-        [[6,80,88,13],{font:'Manrope',size:35,tracking:2,color:'#ece2ff'},'{{перевод}}'],
+        [[6,5,88,14],{font:'Manrope',size:50,bold:true,caps:true,tracking:6,color:'#e8d9b0'}],
+        [[6,80,88,13],{font:'Manrope',size:35,tracking:2,color:'#dfe6f0'},'{{перевод}}'],
       ]),
-    [uiText("Рукопись")]:theme(
-      [[8,22,84,71],{font:'Caveat',size:116,bold:true,align:'left',vertical:'top',line_height:1.12}],
-      [[[8,6,84,14],{font:'Montserrat',size:47,bold:true,align:'left',color:'#f0ca89',tracking:2}]]),
-    [uiText("Контур")]:theme(
-      [[6,20,88,73],{font:'Onest',size:95,bold:true,align:'right',vertical:'top',effects:ink(76)}],
-      [[[6,5,88,14],{font:'Oswald',size:58,caps:true,tracking:3,align:'right',color:'#fff1ad',effects:ink(72)}]]),
-    [uiText("Пергамент")]:theme(
-      [[10,24,80,67],{font:'PT Serif',size:90,color:'#30271e',vertical:'top',line_height:1.22}],
-      [[[8,6,84,16],{font:'Lora',size:52,italic:true,bold:true,color:'#873c29'}]],'#f4ecdc'),
-    [uiText("Сумерки")]:theme(
-      [[8,9,84,63],{font:'Manrope',size:91,bold:true,align:'left',vertical:'bottom',color:'#f1f6ff'}],
-      [[[8,74,84,18],{font:'Golos Text',size:54,tracking:3,align:'left',color:'#97caf8'}]],'#101e35'),
+    [uiText("На чёрном")]:theme(
+      [[7,9,86,64],{font:'Lora',size:96,vertical:'bottom',line_height:1.2}],
+      [[[7,76,86,14],{font:'Lora',size:50,color:'#e8d9b0'}]],'#000000'),
   }
 }
 

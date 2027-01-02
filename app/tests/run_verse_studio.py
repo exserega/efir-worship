@@ -1,5 +1,6 @@
 """Ручки масштабирования и темы Писания на временной базе."""
 import argparse
+import re
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -69,7 +70,7 @@ def run(page, shots):
 
     chooser.select_option("1")
     shot("initial", editor)
-    expect(editor.locator(".vs-strip .vs-swatch")).to_have_count(10)
+    expect(editor.locator(".vs-strip .vs-swatch")).to_have_count(8)
     expect(canvas.locator(".media-thumbnail img")).to_be_visible()
     background = editor.get_by_label("Фон предпросмотра")
     background.select_option("black")
@@ -112,12 +113,12 @@ def run(page, shots):
     background.select_option("black")
     card("Книга").hover()
     expect(editor.locator(".vs-help")).to_contain_text("Примерка")
-    expect(canvas.locator(".song-box").first).to_have_css("font-style", "italic")
+    expect(canvas.locator(".song-box").first).to_have_css("font-family", re.compile("Lora"))
     editor.locator("h2").hover()
-    expect(canvas.locator(".song-box").first).to_have_css("font-style", "normal")
+    expect(canvas.locator(".song-box").first).not_to_have_css("font-family", re.compile("Lora"))
     expect(number).to_have_value(str(new_size))
     for label in ("Книга", "Две колонки", "Нижняя треть", "Крупно", "Адрес снизу",
-                  "По центру", "Рукопись", "Контур", "Глава и стих", "Адрес сверху"):
+                  "По центру", "Глава и стих", "Адрес сверху"):
         card(label).click()
         expect(canvas.locator(".song-box").first).to_have_text(sample["text"])
         if label == "Глава и стих":
@@ -132,7 +133,7 @@ def run(page, shots):
         shot(label.replace(" ", "-"), canvas)
         button("Рамки блоков").click()
     button("С фоном").click()
-    for label in ("Пергамент", "Сумерки"):
+    for label in ("На чёрном",):
         card(label).click()
         expect(editor.get_by_role("checkbox",name="Заливка")).to_be_checked()
     button("Без фона").click()
@@ -215,7 +216,7 @@ if __name__ == "__main__":
         try:
             run(page, args.shots)
             assert not errors, errors
-            print("Проверены ручки обоих полей, отмена, сохранение и двенадцать тем.")
+            print("Проверены ручки обоих полей, отмена, сохранение и темы стиха.")
         except Exception:
             page.screenshot(path=args.shots / "failure.png")
             print(errors)

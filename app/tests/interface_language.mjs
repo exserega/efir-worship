@@ -77,7 +77,7 @@ test('slide numbers preserve Russian spacing and use a compact English sign', ()
 test('quotes and built-in theme names follow the desk language', () => inEnglish(en => {
   assert.equal(ru.closingQuote, '»')
   assert.equal(en.uiText('Выход «') + 'Audience' + en.closingQuote, 'Output “Audience”')
-  assert.notEqual(en.uiText('Импульс'), en.uiText('Пульс'))
+  assert.equal(en.uiText('Классика'), 'Classic')
   assert.equal(en.uiText('Обводка'), 'Outline')
   assert.equal(en.uiText('Контур'), 'Outline')
   assert.equal(en.uiText('Контур','hollow'), 'Hollow')

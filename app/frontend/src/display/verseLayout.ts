@@ -3,9 +3,9 @@ import { fontFamily } from './fonts'
 import { frameHeight } from './audienceShape'
 
 export const single: VerseTemplate = {
-  x:7, y:8, width:86, height:84, font:'Georgia', size:111, bold:false, align:'center', vertical:'center',
-  color:'#ffffff', background:'#393327', background_enabled:false, opacity:100, reference:'below',
-  reference_size:50, reference_color:'#d9e0bd', show_translation:false,
+  x:7, y:8, width:86, height:84, font:'Lora', size:104, bold:false, align:'center', vertical:'center',
+  color:'#ffffff', background:'#000000', background_enabled:false, opacity:100, reference:'below',
+  reference_size:50, reference_color:'#e8d9b0', show_translation:false,
 }
 
 // В ASV квадратными скобками отмечены слова, добавленные переводчиками.
@@ -21,7 +21,7 @@ export function displayVerse<T extends ScriptureText>(verse:T):T {
 
 export const dual: VerseTemplate = {
   x:4, y:5, width:92, height:90, font:'Montserrat', size:64, bold:false, align:'left', vertical:'center',
-  color:'#ffffff', background:'#10151d', opacity:88, reference:'above', reference_size:36,
+  color:'#ffffff', background:'#000000', background_enabled:false, opacity:100, reference:'above', reference_size:36,
   reference_color:'#f5d599', show_translation:true,
 }
 

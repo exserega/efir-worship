@@ -59,7 +59,7 @@ export function useMediaFiles(active: boolean) {
 export function useTileBackdrop(connected: boolean) {
   const [mode, setMode] = useState<Mode>(() => {
     const stored = localStorage.getItem('efir-tile-backdrop')
-    return stored === 'black' || stored === 'media' ? stored : 'grid'
+    return stored === 'black' || stored === 'grid' ? stored : 'media'
   })
   const files = useMediaFiles(connected)
   return { mode, files, setMode }
@@ -86,9 +86,9 @@ export function TileBackdropPicker({ mode, setMode }: TileBackdrop) {
 export function TileVisual({ item, styled, backdrop }: { item:Slide; styled:boolean; backdrop:TileBackdrop }) {
   const id = item.actions?.media
   const file = backdrop.mode === 'media' && id && item.view?.audience !== 'slide' ? backdrop.files.get(id) : undefined
-  const transparent = item.kind === 'song' && (!item.style?.theme || ['black','original'].includes(item.style.theme))
+  const transparent = (!item.style?.theme || ['black','original'].includes(item.style.theme))
   return <div className={'tile-visual' + (file ? ' has-background' : '')}
-    data-transparent={transparent && backdrop.mode !== 'black'}>
+    data-transparent={transparent && backdrop.mode === 'grid'}>
     {file && <BackdropPicture file={file}/>}
     {(!file || item.view?.audience !== 'media') && <SlideContent material={item} styled={styled}/>}
     <SlideIndicators item={item}/>

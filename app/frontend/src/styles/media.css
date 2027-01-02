@@ -63,10 +63,10 @@
 
 .media-backdrop { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .has-background :is(.surface-content, .lower-third) { position: relative; z-index: 1; }
-.has-background .slide-content, .has-background .slide-content[data-theme] { background: #11181055; color: white; }
-.has-background .slide-content :is(p, span, svg) { color: inherit; }
-.has-background .slide-content :is(p, h2, span) { text-shadow: 0 2px 6px #101611; }
-.has-background .slide-content::before, .has-background .slide-content::after { display: none; }
+/* Медиафон лежит отдельным слоем под текстом. Своей подложки у слайда поверх него нет. */
+.has-background .slide-content, .has-background .slide-content[data-theme] { background: transparent; color: white; }
+.has-background .slide-content :is(p, h2) { color: inherit; }
+.has-background .slide-content :is(p, h2, span) { text-shadow: 0 0 .14em #00000080, 0 0 1em #000000b3; }
 .viewer .fullscreen { z-index: 2; }
 
 @media (min-width: 921px) {

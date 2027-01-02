@@ -57,7 +57,6 @@ export function SlideContent({ material, styled = true, renderText, renderLabel,
     }
     return <div className="wide-song" data-theme={material.style.theme}><div className="wide-song-canvas">{feeds}<p data-copy="0" style={bodyStyle}>{body}</p></div></div>
   }
-  const KindIcon = kindIcons[material.kind]
   const label = material.kind === 'title' || !material.reference ? 'title' : 'reference'
   const caption = material.kind === 'song' ? null : renderLabel ? renderLabel(label) : material[label]
   const font = material.style?.font
@@ -72,11 +71,11 @@ export function SlideContent({ material, styled = true, renderText, renderLabel,
       } as CSSProperties}>
       {feeds}
       {material.style?.feeds?.length && !material.text && !renderText ? null : material.kind === 'title' ? (
-        <><span className="title-marker"><Layers3 size={24} /></span><h2 data-copy="1" style={labelStyle}>{caption}</h2><p data-copy="0" style={bodyStyle}>{body}</p></>
+        <><h2 data-copy="1" style={labelStyle}>{caption}</h2><p data-copy="0" style={bodyStyle}>{body}</p></>
       ) : material.kind === 'song' ? (
         <p data-copy="0" style={bodyStyle}>{body}</p>
       ) : (
-        <><KindIcon className="slide-emblem" size={20} /><p data-copy="0" style={bodyStyle}>{body}</p>
+        <><p data-copy="0" style={bodyStyle}>{body}</p>
           {caption && <span data-copy="1" style={labelStyle} className={material.reference ? 'slide-reference' : 'slide-name'}>{caption}</span>}</>
       )}
     </div>

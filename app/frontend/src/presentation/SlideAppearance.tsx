@@ -6,11 +6,14 @@ import { AlignCenter, AlignLeft, AlignRight, Bold } from 'lucide-react'
 import type { SlideStyle, TextFormat } from '../protocol'
 
 export const themes: { id: SlideStyle['theme']; label: string }[] = [
-  { id: 'original', label: uiText("По типу слайда") },
+  { id: 'original', label: uiText("Без фона") },
   { id: 'black', label: uiText("Чёрный") },
   { id: 'charcoal', label: uiText("Уголь") },
+  { id: 'ink', label: uiText("Тёмно-синий") },
+]
+// Прежние цвета больше не предлагаются. Слайды, где они уже выбраны, выглядят как раньше.
+const retired: typeof themes = [
   { id: 'pine', label: uiText("Хвоя") },
-  { id: 'ink', label: uiText("Чернила") },
   { id: 'sand', label: uiText("Светлый песок") },
 ]
 
@@ -26,11 +29,11 @@ export function ThemeControl({ style, choose }: { style: SlideStyle; choose: (th
   return <div className="appearance-control">
     <span id="slide-theme-label">{uiText("Фон")}</span>
     <div className="theme-options" role="group" aria-labelledby="slide-theme-label">
-      {themes.map(({ id, label }) => <button className="theme-choice" data-theme={id} key={id} type="button"
+      {[...themes, ...retired.filter(t => t.id === style.theme)].map(({ id, label }) => <button className="theme-choice" data-theme={id} key={id} type="button"
         aria-pressed={style.theme === id} aria-label={label} title={label}
         onClick={() => choose(id)} />)}
     </div>
-    <small>{themes.find((theme) => theme.id === style.theme)?.label}</small>
+    <small>{[...themes, ...retired].find((theme) => theme.id === style.theme)?.label}</small>
   </div>
 }
 

@@ -1,5 +1,5 @@
 .presentation-console {
-  --theme-charcoal: #161b18;
+  --theme-charcoal: #1a1c20;
   --theme-pine: #203e34;
   --theme-ink: #22314c;
   --theme-sand: #eae0ca;
@@ -65,9 +65,7 @@
 .deck-grid[data-styled="false"] .tile-visual .slide-content h2 { --slide-size: clamp(.8rem, 6.5cqw, 2rem); }
 .deck-grid[data-styled="false"] .tile-visual .slide-content[data-dense="true"] p { --slide-size: clamp(.64rem, 3.6cqw, 1.4rem); }
 .deck-grid[data-styled="false"] .tile-visual .slide-content .slide-reference { font-size: clamp(.63rem, 3.5cqw, 1.1rem); }
-.deck-grid[data-styled="false"] .tile-visual .slide-content :is(.slide-emblem, .title-marker, .slide-name),
-.deck-grid[data-styled="false"] .tile-visual .slide-content::before,
-.deck-grid[data-styled="false"] .tile-visual .slide-content::after { display: none; }
+.deck-grid[data-styled="false"] .tile-visual .slide-content .slide-name { display: none; }
 .tile-number {
   color: var(--muted);
   font-size: .74rem;
@@ -134,17 +132,13 @@
 }
 .slide-content[data-theme="black"], .theme-choice[data-theme="black"] { background: #000; color: #fff; }
 .slide-content[data-theme="black"] :is(span, p) { color: inherit; }
-.slide-content[data-theme="black"] :is(.title-marker, .slide-name, .slide-emblem),
-.slide-content[data-theme="black"]::before, .slide-content[data-theme="black"]::after { display: none; }
-.slide-content[data-theme="charcoal"], .theme-choice[data-theme="charcoal"] { background: var(--theme-charcoal, #161b18); }
+.slide-content[data-theme="black"] .slide-name { display: none; }
+.slide-content[data-theme="charcoal"], .theme-choice[data-theme="charcoal"] { background: var(--theme-charcoal, #1a1c20); }
 .slide-content[data-theme="pine"], .theme-choice[data-theme="pine"] { background: var(--theme-pine, #203e34); }
 .slide-content[data-theme="ink"], .theme-choice[data-theme="ink"] { background: var(--theme-ink, #22314c); }
 .slide-content[data-theme="sand"], .theme-choice[data-theme="sand"] { background: var(--theme-sand, #eae0ca); }
 .slide-content[data-theme="sand"] { color: #25251b; }
-.slide-content[data-theme="sand"] :is(span, p, svg) { color: #39392d; }
-.slide-content[data-theme="sand"]::before,
-.slide-content[data-theme="sand"]::after,
-.slide-content[data-theme="sand"] .title-marker { border-color: #514d3f57; }
+.slide-content[data-theme="sand"] :is(span, p) { color: #39392d; }
 .slide-content[data-align="left"] { text-align: left; align-items: flex-start; }
 .slide-content[data-align="right"] { text-align: right; align-items: flex-end; }
 .slide-content[data-vertical="top"] { justify-content: flex-start; }
@@ -173,3 +167,5 @@
   .deck-search { max-width: none; }
   .deck-view-controls { margin-left: auto; }
 }
+/* В OBS слайд без своего фона остаётся прозрачным: за словами камера. */
+.surface-obs .slide-content:is(:not([data-theme]), [data-theme="original"]), .surface-obs .free-frame[data-theme="original"] { background: transparent; }

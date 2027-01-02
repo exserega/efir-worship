@@ -42,7 +42,7 @@ export function templateOf(slide: Slide, translation = 0): Template | undefined 
 
 export function standard(height: number, paired: boolean): Template {
   const primary: TextBox = {
-    x: 120, width: 1680, y: height * (paired ? .32 : .5) - 90, height: 180, font: 'Montserrat',
+    x: 120, width: 1680, y: height * (paired ? .32 : .5) - 90, height: 180, font: 'Manrope',
     size: 76, bold: true, color: '#ffffff', align: 'center', vertical: 'center', sizing: 'auto',
     caps: false, line_height: 1.16, tracking: 0,
   }

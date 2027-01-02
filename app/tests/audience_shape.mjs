@@ -14,11 +14,11 @@ const { versePresets } = await import('../frontend/src/scripture/templates/verse
 test('a single unthemed verse and its reference fit together on a transparent region', () => {
   assert.ok(single)
   assert.deepEqual([single.x,single.y,single.width,single.height], [7,8,86,84])
-  assert.equal(single.font, 'Georgia')
+  assert.equal(single.font, 'Lora')
   assert.equal(single.color, '#ffffff')
   assert.equal(single.align, 'center')
   assert.equal(single.vertical, 'center')
-  assert.ok(Math.abs(single.size - 1920 * .058) < 1)
+  assert.ok(single.size === 104)
   assert.equal(single.reference, 'below')
   assert.ok(single.reference_size < single.size / 2)
   assert.equal(single.background_enabled, false)

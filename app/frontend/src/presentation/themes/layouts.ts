@@ -89,7 +89,7 @@ function styled(slide:Slide, theme:Theme, media:boolean): Slide | undefined {
   const result = { ...template, feeds:style.feeds, section_color:style.section_color, outputs:style.outputs }
   if (template.composition) {
     const layout = fillLayout(template.composition,expanded(slide).style?.composition)
-    const anchor = position >= 0 ? [0,.5,1][position] : look?.anchor ?? look?.center ?? .5
+    const anchor = position >= 0 ? [0,.5,1][position] : look?.center ?? .5
     result.composition = position >= 0 || look ? fitPreset(slide,layout,anchor) : fitThemeText(slide,layout)
     if (!result.composition || outsideFrame(result.composition)) return
   }
