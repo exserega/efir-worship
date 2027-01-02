@@ -26,13 +26,13 @@ Windows 10 or 11, 64-bit, about 370 MB, no administrator rights. Also as a [port
 
 | What happens | What Efir does |
 | --- | --- |
-| The preacher says “First Corinthians thirteen, verses four through seven” | Finds the passage in your Bible edition. With **Auto-show** on, it goes straight to the screen. **Next** continues with verse 8. |
-| Somebody quotes half a verse | Press **Ctrl+K** and type the words you remember. Every edition is searched at once. |
+| The preacher says “First Corinthians thirteen, verses four through seven” | Finds the passage in your Bible edition. With **Auto-show** on, verse 4 goes straight to the screen, and **Next** leads through the passage verse by verse. |
+| Somebody quotes half a verse | Press **Ctrl+K** and type the words you remember. All editions are searched, or only the one that you chose in the Bible window. |
 | The band starts a song that is not in the plan | Press **Ctrl+F** and type any line of it. The song opens at that line. |
-| The singer repeats the chorus | With **Follow the singer** on, the slides go along, repeats included. Choose a slide by hand, and Efir leaves the song to you. |
+| The singer repeats the chorus | With **Follow the singer** on, the slides go along, repeats included, as long as the song lists the chorus every time it is sung. Choose a slide by hand, and Efir leaves the song to you. |
 | Musicians need to see ahead | The stage monitor shows the current slide and the next lines. Your own layout can add a clock, a timer and notes. |
 | The stream needs the words too | OBS takes lyrics and verses through a Browser Source. The camera stays visible behind them. |
-| The internet goes down | Nothing changes. Songs, four Bible editions and speech recognition are on the computer. |
+| The internet goes down | Nothing changes. Songs, speech recognition and the Bibles are on the computer: the Berean Standard Bible, the World English Bible, the American Standard Version and the Russian Synodal translation. |
 
 One operator can run all of it with a keyboard or a presentation clicker. Automatic display is off until you turn it on.
 
@@ -46,7 +46,7 @@ Click a slide once. The hall reads it over your background, the musicians also s
 
 ### Find Scripture by the words you remember
 
-Press **Ctrl+K** and type `God so loved the world`. John 3:16 appears in three English editions with the matching words marked. **Enter** prepares the verse while the room still sees the song. `Jn 3:16`, `1 Cor 13:4-7` and whole lists such as `Jn 3:16; Rom 8:28` work too.
+Press **Ctrl+K** and type `God so loved the world`. John 3:16 appears in three English editions with the matching words marked. **Enter** prepares the verse while the room still sees the song. `Jn 3:16`, `1 Cor 13:4-7` and whole lists such as `Jn 3:16; Rom 8:28` work too. NIV, ESV and KJV are not included. If your church has the right to use another edition, you can [import it](docs/setup.md#bible-editions).
 
 [![The operator searches for “God so loved the world” while the audience still sees the song. John 3:16 is highlighted in three editions.](docs/scripture-search.png)](docs/scripture-search.png)
 
@@ -70,15 +70,17 @@ The **Lyrics** panel shows what Efir heard, the line that is sung now and the ne
 
 1. Install and start Efir. It opens in English or Russian, like your Windows, with a short sample service. The screens are off, so you can press anything.
 2. Press **Ctrl+K**, type `Jn 3:16` and press **Enter**. The verse waits in the preview. **Enter** again shows it.
-3. Create a song with **+**, paste the words, and check how they are divided into slides. Headings such as *Verse 1* and *Chorus* are understood.
-4. Open **Settings → Screens** with **Ctrl+,** and choose the projector for the audience and the monitor for the stage.
-5. Connect the sound of the mixer, open **Spoken verses** and say a verse. Rehearse once before you turn on automatic display in a service.
+3. Press **Ctrl+F** and choose **New song**. Type the name, paste the words, and check how they are divided into slides. Headings such as *Verse 1* and *Chorus* are understood.
+4. Open **Settings → Screens** with **Ctrl+,**. Choose the projector in the **Audience** row and the monitor of the musicians in the **Main stage** row. Then turn on **Audience screen** and **Stage monitor** at the top right. Now the room sees what you show.
+5. Connect the sound of the mixer and choose that input in **Settings → Audio**. Open **Spoken verses**, press **Turn on** and say a verse. Rehearse once before you turn on automatic display in a service.
+
+Efir does not open PowerPoint, PDF or ProPresenter files. Save such slides as pictures and add them under **Media**.
 
 The [setup guide](docs/setup.md) covers updates, backups, OBS, speech and everything optional.
 
 ## Efir and ProPresenter
 
-ProPresenter is the standard of large productions and does much that Efir does not. Here is an honest comparison to help you choose.
+ProPresenter is the standard of large productions and does much that Efir does not. The table shows the main differences.
 
 | | Efir | ProPresenter 22.1 |
 | --- | --- | --- |
@@ -90,7 +92,7 @@ ProPresenter is the standard of large productions and does much that Efir does n
 | Screens | Audience, stage monitors, OBS | Many screens, edge blending, masks, NDI, key and fill |
 | Automation | Keys and clickers | MIDI, DMX, macros, calendar, API, network link |
 | Songs from services | Paste the text from SongSelect or any page | SongSelect with reporting to CCLI, MultiTracks, Planning Center |
-| Help | Volunteers on GitHub | Paid team, seven days a week |
+| Help | Questions on GitHub, answered in free time | Paid team, seven days a week |
 
 *Read on the vendor’s site on 2 January 2027.* If you need the right-hand column, ProPresenter is worth its price. You can also use both: Efir can hear a verse and send it to a [message in ProPresenter](docs/setup.md#propresenter).
 
@@ -99,7 +101,7 @@ Other free programs are worth a look too: [FreeShow](https://freeshow.app), [Ope
 ## What is tested, and what is not
 
 - Every change runs more than 450 automated tests. Before a release, GitHub installs the program on a clean Windows, starts it, says a verse into it, updates it and removes it.
-- A Windows voice read 108 English and 121 Russian phrases from sermons. Efir found the verse in 100 and 115 of them, usually within a second after the phrase. A live preacher, a strong accent or an echoing hall is harder, and nobody has measured that yet.
+- A Windows voice read 108 English and 121 Russian test phrases, worded the way preachers name a verse. Efir found the verse in 100 and 115 of them, usually within a second after the phrase. In 89 and 112 it was sure enough to show the verse without the operator. A live preacher, a strong accent or an echoing hall is harder, and nobody has measured that yet.
 - Following a song was tried with synthesized speech and six recordings of one singer. Loud drums, choirs and improvisation will confuse it.
 - Efir began as the desk of one church, which runs its own edition at its services. This public edition is new. If your church tries it, [tell us how it went](https://github.com/exserega/efir-worship/issues/new/choose), good or bad.
 
