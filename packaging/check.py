@@ -114,8 +114,9 @@ class Desk:
     def owns(self, pid):
         """The server is a grandchild: desk, supervisor, server."""
         parents = parent_processes()
+        # Windows reuses process numbers, so the recorded parents can form a circle.
         while pid and pid != self.info.process_id:
-            pid = parents.get(pid)
+            pid = parents.pop(pid, None)
         return bool(pid)
 
     def windows(self):
