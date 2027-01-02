@@ -145,7 +145,8 @@ class Store:
                     output.base, output.overlay, output.base_id, output.base_next = None, None, None, None
                     output.media, output.held_media = None, None
                     output.layers, output.held_layers = ShowLayers(), ShowLayers()
-        else:
+        self.created = row is None
+        if self.created:
             self.state = State(epoch=uuid4().hex, title=starter_content.name("service"), plan=starter_content.service(),
                                outputs={name: Output() for name in SURFACES})
         with self.db:

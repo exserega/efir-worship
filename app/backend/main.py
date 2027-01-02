@@ -23,6 +23,7 @@ from backend.verse_list import router as verse_list_router
 from backend.data_api import router as data_router
 from backend.desk_settings import router as desk_settings_router
 from backend.domain import Command, Display, Frame, State, output_frame
+from backend.media import MediaError
 from backend.media_api import router as media_router
 from backend.live.web import browser_installed
 from backend.live.api import router as input_router, Inputs
@@ -37,6 +38,7 @@ from backend.propresenter import BridgeError, Destination, Port, ProPresenter, S
 from backend.show_clock import now_ms
 from backend.semantic_api import router as semantic_router
 from backend.semantic_search import SemanticSearch
+from backend.starter_library import furnish
 from backend.store import Conflict, Store
 from backend.song_search import SongQuery, SongResults, SongSearch
 from backend.song_care_api import router as song_care_router
@@ -105,6 +107,12 @@ async def lifespan(app: FastAPI):
     except (OSError, EOFError, ValueError, KeyError, LZMAError, sqlite3.Error):
         # Служба важнее перевода: пульт открывается и с повреждённым файлом, и с полным диском.
         logging.exception("Не удалось добавить перевод из комплекта")
+    if app.state.store.created and os.environ.get("EFIR_STARTER_LIBRARY") == "1":
+        try:
+            furnish(app.state.store)
+        except (OSError, ValueError, KeyError, sqlite3.Error, MediaError):
+            # Пульт работает и без примеров.
+            logging.exception("Не удалось добавить фоны и гимны из комплекта")
     app.state.catalog = Catalog(app.state.store, database)
     app.state.catalog.start()
     app.state.updates = Updates()
