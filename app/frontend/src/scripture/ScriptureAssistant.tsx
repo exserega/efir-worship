@@ -48,7 +48,7 @@ export function ScriptureAssistant() {
     <VerseNavigator key={presenter.destination + presenter.port} current={presenter.current}
       enabled={ready && !presenter.busy} onShow={presenter.send}/>
     <section className="assistant-transcript" aria-label={uiText("Расшифровка")}>
-      <div><h2>{uiText("Расшифровка")}</h2><span>{voice.phase === 'listening' ? uiText("Слушаю") : voice.phase === 'starting' ? voice.startup + '…'
+      <div><h2>{uiText("Расшифровка")}</h2><span>{voice.silent ? uiText("Нет сигнала") : voice.phase === 'listening' ? uiText("Слушаю") : voice.phase === 'starting' ? voice.startup + '…'
         : voice.phase === 'stopping' ? uiText("Останавливаю…") : uiText("Микрофон выключен")}</span></div>
       {voice.transcript.length > 0 ? <ul>{[...voice.transcript].reverse().map((text, line) => <li key={line}>{text}</li>)}</ul>
         : <p className="muted">{voice.phase === 'listening' ? (voice.language === 'en' ? 'John chapter three verse sixteen' : uiText("Жду речь")) : uiText("После паузы здесь появится распознанный текст.")}</p>}

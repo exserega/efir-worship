@@ -50,6 +50,7 @@
 }
 .speech-source { flex: 1; min-width: 0; gap: 8px; color: var(--operator-label); }
 .speech-source[data-listening=true] svg { color: var(--output-live); }
+.speech-source[data-silent=true] svg { color: var(--amber); }
 .speech-source[data-listening=true] { color: var(--text); font-weight: 600; }
 .speech-source[data-listening=true] { flex: none; margin-right: 4px; }
 #output-voice .speech-toggle { background: var(--raised); font-size: 12px; font-weight: 600; }

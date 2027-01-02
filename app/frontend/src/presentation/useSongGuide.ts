@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { pageSongIndex, songPageKey, songWords } from './pageSongIndex'
 import { hold, recommend, type Suggestion } from './songRecommendation'
+import { useSilence } from '../scripture/useSilence'
 import type { Lyrics, useVoice, VoiceMode } from '../scripture/useVoice'
 import { searchSongs, type SongResults } from '../transport/songs'
 import type { SongDesk, SongHint } from './songDesk'
@@ -14,18 +15,6 @@ const approximateLifetime = 2500
 export function initialMode(): VoiceMode {
   const mode = localStorage.getItem('efir-voice-mode')
   return mode === 'songs' || mode === 'scripture' ? mode : 'auto'
-}
-
-function useSignal(voice: Voice) {
-  const [quiet, setQuiet] = useState(false)
-  const silent = voice.phase === 'listening' && (voice.level == null || voice.level <= -47)
-  useEffect(() => {
-    setQuiet(false)
-    if (!silent) return
-    const timer = setTimeout(() => setQuiet(true), 4500)
-    return () => clearTimeout(timer)
-  }, [silent])
-  return silent && quiet
 }
 
 // Припев может встречаться несколько раз. Название песни при этом уже известно.
@@ -161,7 +150,7 @@ function useTracking(desk: SongDesk, quiet: boolean, lyrics?: Lyrics) {
 }
 
 export function useSongGuide(desk: SongDesk, voice: Voice, mode: VoiceMode, change: (mode: VoiceMode) => void) {
-  const quiet = useSignal(voice)
+  const quiet = useSilence(voice.phase === 'listening', voice.level, 4500)
   const tracking = useTracking(desk, quiet, mode === 'scripture' ? undefined : voice.lyrics)
   const [mark, highlight] = useState(localStorage.getItem('efir-song-mark') !== 'off')
   const [transcript, display] = useState(localStorage.getItem('efir-song-text') !== 'off')
