@@ -2,12 +2,16 @@
 import re
 
 from .english import ENGLISH, ORDER
+from .soundalike import distance
 
 CODES = {name.lower(): code for name, code in zip(ENGLISH, ORDER, strict=True)}
 NAMES = {name: code for name, code in CODES.items() if name.isalpha()}
 NAMES |= {"psalm": "PSA", "proverb": "PRO", "revelations": "REV", "apocalypse": "REV", "canticles": "SOL"}
 
-WRITTEN = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3}
+LONG_NAMES = sorted({name.split()[-1] for name in CODES if len(name.split()[-1]) >= 7} - {"numbers", "solomon"})
+LOOKALIKES = {*LONG_NAMES, *NAMES, "numbers", "solomon", "revolution", "philippines"}
+
+WRITTEN = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "thir": 3}
 COUNTED = {"one": 1, "1": 1, "two": 2, "2": 2, "three": 3, "3": 3}
 BASE = "(?P<base>" + "|".join(sorted({name[2:] for name in CODES if name[0].isdigit()})) + ")"
 ORDINAL = "(?P<number>" + "|".join([*WRITTEN, *COUNTED]) + ")"
@@ -40,6 +44,13 @@ MOMENT = re.compile(r"\b(?:a|one|just|this|any|every|each|last|next) $")
 WAIT = re.compile(r"\b(?:a|one|just|this) second $")
 UNREAD = re.compile(rf"\b(?:{FIRST}|{LETTER})(?: (?:of|to|from|by|the|his|saint|st|apostle|general|in|is|uh|um|er|ah|,))* $")
 HANGING = re.compile(rf"\b(?:{FIRST}(?: (?:{LETTER}|book))?|{LETTER}){LINK}*$")
+
+
+def near_name(word):
+    """"Obediah" and "gallations" are names with a letter or two heard wrong."""
+    limit = 2 if len(word) >= 9 else 1
+    found = [name for name in LONG_NAMES if abs(len(name) - len(word)) <= limit and distance(word, name, limit) <= limit]
+    return found[0] if len(word) >= 7 and word not in LOOKALIKES and len(found) == 1 else None
 
 
 def unread_letter(words, start):

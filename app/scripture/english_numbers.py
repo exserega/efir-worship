@@ -10,6 +10,7 @@ ORDINALS = {word: value for value, word in enumerate(
     "sixteenth seventeenth eighteenth nineteenth".split(), 1)}
 ORDINAL_TENS = {word[:-1] + "ieth": value for word, value in TENS.items()}
 PSALMS = frozenset({"PSA"})
+LONGEST_CHAPTER = 89  # Numbers 7. Only Psalm 119 is longer.
 
 
 def below_hundred(words, position):
@@ -41,6 +42,15 @@ def number(words, position):
             return 100 + rest[0], rest[1], rest[2]
         return 100, False, position
     return below_hundred(words, position)
+
+
+def joined(words, position):
+    """"John three hundred sixteen" is how the recognizer writes "three sixteen". Returns where the verse starts."""
+    if SMALL.get(words[position], 10) < 10 and words[position + 1:position + 2] == ["hundred"]:
+        verse = position + 2 + (words[position + 2:position + 3] == ["and"])
+        found = below_hundred(words, verse)
+        return verse if found and found[0] <= LONGEST_CHAPTER else None
+    return None
 
 
 def with_hundreds(clause):

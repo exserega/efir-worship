@@ -4,8 +4,8 @@ import re
 from time import monotonic
 
 from .commands import VerseRequest
-from .english_numbers import number, with_hundreds
-from .english_titles import hanging_title, match_title
+from .english_numbers import PSALMS, joined, number, with_hundreds
+from .english_titles import hanging_title, match_title, near_name
 from .grammar import ONE_CHAPTER, Token, addresses, counting, split_books
 from .resolve import CONTEXT_TTL, Decision
 
@@ -20,6 +20,7 @@ LIGHT = {"the", "of", "at", "from", "in", "on", "to", "it", "is", "that", "uh", 
 HEAVY = set(("starting starts beginning begins reading reads read we will let lets us please turn with our my his text "
              "gospel according book epistle letter prophet apostle saint st says writes wrote said then now also "
              "look looking go going open find").split())
+ROMAN = {"ii": "two", "iii": "three", "iv": "four"}
 HEARD_AS = {"for": 4, "fore": 4, "to": 2, "too": 2, "won": 1, "tree": 3}
 COUNTED = set(("people persons men women children kids guys years year months month weeks week days day hours hour "
                "minutes minute seconds times time things thing percent dollars thousand million more").split())
@@ -43,14 +44,27 @@ def verse_request(text):
 def spoken_words(text):
     text = re.sub(r"\b([ap])\.? ?m\b\.?", r"\1m", text.lower())
     text = re.sub(r"['’]s\b|['’](?=[a-z])", "", text)
-    return re.findall(r"[a-z]+|\d+(?:st|nd|rd|th)?|[:,–—-]", re.sub(r"(?<=[a-z])-(?=[a-z])", " ", text))
+    found = re.findall(r"[a-z]+|\d+(?:st|nd|rd|th)?|[:,–—-]", re.sub(r"(?<=[a-z])-(?=[a-z])", " ", text))
+    return [ROMAN.get(word, word) for word in found]
+
+
+def counted_next(words, position):
+    return position < len(words) and bool(number(words, position))
+
+
+def psalms(tokens):
+    return next((token.value == PSALMS for token in reversed(tokens) if token.kind == "book"), False)
 
 
 def heard_tokens(words):
     """What each word can be. Words outside a reference keep the phrase that starts with them."""
     repaired = {i for i, word in enumerate(words) if word == "ate"}
-    words = ["eight" if word == "ate" else word for word in words]
-    if words[:1] in (["some"], ["sum"], ["salm"]) and {"verse", "verses"} & set(words):
+    words = [{"ate": "eight", "salm": "psalm"}.get(word, word) for word in words]
+    for index, word in enumerate(words):
+        if name := near_name(word):
+            words[index] = name
+            repaired.add(index)
+    if words[:1] in (["some"], ["sum"]) and ({"verse", "verses"} & set(words) or words[1:] and number(words, 1)):
         words[0] = "psalm"
         repaired.add(0)
     tokens, position = [], 0
@@ -64,8 +78,11 @@ def heard_tokens(words):
             token = Token("book", frozenset({code}), unsure=not sure or position in repaired)
         elif pair == ("no", "one"):
             token, end = Token("break", rest), position + 2
-        elif last in {"chapter", "verse"} and word in HEARD_AS:
+        elif word in HEARD_AS and (last in {"chapter", "verse"} or last == "book" and counted_next(words, end)
+                                   and (word == "won" or not tokens[-1].value <= NAMES)):
             token = Token("num", HEARD_AS[word], unsure=True)
+        elif last in {"book", "chapter"} and not psalms(tokens) and (verse := joined(words, position)):
+            token, end = Token("num", number([word], 0)[0]), verse
         elif found := number(words, position):
             value, ordinal, end = found
             after = words[end] if end < len(words) else ""
@@ -151,6 +168,8 @@ def doubtful(clause, found, following):
     if any(token.kind in {"chapter", "verse", "colon"} for token in clause):
         return False
     first = found.spans[0][0]
+    if [token.kind for token in clause] == ["book", "num", "and", "num"] and found.book_id not in ONE_CHAPTER:
+        return True  # "Psalm ninety one and two" may be two verses after a chapter that was not heard.
     if found.book_id in ORDINARY and first == found.chapter + 1 or counting(clause, found):
         return True
     if found.book_id in ONE_CHAPTER and sum(token.kind == "num" for token in clause) == 1:
