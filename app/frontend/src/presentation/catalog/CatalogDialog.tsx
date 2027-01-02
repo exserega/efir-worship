@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import type { CatalogSong, Setlist } from '../../transport/catalog'
 import { Highlight } from './Highlight'
 import { prepareEntry } from './search'
-import { songTitle } from '../editor/songHeading'
+import { songPaste } from '../editor/songHeading'
 import { defaultSongLines } from '../editor/songBreaks'
 import { SongFrames, SongPreview } from './SongPreview'
 import { useBackdrop } from '../useBackdrop'
@@ -77,9 +77,9 @@ export function CatalogDialog({local,bind,detail,plan,enabled,error,onClose,appl
         <label>{uiText("Название")}<input readOnly={saving} maxLength={100} value={name} onChange={e => rename(e.target.value)}/></label>
         <label className="song-words">{uiText("Текст по разделам")}<textarea readOnly={saving} value={text}
           placeholder={uiText("Куплет 1\nСлова песни…\n\nПрипев\nСлова припева…")} onChange={e => {
-            const parsed = !name.trim() && songTitle(e.target.value)
-            if (parsed) rename(parsed.title)
-            change(parsed ? parsed.text : e.target.value)
+            const parsed = songPaste(e.target.value, name, initial)
+            rename(parsed.title)
+            change(parsed.text)
           }}/></label>
       </>}
       {song && <>

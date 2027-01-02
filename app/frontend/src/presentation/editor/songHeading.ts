@@ -1,3 +1,5 @@
+import { uiText } from '../../i18n.ts'
+
 // Названия из словаря Agape Worship и обозначения из русских, казахских и английских песен.
 // Ключ не содержит разделителей. Значение — короткая подпись для списка слайдов.
 const names = [
@@ -80,6 +82,10 @@ const beside = new RegExp('^(?:' + [
 // «Мост — это Ты» может быть строкой песни. С номером или у этих разделов тире отделяет слова от заголовка.
 const plain = /\d|^(?:Куплет|Припев|Предприпев|Қайырма|Шумақ|Приспів|Verse|Chorus|Pre Chorus)$/
 
+export function verseName(n: number) {
+  return uiText("Куплет 1").replace('1', String(n))
+}
+
 function heading(text: string, loose = false) {
   const bracketed = text.match(/^\[([^\]]{1,100})\]\s*:?$/u)
   let clean = normalized(text)
@@ -91,6 +97,8 @@ function heading(text: string, loose = false) {
       .replace(/\d+\s*р\.?(?!\p{L})/gu, ' ')
       .replace(/^(\d+)(?:\)|[-–—]?(?:st|nd|rd|th|я|ая|е|ое|ье|ья|ші|шы)(?!\p{L}))(?=.)/u, '$1 ')
       .replace(/(\d)[a-dа-г](?!\p{L})/gu, '$1 ')
+      // В печатных сборниках пишут «Пр.:» и «2 куп.».
+      .replace(/(?<!\p{L})(пр|куп)(?:\.|(?=:))/gu, (_, short) => short === 'пр' ? 'припев' : 'куплет')
     if (/[()]/.test(clean) && !/^\d+\)$/.test(clean)) return ''
   }
   const tokens: string[] = clean.match(/\p{L}+|\d+/gu) ?? []
@@ -117,7 +125,7 @@ function heading(text: string, loose = false) {
     i = hit.end - 1
   }
   if (label) return label
-  if (/^\d+[.)]$/.test(clean)) return 'Куплет ' + parseInt(clean)
+  if (/^\d+[.)]$/.test(clean)) return verseName(parseInt(clean))
   // Оператор может задать своё название, например [Слова ведущего].
   return bracketed?.[1]
     .replace(/[^\p{L}\d]+/gu, ' ').trim() ?? ''
@@ -125,10 +133,12 @@ function heading(text: string, loose = false) {
 
 // Строка с буквами песни рядом с аккордами остаётся нетронутой.
 const chord = /^[A-GH][#b♯♭]?(?:maj|min|dim|aug|sus|add|m|M)?\d*(?:sus\d+|add\d+)?$/
-function onlyChords(text: string) {
-  const notes = text.split(/[\s,|/\\:()[\]]+/u).filter(Boolean)
-  if (!notes.length || (notes.length === 1 && notes[0].length === 1)) return false
-  return notes.every(note => chord.test(note))
+const count = /^(?:[xх×]\d+|\d+[xх×])$/iu
+function onlyChords(text: string, agape = false) {
+  const notation = agape ? text.replace(/Е/g,'E').replace(/А/g,'A') : text
+  const notes = notation.split(/[\s,|/\\:()[\]–—-]+/u).filter(note => note && (agape || !count.test(note)))
+  if (!notes.length || notes.length === 1 && notes[0].length === 1) return false
+  return notes.every(note => chord.test(note) || !agape && /^N\.C\.?$/.test(note))
 }
 
 // В Agape строки с аккордами могут содержать тире и кириллические двойники нот.
@@ -163,37 +173,116 @@ export function section(text: string) {
 
 export function songTitle(input:string) {
   let title = '', separated = false
+  function startsSection(text:string, start:number) {
+    return section(text) || stanza.test(text) && songRows(input.slice(start))[0]?.kind === 'heading'
+  }
   for (const line of songLines(input)) {
     if (!line.finished) return
     const text = line.text.trim()
     if (gap.test(text)) {
       if (title) separated = true
     } else if (!title) {
-      if (section(text)) return
+      if (startsSection(text,line.start)) return
       title = text
     } else {
-      if (separated && section(text)) return {title, text:input.slice(line.start)}
+      if (separated && startsSection(text,line.start)) return {title, text:input.slice(line.start)}
       return
     }
   }
 }
 
+export function songPaste(text: string, title: string, initial: string) {
+  const found = songTitle(text)
+  const key = (value: string) => value.trim().toLowerCase().replace(/[’‘ʼ]/g, "'")
+  if (found && (!title.trim() || title === initial || key(title) === key(found.title))) return found
+  return {title, text}
+}
+
+const times = '(?:[xх×]\\s*\\d{1,2}|\\d{1,2}\\s*(?:[xх×]|times?|раза?|р\\.?|рет)|twice|(?:two|three|four) times|дважды|трижды|(?:два|три|четыре) раза)'
+const repeatMark = new RegExp('^[([]?\\s*(?:(?:repeat|повтор(?:ить|яется)?)(?:\\s+' + times + ')?|' + times + ')\\s*[)\\]]?[.!]?$', 'iu')
 type SongRow = {kind:'break'} | {kind:'chords'} | {kind:'heading'; name:string} | {kind:'line'; text:string}
 
-export function songRows(input: string, agape = false) {
-  return input.split(lineBreak).flatMap<SongRow>(raw => {
-    const text = raw.trim().replace(/\\+$/u, '').trim()
-    // Одиночное тире оставляем для пропуска в переводе.
-    if (!/[\p{L}\p{N}]/u.test(text) && !/^[-—]$/.test(text)) return { kind: 'break' as const }
-    const notation = agape ? text.replace(/[–—-]/g,' ').replace(/Е/g,'E').replace(/А/g,'A') : text
-    if (onlyChords(notation) || agape && /^[-–—| ]+[A-GH][\s|]*$/.test(text) || agape && /^\(?повтор\s+[\d–-]+\s+раза?\)?$/iu.test(text))
-      return { kind: 'chords' as const }
-    if (agape && !agapeHeading(text)) return {kind:'line' as const,text}
-    const part = agape ? {name:heading(text,true)} : section(text)
-    if (part?.name) {
-      const row = { kind:'heading' as const, name:part.name }
-      return part.lyric ? [row, {kind:'line',text:part.lyric}] : row
+const roman = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII']
+const stanza = /^(\d{1,2}|[IVX]{1,4})(?:[.)]\s+(?=\p{L})|[.)]?$|(?<=\d)\s+(?=\p{Lu}))/u
+const verse = /^(?:(\d+|[IVX]+) )?(?:verse|куплет|строфа|запев|заспів|шумақ)(?: (\d+|[IVX]+))?$/iu
+
+function verseNumber(value = '') {
+  return Number(value) || roman.indexOf(value) + 1
+}
+
+export function headingNumber(name: string) {
+  const hit = name.match(verse)
+  return hit && verseNumber(hit[1] || hit[2])
+}
+
+// Номера в начале строф считаем заголовками только при последовательности от единицы.
+function numbered(rows: SongRow[]): SongRow[] {
+  const starts = new Map<number, {n:number; length:number}>()
+  let n = 0
+  for (const [i,row] of rows.entries()) {
+    // Отдельную строку «1.» уже распознали в songRows.
+    if (row.kind === 'heading' && headingNumber(row.name) === n+1) n++
+    if (row.kind !== 'line' || rows[i-1]?.kind === 'line') continue
+    const hit = row.text.match(stanza)
+    if (hit && verseNumber(hit[1]) === n+1) {
+      n++
+      starts.set(i, {n, length:hit[0].length})
     }
-    return { kind: 'line' as const, text }
+  }
+  if (n < 2 || !starts.size) return rows
+  return rows.flatMap((row,i) => {
+    const prefix = starts.get(i)
+    if (!prefix || row.kind !== 'line') return row
+    const text = row.text.slice(prefix.length)
+    const heading = {kind:'heading' as const, name:verseName(prefix.n)}
+    return text ? [heading, {kind:'line' as const, text}] : heading
   })
+}
+
+export function songRows(input: string, agape = false) {
+  const rows: SongRow[] = []
+  let chart = false
+  for (const raw of input.split(lineBreak)) {
+    let text = raw.trim().replace(/\\+$/u, '').trim()
+    // Одиночное тире оставляем для пропуска в переводе.
+    if (!/[\p{L}\p{N}]/u.test(text) && !/^[-—]$/.test(text)) {
+      rows.push({kind:'break'})
+      continue
+    }
+    const chords = onlyChords(text,agape)
+    if (agape) {
+      if (chords || /^[-–—| ]+[A-GH][\s|]*$/.test(text) || /^\(?повтор\s+[\d–-]+\s+раза?\)?$/iu.test(text))
+        rows.push({kind:'chords'})
+      else {
+        const name = agapeHeading(text) && heading(text,true)
+        rows.push(name ? {kind:'heading',name} : {kind:'line',text})
+      }
+      continue
+    }
+    if (repeatMark.test(text)) {
+      rows.push({kind:'chords'})
+      continue
+    }
+    const part = chords ? undefined : section(text)
+    if (part) {
+      rows.push({kind:'heading',name:part.name})
+      if (!part.lyric) continue
+      text = part.lyric
+    }
+    if (chords || part && onlyChords(text)) {
+      chart = true
+      rows.push({kind:'chords'})
+      continue
+    }
+    // В песенниках ссылку на припев ставят и в конце строки куплета.
+    const tail = text.match(/\s*[[(](chorus|refrain|припев|рефрен|қайырма|приспів)[\])]\.?$/iu)
+    if (tail?.index) {
+      rows.push({kind:'line',text:text.slice(0,tail.index)}, {kind:'heading',name:heading(tail[1])})
+    } else rows.push({kind:'line',text})
+  }
+  // Без других аккордов «A» может быть словом песни.
+  if (chart) rows.forEach((row,i) => {
+    if (row.kind === 'line' && /^[A-H]$/.test(row.text)) rows[i] = {kind:'chords'}
+  })
+  return agape ? rows : numbered(rows)
 }
