@@ -1,7 +1,9 @@
 """The desk starts on an unknown computer and answers only its own pages."""
 import asyncio
+import mimetypes
 import os
 from pathlib import Path
+from runpy import run_path
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
@@ -12,6 +14,19 @@ from backend.origin import permitted_origin
 
 
 class LocalAccessTest(unittest.TestCase):
+    def test_registry_cannot_change_script_and_style_types(self):
+        with (TemporaryDirectory() as folder, patch.dict(os.environ, EFIR_FRONTEND_DIST=folder),
+              patch.dict(mimetypes.types_map, {".js": "text/plain", ".css": "text/plain"})):
+            assets = Path(folder) / "assets"
+            assets.mkdir()
+            app = run_path(main.__file__)["app"]
+            static = next(route.app for route in app.routes if getattr(route, "path", "") == "/assets")
+            for name, mime in [("desk.js", "text/javascript"), ("pcm-worklet.js", "text/javascript"),
+                               ("desk.css", "text/css")]:
+                (assets / name).touch()
+                response = asyncio.run(static.get_response(name, {"method": "GET", "headers": []}))
+                self.assertEqual(response.headers["content-type"].split(";")[0], mime)
+
     def test_other_sites_cannot_frame_the_desk(self):
         with TemporaryDirectory() as folder, patch.object(main, "DIST", Path(folder)):
             (Path(folder) / "index.html").write_text("<!doctype html>", encoding="utf-8")
