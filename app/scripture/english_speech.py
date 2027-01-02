@@ -276,6 +276,7 @@ class EnglishContext:
         self.time = 0
         self.named = None
         self.named_time = 0
+        self.screen = None  # The verse that was on the screen when the passage was named.
 
     def accept(self, heads, active=None):
         text = (heads.get("raw") or heads.get("e2e") or "").lower().strip()
@@ -285,10 +286,13 @@ class EnglishContext:
             return Decision(intent="cancel", expected_action="dismiss")
         now = monotonic()
         # The passage named a moment ago may still wait for the operator, so it goes before the one on the screen.
-        recent = self.named if self.named and now - self.named_time <= CONTEXT_TTL else active
-        result = self.read(text, previous, recent, now)
+        waits = self.named and now - self.named_time <= CONTEXT_TTL and active in (None, self.screen)
+        result = self.read(text, previous, self.named if waits else active, now)
         if result.addresses:
-            self.named, self.named_time = result.addresses[-1], now
+            self.named, self.named_time, self.screen = result.addresses[-1], now, active
+        if waits and active and result.intent == "relative":
+            # "John three sixteen says" may have been said in passing, and "verse twenty nine" is in the chapter on the screen.
+            result = replace(result, addresses=tuple(dict.fromkeys((*result.addresses, *parse(text, active).addresses))))
         return result
 
     def read(self, text, previous, active, now):
