@@ -14,22 +14,33 @@ Efir now installs like any other Windows program and recognizes English and Russ
 
 - English and Russian are included in the program. One small engine replaces the separate Python environment with PyTorch. [Speech recognition](https://github.com/exserega/efir-worship/blob/main/docs/setup.md#speech-recognition).
 - A spoken verse appears in a room with a loud projector or fan too. A phrase used to end only when the room became silent.
-- Efir understands more ways to name a verse, and the usual slips of the recognizers, such as “John three hundred sixteen” or «плач иеремия».
-- The desk shows the words that it heard in both languages.
+- Efir understands more ways to name a verse, and the usual slips of the recognizers, such as “John three hundred sixteen” or «плач иеремия». It knows the books of the Bible in every Russian case.
+- After a reference, “verse seventeen” or «семнадцатый стих» is enough. It stays in the chapter that was named last.
+- “Genesis chapters one and two”, or “the Ten Commandments” right after a chapter, is no longer taken for a verse.
+- The desk shows the words that it heard in both languages, and **No signal** if the input stays silent.
 - The microphone stays off until the operator starts it. **Start listening when the desk opens** is now a choice.
 
 ### Songs
 
 - [Following a song](https://github.com/exserega/efir-worship/blob/main/docs/setup.md#following-a-song) copes with contractions, sustained vowels, split words and numbers, in English and Russian. Repeated choruses are told apart, and uncertain matches stay hints.
-- Paste a whole song from SongSelect or a web page. A line such as “The bridge is silver” stays a lyric, more ways to write *Verse 1* and *Chorus* are understood, and the authors with the CCLI number go to a last slide that the show skips.
-- Press **Ctrl+F**, type any line, and the song opens at that line. The same words can be searched in the Bible.
+- Paste a whole song from SongSelect, a hymnal or a web page. More ways to write *Verse 1* and *Chorus* are understood, also stanzas with nothing but a number and a *Chorus* without its words. A line such as “The bridge is silver” stays a lyric. Chords and repeat marks stay off the slides, and the authors with the CCLI number go to a last slide that the show skips.
+- Press **Ctrl+F**, type any line, and the song opens at that line. `dont turn` finds “don’t turn” as well. The same words can be searched in the Bible.
 - The language of a song and of its second text is recognized by the letters. Change it for the whole song at once.
 
 ### Scripture
 
 - Three English editions work offline next to the Synodal translation. The Berean Standard Bible and the American Standard Version (1901) join the World English Bible Updated. The edition that you use comes first in every list.
-- Type `Jn 3:16`, `1 Cor 13:4-7` or a whole list such as `Jn 3:16; Ps 23:1`.
+- Type `Jn 3:16`, `Rom 8 28`, `1 Cor 13:4-7` or a whole list such as `Jn 3:16; Ps 23:1`.
 - Switching editions opens a valid chapter even when the new edition names its books differently.
+
+### During and after a service
+
+- Efir asks before it closes while a screen is on or service mode is active.
+- Opened again right after closing, it waits until the library is saved and then starts.
+- After a crash the slide of this service comes back. The slide of last week’s service no longer does.
+- The desk keeps starting its server again, however often it stops.
+- Slides keep changing when the disk is full, and the desk says what is wrong.
+- After closing, every song and plan is in one file, so a copy of that file misses nothing.
 
 ### Desk and screens
 
