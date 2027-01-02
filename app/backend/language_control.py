@@ -31,6 +31,20 @@ def stage_copy(program):
     return output
 
 
+def forget_lost_languages(db, presentation, slides):
+    """Позиция плана могла выбрать язык, которого в песне больше нет. Тогда показ снова берёт пару самой песни."""
+    codes = {code for slide in slides if slide.languages for code in slide.languages.phrase.texts}
+    if not codes:
+        return
+    chosen = db.execute("""
+        SELECT lang.item_id, lang.pair FROM item_languages lang
+        JOIN service_items item ON item.id=lang.item_id WHERE item.presentation_id=?
+    """, (presentation,)).fetchall()
+    for item, pair in chosen:
+        if not codes.issuperset(pair.split("-")):
+            db.execute("DELETE FROM item_languages WHERE item_id=?", (item,))
+
+
 def publish_language(state, output, command, material, following):
     library = state.library
     item = library.item_id if library else None

@@ -39,7 +39,8 @@ export function withPair<T extends Material>(slide: T, pair: string): T {
   return { ...slide, text, style: { ...slide.style, composition } }
 }
 
-export function defaultPair(phrases: Phrase[]) {
+export function defaultPair(phrases: Phrase[], originalFirst = false) {
   const langs = new Set(phrases.flatMap(p => Object.keys(p.texts)))
-  return [...new Set(['ru', 'kk', ...langs])].filter(l => langs.has(l)).slice(0, 2).join('-')
+  const preferred = originalFirst ? [phrases[0]?.original] : ['ru', 'kk']
+  return [...new Set([...preferred, ...langs])].filter(l => langs.has(l)).slice(0, 2).join('-')
 }
