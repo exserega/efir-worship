@@ -37,10 +37,20 @@ from backend import manual_search, starter_content
 SCHEMA_VERSION = 15
 # Повтор команды узнаётся по журналу. Старым записям повторяться неоткуда.
 COMMANDS_KEPT = 2000
+SAME_SERVICE = 2 * 3600
 
 
 class Conflict(Exception):
     pass
+
+
+def same_service(path: Path) -> bool:
+    # После сбоя последние изменения могут быть только в журнале.
+    journal = path.with_name(path.name + "-wal")
+    last = path.stat().st_mtime_ns if path.exists() else 0
+    if journal.is_file() and journal.stat().st_size:
+        last = max(last, journal.stat().st_mtime_ns)
+    return time_ns() - last <= SAME_SERVICE * 1_000_000_000
 
 
 def reserve_space(db: sqlite3.Connection):
@@ -63,13 +73,14 @@ class Store:
         path.parent.mkdir(parents=True, exist_ok=True)
         with ExitStack() as resources:
             resources.enter_context(DatabaseLease(path))
+            recent = same_service(path)
             protect(path, SCHEMA_VERSION)
             self.db = resources.enter_context(closing(sqlite3.connect(path)))
-            self.initialize(path, resume_epoch)
+            self.initialize(path, resume_epoch, recent)
             reserve_space(self.db)
             self.resources = resources.pop_all()
 
-    def initialize(self, path: Path, resume_epoch: str | None):
+    def initialize(self, path: Path, resume_epoch: str | None, recent: bool):
         self.db.row_factory = sqlite3.Row
         self.restore_point: ShowPoint | None = None
         version = self.db.execute("PRAGMA user_version").fetchone()[0]
@@ -108,8 +119,13 @@ class Store:
                 self.state.scripture = None
                 if self.state.program.media:
                     self.state.program.media.pending = []
+                if not recent:
+                    picture = self.state.program.media
+                    logo = picture if picture and picture.asset.id == self.state.preferences.logo_asset_id else None
+                    self.state.program = Output(media=logo, layers=self.state.program.layers.cleared())
                 for stage in self.state.stages:
-                    stage.output = Output(enabled=False, layers=stage.output.layers)
+                    layers = stage.output.layers if recent else stage.output.layers.cleared()
+                    stage.output = Output(enabled=False, layers=layers)
                 for output in self.state.outputs.values():
                     output.frozen, output.held, output.held_next, output.held_base_id = False, None, None, None
                     output.held_presentation_id = output.held_item_id = None

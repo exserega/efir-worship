@@ -45,6 +45,39 @@ function nodes(node) {
   return node?.props ? [node.props,...nodes(node.props.children)] : []
 }
 
+test('a new tab cannot turn the audience back on in the same server run', async t => {
+  const storage = () => {
+    const values = new Map()
+    return { getItem:key=>values.get(key) ?? null, setItem:(key,value)=>values.set(key,value) }
+  }
+  t.after(() => { delete globalThis.sessionStorage; delete globalThis.localStorage })
+  globalThis.localStorage = storage()
+  const commands = []
+  async function openTab(epoch) {
+    globalThis.sessionStorage = storage()
+    const refs = []
+    let index, step = 0
+    const { useStartup } = renderModule('presentation/useStartup.ts', {
+      react:{
+        useEffect:effect=>effect(),
+        useRef:current=>refs[index++] ??= {current},
+        useState:()=>[step,value=>{step=value}],
+      },
+    })
+    const state = {epoch,preferences:{startup_audience:true}}
+    for (const snapshot of [null,state,state,state]) {
+      index = 0
+      useStartup(snapshot,true,false,undefined,{active:false},async cmd=>commands.push(cmd.surface))
+      await Promise.resolve()
+    }
+  }
+  await openTab('first')
+  await openTab('first')
+  assert.deepEqual(commands,['audience'])
+  await openTab('second')
+  assert.deepEqual(commands,['audience','audience'])
+})
+
 test('HTTP errors preserve details and distinguish server errors from bad input', async t => {
   const original = globalThis.fetch
   t.after(()=>{globalThis.fetch = original})

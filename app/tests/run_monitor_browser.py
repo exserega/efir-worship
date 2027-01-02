@@ -232,6 +232,8 @@ def check(page, shots):
     with page.expect_response(lambda response: response.url.endswith("/api/commands")) as result:
         page.keyboard.press("KeyA")
     assert result.value.ok and result.value.request.post_data_json["action"] == "publish"
+    # Следующее окно проверяет первый запуск с новыми настройками.
+    page.evaluate("localStorage.removeItem('efir-startup-applied')")
     page.goto("about:blank")
 
 
@@ -277,8 +279,9 @@ def check_startup(page):
     other.on("request", lambda request: requests.append(request.post_data_json)
              if request.url.endswith("/api/commands") else None)
     other.goto("/")
-    expect(other.get_by_role("button", name="Служение", exact=True)).to_be_visible()
-    assert [(cmd["action"], cmd["surface"], cmd["value"]) for cmd in requests] == expected + [expected[0]]
+    expect(other.get_by_role("button", name="Панели", exact=True)).to_be_visible()
+    assert api.get("/api/state").json()["revision"] == off["revision"]
+    assert len(requests) == 2
     other.close()
 
 

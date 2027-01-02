@@ -1,8 +1,9 @@
 import asyncio
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import sleep
+from time import sleep, time
 from unittest import TestCase
 from uuid import uuid4
 
@@ -34,6 +35,44 @@ class PreferencesTest(TestCase):
         apply(self.store, "arm", value=True)
         apply(self.store, "publish", targets="program", slide_id="welcome")
         apply(self.store, "show_note", layer="message", text="Объявление")
+
+    def restart(self, *, age=0, resume_epoch=None):
+        self.store.close()
+        if age:
+            os.utime(self.path, (time() - age,) * 2)
+        self.store = Store(self.path, resume_epoch=resume_epoch)
+        return self.store.state
+
+    def test_last_picture_returns_only_during_the_same_service(self):
+        self.live()
+        apply(self.store, "background", targets="program", asset_id=self.logo.id)
+        fresh = self.restart(age=2 * 3600 - 60)
+        self.assertFalse(fresh.armed)
+        self.assertEqual(fresh.program.base_id, "welcome")
+        self.assertEqual(fresh.program.layers.message, "Объявление")
+        self.assertEqual(fresh.program.media.asset.id, self.logo.id)
+        old = self.restart(age=2 * 3600 + 60)
+        self.assertIsNone(old.program.base)
+        self.assertIsNone(old.program.media)
+        self.assertEqual(old.program.layers.message, "")
+
+    def test_old_program_keeps_only_the_logo(self):
+        self.prefs(logo_asset_id=self.logo.id)
+        apply(self.store, "clear_to_logo")
+        self.live()
+        old = self.restart(age=7 * 86400)
+        self.assertIsNone(old.program.base_id)
+        self.assertEqual(old.program.layers.message, "")
+        self.assertEqual(old.program.media.asset.id, self.logo.id)
+
+    def test_crash_resume_ignores_file_age(self):
+        self.live()
+        state = self.restart(age=7 * 86400, resume_epoch=self.store.state.epoch)
+        self.assertTrue(state.armed)
+        self.assertEqual(state.program.base_id, "welcome")
+        self.assertEqual(state.outputs["audience"].base_id, "welcome")
+        self.assertEqual(state.program.layers.message, "Объявление")
+        self.assertIsNone(self.restart(age=7 * 86400).program.base)
 
     def test_old_state_without_preferences_reads_defaults(self):
         document = json.loads(self.store.state.model_dump_json())

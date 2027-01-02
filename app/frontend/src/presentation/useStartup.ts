@@ -30,10 +30,10 @@ export function useStartup(
   const [, retry] = useState(0)
 
   useEffect(() => {
-    if (!checked.current) {
+    if (!checked.current && state) {
       checked.current = true
       try {
-        if (sessionStorage.getItem(key)) done.current = true
+        if (sessionStorage.getItem(key) || localStorage.getItem(key) === state.epoch) done.current = true
       } catch {
         done.current = true
       }
@@ -47,7 +47,10 @@ export function useStartup(
     if (!surface) {
       if (prefs.startup_service && !service.active) service.change(true)
       done.current = true
-      try { sessionStorage.setItem(key, '1') } catch { /* нет доступа к sessionStorage — не критично */ }
+      try {
+        sessionStorage.setItem(key, '1')
+        localStorage.setItem(key, state.epoch)
+      } catch { /* Хранилище недоступно. */ }
       setStep(step + 1)
       return
     }

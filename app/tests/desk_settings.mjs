@@ -6,6 +6,7 @@ const { mergeValues, readValues, transferable } = await import('../frontend/src/
 const { describeUsage } = await import('../frontend/src/transport/usage.ts')
 
 test('Переносятся настройки, черновики остаются в окне', () => {
+  assert.equal(transferable('efir-startup-applied'), false)
   for (const key of ['efir-show-keys', 'efir.dock.view', 'efir-output-music', 'efir.timer.step.1']) assert.ok(transferable(key), key)
   for (const key of ['efir.phrases.v1.a.b', 'efir.transitions.media', 'efir-recent-colors', 'other']) assert.ok(!transferable(key), key)
   const items = [['efir-show-keys', 'x'], ['other', 'y'], ['efir.dock.view', 'я'.repeat(200_001)]]
