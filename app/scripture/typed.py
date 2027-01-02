@@ -9,6 +9,7 @@ from scripture.resolve import SpeechContext
 
 
 JOINED = re.compile(r"\b(?:и|and)\b", re.I)
+SPACED = re.compile(rf"(.*[^\W\d_]\.?\s*\d{{1,3}})\s+(\d{{1,3}}(?:{DASH}\d{{1,3}})?)\s*")
 ACROSS = re.compile(rf"(\d{{1,3}})\s*[:.]\s*(\d{{1,3}}){DASH}(\d{{1,3}})\s*[:.]\s*(\d{{1,3}})\s*")
 
 
@@ -43,6 +44,13 @@ def spoken(text):
     return None
 
 
+def with_colon(text):
+    """«Rom 8 28»: после сокращения главу и стих разделяет пробел."""
+    spaced = SPACED.fullmatch(text)
+    found = list(places(f"{spaced[1]}:{spaced[2]}", typed=True)) if spaced else []
+    return found if len(found) == 1 and found[0].book else None
+
+
 def typed_places(text):
     """Места из запроса. None, если это не ссылка и надо искать по словам."""
     if not re.search(r"\d", text):
@@ -55,4 +63,4 @@ def typed_places(text):
         rest = rest.replace(place.source, " ", 1)
     if found and not re.search(r"[^\W_]", JOINED.sub(" ", rest)):
         return found
-    return spoken(text)
+    return spoken(text) or with_colon(text)
