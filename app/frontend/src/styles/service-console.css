@@ -167,7 +167,7 @@
 .layer-clears button[data-active=true] { background: #591d1d; border-left-color: #ce7474; color: white; }
 .layer-clears button:disabled { opacity: .4; }
 
-.presentation-console .monitor-well .monitor-audience { aspect-ratio: 8 / 3; width: min(100cqw, calc(100cqh * 8 / 3)); }
+.presentation-console .monitor-well .monitor-audience { aspect-ratio: var(--audience-ratio); width: min(100cqw, calc(100cqh * var(--audience-ratio))); }
 
 .media-shelf[data-file-drop=true] { outline: 2px dashed #eca845; outline-offset: -3px; }
 .presentation-console .media-strip:not(.media-list) .media-tile {

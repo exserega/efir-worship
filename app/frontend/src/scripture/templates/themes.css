@@ -22,7 +22,7 @@
 }
 .vs-strip button:focus-visible { outline-offset:-2px; }
 .vs-swatch {
-  display:block; width:calc(var(--w) - 8px); aspect-ratio:2.6;
+  display:block; width:calc(var(--w) - 8px);
   position:relative; overflow:hidden; container-type:size;
   border-radius:3px; background:#050606; pointer-events:none;
 }

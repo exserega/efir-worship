@@ -40,7 +40,7 @@
   background: var(--checker-pattern) 0 0 / var(--checker-size) var(--checker-size);
   outline: 1px solid var(--line);
 }
-.vt-canvas[data-wide=true] { width: min(95cqw, 252cqh); aspect-ratio: 8/3; }
+.vt-canvas[data-audience=true] { width: min(94cqw, calc(94cqh * var(--audience-ratio))); aspect-ratio: var(--audience-ratio); }
 .vt-bounds { position: absolute; outline: 1px dashed var(--control-line); cursor: move; touch-action: none; }
 .vt-bounds[data-active=true] { z-index: 1; outline: 1px solid var(--stage-monitor); }
 .vt-bounds:not([data-active=true]):hover { outline-color: var(--text); }

@@ -1,5 +1,5 @@
 import { uiText } from '../i18n.ts'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { RefreshCw, X } from 'lucide-react'
 import { stageUrl } from '../stage/types'
 import type { Command, State } from '../protocol'
@@ -12,13 +12,14 @@ import { AdvancedOptions, DraftActions, correction, useOutputDraft } from './Scr
 import './screens.css'
 
 type Props = {
+  shape?: ReactNode
   state:State; displays:Displays; initial:string; enabled:boolean; error:string
   command:(command:Command)=>Promise<boolean>; layouts:(route:string)=>void
 } & ({embedded:true; close?:never} | {embedded?:false; close:()=>void})
 
 const testHint = uiText("На выбранном мониторе появится тестовое изображение на 10 секунд. Оно временно закроет показ.")
 
-export function ScreenSetup({ embedded, state, displays, initial, enabled, error, close, command, layouts }: Props) {
+export function ScreenSetup({ embedded, state, displays, initial, enabled, error, close, command, layouts, shape }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [selection, select] = useState(initial)
   const [mirror, addMirror] = useState('')
@@ -107,6 +108,7 @@ export function ScreenSetup({ embedded, state, displays, initial, enabled, error
           if (isMirror) { addMirror(''); select(audience) }
         }}>{isMirror ? uiText("Убрать копию") : uiText("Отключить")}</button>}
       </Row>
+      {route === audience && shape}
       {assigned?.device && <>
         <Row name="screen.zone" label={uiText("Область вывода")}>
           <select aria-labelledby="pref-screen.zone" value={draft.options.zone}

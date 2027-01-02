@@ -48,6 +48,26 @@ class PreferencesTest(TestCase):
         self.assertFalse(prefs.startup_service or prefs.startup_audience or prefs.startup_stage)
         self.assertIsNone(prefs.propresenter_port)
 
+    def test_old_preferences_without_audience_shape(self):
+        document = json.loads(self.store.state.model_dump_json())
+        document["preferences"].pop("audience_shape", None)
+        document["preferences"]["startup_stage"] = True
+        with self.store.db:
+            self.store.db.execute("UPDATE state SET document = ? WHERE id = 1", (json.dumps(document),))
+        self.store.close()
+        self.store = Store(self.path)
+        self.assertEqual(self.store.state.preferences.audience_shape, "16:9")
+        self.assertTrue(self.store.state.preferences.startup_stage)
+
+    def test_audience_shape_on_desk_and_output(self):
+        for shape in ("16:10", "4:3", "16:9", "8:3"):
+            state = self.prefs(audience_shape=shape)
+            self.assertEqual(state.preferences.audience_shape, shape)
+            self.assertEqual(output_frame(state, "audience").audience_shape, shape)
+        self.store.close()
+        self.store = Store(self.path)
+        self.assertEqual(self.store.state.preferences.audience_shape, "8:3")
+
     def test_save_preferences_persists_and_survives_restart(self):
         self.prefs(logo_asset_id=self.logo.id, logo_targets=["audience", "stage"],
                    startup_audience=True, propresenter_port=61818)
@@ -68,7 +88,8 @@ class PreferencesTest(TestCase):
 
     def test_invalid_values_are_rejected_by_schema(self):
         current = self.store.state.preferences.model_dump(mode="json")
-        for bad in ({"logo_targets": []}, {"logo_targets": ["obs"]}, {"propresenter_port": 70000}):
+        for bad in ({"logo_targets": []}, {"logo_targets": ["obs"]}, {"propresenter_port": 70000},
+                    {"audience_shape": "21:9"}, {"audience_shape": 1080}, {"audience_shape": None}):
             with self.assertRaises(ValueError):
                 COMMAND.validate_python({"id": "00000000-0000-0000-0000-000000000001", "epoch": "e",
                                          "revision": 0, "action": "save_preferences",

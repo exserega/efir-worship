@@ -2,13 +2,13 @@ import { uiText } from '../i18n.ts'
 import { useProtected } from '../presentation/serviceGuard'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import type { Command, State, Surface } from '../protocol'
+import { defaultPreferences, type Command, type Preferences, type State, type Surface } from '../protocol'
 import { StageStudio } from '../stage/StageStudio'
 import { stageUrl } from '../stage/types'
 import { BrowserOutputs } from '../screens/BrowserOutputs'
 import { ScreenSetup } from '../screens/ScreenSetup'
 import { audience, type Displays } from '../screens/outputs'
-import { PageHead } from './ui'
+import { PageHead, Row, labelId } from './ui'
 
 type Props = {
   state: State
@@ -23,9 +23,22 @@ type Props = {
 export function ScreenSettings({ state, enabled, error, command, displays, targets, onScreen }: Props) {
   const [route, edit] = useState('')
   const [notice, report] = useState('')
-  const outputs = <BrowserOutputs state={state} enabled={enabled} targets={targets}
+  const locked = useProtected()
+  const prefs = state.preferences ?? defaultPreferences
+  const shape = <Row id="screens.shape">
+    <select aria-labelledby={labelId('screens.shape')} disabled={!enabled || locked}
+      value={prefs.audience_shape ?? defaultPreferences.audience_shape}
+      onChange={e => void command({action:'save_preferences',
+        preferences:{...prefs,audience_shape:e.target.value as Preferences['audience_shape']}})}>
+      <option value="16:9">{uiText("16:9 · проектор или телевизор")}</option>
+      <option value="16:10">{uiText("16:10 · проектор")}</option>
+      <option value="4:3">{uiText("4:3 · старый проектор")}</option>
+      <option value="8:3">{uiText("8:3 · широкий LED-экран")}</option>
+    </select>
+  </Row>
+  const outputs = <BrowserOutputs state={state} enabled={enabled} targets={targets} shape={shape}
     onScreen={onScreen} command={command} onNotice={report}/>
-  if (useProtected()) return <div className="pref-virtual">
+  if (locked) return <div className="pref-virtual">
     <PageHead title={uiText("Экраны")}/>
     {outputs}
     {notice && <p className="pref-note-line" role="status">{notice}</p>}
@@ -43,7 +56,7 @@ export function ScreenSettings({ state, enabled, error, command, displays, targe
   const extra = state.stages?.find(s => stageUrl(s.id) === route)
   const layers = extra ? extra.output.layers : state.program.layers
   return <>
-    <ScreenSetup embedded state={state} displays={displays} initial={audience} enabled={enabled}
+    <ScreenSetup embedded state={state} displays={displays} initial={audience} enabled={enabled} shape={shape}
       error={error} command={command} layouts={edit}/>
     {route && (route === stageUrl() || extra) && createPortal(
       <StageStudio backLabel={uiText("К настройкам")} templates={state.stage_templates ?? []} assigned={layers?.template}

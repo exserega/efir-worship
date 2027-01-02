@@ -1,10 +1,20 @@
-import { useEffect, useState } from 'react'
-import type { Version } from '../protocol'
+import { useEffect, useRef, useState } from 'react'
+import type { Frame, State } from '../protocol'
+import { applyAudienceShape } from '../display/audienceShape'
 import { syncShowClock } from './showClock'
 
-export function useFeed<T extends Version>(path: string) {
+export function useFeed<T extends State | Frame>(path: string) {
   const [snapshot, setSnapshot] = useState<T | null>(null)
+  const latest = useRef<T | null>(null)
   const [connected, setConnected] = useState(false)
+
+  function receive(data: T, fromCommand = false) {
+    const current = latest.current
+    if (current && (current.epoch === data.epoch ? current.revision >= data.revision : fromCommand)) return
+    latest.current = data
+    applyAudienceShape('surface' in data ? data.audience_shape : data.preferences?.audience_shape)
+    setSnapshot(data)
+  }
 
   useEffect(() => {
     let stopped = false
@@ -20,7 +30,7 @@ export function useFeed<T extends Version>(path: string) {
         syncShowClock(data.now_ms)
         clearTimeout(timeout)
         timeout = setTimeout(() => socket.close(), 12000)
-        setSnapshot((current) => current?.epoch === data.epoch && current.revision >= data.revision ? current : data)
+        receive(data)
         setConnected(true)
       }
       socket.onclose = () => {
@@ -39,9 +49,6 @@ export function useFeed<T extends Version>(path: string) {
     }
   }, [path])
 
-  const accept = (value: T) => setSnapshot((current) => {
-    if (!current || (current.epoch === value.epoch && current.revision < value.revision)) return value
-    return current
-  })
+  const accept = (value: T) => receive(value, true)
   return { snapshot, connected, accept }
 }

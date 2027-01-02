@@ -1,5 +1,6 @@
 import type { ScriptureText, SongLayout, Surface, TextBox, Verse, VerseBlock, VerseTemplate } from '../protocol'
 import { fontFamily } from './fonts'
+import { frameHeight } from './audienceShape'
 
 export const dual: VerseTemplate = {
   x:4, y:5, width:92, height:90, font:'Montserrat', size:64, bold:false, align:'left', vertical:'center',
@@ -8,7 +9,7 @@ export const dual: VerseTemplate = {
 }
 
 export function fromLegacy(t:VerseTemplate,surface:Surface):SongLayout {
-  const width = 1920, height = surface === 'audience' ? 720 : 1080
+  const width = 1920, height = frameHeight(surface)
   function convert(b:VerseBlock):TextBox {
     return {x:b.x*width/100, y:b.y*height/100, width:b.width*width/100, height:b.height*height/100,
       font:b.font, size:b.size, color:b.color, bold:b.bold, caps:false, align:b.align,

@@ -1,4 +1,5 @@
 import { uiText } from '../i18n.ts'
+import { Fragment, type ReactNode } from 'react'
 import { Copy, ExternalLink, Lock } from 'lucide-react'
 import { surfaceNames, surfaces, type Command, type State, type Surface } from '../protocol'
 import { protectionHint, useProtected } from '../presentation/serviceGuard'
@@ -7,6 +8,7 @@ import { Group, IconButton, Pill, Row, Switch, type Tone } from '../settings/ui'
 import { OutputName } from './OutputNames'
 
 type Props = {
+  shape?: ReactNode
   state: State; enabled: boolean; targets: Surface[]; command: (payload: Command) => Promise<boolean>
   onScreen: (surface: Surface) => void; onNotice: (message: string) => void
 }
@@ -14,7 +16,7 @@ type Props = {
 const roles = { audience: 'audience', stage: 'stage', obs: 'obs' } as const
 
 /** Выходы без назначения мониторов: браузер, репетиция и режим служения. */
-export function BrowserOutputs({ state, enabled, targets, command, onScreen, onNotice }: Props) {
+export function BrowserOutputs({ state, enabled, targets, command, onScreen, onNotice, shape }: Props) {
   const locked = useProtected()
   function describe(target: Surface): [Tone, string] {
     const output = state.outputs[target]
@@ -33,7 +35,7 @@ export function BrowserOutputs({ state, enabled, targets, command, onScreen, onN
     {surfaces.map(target => {
       const [tone, status] = describe(target)
       const address = new URL('/display/' + target, location.href).href
-      return <Row key={target} name={'screens.' + target} lead={<span className="pref-dot" data-role={roles[target]}/>}
+      return <Fragment key={target}><Row name={'screens.' + target} lead={<span className="pref-dot" data-role={roles[target]}/>}
         detail={uiText("Окно браузера · /display/") + target}
         label={<span className="screen-name">{surfaceNames[target]}
           {target !== 'obs' && <OutputName id={target}/>}</span>}>
@@ -45,7 +47,7 @@ export function BrowserOutputs({ state, enabled, targets, command, onScreen, onN
           <ExternalLink size={15} aria-hidden="true"/></a>}
         <Switch label={uiText("Выход «") + surfaceNames[target] + '»'} checked={targets.includes(target)}
           disabled={!enabled || locked} onChange={() => onScreen(target)}/>
-      </Row>
+      </Row>{target === 'audience' && shape}</Fragment>
     })}
     {state.stages?.map(s => {
       const on = Boolean(state.armed && s.output.enabled)

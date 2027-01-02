@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from backend.materials import Material, Slide
 from backend.media import MediaCue
+from backend.preferences import AudienceShape
 from backend.show_layers import ShowLayers
 
 if TYPE_CHECKING:
@@ -16,6 +17,7 @@ Display = Literal["audience", "stage", "obs", "scripture"]
 
 
 class Frame(BaseModel):
+    audience_shape: AudienceShape | None = Field(default=None, exclude_if=lambda value: value is None)
     layers: ShowLayers = Field(default_factory=ShowLayers)
     epoch: str
     revision: int
@@ -72,6 +74,7 @@ def output_frame(state: "State", surface: Display, stage_id: UUID | None = None)
         # Подсказка сцены не передаёт команды, сообщения и идентификаторы медиа.
         upcoming = upcoming.model_copy(update={"languages": None, "actions": None, "hotkey": "", "label": "", "label_color": None})
     return Frame(
+        audience_shape=state.preferences.audience_shape if surface == "audience" else None,
         epoch=state.epoch, revision=state.revision, surface=surface, layers=layers,
         mode=mode, material=material, next_slide=upcoming, media=media,
     )

@@ -120,7 +120,7 @@ export function DeckTiles({ layout, tileSize, lineWidth, additional, styled, bac
         disabled={!enabled} data-slide={item.id} id={neighbor ? undefined : 'deck-slide-' + item.id}
         aria-pressed={active} aria-current={onOutput ? 'true' : undefined}
         className={'slide-tile tile-' + item.kind + (onOutput ? ' tile-live' : '')}
-        style={{ ...colors.get(item.id), '--slide-ratio': slideRatio(item) } as CSSProperties}
+        style={{ ...colors.get(item.id), '--slide-ratio': item.kind === 'scripture' ? 'var(--audience-ratio)' : slideRatio(item) } as CSSProperties}
         data-singing={singing || undefined} data-approximate={singing && songHint?.approximate || undefined}
         data-confirmed={singing && inProgram(item.id) || undefined}
         data-disabled={item.disabled || undefined}
