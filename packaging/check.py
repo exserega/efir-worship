@@ -54,15 +54,16 @@ user32.CreateDesktopW.argtypes = [wintypes.LPCWSTR, ctypes.c_void_p, ctypes.c_vo
 VisitWindow = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
 user32.EnumDesktopWindows.argtypes = [wintypes.HANDLE, VisitWindow, wintypes.LPARAM]
 user32.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+user32.IsWindow.argtypes = [wintypes.HWND]
 kernel32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
 
 
-def wait_for(ready, message, seconds=60):
+def wait_for(ready, message, seconds=60, pause=0.1):
     end = time.monotonic() + seconds
     while time.monotonic() < end:
         if result := ready():
             return result
-        time.sleep(0.1)
+        time.sleep(pause)
     raise TimeoutError(message)
 
 
@@ -132,10 +133,14 @@ class Desk:
         user32.EnumDesktopWindows(self.desktop, VisitWindow(visit), 0)
         return found
 
-    def close(self):
+    def close_windows(self):
         for window, title in self.windows():
             if title:
                 user32.PostMessageW(window, 0x0010, 0, 0)  # WM_CLOSE
+                wait_for(lambda: not user32.IsWindow(window), "The desk did not close its window", 20, 0.01)
+
+    def close(self):
+        self.close_windows()
         if kernel32.WaitForSingleObject(self.info.process, 20000) != 0:
             raise RuntimeError("The program did not close")
 
@@ -325,10 +330,17 @@ def check(program: Path, data: Path, *, shots=None, hidden=False, language=None,
         second = desk.launch()
         assert kernel32.WaitForSingleObject(second.process, 15000) == 0, "A second start must only show the open desk"
         assert read(address, "/api/state"), "The first desk must keep running"
-        server = listener(int(address.rsplit(":", 1)[1]))
-        desk.close()
+        port = int(address.rsplit(":", 1)[1])
+        first = listener(port)
+        desk.close_windows()
+        # Whoever restarts the desk does not wait until the first one has saved the library.
+        with Desk(program, hidden) as again:
+            assert again.address() == address, "A start right after closing must open the desk at the same address"
+            assert first not in parent_processes(), "Two servers are running"
+            server = listener(port)
+            again.close()
         wait_for(lambda: server not in parent_processes(), "The server is still running", 10)
-        print("The second start and closing work")
+        print("The second start, closing and an immediate restart work")
     with sqlite3.connect(database.as_uri() + "?mode=ro", uri=True) as library:
         assert library.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
     print("PASS")
