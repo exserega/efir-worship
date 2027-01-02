@@ -5,6 +5,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { currentInProgram, slideDestinations } from '../display/frame'
 import { TileVisual, type TileBackdrop } from './TileBackdrop'
 import { kindIcons } from '../display/SlideContent'
+import { displayVerse } from '../display/verseLayout'
 import { useCompactNames } from '../screens/OutputNames'
 import type { Slide } from '../protocol'
 import { slideRatio } from './editor/songObjects'
@@ -100,7 +101,7 @@ export function DeckTiles({ layout, tileSize, lineWidth, additional, styled, bac
       const position = neighbor ?? state.library?.items.find(p=>p.id===state.library?.item_id)
       const pair = (position?.id===state.program.base_item_id && state.program.base_id && state.program.live_pair)
         || position?.song_pair
-      const shown = pair?withPair(item,pair):item
+      const shown = item.kind === 'scripture' ? displayVerse(item) : pair ? withPair(item,pair) : item
       const KindIcon = kindIcons[item.kind]
       const singing = !item.disabled && songHint?.slideIds.includes(item.id)
       const marker = repeats ? uiText("Вариант") : songHint?.approximate ? uiText("Возможно") : uiText("Сейчас поют")

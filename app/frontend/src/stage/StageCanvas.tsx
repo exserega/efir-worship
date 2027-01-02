@@ -5,6 +5,7 @@ import { fontFamily } from '../display/fonts'
 import { timerText } from '../display/TimerReadout'
 import { SlideContent } from '../display/SlideContent'
 import { forOutput } from '../display/outputStyle'
+import { displayVerse } from '../display/verseLayout'
 import type { Material, ShowLayers, Slide } from '../protocol'
 import { frame, sources } from './types'
 import type { CanvasBlock, StageBlock, StageTemplate } from './types'
@@ -21,6 +22,7 @@ export function bounds(block: CanvasBlock): CSSProperties {
 }
 
 function body(item?: Material | null) {
+  if (item?.kind === 'scripture') return displayVerse(item).text || item.title
   return item?.kind === 'title' ? item.title : item?.text || item?.title
 }
 

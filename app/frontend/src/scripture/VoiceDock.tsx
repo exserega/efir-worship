@@ -1,4 +1,5 @@
 import { uiText } from '../i18n.ts'
+import { displayVerse } from '../display/verseLayout'
 import { ChapterLink } from '../bible/BibleSession'
 import { Bible } from '../bible/Bible'
 import { ArrowRight, AudioLines, Eye, Mic, Settings2, Square, X } from 'lucide-react'
@@ -151,7 +152,7 @@ export function VoiceDock({ visible, current, prepared, enabled, onPreview, onSh
           if (candidate && matches.includes(candidate)) setHandled(voice.matches)
           preview(verse)
         }}/>}
-      <p className="speech-verse" tabIndex={0}>{selected.text}</p>
+      <p className="speech-verse" tabIndex={0}>{displayVerse(selected).text}</p>
       <div className="speech-actions">
         <button type="button" className="speech-preview" aria-label={uiText("Предпросмотр на мониторе")}
           title={uiText("Предпросмотр на мониторе")} onClick={() => preview(selected, candidate)}><Eye size={19}/></button>

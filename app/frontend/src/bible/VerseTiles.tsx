@@ -5,7 +5,7 @@ import type { VerseTemplates } from '../protocol'
 import type { Line } from '../transport/bible'
 import { SurfaceContent } from '../display/SlideContent'
 import { verseMaterial } from '../scripture/VerseNavigator'
-import { pages } from '../display/verseLayout'
+import { displayVerse, pages } from '../display/verseLayout'
 
 export function makeTiles(rows:Line[],templates:VerseTemplates) {
   return rows.flatMap(row => {
@@ -66,9 +66,10 @@ export function VerseTiles({tiles,index,first,last,reading,zoom,templates,live:s
       const live = shown.has(i)
       const chosen = first === last ? index === i : number >= first && number <= last
       const label = verse.reference + (total>1 ? ' · '+(part+1)+'/'+total : '')
+      const shownVerse = displayVerse(verse)
       return <button key={label} className="bw-tile" aria-label={label} data-live={live}
         aria-pressed={chosen}
-        title={(missing ? uiText("Нет пары во втором переводе") : live && removable ? uiText("Снять с экрана") : uiText("Показать")) + uiText(" · ПКМ — подготовить\n") + verse.text}
+        title={(missing ? uiText("Нет пары во втором переводе") : live && removable ? uiText("Снять с экрана") : uiText("Показать")) + uiText(" · ПКМ — подготовить\n") + shownVerse.text}
         onKeyDown={event => { if (event.repeat && event.key === 'Enter') event.preventDefault() }}
         onContextMenu={event => {
           event.preventDefault()
@@ -85,7 +86,7 @@ export function VerseTiles({tiles,index,first,last,reading,zoom,templates,live:s
           material={{...verseMaterial(verse),verse_templates:templates}}/></div>}
         <span><strong>{label}</strong>{missing ? uiText("Нет пары") : live
           ? <em className="bw-live"><CircleDot size={13}/>{routes.join(' · ') || uiText("В программе")}</em> : chosen ? uiText("Выбрано") : ''}</span>
-        {reading && <div>{verse.text}{verse.parallel_text && <p>{verse.parallel_text}</p>}</div>}
+        {reading && <div>{shownVerse.text}{shownVerse.parallel_text && <p>{shownVerse.parallel_text}</p>}</div>}
       </button>
     })}
   </div>

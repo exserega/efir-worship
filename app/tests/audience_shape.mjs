@@ -8,7 +8,7 @@ registerHooks({ resolve(name, context, next) {
   return next(name.startsWith('.') && !name.endsWith('.ts') ? name + '.ts' : name, context)
 } })
 
-const { single, dual, fields, fromLegacy, layoutFor } = await import('../frontend/src/display/verseLayout.ts')
+const { single, dual, fields, fromLegacy, displayVerse, layoutFor } = await import('../frontend/src/display/verseLayout.ts')
 const { versePresets } = await import('../frontend/src/scripture/templates/versePresets.ts')
 
 test('a single unthemed verse and its reference fit together on a transparent region', () => {
@@ -34,6 +34,19 @@ test('only audience and stage fall back to single, behind themes and parallel ve
     assert.equal(layoutFor({...parallel,verse_templates:{[surface]:theme}},surface), theme)
     assert.equal(layoutFor({...verse,kind:'song'},surface), undefined)
   }
+})
+
+test('only ASV display copies drop brackets, including the parallel column', () => {
+  const asv = 'American Standard Version 1901 (ASV)'
+  const original = { text:'[even] [his]', translation:asv, reference:'John 1:1',
+    parallel_text:'[his]', parallel_translation:'Other' }
+  const shown = displayVerse(original)
+  assert.equal(shown.text, 'even his')
+  assert.equal(shown.parallel_text, '[his]')
+  assert.equal(original.text, '[even] [his]')
+  const second = displayVerse({...original,translation:'Other',parallel_translation:asv})
+  assert.equal(second.text, original.text)
+  assert.equal(second.parallel_text, 'his')
 })
 
 test('the desk, legacy layouts and new presets follow the audience shape only', async () => {

@@ -1,6 +1,6 @@
 import { uiText } from '../i18n.ts'
 import { tickerVisible } from './SlideTicker'
-import { layoutFor, single } from './verseLayout'
+import { displayVerse, layoutFor, single } from './verseLayout'
 import { forOutput } from './outputStyle'
 import { SceneArt } from './SceneArt'
 import { InputLayers, InputMode } from '../live/InputPicture'
@@ -133,6 +133,7 @@ function SurfaceBody({ surface, material, next, layers }: {
   const layout = layoutFor(material,output)
   const custom = layout && layout !== single && <VerseCanvas surface={output} layout={layout} verse={material}/>
   if (surface !== 'stage' && custom) return custom
+  if (output === 'obs' && material.kind === 'scripture') material = displayVerse(material)
   if (surface === 'obs' && (override || material.style?.feeds?.length || boxes &&
       [boxes.primary,...boxes.additional].some(box => box.entrance))) {
     return <div className="surface-content surface-obs"><SlideContent surface="obs" material={material}/></div>
@@ -152,7 +153,7 @@ function SurfaceBody({ surface, material, next, layers }: {
   return <div className={'surface-content surface-' + surface}>
     {custom ? <div className="verse-stage-body">{custom}</div> : <SlideContent surface={output} material={material}/>}
     {surface === 'stage' && next && (
-      <aside className="stage-next"><span>{uiText("Далее")}</span><strong>{next.title}</strong><p>{next.text}</p></aside>
+      <aside className="stage-next"><span>{uiText("Далее")}</span><strong>{next.title}</strong><p>{next.kind === 'scripture' ? displayVerse(next).text : next.text}</p></aside>
     )}
   </div>
 }

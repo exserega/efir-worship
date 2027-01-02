@@ -1,9 +1,11 @@
 import { uiText } from '../i18n.ts'
 import { useLayoutEffect, useRef } from 'react'
 import type { Material, Slide } from '../protocol'
+import { displayVerse } from './verseLayout'
 import './stage-lyrics.css'
 
 function content(material: Material) {
+  if (material.kind === 'scripture') return displayVerse(material).text || material.title
   return material.kind === 'title' ? material.title : material.text || material.title
 }
 

@@ -1,5 +1,5 @@
 import { SongCanvas } from './SongCanvas'
-import { fitFields, single } from './verseLayout'
+import { displayVerse, fitFields, single } from './verseLayout'
 import { plainText } from './plainText'
 import { effectStyle } from './effectStyle'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
@@ -31,6 +31,7 @@ export function useVerseFonts() {
 
 export function VerseCanvas({ surface = 'audience', verse, layout, slideStyle, onFit, onReferenceFit }: Props) {
   useVerseFonts()
+  verse = displayVerse(verse)
   if (layout.composition || verse.parallel_text) {
     const resolved = fitFields(layout,verse,surface)
     return <SongCanvas layout={resolved} text={verse.text}>

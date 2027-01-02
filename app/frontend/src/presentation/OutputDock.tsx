@@ -3,6 +3,7 @@ import { showNow } from '../transport/showClock'
 import { PanelBoundary } from '../recovery/PanelBoundary'
 import { useOutputFade } from '../display/useOutputFade'
 import { materialFor } from '../display/frame'
+import { displayVerse } from '../display/verseLayout'
 import { protectionHint, useProtected } from './serviceGuard'
 import { MonitorControls, OutputWarning } from './MonitorControls'
 import { useSlideAudio } from './useSlideAudio'
@@ -292,7 +293,7 @@ export function OutputDock({ step, systemKeys, songs, status, onStatus, preferen
             {prepared && !slide && <button className="icon-button" type="button" aria-label={uiText("Закрыть предпросмотр стиха")} onClick={onClearPreview}><X size={15} /></button>}
           </div>
           <div className="prepared-copy"><strong>{prepared?.title ?? uiText("Выберите материал")}</strong>
-            <p>{prepared?.text}</p></div>
+            <p>{prepared?.kind === 'scripture' ? displayVerse(prepared).text : prepared?.text}</p></div>
       </section>
 
       <section className="actions" aria-label={uiText("Команды показа")}>
