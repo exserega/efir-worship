@@ -2,6 +2,7 @@
 from pathlib import Path
 import unittest
 
+from scripture.english_speech import EnglishContext
 from scripture.resolve import SpeechContext
 
 
@@ -30,12 +31,18 @@ class SpokenReferencesTest(unittest.TestCase):
                 else:
                     self.assertEqual(shown, [expected], (found, decision.evidence))
 
+    def test_english(self):
+        self.check("en", EnglishContext, lambda text: {"raw": text})
+
     def test_russian(self):
         self.check("ru", SpeechContext, lambda text: {"raw": text, "e2e": text})
 
     def test_pause_inside_a_title(self):
         """The recognizer cuts speech at a pause. Both readings are offered, neither is shown by itself."""
         cases = [
+            (EnglishContext, ["let's open the first epistle of", "john chapter four verse eight"], ["1 John 4:8", "John 4:8"]),
+            (EnglishContext, ["the first letter of", "john", "chapter four verse eight"], ["1 John 4:8"]),
+            (EnglishContext, ["second letter to", "timothy three sixteen"], ["2 Timothy 3:16"]),
             (SpeechContext, ["Откроем первое послание", "Иоанна, четвертая глава, восьмой стих"], ["1 Иоанна 4:8", "Иоанна 4:8"]),
             (SpeechContext, ["Откровение", "Иоанна, третья глава, двадцатый стих"], ["Откровение 3:20", "Иоанна 3:20"]),
             (SpeechContext, ["Второе послание апостола Павла", "к Тимофею, третья глава, шестнадцатый стих"],
