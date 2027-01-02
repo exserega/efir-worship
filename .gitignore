@@ -31,5 +31,6 @@ __pycache__/
 .venv/
 node_modules/
 dist/
+/app/frontend/native/
 .DS_Store
 Thumbs.db
