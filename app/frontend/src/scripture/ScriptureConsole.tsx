@@ -10,6 +10,7 @@ import type { ScriptureText, State } from '../protocol'
 import { VoiceSuggestions } from './VoiceSuggestions'
 import { VerseDesigner } from './templates/VerseDesigner'
 import { VerseCanvas } from '../display/VerseCanvas'
+import { SlideContent } from '../display/SlideContent'
 
 type Destination = 'efir' | 'propresenter' | 'obs'
 type ProPresenterStatus = {
@@ -149,6 +150,7 @@ export function ScriptureConsole() {
             value={verse.text} onChange={(event) => setVerse({ ...verse, translation: undefined, text: event.target.value })} /></label>
           <div className="verse-preview" data-audience={destination === 'efir'} aria-label={uiText("Предпросмотр стиха")}>
             {layout && verse.text.trim() ? <VerseCanvas surface={surface} layout={layout} verse={verse}/>
+              : destination === 'efir' && verse.text.trim() ? <SlideContent material={verseMaterial(verse)}/>
               : verse.text.trim() ? <div className="lower-third" data-dense={verse.text.length > 180}>
               <p>{verse.text}</p>{verse.reference && <span>{verse.reference}</span>}
             </div> : <span className="muted">{uiText("Предпросмотр стиха")}</span>}

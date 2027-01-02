@@ -1,9 +1,10 @@
 import { SongCanvas } from './SongCanvas'
-import { fitFields } from './verseLayout'
-import type { Surface } from '../protocol'
+import { fitFields, single } from './verseLayout'
+import { plainText } from './plainText'
+import { effectStyle } from './effectStyle'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import type { ScriptureText, VerseBlock, VerseTemplate } from '../protocol'
+import type { ScriptureText, SlideStyle, Surface, VerseBlock, VerseTemplate } from '../protocol'
 import { fontFamily } from './fonts'
 import './verse-canvas.css'
 
@@ -11,6 +12,7 @@ interface Props {
   surface?: Surface
   verse: ScriptureText
   layout: VerseTemplate
+  slideStyle?: SlideStyle | null
   onFit?: (size: number) => void
   onReferenceFit?: (size: number) => void
 }
@@ -27,7 +29,7 @@ export function useVerseFonts() {
   return fontRevision
 }
 
-export function VerseCanvas({ surface = "audience", verse, layout, onFit, onReferenceFit }: Props) {
+export function VerseCanvas({ surface = 'audience', verse, layout, slideStyle, onFit, onReferenceFit }: Props) {
   useVerseFonts()
   if (layout.composition || verse.parallel_text) {
     const resolved = fitFields(layout,verse,surface)
@@ -35,17 +37,29 @@ export function VerseCanvas({ surface = "audience", verse, layout, onFit, onRefe
       {layout.background_enabled !== false && <div style={{position:'absolute',inset:0,background:layout.background,opacity:layout.opacity/100}}/>}
     </SongCanvas>
   }
+  const plain = layout === single
+  const body = slideStyle?.body_format
+  const heading = slideStyle?.label_format
+  if (plain && slideStyle) {
+    const scale = {small:.82, normal:1, large:1.2}[slideStyle.scale]
+    layout = {...layout, size:body?.size ?? slideStyle.text_size ?? layout.size * scale,
+      font:body?.font ?? slideStyle.font ?? layout.font, bold:body?.bold ?? slideStyle.bold ?? layout.bold,
+      align:body?.align ?? slideStyle.align, vertical:body?.vertical ?? slideStyle.vertical ?? layout.vertical,
+      reference_size:heading?.size ?? layout.reference_size}
+  }
   const [address, suffix] = verse.reference.split(' · ')
   const translation = verse.translation || suffix
-  const label = address && layout.show_translation && translation ? address + ' · ' + translation : address
+  const label = plain ? verse.reference : address && layout.show_translation && translation ? address + ' · ' + translation : address
   const showLabel = layout.reference !== 'hidden' && label
-  const caption = showLabel && !layout.reference_box && <span style={{ color: layout.reference_color,
+  const caption = showLabel && !layout.reference_box && <span style={{ color: plain ? undefined : layout.reference_color,
+    ...plainText(heading), ...effectStyle(heading?.effects), letterSpacing:heading?.tracking,
     fontSize: layout.reference_size / layout.size + 'em' }}>{label}</span>
 
   return <div className="verse-viewport">
-    <Region layout={layout} onFit={onFit} value={verse.text} label={label}>
+    <Region layout={layout} onFit={onFit} value={verse.text} label={label} plain={plain}>
       {layout.reference === 'above' && caption}
-      <p>{verse.text}</p>
+      <p style={plain ? {...plainText(body), ...effectStyle(slideStyle?.effects),
+        letterSpacing:body?.tracking, fontSize:'inherit'} : undefined}>{verse.text}</p>
       {layout.reference === 'below' && caption}
     </Region>
     {showLabel && layout.reference_box &&
@@ -55,9 +69,9 @@ export function VerseCanvas({ surface = "audience", verse, layout, onFit, onRefe
   </div>
 }
 
-function Region({ layout, onFit, value, label, address, children }: {
+function Region({ layout, onFit, value, label, address, plain, children }: {
   layout: VerseBlock; onFit?: (size: number) => void; value: string; label?: string
-  address?: boolean; children: ReactNode
+  address?: boolean; plain?: boolean; children: ReactNode
 }) {
   const box = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
@@ -69,17 +83,18 @@ function Region({ layout, onFit, value, label, address, children }: {
     let cancelled = false
 
     function fit() {
-      const { clientWidth, clientHeight } = viewport
+      const bounds = getComputedStyle(viewport)
+      const clientWidth = parseFloat(bounds.width), clientHeight = parseFloat(bounds.height)
       if (cancelled || !clientWidth || !clientHeight) return
       // Одинаковая вёрстка на мониторе и в миниатюре при одинаковых пропорциях.
       const scale = clientWidth / 1920
       const width = 1920 * layout.width / 100
-      const height = clientHeight / scale * layout.height / 100
+      const height = Math.round(clientHeight / scale) * layout.height / 100
       area.style.width = width + 'px'
       area.style.height = height + 'px'
       area.style.transform = 'scale(' + scale + ')'
-      const inset = Math.min(32, height * .08)
-      area.style.padding = inset + 'px ' + Math.min(46, width * .05) + 'px'
+      const inset = plain ? 0 : Math.min(32, height * .08)
+      area.style.padding = plain ? '0' : inset + 'px ' + Math.min(46, width * .05) + 'px'
       let low = 0, high = layout.size
       function fits(size: number) {
         text.style.fontSize = size + 'px'
@@ -107,7 +122,7 @@ function Region({ layout, onFit, value, label, address, children }: {
     observer.observe(viewport)
     void document.fonts.ready.then(fit)
     return () => { cancelled = true; observer.disconnect() }
-  }, [layout, value, label, onFit])
+  }, [layout, value, label, onFit, plain])
 
   return <div className="verse-region" data-block={address ? 'reference' : 'text'} ref={box} style={{
       left: layout.x + '%', top: layout.y + '%',
