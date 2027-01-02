@@ -173,3 +173,17 @@ test('русские подписи нумерованных и следующи
   assert.deepEqual(frames.map(f=>f.section),['Куплет 1','Припев','Куплет 2','Припев','Куплет 3'])
 })
 
+for (const [lang,locale,point] of [['en',english,'.'],['ru',desk,',']]) {
+  test('дробная часть размера и частоты кадров · '+lang,()=>{
+    const imports = {'../i18n.ts':locale}
+    const {formatBytes} = renderModule('transport/data.ts',imports)
+    assert.equal(formatBytes(1536),'1'+point+'5 '+locale.uiText('КБ'))
+    assert.equal(formatBytes(1024),'1'+point+'0 '+locale.uiText('КБ'))
+    const {FileInfo} = renderModule('media/FileInfo.tsx',imports)
+    const view = FileInfo({file:{kind:'video',size:1572864,content_type:'video/mp4'},
+      options:{duration:7},details:{fps:29.97}})
+    const values = nodes(view).flatMap(p=>p.children).filter(v=>typeof v==='string')
+    assert.ok(values.some(v=>v.startsWith('29'+point+'97')))
+    assert.ok(values.includes('1'+point+'50'))
+  })
+}

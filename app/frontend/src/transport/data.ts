@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { decimal, uiText } from '../i18n.ts'
 import { useEffect, useState } from 'react'
 import { api } from './http'
 
@@ -45,5 +45,5 @@ export function formatBytes(value: number) {
     size /= 1024
     unit++
   }
-  return (unit ? size.toFixed(size < 10 ? 1 : 0) : String(size)).replace('.', ',') + ' ' + units[unit]
+  return decimal(size, unit && size < 10 ? 1 : 0) + ' ' + units[unit]
 }
