@@ -100,7 +100,7 @@ Other free programs are worth a look too: [FreeShow](https://freeshow.app), [Ope
 
 ## What is tested, and what is not
 
-- Every change runs more than 450 automated tests. Before a release, GitHub installs the program on a clean Windows, starts it, says a verse into it, updates it and removes it.
+- Every change runs more than 600 automated tests. Before a release, GitHub installs the program on a clean Windows, starts it, says a verse into it, updates it and removes it.
 - A Windows voice read 108 English and 121 Russian test phrases, worded the way preachers name a verse. Efir found the verse in 100 and 115 of them, usually within a second after the phrase. In 89 and 112 it was sure enough to show the verse without the operator. A live preacher, a strong accent or an echoing hall is harder, and nobody has measured that yet.
 - Following a song was tried with synthesized speech and six recordings of one singer. Loud drums, choirs and improvisation will confuse it.
 - Efir began as the desk of one church, which runs its own edition at its services. This public edition is new. If your church tries it, [tell us how it went](https://github.com/exserega/efir-worship/issues/new/choose), good or bad.
