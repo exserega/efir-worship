@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { countLabel, uiText } from '../i18n.ts'
 import type { Evidence, VoiceMatch } from './useVoice'
 
 const labels: Record<Evidence, string> = {
@@ -11,10 +11,7 @@ const labels: Record<Evidence, string> = {
 }
 
 function consecutiveWords(n: number) {
-  const ending = n % 100
-  const word = ending >= 11 && ending <= 14 ? uiText("слов") : n % 10 === 1 ? uiText("слово")
-    : [2, 3, 4].includes(n % 10) ? uiText("слова") : uiText("слов")
-  return n + ' ' + word + uiText(" подряд")
+  return countLabel(n, uiText('слово'), uiText('слова'), uiText('слов')) + uiText(' подряд')
 }
 
 export function evidenceLabel(match: VoiceMatch, translation = match.verses[0]?.translation) {
@@ -26,5 +23,5 @@ export function evidenceLabel(match: VoiceMatch, translation = match.verses[0]?.
   if (!stats) return labels[match.evidence]
   if (stats.exact) return uiText("Дословно · ") + consecutiveWords(stats.consecutive)
   if (stats.matched < 3) return uiText("Похоже · ") + consecutiveWords(stats.consecutive)
-  return uiText("Похоже · ") + stats.matched + uiText(" из ") + stats.total + uiText(" ключевых слов")
+  return uiText("Похоже · ") + stats.matched + uiText(" из ") + countLabel(stats.total, uiText('ключевых слов', 'one'), uiText('ключевых слов'))
 }

@@ -82,15 +82,15 @@ export function EffectGallery({ value, change, multiline }: Props) {
         uiText("Толщина") : selected === 'glow' || selected === 'neon' ? uiText("Интенсивность") : uiText("Сдвиг")}
         effect={name} value={item.amount} change={amount => update({ amount }, 'amount')} />
       {selected === 'shadow' && <>
-        <Amount name="Направление, °" effect={name} min={-180} max={180} value={effects.shadow.angle ?? 0}
+        <Amount name={uiText('Направление, °')} effect={name} min={-180} max={180} value={effects.shadow.angle ?? 0}
           change={angle => update({ angle }, 'angle')} />
-        <Amount name="Размытие" effect={name} min={0} value={effects.shadow.blur ?? item.amount}
+        <Amount name={uiText('Размытие')} effect={name} min={0} value={effects.shadow.blur ?? item.amount}
           change={blur => update({ blur }, 'blur')} />
       </>}
       {selected === 'background' && <>
-        <Amount name="Скругление" effect={name} min={0} value={effects.background.radius ?? 0}
+        <Amount name={uiText('Скругление')} effect={name} min={0} value={effects.background.radius ?? 0}
           change={radius => update({ radius }, 'radius')} />
-        <Amount name="Расширение" effect={name} min={0} value={effects.background.spread ?? 0}
+        <Amount name={uiText('Расширение')} effect={name} min={0} value={effects.background.spread ?? 0}
           change={spread => update({ spread }, 'spread')} />
       </>}
       <EffectColor name={name} color={item.color} change={color => update({ color }, 'color')} />
@@ -101,7 +101,7 @@ export function EffectGallery({ value, change, multiline }: Props) {
           setEditingCurve(false)
           change({ ...effects, curve: curve ? 0 : 40 })
         }}>{curve ? uiText("Выпрямить") : uiText("Изогнуть")}</button></div>
-      {(editingCurve || !!curve) && <Amount effect={uiText("Текст")} name="Изгиб" min={-100} value={curve}
+      {(editingCurve || !!curve) && <Amount effect={uiText("Текст")} name={uiText('Изгиб')} min={-100} value={curve}
         change={next => { setEditingCurve(true); change({ ...effects, curve: next }, 'curve') }} />}
       {(multiline || !!curve) && <small>{uiText("Изгиб виден у одной строки без переносов после завершения ввода.")}</small>}
     </div>

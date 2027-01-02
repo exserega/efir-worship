@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { countLabel, uiText } from '../../i18n.ts'
 import { ArrowDown, ArrowUp, Combine, Scissors, TriangleAlert } from 'lucide-react'
 import { memo, useLayoutEffect, useRef, useState } from 'react'
 import { SlideContent } from '../../display/SlideContent'
@@ -37,7 +37,7 @@ const Frame = memo(function Frame({ original, index, sample, append, removedTo }
   return <div className="song-card" data-preview={removedTo ? 'removed' : sample && (incoming ? 'target' : 'source')}>
     <div className="song-caption"><span>{index + 1}</span><strong>{slide.section}</strong>
       {sample && <em>{uiText("Предпросмотр")}</em>}
-      <small>{slide.text.split('\n').length}{uiText(" стр.")}</small>
+      <small>{countLabel(slide.text.split('\n').length, uiText('стр.', 'one'), uiText('стр.'))}</small>
     </div>
     <div ref={ref} className="song-sample" style={{ aspectRatio: slideRatio(slide) }}>
       <SlideContent material={slide} renderText={(value, i) => {

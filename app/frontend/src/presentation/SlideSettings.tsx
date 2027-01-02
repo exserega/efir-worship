@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { numberLabel, uiText } from '../i18n.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Plus, Trash2, X } from 'lucide-react'
 import type { Slide, State } from '../protocol'
@@ -43,7 +43,7 @@ export function SlideSettings({ settings, tools, state, error, enabled }: {
   const names = entries.map(e => e.name.trim().toLowerCase())
   const conflict = item.hotkey && before.findIndex(s => s.id !== item.id && s.hotkey === item.hotkey)
   const invalid = reserved || (config && (names.includes('') || new Set(names).size !== names.length) ?
-    uiText("Введите разные названия без пустых строк") : tool === 'hotkey' && typeof conflict === 'number' && conflict >= 0 ? uiText("Эта клавиша назначена слайду № ") + (conflict+1) :
+    uiText("Введите разные названия без пустых строк") : tool === 'hotkey' && typeof conflict === 'number' && conflict >= 0 ? uiText('Эта клавиша назначена слайду ') + numberLabel + (conflict+1) :
     (theme || mark) && !name.trim() ? uiText("Введите название") :
     (theme ? [name] : config === 'theme' ? names : []).some(n =>
       [...builtins,...songs,...worship,...(theme ? presets.theme : [])].some(t => t.name.toLowerCase() === n.trim().toLowerCase()))

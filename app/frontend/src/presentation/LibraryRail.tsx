@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { countLabel, uiText } from '../i18n.ts'
 import {
   ChevronDown, ChevronUp, Files, Folder, LibraryBig, ListOrdered,
 } from 'lucide-react'
@@ -206,7 +206,7 @@ export function LibraryRail({ library, tab, enabled, collapsed, onTab, onCollaps
               <option value="">{uiText("Создать план…")}</option>
             </select><ChevronDown size={14} aria-hidden="true"/></div>}
             <h2 hidden={!classic || folded || browsing} title={plan.title} aria-label={plan.title+uiText(", материалов ")+library.items.length}>
-              {filter.trim() ? matched+uiText(" из ") : ''}{library.items.length}{uiText(" элем.")}
+              {filter.trim() ? matched+uiText(" из ") : ''}{countLabel(library.items.length, uiText('элем.', 'one'), uiText('элем.'))}
             </h2>
             <PlanActions key={plan.id} manage={(index,origin) => menu.prompt(plan.title,planActions(plan,onCommand)[index],origin)}
               onFilter={() => {

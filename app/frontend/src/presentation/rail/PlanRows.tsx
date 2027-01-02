@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { countLabel, numberLabel, uiText } from '../../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowUp, Clapperboard, Heading, Image, Layers, MicVocal, Music, Pencil,
   StickyNote, Video, X } from 'lucide-react'
@@ -92,14 +92,14 @@ export function PlanRows({library,filter,liveItemId,command,menu,enabled,collaps
         const number = index+1
         const live = id === liveItemId
         const detail = extra ? !['section','note'].includes(extra.kind) && <MediaLabel extra={extra}/> :
-          !file?.song && file && file.count + uiText(" сл.")
+          !file?.song && file && countLabel(file.count, uiText('сл.', 'one'), uiText('сл.'))
         return <button className="catalog-row" type="button" key={id} disabled={!enabled || (!file && !extra)}
-          {...menu.row('№ '+number+' · '+title,() => extra ? extraActions(index,extra) :
+          {...menu.row(numberLabel + number + ' · ' + title,() => extra ? extraActions(index,extra) :
             fileActions(library,file!,command,menu.history,item))}
           data-kind={kind} style={kind === 'section' ? {backgroundColor:extra?.color ?? '#31546b'} : undefined}
           data-position={id} data-viewed={viewed === id} data-live={live} data-multi={selection.current.includes(id)}
           aria-pressed={library.item_id === id} draggable={enabled}
-          title={type+' · '+title+(file?.song ? ' · '+file.count+uiText(" сл.") : '')+(live ? uiText(" · В программе") : '')}
+          title={type+' · '+title+(file?.song ? ' · '+countLabel(file.count, uiText('сл.', 'one'), uiText('сл.')) : '')+(live ? uiText(" · В программе") : '')}
           onDragStart={e => drag.begin(e,selection.group(id))}
           {...drag.handlers(id,title)}
           onClick={async e => {

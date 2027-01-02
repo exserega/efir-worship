@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { numberSign, uiText } from '../i18n.ts'
 import { DockMenu } from './DockMenu'
 import { ArrowRight, ChevronDown, Image, Snowflake, Square } from 'lucide-react'
 import { useCompactNames } from '../screens/OutputNames'
@@ -68,7 +68,7 @@ function caption({ state, mode, source, material, slide, output, target, layers,
   const owner = held ? route.held_presentation_id : route.base_presentation_id
   const local = !owner || owner === state.library?.presentation_id
   const current = mode === 'draft' ? slide : local && id ? state.plan.find(s => s.id === id) : null
-  const info = current ? '№' + (state.plan.indexOf(current) + 1) + ' · ' + current.section : ''
+  const info = current ? numberSign + (state.plan.indexOf(current) + 1) + ' · ' + current.section : ''
   return prefix + [info, material.reference || material.title].filter(Boolean).join(' · ')
 }
 
@@ -110,7 +110,7 @@ export function MonitorControls(props: Props) {
       </label>
       <strong title={label}>{label}</strong>
       {mode === 'draft' && props.prepared && !props.verseControls && <button type="button" className="draft-take"
-        aria-label={slideNumber ? uiText("Показать №") + slideNumber : uiText("Показать подготовленный стих")}
+        aria-label={slideNumber ? uiText('Показать ', 'slide') + numberSign + slideNumber : uiText("Показать подготовленный стих")}
         title={uiText("Показать в программе · ") + (props.prepared.reference || props.prepared.title)}
         disabled={!canPublish} onClick={props.publish}><ArrowRight size={15}/><span>{uiText("Показать")}</span></button>}
       {hall && props.connected && <button type="button" className="clear-hall" title={clear}
@@ -128,7 +128,7 @@ export function MonitorControls(props: Props) {
         <div role="group" aria-label={uiText("Быстрые команды показа")} className="monitor-actions">
           <button type="button" className="take-prepared" onClick={props.publish} disabled={!canPublish}
             title={props.prepared ? uiText("Показать в программе · ") + (props.prepared.reference || props.prepared.title) : uiText("Выберите материал")}>
-            <ArrowRight size={14}/>{uiText("Показать")}{slideNumber ? ' №' + slideNumber : props.prepared ? uiText(" стих") : ''}
+            <ArrowRight size={14}/>{uiText("Показать")}{slideNumber ? ' ' + numberSign + slideNumber : props.prepared ? uiText(" стих") : ''}
           </button>
           <button type="button" aria-label={uiText("Затемнить")} aria-pressed={black} disabled={!enabled || !active.length} title={uiText("Затемнить все выходы · B")}
             onClick={() => toggle('black')}><Square size={13}/>{uiText("Затемнить")}<kbd className="shortcut-key">B</kbd></button>

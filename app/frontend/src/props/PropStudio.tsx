@@ -107,7 +107,7 @@ export function PropStudio({ initial, enabled, error, close, save }: Props) {
       <strong>{uiText("Оверлей")}</strong>
       <input aria-label={uiText("Название оверлея")} maxLength={80} value={item.name} onChange={e => change({name:e.target.value})}/>
       <button title={uiText("Отменить")} disabled={!past.length} onClick={() => travel(true)}><Undo2/></button>
-      <button title={uiText("Повторить")} disabled={!future.length} onClick={() => travel(false)}><Redo2/></button>
+      <button title={uiText('Повторить', 'redo')} disabled={!future.length} onClick={() => travel(false)}><Redo2/></button>
       <button aria-pressed={!!preview} onClick={() => show(preview ? undefined : showNow())}><Eye/>{preview ? uiText("К правке") : uiText("Просмотр")}</button>
       <button data-save className="stage-apply" disabled={!enabled || !item.name.trim()}
         onClick={() => void save({...item,name:item.name.trim()})}><Save/>{uiText("Сохранить")}</button>

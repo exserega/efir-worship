@@ -4,11 +4,12 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { english } from '../frontend/src/i18n/en.ts'
-import { language, uiText } from '../frontend/src/i18n.ts'
+import * as ru from '../frontend/src/i18n.ts?russian'
 
 test('Russian remains the default and never rewrites Bible text', () => {
-  assert.equal(language, 'ru')
-  assert.equal(uiText('Настройки'), 'Настройки')
+  assert.equal(ru.language, 'ru')
+  assert.equal(ru.uiText('Настройки'), 'Настройки')
+  assert.equal(ru.uiText(' Повторить ', 'redo'), ' Повторить ')
 })
 
 test('the first start follows the system language and a saved choice wins', async () => {
@@ -36,29 +37,70 @@ test('the first start follows the system language and a saved choice wins', asyn
   }
 })
 
-test('English translates known labels and preserves surrounding spaces', async () => {
+async function inEnglish(check) {
   globalThis.window = {}
   globalThis.location = { search: '?lang=en' }
   try {
     const en = await import('../frontend/src/i18n.ts?english')
     assert.equal(en.language, 'en')
-    assert.equal(en.uiText('  Библия '), '  Bible ')
-    assert.equal(en.uiText('Библия · Моя заметка'), 'Библия · Моя заметка')
-    assert.equal(en.uiText('constructor'), 'constructor')
+    await check(en)
   } finally {
     delete globalThis.location
     delete globalThis.window
   }
-})
+}
+
+test('English translates known labels and preserves surrounding spaces', () => inEnglish(({ uiText }) => {
+  assert.equal(uiText('  Библия '), '  Bible ')
+  assert.equal(uiText('Библия · Моя заметка'), 'Библия · Моя заметка')
+  assert.equal(uiText('constructor'), 'constructor')
+  assert.equal(uiText(' Повторить ', 'redo'), ' Redo ')
+  assert.equal(uiText('Повторить', 'play'), 'Replay')
+  assert.equal(uiText('Повторить', 'unknown'), 'Retry')
+  assert.equal(uiText('Отменить', 'cancel'), 'Cancel')
+  assert.equal(uiText('Отменить'), 'Undo')
+  assert.equal(uiText('Адрес', 'web'), 'Address')
+  assert.equal(uiText('Адрес'), 'Reference')
+  assert.equal(uiText('В', 'height'), 'H')
+  assert.equal(uiText('Ш'), 'W')
+}))
+
+test('slide numbers preserve Russian spacing and use a compact English sign', () => inEnglish(en => {
+  assert.equal(ru.numberSign + 3, '№3')
+  assert.equal(ru.numberLabel + 3, '№ 3')
+  assert.equal(en.numberLabel + 3, '#3')
+  assert.equal(en.numberSign + [2, 3].join(en.uiText(' или №')), '#2 or #3')
+  assert.equal(en.uiText('Текущему слайду (№') + 3 + ')', 'Current slide (#3)')
+}))
+
+test('counts follow the language of the desk', () => inEnglish(async en => {
+  const values = [0, 1, 2, 5, 11, 21, 22, 101]
+  const songs = desk => values.map(n => desk.countLabel(n, ...['песня', 'песни', 'песен'].map(s => desk.uiText(s))))
+  assert.deepEqual(songs(ru), ['0 песен', '1 песня', '2 песни', '5 песен', '11 песен', '21 песня', '22 песни', '101 песня'])
+  assert.deepEqual(songs(en), ['0 songs', '1 song', '2 songs', '5 songs', '11 songs', '21 songs', '22 songs', '101 songs'])
+  assert.equal(en.countLabel(21, 'slide', 'slides'), '21 slides')
+  assert.equal(en.countLabel(1, en.uiText('стр.', 'one'), en.uiText('стр.')), '1 line')
+  const { evidenceLabel } = await import('../frontend/src/scripture/evidence.ts?english')
+  const quote = consecutive => evidenceLabel({ quote_stats: { test: { exact: true, consecutive } } }, 'test')
+  assert.match(quote(1), /1 word in a row$/)
+  assert.match(quote(21), /21 words in a row$/)
+}))
 
 test('all explicit UI labels have English translations', () => {
   const root = fileURLToPath(new URL('../frontend/src/', import.meta.url))
   const missing = new Set()
   for (const name of readdirSync(root, { recursive: true })) {
+    if (name.endsWith('.css')) {
+      const css = readFileSync(join(root, name), 'utf8')
+      assert.doesNotMatch(css, /content:\s*['"][^'"\n]*[а-яё]/i, name)
+      continue
+    }
     if (!/\.tsx?$/.test(name)) continue
     const source = readFileSync(join(root, name), 'utf8')
-    for (const [, literal] of source.matchAll(/uiText\(("(?:[^"\\]|\\.)*")\)/g)) {
-      const label = JSON.parse(literal).trim()
+    const calls = /uiText\(("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')(?:,\s*['"](\w+)['"])?\)/g
+    for (const [, literal, sense] of source.matchAll(calls)) {
+      const key = literal.startsWith('"') ? JSON.parse(literal) : literal.slice(1, -1).replaceAll("\\'", "'")
+      const label = key.trim() + (sense ? '|' + sense : '')
       if (!english[label]?.trim() || /[а-яё]/i.test(english[label].replace('Эфир — Писание', ''))) missing.add(label)
     }
   }

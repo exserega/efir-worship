@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { numberSign, uiText } from '../../i18n.ts'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { SlideContent } from '../../display/SlideContent'
 import type { Slide, SongLayout } from '../../protocol'
@@ -68,7 +68,7 @@ export function StyleDialog({ width, separate, marked, slides, selected, layout,
       event.stopPropagation()
       if ((event.ctrlKey || event.metaKey) && event.code === 'KeyS') event.preventDefault()
     }} onCancel={event => { event.preventDefault(); event.stopPropagation(); close() }}>
-    <header><h3>{uiText("Оформление песни")}</h3><span>{uiText("Образец №")}{slides.findIndex(s => s.id === selected) + 1}{uiText(" · Предпросмотр")}</span></header>
+    <header><h3>{uiText("Оформление песни")}</h3><span>{uiText('Образец ') + numberSign}{slides.findIndex(s => s.id === selected) + 1}{uiText(" · Предпросмотр")}</span></header>
     <div className="style-scope" role="group" aria-label={uiText("Какие слайды оформить")}>
       <button className="button" type="button" aria-pressed={!similar} onClick={() => setSimilar(false)}>
         {marked.size ? uiText("Выбранные") : uiText("Вся песня")} · {candidates.length}

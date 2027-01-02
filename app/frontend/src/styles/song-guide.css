@@ -179,8 +179,7 @@
 }
 @container notice (max-width: 610px) {
   .song-notice-text { font-size: 0; }
-  .song-notice-text::after { content: "Другая песня"; font-size: 12px; }
-  .song-change[data-held=true] .song-notice-text::after { content: "Было"; }
+  .song-notice-text::after { content: attr(data-short); font-size: 12px; }
 }
 @container notice (max-width: 465px) {
   .song-change .song-open { gap: 5px; padding-left: 5px; font-size: 12px; }

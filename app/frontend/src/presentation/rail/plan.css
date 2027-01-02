@@ -98,7 +98,7 @@
 .presentation-console .catalog-rail .plan-rows[data-edge=before] { box-shadow:inset 0 -2px var(--toolbar-highlight); }
 .presentation-console .catalog-rail [data-edge=after] { box-shadow:inset 0 -2px var(--toolbar-highlight); }
 .presentation-console .catalog-rail :is([data-edge=inside],[data-edge=replace]) { outline:2px solid var(--toolbar-highlight); outline-offset:-2px; }
-.catalog-rail [data-edge=replace]::after { content:'Заменить…'; color:var(--toolbar-highlight); }
+.catalog-rail [data-edge=replace]::after { content:attr(data-replace); color:var(--toolbar-highlight); }
 .catalog-rail [data-edge=replace] .item-folder { display:none; }
 
 .presentation-console .rail-filter {

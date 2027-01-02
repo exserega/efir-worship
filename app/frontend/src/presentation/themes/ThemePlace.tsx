@@ -29,7 +29,7 @@ export function ThemePlace({ layout,index,text,shape,autoHeight,change }:{
             <Metric label="X" value={box.x} onChange={x => set({ x })}/>
             <Metric label="Y" value={box.y} onChange={y => set({ y })}/>
             <Metric symbol={uiText("Ш")} label={uiText("Ширина")} min={1} max={32768} value={box.width} onChange={width => set({ width })}/>
-            <Metric symbol={uiText("В")} label={uiText("Высота")} min={1} max={32768} value={box.height} onChange={height => set({ height })}/>
+            <Metric symbol={uiText('В', 'height')} label={uiText("Высота")} min={1} max={32768} value={box.height} onChange={height => set({ height })}/>
           </div>
         </div> : <>
           <ObjectInspector key={index} layout={layout} index={index} box={box} text={text} field={field} autoHeight={autoHeight}

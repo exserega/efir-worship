@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { numberLabel, uiText } from '../../i18n.ts'
 import { Layers, Square, TriangleAlert } from 'lucide-react'
 import type { useEditorHistory } from './useEditorHistory'
 
@@ -10,10 +10,10 @@ export function SimilarControls({ history, saving }: { history: History; saving:
   if (history.batchSelection.ids.size) return null
   const numbers = history.slides.flatMap((s, i) => peers.has(s.id) ? [i + 1] : [])
   const hint = uiText("Строки ") + pattern + '. ' + (numbers.length
-    ? uiText("Оформление меняется вместе со слайдами № ") + numbers.join(', ') + uiText(". Текст остаётся своим.")
+    ? uiText('Оформление меняется вместе со слайдами ') + numberLabel + numbers.join(', ') + uiText(". Текст остаётся своим.")
     : uiText("Других подходящих слайдов нет."))
   const warning = sessionOnly ? uiText("Исключение действует до закрытия редактора") :
-    skipped.length ? uiText("За краем кадра или перекрытие. Пропущены № ") + skipped.join(', ') : ''
+    skipped.length ? uiText('За краем кадра или перекрытие. Пропущены ') + numberLabel + skipped.join(', ') : ''
   return <div className="similar-controls" role="group" aria-label={uiText("Оформление слайдов")}>
     <span className="similar-pattern" title={hint}>{uiText("Строки ")}{pattern}</span>
     <button type="button" aria-pressed={enabled} disabled={saving} title={hint}

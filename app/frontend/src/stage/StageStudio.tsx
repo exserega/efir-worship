@@ -154,7 +154,7 @@ export function StageStudio({ backLabel = uiText("К пульту"), templates, 
       <strong>{uiText("Макеты сцены")}</strong>
       <input aria-label={uiText("Название макета")} maxLength={80} value={layout.name} onChange={e => change({name:e.target.value})}/>
       <button title={uiText("Отменить")} disabled={!past.length} onClick={() => travel(true)}><Undo2/></button>
-      <button title={uiText("Повторить")} disabled={!future.length} onClick={() => travel(false)}><Redo2/></button>
+      <button title={uiText('Повторить', 'redo')} disabled={!future.length} onClick={() => travel(false)}><Redo2/></button>
       <button aria-pressed={preview} onClick={() => show(!preview)}><Eye/>{preview ? uiText("К правке") : uiText("Просмотр")}</button>
       <button data-save disabled={!canSave || !dirty} onClick={() => void save(false)}><Save/>{uiText("Сохранить")}</button>
       <button className="stage-apply" disabled={!canSave} onClick={() => void save(true)}>

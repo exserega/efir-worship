@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { countLabel, uiText } from '../../i18n.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ListChecks } from 'lucide-react'
@@ -8,10 +8,8 @@ import { useSongCare } from './useSongCare'
 import './care.css'
 
 interface Props { command: LibraryCommand; enabled: boolean; error: string }
-const plural = new Intl.PluralRules('ru')
 function count(n: number) {
-  const form = plural.select(n)
-  return n + (form === 'one' ? uiText(" песню") : form === 'few' ? uiText(" песни") : uiText(" песен"))
+  return countLabel(n, uiText('песню'), uiText('песни'), uiText('песен'))
 }
 
 export function CareButton({ compact, ...tools }: Props & { compact?: boolean }) {

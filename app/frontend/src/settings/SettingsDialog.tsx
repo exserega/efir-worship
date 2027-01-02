@@ -125,7 +125,7 @@ export function SettingsDialog({ host, voice }: {
             {tab === 'general' && <label className="pref-language" data-setting="ui.language">
               {settings['ui.language'].label}
               <select value={language} onChange={e => changeLanguage(e.target.value === 'en' ? 'en' : 'ru')}>
-                <option value="ru">Русский</option><option value="en">English</option>
+                <option value="ru">{uiText('Русский')}</option><option value="en">English</option>
               </select>
             </label>}
             {audio && <IconButton label={uiText("Обновить устройства")} onClick={() => void devices.refresh()}>

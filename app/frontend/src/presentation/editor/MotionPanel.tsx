@@ -56,7 +56,7 @@ export function MotionPanel({ box,target,change,slideBlock }:Props) {
     <div className="fx-heading">
       <strong>{kind ? {...classic,...extended}[kind] : uiText("Без анимации")}</strong>
       <button type="button" disabled={!kind || reduced} onClick={() => play(preview ? 0 : showNow())}>
-        {preview ? <><Square size={12}/>{uiText("Стоп")}</> : <><Play size={13}/>{uiText("Повторить")}</>}
+        {preview ? <><Square size={12}/>{uiText("Стоп")}</> : <><Play size={13}/>{uiText('Повторить', 'play')}</>}
       </button>
     </div>
     {reduced && <small>{uiText("В системе включено уменьшение движения. Текст виден сразу.")}</small>}

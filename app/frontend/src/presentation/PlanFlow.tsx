@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { countLabel, uiText } from '../i18n.ts'
 import { ChevronDown, ChevronRight, Clapperboard, Music2, NotebookPen, Radio } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { DeckTiles, leaveSong, type TileOptions } from './DeckTiles'
@@ -210,7 +210,7 @@ export function PlanFlow({ options, filtered, reset, target, children }: Props) 
                 onClick={() => fold(row.id,!hidden)}><Arrow size={15}/></button>
               <span>{index + 1}</span><Icon size={14}/>
               <strong title={file.title}>{file.title}</strong>
-              <small>{file.count}{uiText(" сл.")}</small>
+              <small>{countLabel(file.count, uiText('сл.', 'one'), uiText('сл.'))}</small>
               {open ? <span>{uiText("Открыто")}</span> :
                 <button type="button" disabled={!enabled} title={uiText("Открыть без показа")} onClick={() => {
                   fold(row.id,false)

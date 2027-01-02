@@ -86,7 +86,7 @@ export function VideoEditor({ selected, onSaved }: { selected: string | null; on
           <option value="clock">{uiText("Часы и дата · без сети")}</option><option value="url">{uiText("Адрес HTTPS")}</option>
         </select>
       </Row>}
-      {web && address !== 'efir:clock' && <Row name="video.address" label={uiText("Адрес")}>
+      {web && address !== 'efir:clock' && <Row name="video.address" label={uiText('Адрес', 'web')}>
         <input aria-labelledby={labelId('video.address')} value={address} disabled={active} placeholder="https://…"
           onChange={e => set({ ...draft, address: e.target.value })}/>
       </Row>}

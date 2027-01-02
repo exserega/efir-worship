@@ -14,7 +14,7 @@ export function EffectStatus({ queue }: { queue: Queue }) {
   const { effects, pending } = queue
   if (pending) return <div className="effect-status">
     <span role="status">{uiText("Отложенный запуск · ")}{pending.asset.name}</span>
-    <button type="button" onClick={queue.cancelPending}>{uiText("Отменить")}</button>
+    <button type="button" onClick={queue.cancelPending}>{uiText('Отменить', 'cancel')}</button>
   </div>
   if (!effects.length) return null
   const names = effects.map(e => e.asset.name).join(', ')

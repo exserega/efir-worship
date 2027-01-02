@@ -67,7 +67,7 @@ export function ScriptureAssistant() {
         </button>) : <p className="muted" key={match.reference}>{match.reference}{uiText(" · Текст отсутствует в выбранном переводе.")}</p>)}
     </section>
     <button type="button" className="button" onClick={() => changeLanguage(language === 'en' ? 'ru' : 'en')}>
-      {language === 'en' ? 'Русский' : 'English'}
+      {language === 'en' ? uiText('Русский') : 'English'}
     </button>
     <AssistantLookup ready={ready && !presenter.busy} onShow={(verse) => void presenter.send(verse)} />
   </main>

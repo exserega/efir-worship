@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { countLabel, numberLabel, uiText } from '../../i18n.ts'
 import type { CatalogSong } from '../../transport/catalog'
 import type { Contents, SearchFile } from '../../transport/find'
 import { findSongs, normalized, type catalogIndex } from '../catalog/search'
@@ -59,10 +59,10 @@ export function documents(library:LibraryView, plans:boolean, contents:Contents,
     const match = key ? lines.findIndex(line => normalized(line).includes(key)) : -1
     if (!nameMatch && match < 0) continue
     const origin = ('archived' in item && item.archived ? uiText("Архив · ") : '') +
-      (plans ? item.count+uiText(" элем.") : item.count+uiText(" сл."))
+      (plans ? countLabel(item.count, uiText('элем.', 'one'), uiText('элем.')) : countLabel(item.count, uiText('сл.', 'one'), uiText('сл.')))
     const sample = lines[match < 0 ? 0 : match]
     found.push({kind:plans ? 'plan' : 'presentation', id:item.id, title:item.title, lines, match,
-      origin, info:match >= 0 ? '№ '+(match+1)+' · '+excerpt(sample,key)
+      origin, info:match >= 0 ? numberLabel + (match+1) + ' · ' + excerpt(sample,key)
         : folder || (sample && excerpt(sample,'')) || (plans ? uiText("Пустой план") : uiText("Нет текста"))})
   }
   return found

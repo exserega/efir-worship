@@ -19,13 +19,23 @@ function initialLanguage(): Language {
 
 export const language = initialLanguage()
 export const uiLocale = language === 'en' ? 'en-US' : 'ru-RU'
+export const numberSign = language === 'en' ? '#' : '№'
+export const numberLabel = language === 'en' ? '#' : '№ '
+
+const plural = new Intl.PluralRules(uiLocale)
+export function countLabel(value: number, one: string, few: string, many = few) {
+  const form = plural.select(value)
+  return value + ' ' + (form === 'one' ? one : form === 'few' ? few : many)
+}
 
 // Translate only interface copy. Never scan rendered text or rewrite imported content.
-export function uiText(source: string): string {
+export function uiText(source: string, sense?: string): string {
   if (language !== 'en') return source
   const key = source.trim()
-  if (!Object.hasOwn(english, key)) return source
-  return source.replace(key, () => english[key])
+  const specific = sense && key + '|' + sense
+  const entry = specific && Object.hasOwn(english, specific) ? specific : key
+  if (!Object.hasOwn(english, entry)) return source
+  return source.replace(key, () => english[entry])
 }
 
 // Module-level menus and keyboard labels are built once, so switch at a clean page boundary.

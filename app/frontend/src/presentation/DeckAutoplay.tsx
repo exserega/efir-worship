@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { numberLabel, uiText } from '../i18n.ts'
 import { useRef, useState } from 'react'
 import { ChevronDown, Play, Square, Timer, X } from 'lucide-react'
 import type { Autoplay, Slide, State } from '../protocol'
@@ -85,7 +85,7 @@ export function DeckAutoplay({ state, enabled, selected, play, stop }: Props) {
           {first && first !== slides[0] && <label>{uiText("Начать")}<select value={fromStart ? 'first' : 'selected'}
             onChange={e => setFromStart(e.target.value === 'first')}>
             <option value="first">{uiText("С начала")}</option>
-            <option value="selected">{uiText("Со слайда № ")}{state.plan.indexOf(first)+1}</option>
+            <option value="selected">{uiText('Со слайда ') + numberLabel}{state.plan.indexOf(first)+1}</option>
           </select></label>}
           <label className="cue-check"><input type="checkbox" checked={loop} onChange={e => setLoop(e.target.checked)}/>{uiText("Повторять по кругу")}</label>
           <small>{last && !loop ? uiText("Выбран последний слайд. Выберите начало или включите повтор.") :
