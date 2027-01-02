@@ -16,4 +16,5 @@
 .monitor-obs:has(.verse-viewport) {
   background-image: var(--checker-pattern); background-size: var(--checker-size) var(--checker-size);
 }
-.verse-preview:has(.verse-viewport) { position: relative; aspect-ratio: 16/9; min-height: 0; padding: 0; }
+.verse-preview:has(.verse-viewport, .song-viewport) { position: relative; aspect-ratio: 16/9; min-height: 0; padding: 0; }
+.verse-preview[data-audience=true]:has(.verse-viewport, .song-viewport) { aspect-ratio: var(--audience-ratio); }

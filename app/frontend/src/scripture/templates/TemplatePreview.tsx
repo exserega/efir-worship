@@ -2,11 +2,13 @@ import { uiText } from '../../i18n.ts'
 import { useRef, useState, type PointerEvent } from 'react'
 import { Scan } from 'lucide-react'
 import { VerseCanvas } from '../../display/VerseCanvas'
-import type { ScriptureText, VerseTemplate, VerseBlock } from '../../protocol'
+import type { ScriptureText, Surface, VerseTemplate, VerseBlock } from '../../protocol'
+import { frameHeight } from '../../display/audienceShape'
 import { intersects, updateBlock, type BlockKey, type Rect } from './blocks'
 import { usePreviewPassage } from './PreviewPassage'
 
 interface Props {
+  surface: Surface
   verse: ScriptureText
   layout: VerseTemplate
   active: BlockKey
@@ -18,8 +20,9 @@ function clamp(n: number, min: number, max: number) {
   return Math.min(max, Math.max(min, Math.round(n)))
 }
 
-export function TemplatePreview({ verse, layout, active, select, change }: Props) {
-  const [wide, setWide] = useState(false)
+export function TemplatePreview({ surface, verse, layout, active, select, change }: Props) {
+  const [audience, setAudience] = useState(surface === 'audience')
+  const height = frameHeight('audience')
   const [guides, showGuides] = useState(true)
   const [size, setSize] = useState(layout.size)
   const [addressSize, setAddressSize] = useState(layout.reference_size)
@@ -62,16 +65,16 @@ export function TemplatePreview({ verse, layout, active, select, change }: Props
   return <div className="vt-proof">
     <div className="vt-sizes">
       {options ?? <strong>{uiText("Предпросмотр")}</strong>}
-      <div className="vt-group">
-        <button type="button" aria-pressed={!wide} onClick={() => setWide(false)}>1920 × 1080</button>
-        <button type="button" aria-pressed={wide} onClick={() => setWide(true)}>1920 × 720</button>
-      </div>
+      {height === 1080 ? <span>1920 × {height}</span> : <div className="vt-group">
+        <button type="button" aria-pressed={!audience} onClick={() => setAudience(false)}>1920 × 1080</button>
+        <button type="button" aria-pressed={audience} onClick={() => setAudience(true)}>1920 × {height}</button>
+      </div>}
       <button type="button" aria-pressed={guides} aria-label={uiText("Рамки блоков")} title={uiText("Рамки блоков")}
         onClick={() => showGuides(!guides)}><Scan size={16}/></button>
     </div>
     <div className="vt-space">
-      <div className="vt-canvas" data-wide={wide}>
-        <VerseCanvas verse={displayed} layout={layout} onFit={setSize} onReferenceFit={setAddressSize}/>
+      <div className="vt-canvas" data-audience={audience}>
+        <VerseCanvas surface={audience ? 'audience' : 'stage'} verse={displayed} layout={layout} onFit={setSize} onReferenceFit={setAddressSize}/>
         {guides && outline('text', layout)}
         {guides && address && outline('reference', address)}
       </div>

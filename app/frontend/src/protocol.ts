@@ -1,4 +1,5 @@
 import { uiText } from './i18n.ts'
+import { defaultShape, type AudienceShape } from './display/audienceShape.ts'
 import type { Prop, Collection, ActiveProp, PropOperation } from './props/types'
 import type { StageOperation, StageScreen, StageTemplate } from './stage/types'
 import type { LibraryOperation, LibraryView } from './presentation/libraryProtocol'
@@ -230,6 +231,7 @@ export interface Version {
 }
 
 export interface Preferences {
+  audience_shape: AudienceShape
   logo_asset_id: string | null
   logo_targets: ('audience' | 'stage')[]
   startup_service: boolean
@@ -239,6 +241,7 @@ export interface Preferences {
 }
 
 export const defaultPreferences: Preferences = {
+  audience_shape: defaultShape,
   logo_asset_id: null,
   logo_targets: ['audience'],
   startup_service: false,
@@ -274,6 +277,7 @@ export interface State extends Version {
 }
 
 export interface Frame extends Version {
+  audience_shape?: AudienceShape
   layers?: ShowLayers
   surface: Display
   mode: 'offline' | 'black' | 'frozen' | 'live'

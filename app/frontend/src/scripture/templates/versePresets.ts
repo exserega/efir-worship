@@ -1,6 +1,7 @@
 import { uiText } from '../../i18n.ts'
 import type { Surface, TextBox, TextEffects, VerseTemplate } from '../../protocol'
 import { fromLegacy } from '../../display/verseLayout'
+import { frameHeight } from '../../display/audienceShape'
 import { separate } from './blocks'
 
 export const center: VerseTemplate = {
@@ -29,7 +30,7 @@ function ink(outline = 18): TextEffects {
 // Области заданы в процентах, кегль и трекинг — при ширине кадра 1920.
 // Каждый элемент остаётся редактируемым полем перевода, включая составной адрес.
 export function versePresets(surface:Surface):Record<string,VerseTemplate> {
-  const height = surface==='audience' ? 720 : 1080
+  const height = frameHeight(surface)
   function field([[x,y,w,h],style]:Field, solid:boolean):TextBox {
     return {x:x*19.2,y:y*height/100,width:w*19.2,height:h*height/100,
       sizing:'wrap',color:'#ffffff',vertical:'center',align:'center',line_height:1.14,

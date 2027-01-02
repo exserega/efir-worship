@@ -147,8 +147,8 @@ export function ScriptureConsole() {
             onChange={(event) => setVerse({ ...verse, translation: undefined, reference: event.target.value })} /></label>
           <label>{uiText("Текст стиха")}<textarea required maxLength={1600} rows={4} placeholder={uiText("Выберите стих в Библии или вставьте текст")}
             value={verse.text} onChange={(event) => setVerse({ ...verse, translation: undefined, text: event.target.value })} /></label>
-          <div className="verse-preview" aria-label={uiText("Предпросмотр стиха")}>
-            {layout && verse.text.trim() ? <VerseCanvas layout={layout} verse={verse}/>
+          <div className="verse-preview" data-audience={destination === 'efir'} aria-label={uiText("Предпросмотр стиха")}>
+            {layout && verse.text.trim() ? <VerseCanvas surface={surface} layout={layout} verse={verse}/>
               : verse.text.trim() ? <div className="lower-third" data-dense={verse.text.length > 180}>
               <p>{verse.text}</p>{verse.reference && <span>{verse.reference}</span>}
             </div> : <span className="muted">{uiText("Предпросмотр стиха")}</span>}

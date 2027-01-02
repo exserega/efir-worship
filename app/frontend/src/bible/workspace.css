@@ -46,7 +46,7 @@
 .bw-tiles button[aria-pressed=true] { border-color:var(--toolbar-highlight); background:var(--toolbar-selected) }
 .bw-tiles button[data-live=true] { border-color:var(--deck-live); color:var(--deck-live) }
 .bw-live { display:inline-flex; align-items:center; gap:4px; height:1em; align-self:center; font-style:normal; font-weight:600 }
-.bw-frame { aspect-ratio:8/3; position:relative; overflow:hidden; background:var(--deck-checks); container-type:size }
+.bw-frame { aspect-ratio:var(--audience-ratio); position:relative; overflow:hidden; background:var(--deck-checks); container-type:size }
 .bw-tile > span { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; padding:4px 7px; font-size:12px }
 .bw-tile > div:not(.bw-frame) { font-size:16px; line-height:1.42; padding:1px 8px 8px; color:var(--text); white-space:pre-wrap }
 .bw-actions select { max-width:132px; text-overflow:ellipsis; }

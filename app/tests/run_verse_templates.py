@@ -10,6 +10,7 @@ from run_editor_browser import preview, send
 
 def verify(ctx, shots):
     api = ctx.request
+    send(api, "save_preferences", preferences={"audience_shape": "8:3"})
     verses = [{"reference": f"Иоанна 1:{n}", "text": f"Строка {n}. " + "Пример текста для проверки. " * 2}
               for n in range(1, 9)]
     assert api.post("/api/bible/import", data={"translation": "Первый", "verses": verses}).ok

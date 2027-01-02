@@ -1,6 +1,7 @@
 import { language, uiText } from '../../i18n.ts'
 import type { MediaCue } from '../../media/types'
 import { center, initialTheme, presets } from './versePresets'
+import { frameHeight } from '../../display/audienceShape'
 import { VerseStudio } from './VerseStudio'
 import { Monitor, Palette, Presentation, Radio, X } from 'lucide-react'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -49,7 +50,7 @@ function DesignerDialog({ templates, initial, verse, media, enabled, save, error
   const changed = JSON.stringify(draft) !== JSON.stringify(original)
   const conflict = JSON.stringify(templates) !== JSON.stringify(original)
   const layout = draft[surface] ?? presets[surface]
-  const initialStyle = useMemo(() => initialTheme(surface),[surface])
+  const initialStyle = useMemo(() => initialTheme(surface),[surface,frameHeight(surface)])
   const [backdrop] = useState(media?.asset.kind==='audio' ? undefined : media)
   function preset(value: VerseTemplate) {
     update({...draft,[surface]:value})
@@ -97,7 +98,7 @@ function DesignerDialog({ templates, initial, verse, media, enabled, save, error
         update(next)
       }}
       simple={layout.composition ? undefined : () => setSimple(true)}/></EditorFonts> : <div className="vt-work">
-      <TemplatePreview layout={layout} verse={example} change={change} active={active} select={focusBlock}/>
+      <TemplatePreview surface={surface} layout={layout} verse={example} change={change} active={active} select={focusBlock}/>
       <div className="vt-fields" key={surface}>
         <section>
           <button type="button" onClick={() => setSimple(false)}>{uiText("Редактор слайдов")}</button>

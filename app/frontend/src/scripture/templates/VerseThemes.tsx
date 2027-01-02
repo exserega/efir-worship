@@ -4,6 +4,7 @@ import { BookmarkPlus, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
 import type { ScriptureText, Surface, VerseTemplate } from '../../protocol'
 import { VerseCanvas } from '../../display/VerseCanvas'
 import { versePresets } from './versePresets'
+import { frameHeight } from '../../display/audienceShape'
 import './themes.css'
 
 type Saved = Record<string,VerseTemplate>
@@ -19,7 +20,9 @@ function read(key:string): Saved {
 const ThemeCard = memo(function ThemeCard({theme,verse,surface}: {
   theme:VerseTemplate; verse:ScriptureText; surface:Surface
 }) {
-  return <span className="vs-swatch" aria-hidden="true">
+  const frame = theme.composition
+  return <span className="vs-swatch" aria-hidden="true"
+    style={{aspectRatio:frame ? frame.width / frame.height : 1920 / frameHeight(surface)}}>
     <VerseCanvas layout={theme} verse={verse} surface={surface}/>
   </span>
 })
@@ -29,7 +32,7 @@ export function VerseThemes({value,verse,surface,apply,preview}: {
   value:VerseTemplate; verse:ScriptureText; surface:Surface; apply:(template:VerseTemplate) => void
 }) {
   const storage = 'efir.verse.styles.' + surface
-  const presets = useMemo(() => versePresets(surface),[surface])
+  const presets = useMemo(() => versePresets(surface),[surface,frameHeight(surface)])
   const [styles, save] = useState(() => read(storage))
   const [name, rename] = useState('')
   const [warning, warn] = useState('')
@@ -149,7 +152,7 @@ export function AudienceTheme({disabled,apply}: {
     }
   },[])
   const names = Object.keys(styles)
-  const ready = useMemo(() => versePresets('audience'),[])
+  const ready = useMemo(() => versePresets('audience'),[frameHeight('audience')])
   return <select aria-label={uiText("Тема зала")} title={uiText("Применить тему к следующему показу Писания в зале")}
     disabled={disabled} value="" onChange={e => {
       const option = e.target.selectedOptions[0]
