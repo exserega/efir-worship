@@ -35,7 +35,7 @@ ONNX_NOTICES = {"LICENSE": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa228
 # Optional groups from pyproject.toml that the release includes.
 EXTRAS = ("speech",)
 # Only tracked files are packed, so a local library or recording can never slip in.
-SERVER_FOLDERS = ("backend", "scripture", "asr", "semantic", "translations")
+SERVER_FOLDERS = ("backend", "scripture", "asr", "semantic", "translations", "starter")
 
 
 def run(*command, cwd=ROOT, **options):

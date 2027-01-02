@@ -1,0 +1,17 @@
+[
+  {"file": "alpine-sunset.jpg", "en": "Alpine sunset", "ru": "Закат в горах"},
+  {"file": "starry-sky.jpg", "en": "Starry sky", "ru": "Звёздное небо"},
+  {"file": "golden-sea.jpg", "en": "Golden sea", "ru": "Золотое море"},
+  {"file": "forest-light.jpg", "en": "Light in the forest", "ru": "Свет в лесу"},
+  {"file": "northern-lights.jpg", "en": "Northern lights", "ru": "Северное сияние"},
+  {"file": "evening-wave.jpg", "en": "Evening wave", "ru": "Вечерняя волна"},
+  {"file": "chapel-under-stars.jpg", "en": "Chapel under the stars", "ru": "Часовня под звёздами"},
+  {"file": "lake-mist.jpg", "en": "Mist over the lake", "ru": "Туман над озером"},
+  {"file": "dusk-trees.jpg", "en": "Trees at dusk", "ru": "Деревья в сумерках"},
+  {"file": "foggy-forest.jpg", "en": "Foggy forest", "ru": "Лес в тумане"},
+  {"file": "dark-hills.jpg", "en": "Quiet hills", "ru": "Тихие холмы"},
+  {"file": "desert-sunrise.jpg", "en": "Desert sunrise", "ru": "Рассвет в пустыне"},
+  {"file": "golden-lights.mp4", "en": "Golden lights", "ru": "Золотые огни"},
+  {"file": "drifting-dust.mp4", "en": "Drifting light", "ru": "Парящий свет"},
+  {"file": "violet-waves.mp4", "en": "Deep blue waves", "ru": "Синие волны"}
+]

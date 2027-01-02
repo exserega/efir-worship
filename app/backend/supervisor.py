@@ -109,6 +109,7 @@ def main():
     options.add_argument("--port", type=int, required=True)
     given = options.parse_args()
     os.environ.setdefault("EFIR_LANGUAGE", system_language())
+    os.environ.setdefault("EFIR_STARTER_LIBRARY", "1")
     if answers(given.host, given.port):
         sys.exit(f"Порт {given.port} уже занят")
     database = Path(os.environ.get("EFIR_DB_PATH", ROOT / ".data" / "efir.sqlite3")).resolve()
