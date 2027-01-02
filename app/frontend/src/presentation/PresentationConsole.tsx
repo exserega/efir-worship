@@ -416,11 +416,11 @@ export function PresentationConsole() {
         searchBible={query => { find(false); setBible(true); setAddress({query}) }}
         command={(operation, edit, start) => history.libraryCommand(operation, service.active, next => {
           const found = start?.(next.plan)
-          if (found) setSelected(found)
           setBible(false)
           setAddress(undefined)
           setMonitorMode('draft')
           editOpenedSong(next, edit, found)
+          return found
         })}/></PanelBoundary>}
 
       {setup && physical && displays && <PanelBoundary close={() => configure('')}><ScreenSetup state={state} displays={displays} initial={setup}
@@ -443,6 +443,7 @@ export function PresentationConsole() {
               setAddress(undefined)
             }
             editOpenedSong(next, edit)
+            return undefined
           })}
           /></PanelBoundary>
         {bible && <PanelBoundary area="deck-panel bible-workspace" resetKey={state.revision}><BibleWorkspace state={state} connected={connected} enabled={enabled} error={message}
