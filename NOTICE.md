@@ -2,7 +2,7 @@
 
 Efir · Windows worship presentation software
 
-Copyright © 2026 Efir contributors
+Copyright © 2026–2027 Efir contributors
 
 You may redistribute and modify the original Efir code under version 3 only of the GNU General Public License as published by the Free Software Foundation. Efir is distributed without any warranty, including the implied warranties of merchantability and fitness for a particular purpose. See [LICENSE](LICENSE) for the full terms.
 
@@ -42,10 +42,10 @@ The setup program and the portable copy contain Efir and the components below. E
 | --- | --- | --- |
 | [Python 3.12](https://www.python.org/) | PSF-2.0 | `server/python/LICENSE.txt` |
 | [Python packages](app/uv.lock), including Playwright with Node.js | MIT, BSD, Apache-2.0, PSF-2.0 and others | `server/python/Lib/site-packages`, in each `*.dist-info/licenses` and in `playwright/driver` |
-| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), which contains [eSpeak NG](https://github.com/espeak-ng/espeak-ng) | Apache-2.0, eSpeak NG under GPL-3.0-or-later | `server/python/Lib/site-packages/sherpa_onnx-*.dist-info/licenses`, `LICENSE.txt` |
+| [sherpa-onnx 1.12.40](https://github.com/k2-fsa/sherpa-onnx/tree/v1.12.40), which contains [eSpeak NG](https://github.com/csukuangfj/espeak-ng/tree/f6fed6c58b5e0998b8e68c6610125e2d07d595a7) and [piper-phonemize](https://github.com/csukuangfj/piper-phonemize/tree/78a788e0b719013401572d70fef372e77bff8e43) | Apache-2.0, eSpeak NG under GPL-3.0-or-later, piper-phonemize under GPL-3.0 | `server/python/Lib/site-packages/sherpa_onnx-*.dist-info/licenses`, `LICENSE.txt` |
 | Speech models for English and Russian | CC BY 4.0, MIT | `licenses/speech-models.txt` |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime/tree/v1.24.4) | MIT | `licenses/onnxruntime-*.txt` |
-| [.NET 10 and Windows Forms](https://github.com/dotnet/dotnet) | MIT | `licenses/dotnet-*.txt`, `licenses/windows-desktop-LICENSE.txt` |
+| [.NET 10 and Windows Forms](https://github.com/dotnet/dotnet) | MIT, some runtime files for Windows under the [.NET Library License](https://github.com/dotnet/core/blob/main/license-information-windows.md) | `licenses/dotnet-*.txt`, `licenses/windows-desktop-LICENSE.txt` |
 | [WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2) | BSD-3-Clause | `licenses/webview2-*.txt` |
 | [React, Lucide, QRCode.react](app/frontend/package-lock.json) and the fonts | MIT, ISC, OFL-1.1 | `server/app/frontend/dist/assets/licenses.md` |
 

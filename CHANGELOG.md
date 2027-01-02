@@ -2,37 +2,53 @@
 
 ## Unreleased
 
-- Install Efir like any other Windows program, or unpack a portable copy. One icon starts the local server and the desk, closing the desk stops both. Python, Node.js and a terminal are no longer needed.
-- Recognize English and Russian speech on the computer itself, with both languages included in the program. One small engine replaces the separate Python environment with PyTorch. [Speech recognition](docs/setup.md#speech-recognition).
-- Show a spoken verse in a room with a loud projector or fan. A phrase used to end only when the room became silent.
-- Understand more ways to name a verse, and the usual slips of the recognizers, such as “John three hundred sixteen” or «плач иеремия».
-- Follow Russian songs and find quotations with number words. The recognizer writes “7 светильников” where the slide says “семь светильников”.
-- Show errors of the server, notices of the recognizer and quotation marks in the language of the desk.
+Efir now installs like any other Windows program and recognizes English and Russian speech on the computer itself.
+
+### Install and update
+
+- One icon starts the local server and the desk, closing the desk stops both. Python, Node.js and a terminal are no longer needed. A portable copy runs from any folder.
+- The desk starts in English or Russian, following the language of Windows, with a sample service in the same language.
+- **Help → Check for updates** opens the latest release. Songs, plans and settings stay. [Updates and backups](https://github.com/exserega/efir-worship/blob/main/docs/setup.md#updates-backups-and-removal).
+
+### Spoken verses
+
+- English and Russian are included in the program. One small engine replaces the separate Python environment with PyTorch. [Speech recognition](https://github.com/exserega/efir-worship/blob/main/docs/setup.md#speech-recognition).
+- A spoken verse appears in a room with a loud projector or fan too. A phrase used to end only when the room became silent.
+- Efir understands more ways to name a verse, and the usual slips of the recognizers, such as “John three hundred sixteen” or «плач иеремия».
+- The desk shows the words that it heard in both languages.
+- The microphone stays off until the operator starts it. **Start listening when the desk opens** is now a choice.
+
+### Songs
+
+- [Following a song](https://github.com/exserega/efir-worship/blob/main/docs/setup.md#following-a-song) copes with contractions, sustained vowels, split words and numbers, in English and Russian. Repeated choruses are told apart, and uncertain matches stay hints.
 - Paste a whole song from SongSelect or a web page. A line such as “The bridge is silver” stays a lyric, more ways to write *Verse 1* and *Chorus* are understood, and the authors with the CCLI number go to a last slide that the show skips.
-- Recognize the language of a song and of its second text by the letters. Change it for the whole song at once.
-- Offer NDI, web pages, search by meaning and the hosted song catalog only where they are installed.
-- Press **Ctrl+F**, type any line, and the song opens at that line. The same words can be searched in the Bible. The edition that you use comes first in every list of verses.
+- Press **Ctrl+F**, type any line, and the song opens at that line. The same words can be searched in the Bible.
+- The language of a song and of its second text is recognized by the letters. Change it for the whole song at once.
+
+### Scripture
+
+- Three English editions work offline next to the Synodal translation. The Berean Standard Bible and the American Standard Version (1901) join the World English Bible Updated. The edition that you use comes first in every list.
+- Type `Jn 3:16`, `1 Cor 13:4-7` or a whole list such as `Jn 3:16; Ps 23:1`.
+- Switching editions opens a valid chapter even when the new edition names its books differently.
+
+### Desk and screens
+
+- The whole desk, the Scripture assistant and the Windows menus are available in English and Russian. [Interface language](https://github.com/exserega/efir-worship/blob/main/docs/setup.md#interface-language).
+- The camera stays visible behind the words in OBS. A background for the hall no longer covers the stream. **Settings → Screens → Background in OBS** brings it back.
+- Previews, Bible tiles and themes follow the shape of the real screen, from 4:3 to a wide LED wall. Every verse fits together with its reference.
 - Arrows, Page Down and Space drive the show after a click in the library too. Letters typed on the **Songs** tab go to the song search.
 - Switching on the audience or the stage in a browser opens its window. There is never a second one.
-- Keep the camera visible behind the words in OBS. A background for the hall no longer covers the stream. **Settings → Screens → Background in OBS** brings it back.
-- See the words that Efir heard on a Russian desk too. The line under **Слушаю** showed the name of the microphone.
-- Show the clock on the stage monitor and in overlays the way the desk language writes it, such as 2:05:09 PM.
-- Start in English or Russian, following the language of Windows, with a sample service in the same language.
-- Recognize speech when the Windows user name or the program folder contains non-English letters.
-- Keep the microphone off until the operator starts it. **Start listening when the desk opens** is now a choice instead of the default.
-- Use port 8772 in the server, the desk and the documentation. Change the address of an OBS Browser Source made with an earlier source version.
-- Source checkouts install speech with `app/asr/setup.ps1`. The folders `.local/asr`, `.local/asr-en`, `.local/models/gigaam` and `.local/models/zipformer-en` are no longer used.
+- NDI, web pages, search by meaning and the hosted song catalog appear only where they are installed.
+- The clock on the stage monitor follows the language of the desk, such as 2:05:09 PM.
+- Other websites can neither frame the desk nor send commands to it.
+- A library from a newer version of Efir is left alone instead of being treated as damaged.
 
-- Improve [song following](docs/setup.md#following-a-song) for contractions, sustained vowels and split words. Keep uncertain matches as hints and distinguish repeated choruses from different lines with a shared ending.
+### If you ran Efir from source
 
-- Switch between English and Russian on the desk, in the Scripture assistant and in the Windows operator menu. The choice stays local to the browser profile. [Interface language](docs/setup.md#interface-language).
-
-- Choose English or Russian for local speech recognition on the desk and in the Scripture assistant. It suggests spoken Bible references, ranges, quotations and follow-up verses.
-
-- Search three English editions offline. Berean Standard Bible and American Standard Version (1901) join World English Bible Updated.
-- Use short book names in searches and passage lists, including `Jn 3:16`, `1 Cor 13:4-7` and `Ps 23:1`. Exact address lookups use a dedicated SQLite index.
-- Switching editions opens a valid chapter even when the new edition uses different book names. A selection never follows a fallback to a different chapter.
-- Verify the English editions against pinned eBible sources with [the offline converter](docs/setup.md#english-bible-data).
+- The server now uses port 8772. Change the address of your OBS Browser Source.
+- Install speech with `app/asr/setup.ps1`. The folders `.local/asr`, `.local/asr-en`, `.local/models/gigaam` and `.local/models/zipformer-en` are no longer used.
+- The desk no longer assumes a wide LED wall. Choose the shape of your screen once in **Settings → Screens**.
+- The installed program keeps its own library in `%LOCALAPPDATA%\Efir Worship`. A source checkout stays with `app/.data`.
 
 ## 0.1.0 · First source preview
 
