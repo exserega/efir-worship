@@ -142,6 +142,16 @@ def check_verse(page, voice, state, shots):
     expect(heard).to_have_text("Назовите книгу, главу и стих")
     voice.emit(type="transcript", text="откроем иоанна третья глава пятый стих")
     expect(heard).to_have_text("откроем иоанна третья глава пятый стих")
+    long = "давайте вместе откроем послание апостола павла к филиппийцам четвёртая глава тринадцатый стих"
+    voice.emit(type="transcript", text=long)
+    expect(heard).to_have_text(long)                 # адрес стоит в конце, он и должен быть виден
+    end = heard.evaluate("""line => {
+        const word = document.createRange(), box = line.getBoundingClientRect()
+        let text = line; while (text.firstChild) text = text.firstChild
+        word.setStart(text, text.length - 4); word.setEnd(text, text.length)
+        const last = word.getBoundingClientRect()
+        return [last.left - box.left, box.right - last.right, last.width, box.width] }""")
+    assert end[0] >= 0 and end[1] >= -1 and end[2] > 0, end
     voice.name(match(5))
     assert shown() == ""                             # режим выключен
     page.get_by_role("switch", name="Показывать названный стих").check()

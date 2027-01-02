@@ -95,7 +95,17 @@
   min-height: 20px;
   color: var(--muted);
 }
-.speech-heard span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* Адрес стоит в конце фразы, поэтому длинная фраза теряет начало. */
+.speech-heard span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  direction: rtl;
+  text-align: left;
+}
+.speech-heard bdi { direction: ltr; }
 #output-voice .speech-heard button { min-height: 24px; font-size: 12px; background: var(--raised); }
 .speech-error { color: var(--amber); padding: 7px var(--inset); }
 .speech-draft { padding: 10px var(--inset); }
