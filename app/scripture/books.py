@@ -25,7 +25,8 @@ FORMS = {
     "EST": "Есфирь|есфири|книга есфири|есф|эсфирь|эсфири",
     "JOB": "Иов|иова|иове|книга иова|иов",
     "PSA": "Псалом|псалма|псалме|псалмы|псалтырь|псалтирь|псалтыри|псалтыре|пс",
-    "PRO": "Притчи|притч|притчах|притчи соломона|книга притчей|притчей|прит",
+    "PRO": "Притчи|притч|притчах|притчи соломона|притчи соломоновы|притчей соломоновых|притчах соломоновых|"
+           "книга притчей соломоновых|книга притчей|притчей|прит",
     "ECC": "Екклесиаст|екклесиаста|екклесиасте|экклезиаст|экклезиаста|еккл",
     "SOL": "Песнь песней|песни песней|песня песней|песнь песни|песни песни|песнь песней соломона|песн|песнь соломона",
     "ISA": "Исаия|исаии|исаи|исайя|исайи|исайе|иса|ис",
@@ -51,8 +52,8 @@ FORMS = {
     "JOH": "Иоанна|иоанн|иоанну|иоанне|ин|иоан",
     "ACT": "Деяния|деяний|деяниях|деяние|деяния апостолов|деян",
     "JAM": "Иакова|иаков|иакову|иакове|иак",
-    "1PE": "1 Петра|петра|петр|пет|петра апостола",
-    "2PE": "2 Петра|петра|петр|пет|петра апостола",
+    "1PE": "1 Петра|петра|петр|пет",
+    "2PE": "2 Петра|петра|петр|пет",
     "1JO": "1 Иоанна|иоанна|иоанн|иоанну|иоанне|ин|иоан",
     "2JO": "2 Иоанна|иоанна|иоанн|иоанну|иоанне|ин|иоан",
     "3JO": "3 Иоанна|иоанна|иоанн|иоанну|иоанне|ин|иоан",
@@ -71,7 +72,8 @@ FORMS = {
     "TIT": "Титу|тита|тит",
     "PHM": "Филимону|филимона|филимон|флм",
     "HEB": "Евреям|евреев|евр",
-    "REV": "Откровение|откровения|откровении|откровение иоанна богослова|апокалипсис|апокалипсиса|откр",
+    "REV": "Откровение|откровения|откровении|откровение иоанна|откровения иоанна|откровении иоанна|откровение от иоанна|"
+           "апокалипсис|апокалипсиса|апокалипсис иоанна|откр|откр иоанна",
 }
 
 DISPLAY = {code: forms.split("|")[0] for code, forms in FORMS.items()}
@@ -82,7 +84,17 @@ ORDINAL = (
     "3 третье третий третья третьего третьей третьему третьим третьем третью",
     "4 четвертое четвертый четвертая четвертого четвертой четвертому четвертым четвертом четвертую",
 )
-QUALIFIERS = ("послание", "послания", "послании", "письмо", "письма", "книга", "книги", "книге")
+QUALIFIERS = ("послание", "послания", "послании", "письмо", "письма", "письме", "книга", "книги", "книге")
+NEUTER = ("первое", "второе", "третье")
+# «Первое соборное послание святого апостола Иоанна»: эти слова не меняют книгу.
+ORNAMENTS = set("соборное соборного соборном соборному святого святой святом апостола апостол апостолу апостоле "
+                "павла богослова богослов ап св".split())
+LETTER = r"(?:послани[еяию]|посланием|письм[оаеу]|письмом)"
+UNREAD = re.compile(
+    rf"\b(?:{LETTER}|откровени[еяию]|апокалипсис\w*)(?: (?!евангели)[а-я,]+){{0,4}} $|"
+    r"\b(?:перв|втор|трет)(?:ое|ого|ом|ому|ье|ьего|ьем|ьему)(?: (?:[а-я]{1,2}|,|апостол\w*|свят\w*|соборн\w*))* $")
+HANGING = re.compile(rf"\b(?:{LETTER}|соборн(?:ое|ого|ом)|откровени[еяию]|апокалипсис\w*)"
+                     r"(?: (?:,|к|от|апостол\w*|свят\w*|павла))*$")
 
 
 def normalize(value: str) -> str:
@@ -109,9 +121,21 @@ def build_aliases():
                         add(f"{number} {word} {text}", code)
                         add(f"{number} {word} к {text}", code)
                         add(f"{word} {number} {text}", code)
+                    if code.endswith("JO"):
+                        add(f"{number} иоанново послание", code)
+                        add(f"иоанново {number} послание", code)
+                for word in ("послание", "письмо"):
+                    for link in ("", "к "):
+                        add(f"{word} {link}{text} {NEUTER[min(order, 3) - 1]}", code)
+                if code.endswith(("PE", "JO")):
+                    for number in ("первом", "втором", "третьем")[order - 1:order]:
+                        add(f"{text} в {number} послании", code)
+                        add(f"{text} в своем {number} послании", code)
                 if code.endswith("JO"):
                     for word in ("послание", "послания", "послании"):
                         add(f"{word} {text}", code)
+                    add(f"{text} в послании", code)
+                    add(f"{text} в своем послании", code)
                 elif code.endswith(("PE", "CO", "CH", "SA", "KI")):
                     add(text, code)
                 continue
@@ -121,8 +145,11 @@ def build_aliases():
                     add(f"{link} {text}", code)
                     for word in ("евангелие", "евангелия", "евангелии", "евангелию", "евангелием"):
                         add(f"{word} {link} {text}", code)
-            elif not numbered:
-                for word in ("книга", "книги", "книге", "книгу", "пророка", "книга пророка", "послание", "послании"):
+            elif code in {"JAM", "JUD"}:
+                add(f"{text} в послании", code)
+                add(f"{text} в своем послании", code)
+            if not numbered and code not in GOSPELS:
+                for word in ("книга", "книги", "книге", "книгу", "пророка", "книга пророка", "послание", "послания", "послании"):
                     add(f"{word} {text}", code)
                     if code in {"ROM", "COL", "EPH", "GAL", "HEB", "TIT", "PHM", "PHI"}:
                         add(f"{word} к {text}", code)
@@ -153,8 +180,31 @@ def words(text: str) -> list[str]:
 
 
 def match_book(tokens: list[str], start: int):
-    for size in range(min(ALIAS_WIDTH, len(tokens) - start), 0, -1):
-        alias = tuple(tokens[start:start + size])
-        if ids := ALIASES.get(alias):
-            return ids, size
+    alias, ends = [], []
+    for position in range(start, len(tokens)):
+        token, following = tokens[position], tokens[position + 1:position + 2]
+        ornament = (token in ORNAMENTS or token == "." and tokens[position - 1] in {"ап", "св"}
+                    or token == "," and following and following[0] in NEUTER)
+        if alias and ornament:
+            continue
+        if len(alias) == ALIAS_WIDTH:
+            break
+        alias.append(token)
+        ends.append(position + 1 - start)
+    for size in range(len(alias), 0, -1):
+        if ids := ALIASES.get(tuple(alias[:size])):
+            end = ends[size - 1]
+            while start + end < len(tokens) and tokens[start + end] in ORNAMENTS:
+                end += 1
+            return ids, end
     return frozenset(), 0
+
+
+def unread_letter(tokens: list[str], start: int) -> bool:
+    """Перед «Иоанна» осталось непонятое «послание» или «откровение», поэтому это может быть не Евангелие."""
+    return bool(UNREAD.search(" ".join(tokens[max(0, start - 6):start]) + " "))
+
+
+def hanging_title(text: str) -> bool:
+    """Проповедник остановился посреди названия: «Первое послание апостола…»."""
+    return bool(HANGING.search(" ".join(words(text)).rstrip(" ,.!?")))
