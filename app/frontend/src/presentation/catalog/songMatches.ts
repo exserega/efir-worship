@@ -7,7 +7,7 @@ import { unified } from './families.ts'
 
 const word = /[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu
 // Сам знак стоит первым: так шаблон быстро проходит тексты всей библиотеки.
-const joiner = /['’‘ʼ](?<=\p{L}.)(?=\p{L})|[, \u00a0\u202f](?<=\d.)(?=\d{3}(?!\d))/gu
+const joiner = /['’‘ʼ`´′＇](?<=\p{L}.)(?=\p{L})|[,.'’ \u00a0\u202f](?<=\d.)(?=\d{3}(?!\d))/gu
 const joinerHere = new RegExp(joiner.source,'uy')
 const clean = (s:string) => s.normalize('NFC').replace(/\u0301/g,'')
 
@@ -20,6 +20,12 @@ export function separated(value:string) {
 
 export function normalized(value:string) {
   return separated(value.replace(joiner,''))
+}
+
+// Вместо апострофа в тексте бывает пробел или случайный знак: «don t», «ім"я». Его находит запрос из отдельных частей.
+export function queryForms(query:string) {
+  const joined = normalized(query), parts = separated(query.replace(/ʼ/g,"'"))
+  return parts === joined ? [joined] : [joined,parts]
 }
 
 // Ищем и «dont», и «don t». Буквенный апостроф ʼ тоже разделяет части слова.
@@ -49,10 +55,12 @@ function range(text:string, key:string, value:string, joined:boolean) {
 }
 
 export function matchRange(text:string, query:string, known?:{key:string;parts:string}) {
-  const key = known ? query : normalized(query)
-  if (!key) return
   const source = text.replace(/ʼ/g,"'")
-  return range(source,key,known?.key ?? normalized(source),true) ?? range(source,key,known?.parts ?? separated(source),false)
+  for (const key of known ? [query] : queryForms(query)) {
+    const found = key && (range(source,key,known?.key ?? normalized(source),true) ??
+      range(source,key,known?.parts ?? separated(source),false))
+    if (found) return found
+  }
 }
 
 const compound = new RegExp('('+word.source+'(?:(?:'+joiner.source+')'+word.source+')*)','gu')
@@ -150,7 +158,7 @@ function loose(f:Field,tokens:string[]) {
 }
 
 export function findSongs(index:ReturnType<typeof catalogIndex>,input:string) {
-  const query = normalized(input), tokens = query.split(' ')
+  const forms = queryForms(input), [query] = forms
   return index.flatMap(({song,variants})=>{
     const {heading,subtitle} = variants[0]
     let best:Match|undefined
@@ -158,21 +166,22 @@ export function findSongs(index:ReturnType<typeof catalogIndex>,input:string) {
       if (!query || (best && best.rank<3)) break
       for (const f of [title,...tracks]) {
         const isName = f===title
-        let term = query
-        let rank = !isName ? 3 : f.key===query ? 0 : f.key.startsWith(query) ? 1 : 2
-        if (best && best.rank<=rank) continue
-        if (!f.key.includes(query) && (f.parts === f.key || !f.parts.includes(query))) {
-          const correction = loose(f,tokens)
-          if (correction===undefined) continue
+        if (best && best.rank<=(isName ? 0 : 3)) continue
+        let term = forms.find(form => f.key.includes(form) || f.parts!==f.key && f.parts.includes(form))
+        let rank = !isName ? 3 : f.key===term ? 0 : term && f.key.startsWith(term) ? 1 : 2
+        if (term===undefined) {
+          const form = forms.find(form => loose(f,form.split(' '))!==undefined)
+          if (form===undefined) continue
+          const correction = loose(f,form.split(' '))
           rank = correction ? 5 : isName ? 2 : 4
-          term = correction || query
+          term = correction || form
         }
         if (!best || rank<best.rank) best={rank,field:f,edition,term}
       }
     }
     if (query && !best) return []
     const rank = best?.rank ?? 0
-    const inHeading = heading!==song.title && normalized(heading).includes(query)
+    const inHeading = heading!==song.title && forms.some(form => normalized(heading).includes(form))
     const sample = best && !inHeading && best.field!==variants[0].title && best.field.text!==song.title ? fragment(best) : ''
     const detail = sample || subtitle
     return [{song,rank,heading,detail,sample,term:best?.term || '',edition:best?.edition ?? 0,

@@ -29,6 +29,34 @@ for (const [query,i] of [
   assert.equal(foundSlide(slides,{kind:'song',...hit},query),String(i))
 })
 
+// Так апостроф выглядит в текстах из интернета и после неудачной перекодировки.
+for (const sign of ['`','´','′','＇','?','\ufffd','"',' ',"' "]) {
+  const text = 'I don'+sign+'t fear the brass hands'
+  test('апостроф в песне · '+JSON.stringify(sign),()=>{
+    const found = [{text:'Copper moon',id:'0'},{text,id:'1'}]
+    const data = catalogIndex({local:[
+      {id:'far',title:'Harbour',text:'I don’t mind\nfear the brass hands'},
+      {id:'near',title:'Evening',text:found.map(s=>s.text).join('\n')},
+    ]},'local')
+    for (const query of ["don't fear the brass",'don’t fear the brass']) {
+      const [hit] = findSongs(data,query)
+      assert.equal(hit?.song.id,'near')
+      assert.equal(hit.rank,3)
+      assert.equal(text.slice(...matchRange(text,query)),'don'+sign+'t fear the brass')
+      assert.equal(foundSlide(found,{kind:'song',...hit},query),'1')
+    }
+  })
+}
+for (const [text,query] of [["Ім`я на воротах","ім'я на"],['Ім"я на воротах','ім’я на'],['10.000 lanterns glow','10,000 lanterns'],
+  ["10'000 lanterns glow",'10 000 lanterns'],['10, 000 lanterns glow','10,000 lanterns'],["Rock 'n' roll along","rock'n'roll"]])
+  test('другая запись · '+text,()=>{
+    const data = catalogIndex({local:[{id:'one',title:'Brass boots',text:'Copper moon\n'+text}]},'local')
+    const [hit] = findSongs(data,query)
+    assert.equal(hit?.rank,3)
+    assert.equal(hit.sample,text)
+    assert.equal(foundSlide([{text:'Copper moon',id:'0'},{text,id:'1'}],{kind:'song',...hit},query),'1')
+  })
+
 test('название с разделителем тысяч открывается с начала',()=>{
   for (const separator of [',',' ','\u00a0','\u202f']) {
     const title = '10'+separator+'000 lanterns'
