@@ -4,6 +4,7 @@ from lzma import LZMAError
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
+import sqlite3
 from uuid import UUID
 
 from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocketDisconnect
@@ -98,8 +99,8 @@ async def lifespan(app: FastAPI):
     )
     try:
         install_translations(app.state.store)
-    except (OSError, EOFError, ValueError, KeyError, LZMAError):
-        # Служба важнее перевода: пульт открывается и с повреждённым файлом.
+    except (OSError, EOFError, ValueError, KeyError, LZMAError, sqlite3.Error):
+        # Служба важнее перевода: пульт открывается и с повреждённым файлом, и с полным диском.
         logging.exception("Не удалось добавить перевод из комплекта")
     app.state.catalog = Catalog(app.state.store, database)
     app.state.catalog.start()
