@@ -1,0 +1,20 @@
+name: An idea
+description: Something that would help at your services. Идея или пожелание.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What happens at your service today?
+      description: The situation matters more than the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: wish
+    attributes:
+      label: What would you like instead?
+  - type: input
+    id: church
+    attributes:
+      label: Your setup
+      description: Only if you want to share it. Language, number of screens, other programs you use.
