@@ -199,7 +199,9 @@ internal static class ShowKeysCheck
         UnregisterHotKey(0, 78);
         Labels("F8 F9", "Клавиша освободилась");
         Console.WriteLine("F8: предупреждение и автоматическое подключение проверены");
-        window.Close();
+        // При включённых экранах обычное закрытие ждёт ответа оператора.
+        type.BaseType.GetMethod("RequestRestart", flags).Invoke(window, null);
+        Until(() => window.IsDisposed, "Закрытие пульта при перезапуске");
         Freed("пульт закрыт");
     }
 }

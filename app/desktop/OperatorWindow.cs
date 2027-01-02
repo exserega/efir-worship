@@ -16,8 +16,9 @@ internal sealed partial class OperatorWindow : ConsoleWindow
     private readonly ShowKeys _showKeys;
     private readonly ShowPower _power = new();
 
-    private void UpdatePower() => _power.SetActive(!_closing && (_showKeys.Holding ||
-        _outputs.Values.Any(output => output.Window is OutputWindow { Status: "live" })));
+    private bool Live => _showKeys.Holding || _outputs.Values.Any(output => output.Window is OutputWindow { Status: "live" });
+
+    private void UpdatePower() => _power.SetActive(!_closing && Live);
 
     private void ReleaseKeys()
     {
@@ -216,9 +217,16 @@ internal sealed partial class OperatorWindow : ConsoleWindow
             StartDisplays();
         };
         SystemEvents.DisplaySettingsChanged += DisplaysChanged;
-        FormClosing += (_, _) => _closing = true;
+        FormClosing += (_, e) =>
+        {
+            if (e.Cancel || e.CloseReason != CloseReason.UserClosing || RestartRequested || !(_serviceMode || Live)) return;
+            e.Cancel = MessageBox.Show(this,
+                DesktopLanguage.T("Закрыть «Эфир»? Экраны погаснут, распознавание речи остановится."), DesktopLanguage.T("Эфир"),
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes;
+        };
         FormClosed += (_, _) =>
         {
+            _closing = true;
             SystemEvents.DisplaySettingsChanged -= DisplaysChanged;
             _power.SetActive(false);
             _showKeys.Dispose();
