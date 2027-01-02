@@ -4,12 +4,11 @@ import re
 from time import monotonic
 
 from .commands import VerseRequest
-from .counted import english_thing
+from .counted import COUNTABLE, COUNTED, reference_part, several_chapters
+from .english_doubts import AUTHOR_SAYS, NAMES, counted_thing, doubtful, left_out
 from .english_numbers import PSALMS, joined, number, with_hundreds
 from .english_titles import hanging_title, match_title, name_before_chapter, near_name
-from .grammar import (
-    ONE_CHAPTER, Token, addresses, author_speaks, counting, maybe_chapters, several_chapters, split_books,
-)
+from .grammar import Token, addresses, author_speaks, split_books
 from .resolve import CONTEXT_TTL, Decision
 
 LABELS = {"chapter": "chapter", "verse": "verse", "verses": "verse", "versus": "verse", "vs": "verse", "v": "verse"}
@@ -19,23 +18,15 @@ CORRECTION = {"no", "sorry", "actually", "wait", "rather", "correction", "pardon
 CORRECTION_PAIRS = {("i", "mean"), ("make", "that"), ("excuse", "me"), ("scratch", "that")}
 NEGATION = {"not", "dont", "never", "except", "instead"}
 # Words that may stand between the parts of a reference, the second group only before a label or a book.
-LIGHT = {"the", "of", "at", "from", "in", "on", "to", "it", "is", "that", "uh", "um", "er", "ah"}
+LIGHT = {"the", "of", "at", "from", "in", "on", "to", "it", "is", "that", "number", "uh", "um", "er", "ah"}
 HEAVY = set(("starting starts beginning begins reading reads read we will let lets us please turn with our my his text "
              "gospel according book epistle letter prophet apostle saint st says writes wrote said then now also "
              "look looking go going open find").split())
+# "John chapter three, I want to begin at verse sixteen", but not "Mark, I want you to read chapter three verse sixteen".
+TALK = set("i you me want start begin back down up over ahead skip jump this morning evening today tonight".split())
 ROMAN = {"ii": "two", "iii": "three", "iv": "four"}
 HEARD_AS = {"for": 4, "fore": 4, "to": 2, "too": 2, "won": 1, "tree": 3}
 LARGER = {"percent", "dollars", "thousand", "million", "more"}
-# These titles are also names or ordinary words, so "Mark nine thirty" may be a meeting.
-NAMES = set("MAT MAR LUK JOH JAM JUD RUT EST JOB DAN JOE AMO JON MIC TIT PHM JOS NUM JDG ACT ISA JER EZE EZR NEH HOS".split())
-ORDINARY = {"NUM", "JOB", "ACT", "JDG", "MAR"}
-CLOCK = set(("am pm oclock today tonight tomorrow morning afternoon evening sharp "
-             "monday tuesday wednesday thursday friday saturday sunday").split())
-# "On Wednesday Bible study with John, seven thirty", but not "last Sunday we read Romans five ten".
-MEETING = re.compile(r"(?<!last )(?<!past )\b(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|tonight)\b")
-AUTHOR_SAYS = re.compile(r"\b(?:john|luke|jeremiah|ezra) (?:\w+ )?(?:says|said|writes|wrote|tells|told) (?:\w+ ){0,3}(?:chapter|verse)\b")
-QUOTING = set("says say said reads read tells tell teaches reminds declares states it he she they we you i for but "
-              "because if when where jesus god lord paul so therefore even".split())
 # "Mark at nine thirty" is a meeting, "in Exodus chapter twenty the ten commandments" counts.
 COUNTING = {("book", "at"), ("num", "the"), ("comma", "the")}
 STEP = re.compile(r"(?:please )?(?:show |read |go to )?(?:the )?(next|previous) verse(?: please)?")
@@ -63,6 +54,25 @@ def psalms(tokens):
     return next((token.value == PSALMS for token in reversed(tokens) if token.kind == "book"), False)
 
 
+def named_before(tokens):
+    """Kinds of the parts that were named last, the nearest first, back to the book."""
+    kinds = []
+    for token in reversed(tokens):
+        if token.kind in {"break", "correct"}:
+            break
+        if token.kind not in {"light", "heavy"}:
+            kinds.append(token.kind)
+        if token.kind == "book":
+            break
+    return kinds
+
+
+def wanted(kinds):
+    """Is a number still missing? It is in "Ephesians six one, children, obey", but not in "verse nine, six days"."""
+    labeled = kinds[:1] in (["verse"], ["chapter"], ["colon"])
+    return labeled or kinds[-1:] == ["book"] and kinds.count("num") == 1 and "verse" not in kinds
+
+
 def heard_tokens(words):
     """What each word can be. Words outside a reference keep the phrase that starts with them."""
     repaired = {i for i, word in enumerate(words) if word == "ate"}
@@ -87,8 +97,10 @@ def heard_tokens(words):
         if title := match_title(words, position, last in {"num", "book", "chapter", "verse", "colon"}):
             code, end, sure = title
             token = Token("book", frozenset({code}), unsure=not sure or position in repaired)
-        elif pair == ("no", "one"):
+        elif pair in {("no", "one"), ("not", "one")}:
             token, end = Token("break", rest), position + 2
+        elif word in {"number", "point"} and last != "book" and counted_next(words, end):
+            token, end = Token("break", rest), number(words, end)[2]  # "Number one. John three sixteen."
         elif word in HEARD_AS and (last in {"chapter", "verse"} or last == "book" and counted_next(words, end)
                                    and (word == "won" or not tokens[-1].value <= NAMES)):
             token = Token("num", HEARD_AS[word], unsure=True)
@@ -99,7 +111,7 @@ def heard_tokens(words):
             after = words[end] if end < len(words) else ""
             one_of = after == "of" and value == 1 and last not in {"chapter", "verse"}
             token = Token("ordinal" if ordinal else "num", value, unsure=not repaired.isdisjoint(range(position, end)))
-            if not value or after in LARGER or one_of:
+            if not value or after in LARGER or one_of or after in COUNTED and not wanted(named_before(tokens)):
                 token = Token("break", rest)
         elif word == "chapters":
             token = Token("chapter", "several")
@@ -113,6 +125,9 @@ def heard_tokens(words):
             token = Token("oh", rest)
         elif word in RANGE and last in {"num", "ordinal"}:
             token = Token("range", rest)
+        elif word in TALK:
+            kinds = named_before(tokens)
+            token = Token("heavy" if not kinds or wanted(kinds) else "break", rest)
         else:
             kinds = (("correct", CORRECTION), ("not", NEGATION), ("light", LIGHT), ("heavy", HEAVY))
             token = Token(next((kind for kind, group in kinds if word in group), "break"), rest)
@@ -134,7 +149,7 @@ def lex(text):
             ahead = next((t for t in reversed(result) if t.kind not in {"num", "and", "range"}), None)
             named = any(t and (t.kind in {"chapter", "verse"} or t.value == frozenset({"PSA"}))
                         for t in (ahead, tokens[index - 1] if index else None))
-            token = replace(token, kind="num") if named else Token("break", "first")
+            token = replace(token, kind="num", labeled=True) if named else Token("break", "first")
         elif (kind == "light" and index and tokens[index + 1:] and tokens[index + 1].kind == "num"
               and (tokens[index - 1].kind, token.value.split()[0]) in COUNTING):
             result[-1] = replace(result[-1], unsure=True)
@@ -164,9 +179,8 @@ def runs(tokens):
             run = []
 
 
-def address(clause):
-    clause = with_hundreds(clause)
-    found = addresses(clause)
+def address(part):
+    found = addresses(part)
     if len(found) != 1:
         return None
     spans = []
@@ -176,30 +190,6 @@ def address(clause):
         spans.append((first, last))
     valid = found[0].chapter <= 150 and all(first <= last <= 176 and last - first < 60 for first, last in spans)
     return replace(found[0], spans=tuple(spans), language="en") if valid else None
-
-
-def doubtful(clause, found, following, meeting):
-    """Without a label "Mark nine thirty" may be a time and "numbers one two" a count."""
-    if maybe_chapters(clause) and found.book_id not in ONE_CHAPTER:
-        return True  # "Psalm ninety one and two" may also be two verses after a chapter that was not heard.
-    if any(token.kind in {"chapter", "verse", "colon"} for token in clause):
-        return False
-    first = found.spans[0][0]
-    if found.book_id in ORDINARY and first == found.chapter + 1 or counting(clause, found):
-        return True
-    if found.book_id in ONE_CHAPTER and sum(token.kind == "num" for token in clause) == 1:
-        return bool(following) and following[0] not in QUOTING
-    if found.chapter > 12 or not 10 <= first < 60 or first % 5:
-        return False
-    return bool(CLOCK & set(following)) or found.book_id in NAMES and (
-        meeting or bool(following) and first in {15, 30, 45} and following[0] not in QUOTING)
-
-
-def counted_thing(clause, following):
-    """"Chapter twenty ten commandments": the word that the number may count."""
-    kinds = {token.kind for token in clause}
-    word = following[0] if following and not kinds & {"verse", "colon"} else ""
-    return word if english_thing(word, "chapter" in kinds) else ""
 
 
 def corrected(run, previous):
@@ -220,26 +210,27 @@ def corrected(run, previous):
 
 
 def another_verse(tokens):
-    """"Verse seventeen", "and the seventeenth verse" in the chapter that was named last."""
+    """"Verse seventeen", "and the seventeenth verse" in the chapter that was named last, and the words after it."""
     first = next((index for index, token in enumerate(tokens) if token.kind not in {"and", "comma"}), len(tokens))
     if any(token.kind == "book" for token in tokens) or not {t.kind for t in tokens[first:first + 1]} & {"verse", "num"}:
-        return []
-    run = next(runs(tokens[first:]))[0]
+        return [], []
+    run, following = next(runs(tokens[first:]))
     if [token.kind for token in run] == ["num", "verse"] and not run[1].unsure:
         run.reverse()
-    return run if run[0].kind == "verse" else []
+    return run if run[0].kind == "verse" else [], following
 
 
 def parse(text, active=None):
     tokens, doubt = lex(text)
-    if active and (verse := another_verse(tokens)):
+    verse, following = another_verse(tokens)
+    if active and verse:
         place = [Token("book", frozenset({active.book_id})), Token("chapter"), Token("num", active.chapter)]
-        if found := address([*place, *verse]):
+        if found := address(reference_part(with_hundreds([*place, *verse]), following)):
             return Decision((found,), "relative", "suggest", "context")
     matches, mentioned, counted, pending, loose = [], set(), "", False, False
     spoken = " ".join(spoken_words(text))
-    meeting = bool(MEETING.search(spoken))
-    if active and AUTHOR_SAYS.search(spoken):
+    author = bool(AUTHOR_SAYS.search(spoken))
+    if active and author:
         mentioned.add(active.book_id)  # First John is on the screen and "John says in chapter four verse eight".
     for run, following in runs(tokens):
         if run[-1].kind == "correct":
@@ -255,10 +246,15 @@ def parse(text, active=None):
         for clause in clauses:
             if several_chapters(clause):
                 continue
-            if found := address(clause):
+            after = following if clause is clauses[-1] else []
+            numbers = with_hundreds(clause)
+            part = reference_part(numbers, after, "".join(after[:1]) in COUNTABLE)
+            if found := address(part):
                 matches.append(found)
-                doubt |= any(token.unsure for token in clause) or doubtful(clause, found, following, meeting)
-                counted = counted or counted_thing(clause, following)
+                doubt |= left_out(numbers, part, after)
+                after = after if part[-1] is numbers[-1] else []
+                doubt |= any(token.unsure for token in part) or doubtful(part, found, after, spoken)
+                counted = counted or counted_thing(part, after)
             elif any(token.kind == "book" for token in clause):
                 pending = clause is clauses[-1] and all(word in LIGHT | HEAVY for word in following)
                 doubt |= any(token.kind == "num" for token in clause)
@@ -266,7 +262,7 @@ def parse(text, active=None):
             else:
                 loose |= {"verse", "num"} <= {token.kind for token in clause}
     if matches:
-        doubt |= author_speaks(matches, mentioned)
+        doubt |= author and author_speaks(matches, mentioned)
         return Decision(tuple(dict.fromkeys(matches)), "mention", "suggest", "single" if doubt or counted else "exact",
                         "" if doubt else counted)
     if loose and not pending:

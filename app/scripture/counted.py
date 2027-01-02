@@ -1,16 +1,30 @@
-"""Is the last number a verse, or does it count something?
+"""Is a number beside a reference a part of it, or does it count something?
 
 "In Exodus chapter twenty, ten commandments were given" names no tenth verse. «В шестой главе Иоанна пять хлебов» — тоже.
 The word after the number decides. The caller drops the doubt if the verse itself begins with that word.
 """
 import re
 
+from .grammar import addresses
+
 COUNTED = frozenset("""
     people persons men women children kids guys years year months month weeks week days day hours hour minutes minute
     seconds times time things thing
 """.split())
-# These end in -s as well, but count nothing: "John three sixteen says", "Moses wrote".
-VERBS = frozenset("""
+# What a preacher counts in a story or in a sermon. "John three sixteen, friends" counts nobody.
+COUNTABLE = frozenset("""
+    commandments beatitudes lepers virgins bridesmaids loaves fish fishes plagues tribes churches seals trumpets bowls vials
+    talents minas coins sheep goats sons daughters disciples apostles spies kings judges prophets stones pillars cities wives
+    servants slaves angels elders horsemen horses beasts creatures crowns lampstands candlesticks stars lamps baskets jars
+    soldiers officials priests pigs demons spirits gifts fruits parables miracles signs woes visions dreams cows thieves
+    criminals robbers witnesses altars bulls rams lambs birds tablets rivers gates
+    points reasons steps ways questions truths lessons principles keys facts parts aspects ideas thoughts examples
+""".split())
+# "Five were wise", "five smooth stones", "one man".
+BEFORE_THINGS = frozenset("were others golden smooth young foolish lost great main important simple practical different".split())
+ONE = frozenset("man woman child person boy girl sheep".split())
+# These end in -s as well, but count nothing: "Romans chapter eight one says", "John chapter three sixteen, friends".
+NOT_PLURAL = frozenset("""
     says reads tells teaches reminds declares states promises means gives shows begins starts speaks describes commands
     encourages calls invites warns explains comforts assures reveals brings asks answers helps adds continues follows leads
     points sums makes comes goes needs lets does writes puts wants talks challenges affirms confirms proves contains includes
@@ -19,27 +33,17 @@ VERBS = frozenset("""
     emphasizes stands remains fits touches moves changes saves works celebrates paints holds carries presents introduces
     lies falls marks lays gets keeps finds leaves deals echoes repeats implies suggests indicates claims argues exhorts
     always perhaps sometimes besides yours ours theirs james moses thomas silas barnabas judas
+    friends brothers sisters folks saints christians believers ladies scriptures
 """.split())
-# After "chapter twenty ten" any word may be counted, except for these. Forms like "were" speak of several things.
-AFTER_VERSE = frozenset("""
-    a an the this that these those there here which who whoever whom whose what why how where when while since after before
-    all every everyone everybody anyone each some many much no not never nothing only just like again yet though although
-    thus truly indeed surely behold and but or for so because therefore if unless until as by with without in on at from to
-    of about through over under into upon between then now also even
-    i we you he she it they me us him them my your his her our their its
-    is am was has had do did can could may might must shall should will would let lets
-    come go going see hear listen look looking give make take keep seek trust love rejoice pray praise remember consider
-    turn open find read reading say said tell teach wrote starting beginning please text
-    god lord jesus christ paul peter moses david john church blessed
-    today tonight o oh yes amen okay ok alright hallelujah uh um er ah
-""".split())
-
+# Формы, в которых считают: «два брата», «десять прокажённых». «Братья» и «друзья» — обращение.
 THINGS = re.compile(
-    r"(?:человек|люд|процент|рубл|тысяч|миллион|минут|секунд|недел|месяц|брат|сест|дет|раза?$|лет$|"
+    r"(?:человек|людей$|процент|рубл|тысяч|миллион|минут|секунд|недел|месяц|брат(?:а|ьев)$|сестер$|детей$|раза?$|лет$|"
     r"д(?:ень|ня|ней)$|год(?:а|у|ов)?$|час(?:а|ов|у)?$|сын(?:а|ов|овей)$|"
     r"заповед|блаженств|прокажен|дев(?:а|ы|ушек)?$|хлеб|рыб|притч|отрок|церкв|труб|чаш|печат|всадник|стар(?:ец|ца|цев)|"
     r"ангел|апостол(?:а|ов)$|ученик(?:а|ов)$|камн|камей|колен|плод(?:а|ов)$|дар(?:а|ов)$|соглядата|разведчик|раб(?:а|ов)$|"
     r"талант|драхм|царе|царя$|жен$|муж(?:а|ей)$|животн|свидетел|звер|светильник|воин|стихов$|глав$)")
+
+# После «шестая глава, шесть» считать могут что угодно, кроме этих слов.
 AFTER_RUSSIAN = frozenset("""
     а и но да или ли же бы ни не нет вот это этот эта эти то тот та те так там тут здесь все весь всякий каждый
     в во на к ко с со у о об от за из изо по под при пред перед над без для до между после через
@@ -49,15 +53,77 @@ AFTER_RUSSIAN = frozenset("""
     будем будет буду будь будьте был была было есть может можно нужно пусть еще также только даже хотя притом впрочем
     разве неужели бог бога господь господа господи боже иисус иисуса христос павел апостол петр иоанн моисей давид
     говорит говорится написано сказано сказал сказала пишет писал читаем прочитаем читает звучит напоминает учит слово слова
-    давайте друзья братья церковь аминь аллилуйя послушайте посмотрите смотрите слушайте откройте пожалуйста сегодня
+    давайте друзья братья церковь аминь аллилуйя послушайте посмотрите смотрите слушайте откройте пожалуйста сегодня конца
 """.split())
 
 
-def english_thing(word, chapter):
-    """`chapter`: the word "chapter" was said, but not "verse"."""
-    plural = len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")) and word not in VERBS
-    return bool(word) and (word in COUNTED or plural or chapter and word not in AFTER_VERSE)
+def english_thing(word, number, chapter=False):
+    """`chapter`: the word "chapter" was said, but not "verse", as in "Isaiah chapter six six wings"."""
+    plural = len(word) > 3 and word.endswith("s") and not word.endswith(("ss", "us", "is")) and word not in NOT_PLURAL
+    return (word in COUNTED | COUNTABLE | BEFORE_THINGS or number == 1 and (word in ONE or word + "s" in COUNTABLE)
+            or chapter and number <= 12 and plural)
 
 
-def russian_thing(word, chapter):
-    return bool(word) and (bool(THINGS.match(word)) or chapter and word not in AFTER_RUSSIAN)
+def russian_thing(word, number=0, chapter=False):
+    return bool(THINGS.match(word)) or chapter and 0 < number <= 12 and word not in {"", *AFTER_RUSSIAN}
+
+
+def from_name(tokens):
+    """"Page nine forty four, Romans eight twenty eight": the numbers before the name belong to the page."""
+    start = next((index for index, token in enumerate(tokens) if token.kind == "book"), 0)
+    before, after = tokens[:start], tokens[start:]
+    numbers = [token.value for token in before if token.kind == "num"]
+    plain = numbers and {token.kind for token in before} <= {"num", "comma", "and"}
+    # «Три Иоанна» may be a letter that was not understood, so the Gospel is not taken for sure.
+    letter = plain and after[:1] and after[0].value == {"JOH"} and numbers[-1] < 10
+    return after if plain and not letter else []
+
+
+def without_count(tokens):
+    """"Ephesians four five: one Lord, one faith": the verse has been named, the last number counts something."""
+    if not tokens or tokens[-1].kind != "num":
+        return []
+    end = len(tokens) - 1
+    # «Две или три мысли» is one count.
+    while end and (tokens[end - 1].kind in {"comma", "and", "range"} or tokens[end].kind == "and" and tokens[end].unsure):
+        end -= 1
+    return [] if [token.kind for token in tokens[:end][-2:]] == ["range", "num"] else tokens[:end]
+
+
+def reference_part(tokens, following, counts=False):
+    """The tokens that read as a reference, without a number of something else before or after them.
+
+    `following`: the word after the last number. If there is none, the number counts nothing.
+    `counts`: people count what this word names, so the reading without the number goes first.
+    """
+    whole = [tokens, from_name(tokens)]
+    shorter = [without_count(part) for part in whole] if following else []
+    kinds = [token.kind for token in tokens]
+    numbers = [token.value for token in tokens if token.kind == "num"]
+    # «Первая и вторая заповеди»: both numbers count, unless the verse has its own label.
+    counts = counts and (kinds[-2:-1] != ["and"] or "verse" in kinds)
+    # «Первый стих, две или три мысли».
+    counts |= "verse" in kinds and kinds[-3:] == ["num", "and", "num"] and tokens[-2].unsure
+    # «Исход 28:14, и два венца»: verses are mostly named in their order.
+    counts |= kinds[-1:] == ["num"] and len(numbers) > 2 and numbers[-1] <= numbers[-2]
+    return next((part for part in (shorter + whole if counts else whole + shorter) if part and addresses(part)), [])
+
+
+def several_chapters(tokens):
+    """«Главы пять и шесть»: стиха здесь нет."""
+    kinds = {token.kind for token in tokens}
+    return "and" in kinds and not {"verse", "colon"} & kinds and any(t.kind == "chapter" and t.value for t in tokens)
+
+
+def maybe_chapters(tokens):
+    """«Глава пять и шесть» — две главы либо стих, перед которым не расслышали слово."""
+    kinds = [token.kind for token in tokens if token.kind not in {"chapter", "comma"}]
+    several = any(token.kind == "chapter" and token.value for token in tokens)
+    return not {"verse", "colon"} & {*kinds} and (several or kinds == ["book", "num", "and", "num"])
+
+
+def counting(tokens, found):
+    """«Мария и Марк, один, два, три» может быть просто счётом."""
+    labels = {"chapter", "verse", "colon"} & {token.kind for token in tokens}
+    first, last = found.spans[0][0], found.spans[-1][1]
+    return not labels and first == found.chapter + 1 and last > first

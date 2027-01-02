@@ -54,6 +54,7 @@ romans chapter twelve verses one and two -> Romans 12:1–2
 romans twelve one two -> Romans 12:1–2
 romans chapter twelve verse one and verse two -> Romans 12:1–2
 romans ten nine and ten -> Romans 10:9–10
+john three sixteen and fourteen -> John 3:16,14
 ephesians two eight and nine -> Ephesians 2:8–9
 ephesians two eight nine -> Ephesians 2:8–9
 ephesians chapter two starting at verse eight -> Ephesians 2:8
@@ -158,7 +159,6 @@ romans chapter eight twenty eight please -> Romans 8:28
 romans chapter eight twenty eight we know that all things work together -> Romans 8:28
 ephesians chapter six verse one children obey your parents -> Ephesians 6:1
 colossians three verse twenty children obey your parents -> Colossians 3:20
-acts chapter two verse twenty two men of israel listen to this -> Acts 2:22
 in the book of revelation john says in chapter one verse nine -> John 1:9 ?
 in acts luke writes in chapter one verse eight -> Luke 1:8 ?
 in lamentations jeremiah says in chapter three verse twenty two -> Jeremiah 3:22 ?

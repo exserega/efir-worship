@@ -4,10 +4,10 @@ from time import monotonic
 
 from .books import ALIASES, hanging_title, words
 from .commands import verse_request
-from .counted import russian_thing
+from .counted import counting, maybe_chapters, reference_part, russian_thing, several_chapters
 from .grammar import (
-    Address, CHAPTER, LETTERS_OF_JOHN, ONE_CHAPTER, Token, VERSE, addresses, author_speaks, blocks, counting, lex,
-    maybe_chapters, several_chapters, split_books, spoken_blocks,
+    Address, CHAPTER, LETTERS_OF_JOHN, ONE_CHAPTER, Token, VERSE, addresses, author_speaks, blocks, lex, split_books,
+    spoken_blocks,
 )
 
 
@@ -27,8 +27,12 @@ MORE = re.compile(r"(?:^|\b)(?:еще|прочитаем|покажи|покаж
 CONTEXT_TTL = 20.0
 # «Три притчи», «двенадцать судей»: названия этих книг тоже считают.
 COUNTABLE = {"PRO", "JDG"}
-MEETING = re.compile(r"\b(?:встреч|собира|соберем|увидимся|приход|приед|приезж|утра\b|вечера\b|завтра|послезавтра|"
-                     r"понедельник|вторник|сред[ау]\b|четверг|пятниц|суббот|воскресень|час(?:а|ов)\b)")
+# Одного дня недели мало: «В это воскресенье читаем Луки шесть тридцать».
+MEETING = re.compile(r"\b(?:встреч|собира|соберем|увидимся|приход|придет|придут|приед|приезж|репетиц|созвон|позвон|"
+                     r"у (?:матфея|марка|луки|иоанна)\b|утра\b|вечера\b|час(?:а|ов)\b)")
+# «В Откровении Иоанн говорит в первой главе», «Деяния, Лука, первая глава».
+AUTHOR_SAYS = re.compile(r"\b(?:иоанн|лука|иеремия|ездра) (?:\w+ )?(?:говорит|сказал|пишет|писал|написал|рассказывает|"
+                         r"видит|видел|услышал)\b|\b(?:откровени|деяни|плач|неемии?)\w*[ ,]+(?:иоанн|лука|иеремия|ездра)\b")
 
 
 @dataclass(frozen=True)
@@ -62,7 +66,8 @@ def corrected(block):
 def doubtful(clause, found, following, text):
     """Без слов «глава» и «стих» числа могут быть временем встречи или счётом."""
     kinds = {token.kind for token in clause}
-    if any(token.kind in {"book", "verse"} and token.unsure for token in clause):
+    # «Псалом двенадцать, первый и третий куплеты» — это песня из сборника.
+    if following.startswith("куплет") or any(token.kind in {"book", "verse", "and"} and token.unsure for token in clause):
         return True
     if maybe_chapters(clause) and found.book_id not in ONE_CHAPTER:
         return True
@@ -78,8 +83,7 @@ def doubtful(clause, found, following, text):
 def another_verse(tokens, place):
     """«Стих семнадцатый», «стихи с 17 по 19»: глава та же, что названа только что или стоит на экране."""
     kinds = {token.kind for token in tokens}
-    if (not place or not {"verse", "num"} <= kinds <= {"verse", "num", "range", "and", "comma"}
-            or any(token.unsure for token in tokens)):
+    if not {"verse", "num"} <= kinds <= {"verse", "num", "range", "and", "comma"} or any(token.unsure for token in tokens):
         return ()
     found = addresses([Token("book", frozenset({place.book_id})), Token("chapter"), Token("num", place.chapter), *tokens])
     return found if len(found) == 1 else ()
@@ -161,8 +165,16 @@ def interpret(text, active=None, previous=None) -> Decision:
             matches.clear()
             group = corrected(group)
         bare = False  # Ссылка кончилась числом без слова «стих».
-        for clause in split_books(group):
-            options = () if several_chapters(clause) else addresses(clause)
+        clauses = list(split_books(group))
+        for index, clause in enumerate(clauses, 1):
+            after = following if index == len(clauses) else ""
+            part = [] if several_chapters(clause) else reference_part(clause, after, russian_thing(after))
+            options = addresses(part) if part else ()
+            if part and part[-1] is not clause[-1]:
+                # «Луки 18:10. Два человека», «Римлянам 8:28. Это один из любимых»: последнее число относится к другому.
+                doubt |= all(token.kind != "verse" for token in part) and after != "из" and not russian_thing(after)
+                after = ""
+            clause = part or clause
             kinds = [token.kind for token in clause]
             if not options:
                 books = [token.value for token in clause if token.kind == "book"]
@@ -178,11 +190,12 @@ def interpret(text, active=None, previous=None) -> Decision:
             if len(options) == 1:
                 matches.append(options[0])
                 similar |= any(token.similar for token in clause)
-                doubt |= doubtful(clause, options[0], following, normalized)
-                if not counted and not {"verse", "colon"} & {*kinds} and russian_thing(following, "chapter" in kinds):
-                    counted = following
+                doubt |= doubtful(clause, options[0], after, normalized)
+                number = clause[-1].value if kinds[-1] == "num" else 0
+                if not counted and not {"verse", "colon"} & {*kinds} and russian_thing(after, number, "chapter" in kinds):
+                    counted = after
     if matches:
-        doubt |= author_speaks(matches, mentioned)
+        doubt |= bool(AUTHOR_SAYS.search(normalized)) and author_speaks(matches, mentioned)
         evidence = "context" if contextual else "similar_name" if similar else "single" if doubt or counted else "exact"
         return Decision(tuple(dict.fromkeys(matches)), intent, "suggest", evidence,
                         "" if doubt or contextual or similar else counted)

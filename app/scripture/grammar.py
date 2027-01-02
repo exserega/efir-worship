@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from itertools import permutations
+import re
 
 from .books import ALIASES, DISPLAY, KINGDOM_ALIASES, match_book, unread_letter, words
 from .numbers import VALUES, match_number
@@ -44,6 +45,7 @@ class Token:
     requires_explicit_address: bool = False
     similar: bool = False  # Название книги узнано по звучанию.
     unsure: bool = False  # Слово может значить и другое, ссылку подтверждает оператор.
+    labeled: bool = False  # «Третья глава»: число относится к слову, которое стоит после него.
 
 
 CHAPTER = "глава главы главе главу главой главою гл".split()
@@ -61,26 +63,46 @@ SYMBOLS = {":": "colon", ",": "comma", "и": "and", "или": "and",
            "вернее": "correct", "поправка": "correct", "простите": "correct"}
 # «Марк в десять тридцать» — это время встречи.
 BEFORE_TIME = {"в", "к", "до", "после", "около", "на"}
+HYMN = {"номер"}  # «Псалом номер двенадцать» может быть и песней из сборника.
+# «Первое, что мы видим», «одно тело», «две мысли»: глава и стих так не называются.
+NEUTER = re.compile(r"(?:ое|тье|^одно|^две)$")
 # «Ис» и «пет» бывают только в записи, на слух это обрывки других слов.
 WRITTEN = {alias[-1] for alias in ALIASES if len(alias[-1]) <= 3 and alias[-1] != "иов"} | WRITTEN_ONLY
+CORRECTING = {"ой", *(word for word, kind in SYMBOLS.items() if kind == "correct")}
+# «Во-первых, Иоанна три шестнадцать», «пункт второй».
+POINT = re.compile(r"\bво?[- ]+(?:первых|вторых|третьих|четв[её]ртых|пятых)\b|\bпункт \w+")
 ORDINARY = {*CHAPTER, *VERSE, *FILLERS, *SYMBOLS, *VALUES}
 GRAMMAR_KINDS = {"book", "num", "chapter", "verse", "colon", "comma", "and", "range", "correct"}
 
 
 def correction(raw, position):
-    """«Ой» и «то есть» исправляют ссылку, только если дальше названа её часть."""
-    size = 1 if raw[position] == "ой" else 2 if raw[position:position + 2] == ["то", "есть"] else 0
-    following = position + size
-    while following < len(raw) and raw[following] == ",":
-        following += 1
-    if not size or following == len(raw):
+    """Слово исправляет ссылку, только если дальше названа её часть. «Нет ныне осуждения» — уже текст стиха."""
+    size = 2 if raw[position:position + 2] == ["то", "есть"] else int(raw[position] in CORRECTING)
+    if not size:
         return 0
-    part = raw[following] in {*CHAPTER, *VERSE} or match_number(raw, following)[1] or match_book(raw, following)[1]
-    return size if part else 0
+    following = [i for i in range(position + size, len(raw)) if raw[i] not in {",", *CORRECTING, *FILLERS}]
+    if not following:
+        # «Иоанна три шестнадцать, нет…», но не «Иоанна 3:16. Другого пути нет».
+        before = next((i for i in range(position - 1, -1, -1) if raw[i] != ","), len(raw))
+        return size if raw[position] in SYMBOLS and number_or_verse(raw, before) else 0
+    # «Простите, я ошибся, Иоанна четыре шестнадцать».
+    near = following[:1 if raw[position] in {"нет", "ой", "то"} else 3]
+    return size if any(raw[i] in CHAPTER or number_or_verse(raw, i) or match_book(raw, i)[1] for i in near) else 0
+
+
+def number_or_verse(raw, position):
+    return position < len(raw) and (raw[position] in VERSE or bool(match_number(raw, position)[1]))
+
+
+def names_chapter(raw, position):
+    """«Третья глава, третий стих», но не «Марка один, глава первая»."""
+    if position + 1 >= len(raw) or raw[position] not in CHAPTER:
+        return False
+    return not raw[position + match_number(raw, position + 1)[1]].endswith(("ая", "ья"))
 
 
 def lex(text: str) -> list[Token]:
-    raw = words(text)
+    raw = words(POINT.sub(";", text.lower()))
     explicit = ":" in raw or not {*CHAPTER}.isdisjoint(raw) and not {*VERSE}.isdisjoint(raw)
     result = []
     position = 0
@@ -114,11 +136,16 @@ def lex(text: str) -> list[Token]:
             position += 2
             continue
         number, size = match_number(raw, position)
+        if number is not None and NEUTER.search(raw[position + size - 1]):
+            result.append(Token("break", value))
+            position += size
+            continue
         if number is not None:
             named = result[-1:] and result[-1].kind == "book"
             date = named and result[-1].value == {"NUM"} and value.endswith(("ого", "его"))
-            result.append(Token("num", number, unsure=bool(named and raw[position - 1] in BEFORE_TIME | WRITTEN or date)))
+            guess = named and raw[position - 1] in BEFORE_TIME | WRITTEN | HYMN
             position += size
+            result.append(Token("num", number, unsure=bool(guess or date), labeled=names_chapter(raw, position)))
             continue
         if size := correction(raw, position):
             result.append(Token("correct"))
@@ -130,8 +157,13 @@ def lex(text: str) -> list[Token]:
         elif value in VERSE:
             # «Двадцать пять стихов» — счёт.
             result.append(Token("verse", unsure=value == "стихов"))
-        elif value in SYMBOLS and not (value == "по" and raw[position:position + 2] == ["по", "моему"]):
-            result.append(Token(SYMBOLS[value]))
+        elif value in CORRECTING:
+            result.append(Token("break", value))
+        elif value in {"по", "до"} and not number_or_verse(raw, position + 1):
+            pass  # «Матфея 7:16. По плодам их узнаете их».
+        elif value in SYMBOLS:
+            # «Две или три мысли» — приблизительный счёт.
+            result.append(Token(SYMBOLS[value], unsure=value == "или" and number_or_verse(raw, position + 1)))
         elif (value not in FILLERS or value == "из" and [token.kind for token in result[-1:]] == ["num"]
               and [token.kind for token in result[-2:-1]] not in (["verse"], ["chapter"])):
             # «Иуда, один из двенадцати» — не глава и стих.
@@ -248,29 +280,9 @@ def only_chapter(tokens):
     return [*tokens[:book + 1], Token("chapter"), Token("num", 1), *tokens[book + 1:]]
 
 
-def several_chapters(tokens):
-    """«Главы пять и шесть»: стиха здесь нет."""
-    kinds = {token.kind for token in tokens}
-    return "and" in kinds and not {"verse", "colon"} & kinds and any(t.kind == "chapter" and t.value for t in tokens)
-
-
-def maybe_chapters(tokens):
-    """«Глава пять и шесть» — две главы либо стих, перед которым не расслышали слово."""
-    kinds = [token.kind for token in tokens if token.kind not in {"chapter", "comma"}]
-    several = any(token.kind == "chapter" and token.value for token in tokens)
-    return not {"verse", "colon"} & {*kinds} and (several or kinds == ["book", "num", "and", "num"])
-
-
 def author_speaks(found, named):
     """«В Откровении Иоанн говорит в первой главе» — это не Евангелие от Иоанна."""
     return any(not ALSO_WROTE.get(address.book_id, set()).isdisjoint(named) for address in found)
-
-
-def counting(tokens, found):
-    """«Мария и Марк, один, два, три» может быть просто счётом."""
-    labels = {"chapter", "verse", "colon"} & {token.kind for token in tokens}
-    first, last = found.spans[0][0], found.spans[-1][1]
-    return not labels and first == found.chapter + 1 and last > first
 
 
 def neighbours(tokens):
@@ -290,9 +302,13 @@ def addresses(tokens) -> tuple[Address, ...]:
     requires_explicit_address = any(token.requires_explicit_address for token in compact)
     if ([token.kind for token in compact] == ["book", "num", "chapter", "num", "verse", "num"]
         and compact[1].value == compact[3].value):
-        # «Марка один, глава первая»: оставить явно обозначенную главу.
-        redundant = tokens.index(compact[1])
-        tokens = [*tokens[:redundant], *tokens[redundant + 1:]]
+        if compact[1].labeled:
+            # «Третья глава, третий стих. Первое, что говорит Иисус».
+            tokens = compact[:5]
+        else:
+            # «Марка один, глава первая»: оставить явно обозначенную главу.
+            redundant = tokens.index(compact[1])
+            tokens = [*tokens[:redundant], *tokens[redundant + 1:]]
     for end in range(len(tokens) - 1, 2, -1):
         pair = tokens[end - 1:end + 1]
         if pair == tokens[end - 3:end - 1] and {tok.kind for tok in pair} == {"num", "verse"}:

@@ -62,7 +62,7 @@ def with_hundreds(clause):
         numbers = [item.value for item in result if item.kind == "num"]
         if token.kind == "num" and kinds == ["oh", "num"] and clause[position + 2].value < 10:
             unit = clause[position + 2]
-            whole = token.value == 1 and (psalm or result and result[-1].kind == "verse")
+            whole = token.value == 100 or token.value == 1 and (psalm or result and result[-1].kind == "verse")
             result += [Token("num", 100 + unit.value)] if whole else [token, unit]
             position += 3
         # Psalm 1 has six verses, and only Psalm 119 has more than a hundred.
