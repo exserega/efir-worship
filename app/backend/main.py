@@ -339,6 +339,10 @@ async def viewer(surface: Display, socket: WebSocket, screen: UUID | None = None
     await stream(socket, surface, screen)
 
 
+# Чужая страница не должна показывать пульт в прозрачной рамке и ловить нажатия оператора.
+OWN_FRAMES = {"Content-Security-Policy": "frame-ancestors 'self'", "X-Frame-Options": "SAMEORIGIN"}
+
+
 if (DIST / "assets").is_dir():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"))
 
@@ -358,4 +362,4 @@ async def frontend(surface: Display | None = None):
     if not (DIST / "index.html").is_file():
         raise HTTPException(503, "Соберите интерфейс командой npm run build в папке frontend")
     # Постоянный адрес WebView2 не должен удерживать ссылки на прошлую сборку.
-    return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-store"})
+    return FileResponse(DIST / "index.html", headers={"Cache-Control": "no-store", **OWN_FRAMES})
