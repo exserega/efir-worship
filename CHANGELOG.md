@@ -14,6 +14,7 @@
 - Press **Ctrl+F**, type any line, and the song opens at that line. The same words can be searched in the Bible. The edition that you use comes first in every list of verses.
 - Arrows, Page Down and Space drive the show after a click in the library too. Letters typed on the **Songs** tab go to the song search.
 - Switching on the audience or the stage in a browser opens its window. There is never a second one.
+- Keep the camera visible behind the words in OBS. A background for the hall no longer covers the stream. **Settings → Screens → Background in OBS** brings it back.
 - Start in English or Russian, following the language of Windows, with a sample service in the same language.
 - Recognize speech when the Windows user name or the program folder contains non-English letters.
 - Keep the microphone off until the operator starts it. **Start listening when the desk opens** is now a choice instead of the default.

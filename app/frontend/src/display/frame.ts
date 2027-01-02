@@ -1,3 +1,4 @@
+import type { MediaCue } from '../media/types'
 import { surfaces, type Material, type Output, type ShowLayers, type State, type Surface } from '../protocol'
 
 // Те же назначения, что в backend/frames.py. Проверяем снимок выхода, а не изменяемый слайд.
@@ -61,6 +62,11 @@ function shownOn(state: State, names: Record<Surface, string>, shows: (output: O
   return destinations
 }
 
+/** Фон закрыл бы камеру в OBS, поэтому его включают отдельно. Кадр переднего плана виден всегда. */
+export function hiddenInObs(state: State, surface: Surface, media?: MediaCue | null) {
+  return surface === 'obs' && !media?.clip && !state.preferences?.obs_background
+}
+
 // Файлы, которые выходы действительно показывают. Правила скрытия те же, что в backend/frames.py.
 export function mediaDestinations(state: State, names: Record<Surface, string>) {
   return shownOn(state, names, (output, surface) => {
@@ -68,7 +74,8 @@ export function mediaDestinations(state: State, names: Record<Surface, string>) 
     const material = output.frozen ? output.held : output.overlay ?? output.base
     if (surface === 'audience' && material?.view?.audience === 'slide') return
     if (surface === 'stage' && (layers?.template || layers?.stage_mode === 'timer' || layers?.stage_mode === 'lyrics')) return
-    return (output.frozen ? output.held_media : output.media)?.asset.id
+    const media = output.frozen ? output.held_media : output.media
+    return hiddenInObs(state, surface, media) ? undefined : media?.asset.id
   })
 }
 

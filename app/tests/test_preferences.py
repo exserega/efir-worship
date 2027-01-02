@@ -68,6 +68,23 @@ class PreferencesTest(TestCase):
         self.store = Store(self.path)
         self.assertEqual(self.store.state.preferences.audience_shape, "8:3")
 
+    def test_background_leaves_the_camera_visible_in_obs(self):
+        self.live()
+        picture = {"targets": "program", "asset_id": self.logo.id, "fit": "cover"}
+        state = apply(self.store, "background", **picture)
+        self.assertEqual(output_frame(state, "audience").media.asset.id, self.logo.id)
+        self.assertIsNone(output_frame(state, "obs").media)
+        self.assertEqual(output_frame(state, "obs").material.id, "welcome")
+        held = apply(self.store, "freeze", targets=["obs"], value=True)
+        self.assertIsNone(output_frame(held, "obs").media)
+        apply(self.store, "freeze", targets=["obs"], value=False)
+        chosen = self.prefs(obs_background=True)
+        self.assertEqual(output_frame(chosen, "obs").media.asset.id, self.logo.id)
+        self.prefs(obs_background=False)
+        # A picture or a clip in the foreground is the message itself, so the stream gets it.
+        shown = apply(self.store, "background", **picture, clip=True)
+        self.assertEqual(output_frame(shown, "obs").media.asset.id, self.logo.id)
+
     def test_save_preferences_persists_and_survives_restart(self):
         self.prefs(logo_asset_id=self.logo.id, logo_targets=["audience", "stage"],
                    startup_audience=True, propresenter_port=61818)

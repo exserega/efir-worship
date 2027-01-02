@@ -37,7 +37,13 @@ def check_media(page, program, shots):
     clip = shelf.locator('button.media-tile[title$=".mp4"]').first
     badge = photo.locator(".media-live")
     double_click(page, photo)
+    # В OBS фон закрыл бы камеру, поэтому туда он выходит только по выбору оператора.
+    expect(badge).to_have_text("Зал · Сцена")
+    chosen = api.get("/api/state").json()["preferences"]
+    send(api, "save_preferences", preferences={**chosen, "obs_background": True})
     expect(badge).to_have_text("Зал · Сцена · OBS")
+    send(api, "save_preferences", preferences=chosen)
+    expect(badge).to_have_text("Зал · Сцена")
     assert photo.get_attribute("title").startswith("Снять с экрана")
     shelf.screenshot(path=shots / "media-live.png")
     # Другой масштаб применяется щелчком, следующий щелчок снимает файл.
@@ -54,7 +60,7 @@ def check_media(page, program, shots):
     expect(badge).to_be_visible()
     send(api, "freeze", targets=["audience"], value=True)
     clip.click()
-    expect(clip.locator(".media-live")).to_have_text("Сцена · OBS")
+    expect(clip.locator(".media-live")).to_have_text("Сцена")
     expect(badge).to_have_text("Зал")
     send(api, "freeze", targets=["audience"], value=False)
     expect(badge).to_have_count(0)
