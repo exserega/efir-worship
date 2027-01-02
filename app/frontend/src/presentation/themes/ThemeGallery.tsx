@@ -5,7 +5,7 @@ import { surfaceNames, surfaces, type Slide } from '../../protocol'
 import { builtins, type Presets, type Theme } from '../slideTools'
 import type { useSlideTools } from '../useSlideTools'
 import { useBackdrop } from '../useBackdrop'
-import { looks, worship } from './worship'
+import { worship } from './worship'
 import type { MediaAsset } from '../../media/types'
 import { ThemeEditor } from './ThemeEditor'
 import { sample } from './ThemeSample'
@@ -204,7 +204,7 @@ export function ThemeGallery({ mediaAsset, create, tools, enabled, slides, selec
           </label> : <button className="button" onMouseEnter={() => preview(null)} onMouseLeave={() => preview(undefined)}
             disabled={!canApply || !indices.some(i => before[i].style?.outputs?.[target])} onClick={() => select(null)}>
             <RotateCcw size={14}/>{uiText("Снять тему выхода")}</button>}
-          <small>{hover && looks[worship.indexOf(hover)]?.entrance === 'ticker_left' ? uiText("Для продолжения на следующих слайдах нажмите правой кнопкой на слайде и выберите «Бегущая строка…».") : target === 'stage' ? uiText("Для блока слайда. Режимы текста и таймера сохранятся.") :
+          <small>{target === 'stage' ? uiText("Для блока слайда. Режимы текста и таймера сохранятся.") :
             uiText("Выберите тему для применения. В эфире оформление изменится при следующем показе.")}{uiText(" Отмена — Ctrl+Z.")}</small>
         </>}
       </aside>

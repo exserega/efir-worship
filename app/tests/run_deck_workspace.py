@@ -60,6 +60,7 @@ def check(page, shots):
         header, languages, columns, visible, gap = geometry
         assert header <= 32 and languages == 0 and columns >= 4 and visible >= 16 and gap <= 2, geometry
     picker = page.get_by_label("Подложка миниатюр")
+    picker.select_option("grid")
     frame = tiles.first.locator(".tile-visual")
     expect(frame).to_have_attribute("data-transparent", "true")
     assert "conic-gradient" in frame.evaluate("el => getComputedStyle(el).backgroundImage")

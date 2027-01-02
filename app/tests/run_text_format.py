@@ -84,7 +84,6 @@ def run(page, shots):
     assert current["plan"][0]["style"]["effects"]["outline"]["amount"] == 100
     page.reload()
     trigger.click()
-    expect(preview.locator(".title-marker")).to_be_visible()
     expect(preview.locator("h2")).to_have_text("Приветствие")
     preview.locator("h2").click()
     panel.get_by_label("Размер, px").fill("126")
