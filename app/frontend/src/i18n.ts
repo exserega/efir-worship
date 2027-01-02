@@ -30,6 +30,11 @@ export function clockLabel(time: number) {
     { hour: language === 'en' ? 'numeric' : '2-digit', minute: '2-digit', second: '2-digit' })
 }
 
+export function decimal(value: number, digits: number) {
+  const fixed = value.toFixed(digits)
+  return language === 'en' ? fixed : fixed.replace('.', ',')
+}
+
 const plural = new Intl.PluralRules(uiLocale)
 export function countLabel(value: number, one: string, few: string, many = few) {
   const form = plural.select(value)

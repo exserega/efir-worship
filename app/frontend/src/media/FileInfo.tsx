@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { decimal, uiText } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { Replace } from 'lucide-react'
 import { api } from '../transport/http'
@@ -102,9 +102,9 @@ export function FileInfo({ file, options, dimensions, details, capture, reset, r
           <dt>{uiText("Кодек")}</dt><dd>{details?.codec?.toUpperCase() || '—'}</dd></>}
         {audio ? <><dt>{uiText("Длительность")}</dt><dd>{options.duration ? timecode(options.duration) : '—'}</dd></> :
           <><dt>{uiText("Размер")}</dt><dd>{dimensions || '—'}</dd></>}
-        {video && <><dt>{uiText("Частота кадров")}</dt><dd>{fps ? fps.toFixed(2).replace('.', ',') + uiText(" кадр/с") : '—'}</dd></>}
+        {video && <><dt>{uiText("Частота кадров")}</dt><dd>{fps ? decimal(fps, 2) + uiText(" кадр/с") : '—'}</dd></>}
         {!audio && <><dt>{uiText("Формат")}</dt><dd>{details?.dynamic_range || details?.pixel_format?.toUpperCase() || uiText("Не указан")}</dd></>}
-        <dt>{uiText("Объём")}</dt><dd>{(file.size / 1048576).toFixed(2).replace('.', ',')}{uiText(" МиБ")}</dd>
+        <dt>{uiText("Объём")}</dt><dd>{decimal(file.size / 1048576, 2)}{uiText(" МиБ")}</dd>
       </dl>
     </div>
     {video && details && !fps && !details.timestamps &&
