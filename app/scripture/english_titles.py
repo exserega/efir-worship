@@ -10,6 +10,8 @@ NAMES |= {"psalm": "PSA", "proverb": "PRO", "revelations": "REV", "apocalypse": 
 
 LONG_NAMES = sorted({name.split()[-1] for name in CODES if len(name.split()[-1]) >= 7} - {"numbers", "solomon"})
 LOOKALIKES = {*LONG_NAMES, *NAMES, "numbers", "solomon", "revolution", "philippines"}
+# Letters that read the same: "habacook" and "malaki" are Habakkuk and Malachi.
+ALIKE = (("ch", "k"), ("ck", "k"), ("c", "k"), ("ph", "f"), ("oo", "u"), ("y", "i"))
 
 WRITTEN = {"first": 1, "1st": 1, "second": 2, "2nd": 2, "third": 3, "3rd": 3, "thir": 3}
 COUNTED = {"one": 1, "1": 1, "two": 2, "2": 2, "three": 3, "3": 3}
@@ -51,6 +53,26 @@ def near_name(word):
     limit = 2 if len(word) >= 9 else 1
     found = [name for name in LONG_NAMES if abs(len(name) - len(word)) <= limit and distance(word, name, limit) <= limit]
     return found[0] if len(word) >= 7 and word not in LOOKALIKES and len(found) == 1 else None
+
+
+def reading(word):
+    for letters, sound in ALIKE:
+        word = word.replace(letters, sound)
+    return re.sub(r"(.)\1+", r"\1", word)
+
+
+READINGS = {reading(name): name for name in CODES if name.isalpha() and len(name) >= 5}
+
+
+def name_before_chapter(word):
+    """Right before "chapter ten" a short name is clear too: "hosia" is Hosea. The second value is false for a guess."""
+    key = reading(word)
+    if len(word) < 4 or word in LOOKALIKES:
+        return None
+    if key in READINGS:
+        return READINGS[key], True
+    found = [name for read, name in READINGS.items() if abs(len(read) - len(key)) <= 1 and distance(key, read, 1) <= 1]
+    return (found[0], False) if len(found) == 1 else None
 
 
 def unread_letter(words, start):

@@ -5,11 +5,12 @@ from time import monotonic
 
 from .commands import VerseRequest
 from .english_numbers import PSALMS, joined, number, with_hundreds
-from .english_titles import hanging_title, match_title, near_name
+from .english_titles import hanging_title, match_title, name_before_chapter, near_name
 from .grammar import ONE_CHAPTER, Token, addresses, counting, split_books
 from .resolve import CONTEXT_TTL, Decision
 
-LABELS = {"chapter": "chapter", "chapters": "chapter", "verse": "verse", "verses": "verse", "versus": "verse", "v": "verse"}
+LABELS = {"chapter": "chapter", "chapters": "chapter",
+          "verse": "verse", "verses": "verse", "versus": "verse", "vs": "verse", "v": "verse"}
 SEPARATORS = {":": "colon", ",": "comma", "and": "and"}
 RANGE = {"through", "thru", "to", "until", "till", "-", "–", "—"}
 CORRECTION = {"no", "sorry", "actually", "wait", "rather", "correction", "pardon", "or"}
@@ -61,8 +62,12 @@ def heard_tokens(words):
     repaired = {i for i, word in enumerate(words) if word == "ate"}
     words = [{"ate": "eight", "salm": "psalm"}.get(word, word) for word in words]
     for index, word in enumerate(words):
-        if name := near_name(word):
+        name, sure = near_name(word), False
+        if not name and words[index + 1:index + 2] == ["chapter"] and counted_next(words, index + 2):
+            name, sure = name_before_chapter(word) or (None, False)
+        if name:
             words[index] = name
+        if name and not sure:
             repaired.add(index)
     if words[:1] in (["some"], ["sum"]) and ({"verse", "verses"} & set(words) or words[1:] and number(words, 1)):
         words[0] = "psalm"
