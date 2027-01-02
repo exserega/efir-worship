@@ -478,7 +478,7 @@ export function PresentationConsole() {
           }} /></PanelBoundary>
         <PanelBoundary area="media-shelf" resetKey={state.revision}><MediaShelf visible={mediaOpen} canSend={enabled}
           sending={!enabled} cue={state.program.media} live={connected ? mediaDestinations(state, compactNames) : undefined}
-          destinations={[...targets.map(target => surfaceNames[target]),
+          destinations={[...targets.map(target => target === 'obs' && !state.preferences?.obs_background ? uiText("OBS без фона") : surfaceNames[target]),
             ...(state.stages ?? []).filter(s => state.armed && s.output.enabled).map(s => s.name)].join(' · ')}
           onBackground={(asset_id, fit, clip, view, entry, follow) => {
             setMonitorMode('program')

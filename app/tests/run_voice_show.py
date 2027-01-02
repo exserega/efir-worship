@@ -138,6 +138,10 @@ def check_verse(page, voice, state, shots):
 
     status = page.locator(".auto-status")
     page.locator("button[aria-controls='output-voice']").click()
+    heard = page.locator("#output-voice .speech-heard span")
+    expect(heard).to_have_text("Назовите книгу, главу и стих")
+    voice.emit(type="transcript", text="откроем иоанна третья глава пятый стих")
+    expect(heard).to_have_text("откроем иоанна третья глава пятый стих")
     voice.name(match(5))
     assert shown() == ""                             # режим выключен
     page.get_by_role("switch", name="Показывать названный стих").check()
