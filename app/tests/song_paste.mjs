@@ -79,6 +79,83 @@ paste('все заголовки с отступами',`Verse 1\n\n${a}\n\nChor
 paste('нет заголовков',`${a}\n\n${b}\n\n${c}`,name,[v1,['Verse 1',b],['Verse 1',c]])
 paste('две строфы до припева',`${a}\n\n${b}\n\nChorus\n${hook}`,name,[v1,['Verse 1',b],chorus])
 
+// Пометка припева в конце куплета
+const again = [v1,refrain,v2,refrain,v3,refrain]
+paste('ссылка уже в первом куплете, слова сразу под ним',
+  `1 ${a} [Refrain]\n\nRefrain:\n${hook}\n\n2 ${b} [Refrain]\n\n3 ${c} [Refrain]`,name,again)
+paste('слова припева в конце листа',
+  `1. ${a} [Refrain]\n\n2. ${b} [Refrain]\n\n3. ${c} [Refrain]\n\nRefrain:\n${hook}`,name,again)
+paste('припев назван иначе, чем в пометке',`1 ${a}\n\nChorus:\n${hook}\n\n2 ${b} [Refrain]`,name,[v1,chorus,v2,chorus])
+paste('пометка без слов припева',`1 ${a} (Chorus)\n\n2 ${b} (Chorus)`,name,[v1,v2])
+paste('припев после каждой строки',`Refrain:\n${hook}\n\n1 Amber tracks [Refrain]\nCopper maps [Refrain]\n\n2 ${b}`,name,
+  [refrain,['Verse 1','Amber tracks [Refrain]\nCopper maps'],refrain,v2])
+paste('слова припева ниже первой ссылки',`Verse 1\n${a}\n\nChorus\n\nVerse 2\n${b}\n\nChorus\n${hook}`,name,[v1,chorus,v2,chorus])
+paste('заголовок припева дважды подряд',`Verse 1\n${a}\n\nChorus\n\nChorus\n${hook}`,name,[v1,chorus])
+
+for (const short of ['Пр. ','Пр: ','пр. ','Пр - ','Пр. — ']) for (const numbers of [['1. ','2. '],['1 куп. ','2 куп. ']]) {
+  const titles = numbers[0] === '1. ' ? ['Verse 1','Verse 2'] : ['1 Куплет','2 Куплет']
+  paste('слова сразу за сокращением · '+short+numbers[0],
+    `${numbers[0]}${ru[0]}\n\n${short}${refrainRu[1]}\n\n${numbers[1]}${ru[1]}\n\nПр.`,
+    'Поезда',[[titles[0],ru[0]],refrainRu,[titles[1],ru[1]],refrainRu])
+}
+
+paste('сокращение с числом повторов',`${ru[0]}\n\nПр. ${refrainRu[1]}\n\n${ru[1]}\n\nПр. (2 р.)`,
+  'Поезда',[['Verse 1',ru[0]],refrainRu,['Verse 2',ru[1]],refrainRu])
+paste('сокращение с двоеточием один раз',`${ru[0]}\n\nПр: ${refrainRu[1]}\n\n${ru[1]}`,
+  'Поезда',[['Verse 1',ru[0]],refrainRu,['Verse 2',ru[1]]])
+paste('другое название припева без слов',`1. ${a}\n\nRefrain:\n${hook}\n\n2. ${b}\n\nChorus`,name,[v1,refrain,v2,chorus])
+
+// Припев записан ещё раз
+const wide = 'Pin a button to the north, my friend\nTrace a paper moon'
+for (const text of [wide.replace(',',''),wide.toUpperCase(),wide.replace(' ','  '),wide.replace(',',' —'),'Oh, '+wide]) {
+  const first = ['Chorus',wide], last = ['Chorus',text]
+  paste('тот же припев · '+JSON.stringify(text.slice(0,24)),`Verse 1\n${a}\n\nChorus\n${wide}\n\nVerse 2\n${b}\n\nChorus\n\n${text}`,
+    name,[v1,first,v2,last])
+  paste('тот же припев без заголовков · '+JSON.stringify(text.slice(0,24)),`${a}\n\nChorus:\n\n${wide}\n\n${b}\n\nChorus:\n\n${text}\n\n${c}`,
+    name,[v1,first,v2,last,v3])
+}
+const mirrored = 'Pin a button to the west\nTrace a silver moon'
+paste('куплет похож на припев',`${a}\n\nChorus:\n\n${hook}\n\n${mirrored}\n\nChorus:\n\n${b}`,
+  name,[v1,chorus,['Verse 2',mirrored],chorus,['Verse 3',b]])
+paste('два голоса по очереди',`[Leader]\n\n${a}\n\n[All]\n\n${hook}\n\n[Leader]\n\n${b}\n\n[All]\n\n${c}`,
+  name,[['Leader',a],['All',hook],['Leader',b],['All',c]])
+
+// Припев из двух строф в песне без заголовков у куплетов
+const second = 'Button up the evening coat\nCount the paper stars'
+const full = [chorus,['Chorus',second]]
+paste('две строфы припева перед мостом',`${a}\n\n[Chorus]\n${hook}\n\n${second}\n\n[Bridge]\n${c}\n\n[Chorus]`,
+  name,[v1,...full,['Bridge',c],...full])
+paste('две строфы припева и новый куплет',`${a}\n\nChorus\n${hook}\n\n${second}\n\n${b}\n\nChorus\n\n${c}\n\nChorus`,
+  name,[v1,...full,v2,...full,v3,...full])
+paste('припев из двух строф каждый раз целиком',[a,b,c].map(v=>`${v}\n\nChorus:\n${hook}\n\n${second}`).join('\n\n'),
+  name,[v1,...full,v2,...full,v3,...full])
+paste('куплет из двух строф после припева',`${a}\n\n${b}\n\nChorus\n${hook}\n\n${c}\n\n${second}\n\nChorus`,
+  name,[v1,['Verse 1',b],chorus,['Verse 2',c],['Verse 2',second],chorus])
+
+const rise = ['Pre Chorus','Shake the morning awake\nTurn the handle round']
+for (const between of ['\n','\n\n']) paste('предприпев между куплетом и припевом · '+JSON.stringify(between),
+  `${a}\n\nPre-Chorus${between}${rise[1]}\n\nChorus${between}${hook}\n\n${b}\n\nPre-Chorus\n\nChorus\n\n${c}\n\nPre-Chorus\n\nChorus`,
+  name,[v1,rise,chorus,v2,rise,chorus,v3,rise,chorus])
+for (const solo of ['Instrumental','[Interlude]','Instrumental\nG D Em C']) paste('куплет после проигрыша · '+solo,
+  `${a}\n\nChorus:\n${hook}\n\n${solo}\n\n${b}\n\nChorus\n\n${solo}\n\n${c}\n\nChorus`,name,[v1,chorus,v2,chorus,v3,chorus])
+
+// Числа, которые не нумеруют куплеты
+const hands = '2 Hands on copper maps\nFold the hills'
+paste('число в начале первого куплета',`Verse 1\n${hands}\n\nVerse 2\n${b}`,name,[['Verse 1',hands],v2])
+paste('число в начале второй строфы куплета',`Verse 1\n${a}\n\n${hands}\n\nVerse 2\n${b}`,name,[v1,['Verse 1',hands],v2])
+paste('число в начале припева',`1. ${a}\n\nChorus\n${hands}\n\n2. ${b}\n\nChorus`,name,[v1,['Chorus',hands],v2,['Chorus',hands]])
+paste('номер страницы в конце',`1. ${a}\n\n2. ${b}\n\n3`,name,[v1,v2,['Verse 2','3']])
+for (const number of ['1. ','1 ','7. ']) {
+  paste('номер песни с названием над заголовками · '+number,`${number}${name}\n\nVerse 1\n${a}\n\nVerse 2\n${b}`,'',[v1,v2],'',number+name)
+  paste('номер песни с названием над номерами · '+number,`${number}${name}\n\n1. ${a}\n\n2. ${b}`,'',[v1,v2],'',number+name)
+}
+paste('номер песни отдельно',`1\n\nVerse 1\n${a}\n\nVerse 2\n${b}`,'',[v1,v2],'','1')
+paste('номера без пустых строк',`1. ${a}\nChorus:\n${hook}\n2. ${b}\nChorus\n3. ${c}\nChorus`,name,order)
+paste('номера без пустых строк и пробелов',`1.${ru[0]}\nСнова в пути\n2.«${ru[1]}»\nСнова домой`,'Поезда',
+  [['Verse 1',ru[0]+'\nСнова в пути'],['Verse 2',`«${ru[1]}»\nСнова домой`]])
+paste('список по строке на пункт','1. Copper maps\n2. Paper moons\n3. Brass boots',name,
+  [['Verse 1','1. Copper maps\n2. Paper moons'],['Verse 1','3. Brass boots']])
+
 test('перевод с номерами и ссылкой на припев', () => {
   const {lines,pairs} = parseSong('1. Rusty rails\n\nRefrain:\nPaper map\n\n2. Tiny roofs [Refrain]\n\n3. Snowy track','Verse 1')
   const second = translated('1\nРжавые рельсы\n\nПрипев:\nБумажная карта\n\n2\nКрыши малы [Припев]\n\n3\nЗаснеженный путь')
@@ -107,6 +184,8 @@ for (const section of ['Turnaround','Vamp','Tag','Ending','Связка','Пер
   paste('только аккорды · '+section,`Verse 1\n${a}\n\n${section}\nG D/F# Em7 Cadd9\n\nChorus\n${hook}`,name,[v1,chorus])
 }
 paste('буква без аккордов', 'Verse 1\nA\nAm I a pencilled dot',name,[['Verse 1','A\nAm I a pencilled dot']])
+paste('слово по буквам', 'Verse 1\nA-B-C\nAtlas in my sleeve',name,[['Verse 1','A-B-C\nAtlas in my sleeve']])
+paste('аккорды через дефис рядом с другими', `Verse 1\nG-D-C\n${a.split('\n')[0]}\nEm-C\n${a.split('\n')[1]}`,name,[v1])
 paste('буква после пометки', 'Verse 1\nA\n(x2)\nAtlas in my sleeve',name,[['Verse 1','A\nAtlas in my sleeve']])
 
 const title = 'Atlas’s Pocket'

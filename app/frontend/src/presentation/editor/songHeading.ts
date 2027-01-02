@@ -82,6 +82,12 @@ const beside = new RegExp('^(?:' + [
 // «Мост — это Ты» может быть строкой песни. С номером или у этих разделов тире отделяет слова от заголовка.
 const plain = /\d|^(?:Куплет|Припев|Предприпев|Қайырма|Шумақ|Приспів|Verse|Chorus|Pre Chorus)$/
 
+// «Хор» сюда не входит: в песнях на два голоса так отмечают слова хора.
+export const refrain = /^(?:(?:\d+|[IVX]+) )?(?:chorus|refrain|хорус|припев|рефрен|приспів|қайырма(?:сы)?)(?: (?:\d+|[IVX]+))?$/iu
+
+// Этот раздел поют между куплетом и припевом.
+export const lead = /^(?:(?:\d+|[IVX]+) )?(?:pre chorus|предприпев|прехорус|передприспів|подготовка)(?: |$)/iu
+
 export function verseName(n: number) {
   return uiText("Куплет 1").replace('1', String(n))
 }
@@ -134,6 +140,8 @@ function heading(text: string, loose = false) {
 // Строка с буквами песни рядом с аккордами остаётся нетронутой.
 const chord = /^[A-GH][#b♯♭]?(?:maj|min|dim|aug|sus|add|m|M)?\d*(?:sus\d+|add\d+)?$/
 const count = /^(?:[xх×]\d+|\d+[xх×])$/iu
+// «A» и «A-B-C» могут быть и словами песни.
+const letters = /^[A-H](?:-[A-H])*$/
 function onlyChords(text: string, agape = false) {
   const notation = agape ? text.replace(/Е/g,'E').replace(/А/g,'A') : text
   const notes = notation.split(/[\s,|/\\:()[\]–—-]+/u).filter(note => note && (agape || !count.test(note)))
@@ -200,10 +208,17 @@ export function songPaste(text: string, title: string, initial: string) {
 
 const times = '(?:[xх×]\\s*\\d{1,2}|\\d{1,2}\\s*(?:[xх×]|times?|раза?|р\\.?|рет)|twice|(?:two|three|four) times|дважды|трижды|(?:два|три|четыре) раза)'
 const repeatMark = new RegExp('^[([]?\\s*(?:(?:repeat|повтор(?:ить|яется)?)(?:\\s+' + times + ')?|' + times + ')\\s*[)\\]]?[.!]?$', 'iu')
-type SongRow = {kind:'break'} | {kind:'chords'} | {kind:'heading'; name:string} | {kind:'line'; text:string}
+// bare — строка куплета без пометки «[Припев]» в конце.
+type SongRow = {kind:'break'} | {kind:'chords'} | {kind:'heading'; name:string} | {kind:'line'; text:string; bare?:string}
+
+function following(rows: SongRow[], i: number, skipped: string[]) {
+  do i++
+  while (skipped.includes(rows[i]?.kind))
+  return rows[i]
+}
 
 const roman = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII']
-const stanza = /^(\d{1,2}|[IVX]{1,4})(?:[.)]\s+(?=\p{L})|[.)]?$|(?<=\d)\s+(?=\p{Lu}))/u
+const stanza = /^(\d{1,2}|[IVX]{1,4})(?:(?:(?<=\d)[.)]\s*|[.)]\s+)(?=[«"“„]?\p{L})|[.)]?$|(?<=\d)\s+(?=[«"“„]?\p{Lu}))/u
 const verse = /^(?:(\d+|[IVX]+) )?(?:verse|куплет|строфа|запев|заспів|шумақ)(?: (\d+|[IVX]+))?$/iu
 
 function verseNumber(value = '') {
@@ -218,38 +233,92 @@ export function headingNumber(name: string) {
 // Номера в начале строф считаем заголовками только при последовательности от единицы.
 function numbered(rows: SongRow[]): SongRow[] {
   const starts = new Map<number, {n:number; length:number}>()
-  let n = 0
+  const named = new Set(rows.map(row => row.kind === 'heading' ? headingNumber(row.name) : null))
+  const first = rows.findIndex(row => row.kind === 'line'), headed = rows.some(row => row.kind === 'heading')
+  let n = 0, signs = true
+  // Заголовок, под которым ещё не было слов.
+  let open: string|undefined
+
+  function prefix(i: number, text: string) {
+    const above = rows[i-1], hit = text.match(stanza)
+    if (!hit) return 0
+    const number = verseNumber(hit[1]), sign = /[.)]/.test(hit[0]), alone = hit[0] === text
+    // Внутри строфы новый куплет начинает только номер со знаком: «2. Слово». Список по строке на пункт остаётся списком.
+    if (above?.kind === 'line' && above.bare === undefined && (!sign || alone || !headed && starts.has(i-1))) return 0
+    // Под строкой «1. Название» снова «1.»: первый номер принадлежит песне, а не куплету.
+    if (number === 1 && n === 1 && starts.has(first) && rows[first+1].kind !== 'line') {
+      starts.clear()
+      n = 0
+    }
+    // «Verse 1 / 2 Hands to hold»: под заголовком куплета число начинает его слова.
+    if (number !== n+1 || named.has(number) || open && headingNumber(open) !== null) return 0
+    // Номер страницы после последнего куплета остаётся без слов.
+    if (alone && following(rows,i,['break','chords'])?.kind !== 'line') return 0
+    if (!alone && !sign && (above?.kind === 'heading' || n && signs)) return 0
+    if (number === 1) signs = sign
+    return hit[0].length
+  }
+
   for (const [i,row] of rows.entries()) {
-    // Отдельную строку «1.» уже распознали в songRows.
-    if (row.kind === 'heading' && headingNumber(row.name) === n+1) n++
-    if (row.kind !== 'line' || rows[i-1]?.kind === 'line') continue
-    const hit = row.text.match(stanza)
-    if (hit && verseNumber(hit[1]) === n+1) {
-      n++
-      starts.set(i, {n, length:hit[0].length})
+    if (row.kind === 'heading') {
+      open = row.name
+      // Отдельную строку «1.» уже распознали в songRows.
+      if (headingNumber(open) === n+1) n++
+    } else if (row.kind === 'line') {
+      const length = prefix(i,row.text)
+      if (length) starts.set(i, {n:++n, length})
+      open = length === row.text.length ? verseName(n) : undefined
     }
   }
   if (n < 2 || !starts.size) return rows
   return rows.flatMap((row,i) => {
-    const prefix = starts.get(i)
-    if (!prefix || row.kind !== 'line') return row
-    const text = row.text.slice(prefix.length)
-    const heading = {kind:'heading' as const, name:verseName(prefix.n)}
-    return text ? [heading, {kind:'line' as const, text}] : heading
+    const start = starts.get(i)
+    if (!start || row.kind !== 'line') return row
+    const heading = {kind:'heading' as const, name:verseName(start.n)}
+    const text = row.text.slice(start.length)
+    return text ? [heading, {...row, text, bare:row.bare?.slice(start.length)}] : heading
+  })
+}
+
+// «[Припев]» в конце куплета отсылает к припеву этой песни, как бы он ни назывался.
+function linked(rows: SongRow[]): SongRow[] {
+  const choruses = rows.map((row,i) => row.kind === 'heading' && refrain.test(row.name) &&
+    following(rows,i,['break','chords'])?.kind === 'line' ? row.name : '')
+  let chorus = choruses.find(Boolean)
+  return rows.flatMap((row,i): SongRow[] => {
+    chorus = choruses[i] || chorus
+    if (row.kind !== 'line' || row.bare === undefined) return [row]
+    // Внутри строфы пометка остаётся на виду: оператор сам решит, где повторить припев.
+    if (following(rows,i,['chords'])?.kind === 'line') return [{kind:'line',text:row.text}]
+    const line = {kind:'line' as const,text:row.bare}
+    const next = following(rows,i,['break','chords'])
+    const written = next?.kind === 'heading' && refrain.test(next.name)
+    return chorus && !written ? [line,{kind:'heading',name:chorus}] : [line]
+  })
+}
+
+const short = /^((?:\d{1,2}\s*)?(?:пр|куп))(?:[.:]+\s*[-–—]?|\s+[-–—])\s*(?=\p{L})(.+)$/iu
+
+// «Пр. слова» начинает припев, если в тексте есть и другие пометки: «Пр:», припев без слов или номера строф.
+function abbreviated(lines: string[]) {
+  return lines.some(line => short.test(line)) && lines.some(line => {
+    const part = section(line)
+    return /^(?:\d{1,2}\s*(?:куп\.|[.)])|пр\.?:)/iu.test(line) || part && !part.lyric && refrain.test(part.name)
   })
 }
 
 export function songRows(input: string, agape = false) {
   const rows: SongRow[] = []
+  const lines = input.split(lineBreak).map(line => line.trim().replace(/\\+$/u, '').trim())
+  const brief = !agape && abbreviated(lines)
   let chart = false
-  for (const raw of input.split(lineBreak)) {
-    let text = raw.trim().replace(/\\+$/u, '').trim()
+  for (let text of lines) {
     // Одиночное тире оставляем для пропуска в переводе.
     if (!/[\p{L}\p{N}]/u.test(text) && !/^[-—]$/.test(text)) {
       rows.push({kind:'break'})
       continue
     }
-    const chords = onlyChords(text,agape)
+    const chords = onlyChords(text,agape) && (agape || !letters.test(text))
     if (agape) {
       if (chords || /^[-–—| ]+[A-GH][\s|]*$/.test(text) || /^\(?повтор\s+[\d–-]+\s+раза?\)?$/iu.test(text))
         rows.push({kind:'chords'})
@@ -263,7 +332,8 @@ export function songRows(input: string, agape = false) {
       rows.push({kind:'chords'})
       continue
     }
-    const part = chords ? undefined : section(text)
+    const marked = brief && text.match(short)
+    const part = chords ? undefined : section(text) ?? (marked && {name:heading(marked[1]+'.'), lyric:marked[2]})
     if (part) {
       rows.push({kind:'heading',name:part.name})
       if (!part.lyric) continue
@@ -275,14 +345,11 @@ export function songRows(input: string, agape = false) {
       continue
     }
     // В песенниках ссылку на припев ставят и в конце строки куплета.
-    const tail = text.match(/\s*[[(](chorus|refrain|припев|рефрен|қайырма|приспів)[\])]\.?$/iu)
-    if (tail?.index) {
-      rows.push({kind:'line',text:text.slice(0,tail.index)}, {kind:'heading',name:heading(tail[1])})
-    } else rows.push({kind:'line',text})
+    const tail = text.match(/(?<!\s)\s*[[(](?:chorus|refrain|припев|рефрен|қайырма|приспів)[\])]\.?$/iu)
+    rows.push(tail?.index ? {kind:'line',text,bare:text.slice(0,tail.index)} : {kind:'line',text})
   }
-  // Без других аккордов «A» может быть словом песни.
   if (chart) rows.forEach((row,i) => {
-    if (row.kind === 'line' && /^[A-H]$/.test(row.text)) rows[i] = {kind:'chords'}
+    if (row.kind === 'line' && letters.test(row.text)) rows[i] = {kind:'chords'}
   })
-  return agape ? rows : numbered(rows)
+  return agape ? rows : linked(numbered(rows))
 }
