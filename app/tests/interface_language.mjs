@@ -155,6 +155,19 @@ test('live input status messages have English translations', () => inEnglish(({ 
   }
 }))
 
+test('English keys are still present in the desk or server sources', () => {
+  const files = []
+  for (const folder of ['frontend/src','backend','asr','scripture']) {
+    const root = fileURLToPath(new URL('../'+folder+'/',import.meta.url))
+    for (const name of readdirSync(root,{recursive:true})) {
+      if (!/\.(?:tsx?|jsx?|py|html|css|ps1|json|txt|svg)$/.test(name) || /^i18n[\\/]en\.ts$/.test(name)) continue
+      files.push(readFileSync(join(root,name),'utf8'))
+    }
+  }
+  const source = files.join('\n').replace(/\\n/g,'\n').replace(/\\(["'])/g,'$1')
+  assert.deepEqual(Object.keys(english).filter(key=>!source.includes(key.replace(/\|\w+$/,''))),[])
+})
+
 test('all explicit UI labels have English translations', () => {
   const root = fileURLToPath(new URL('../frontend/src/', import.meta.url))
   const missing = new Set()
@@ -166,6 +179,9 @@ test('all explicit UI labels have English translations', () => {
     }
     if (!/\.tsx?$/.test(name)) continue
     const source = readFileSync(join(root, name), 'utf8')
+    if (name !== 'i18n.ts' && !/^i18n[\\/]en\.ts$/.test(name)) {
+      assert.doesNotMatch(source, /}»|(?<!uiText\()["']»/, name)
+    }
     const calls = /uiText\(("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')(?:,\s*['"](\w+)['"])?\)/g
     for (const [, literal, sense] of source.matchAll(calls)) {
       const key = literal.startsWith('"') ? JSON.parse(literal) : literal.slice(1, -1).replaceAll("\\'", "'")
