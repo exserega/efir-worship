@@ -314,6 +314,7 @@ export function PresentationConsole() {
   })
   useEffect(() => {
     function shortcuts(event: KeyboardEvent) {
+      if (event.defaultPrevented) return
       if (document.querySelector('dialog[open]')) return
       if (editor === undefined && history.shortcut(event)) return
       if (event.ctrlKey && event.code === 'Comma' && editor === undefined) {
