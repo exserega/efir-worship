@@ -86,6 +86,13 @@ test('counts follow the language of the desk', () => inEnglish(async en => {
   assert.match(quote(21), /21 words in a row$/)
 }))
 
+test('song corrections always produce Cyrillic letters', () => inEnglish(async () => {
+  const { correctLetters } = await import('../frontend/src/presentation/care/songLetters.ts?english')
+  assert.equal(correctLetters('Гоcподь\nLord'), 'Господь\nLord')
+  assert.equal(correctLetters('ЖaceiopxyABCEHIKMOPTXY'), 'ЖасеіорхуАВСЕНІКМОРТХУ')
+  assert.equal(correctLetters('Ж English'), 'Ж English')
+}))
+
 test('saved media looks keep their names even when a name matches a translated preset', () => inEnglish(async () => {
   const { lookOptions } = await import('../frontend/src/media/looks.ts?english')
   const options = lookOptions({ 'Dark background': { brightness: 25 }, 'Размер': { brightness: 50 } })
