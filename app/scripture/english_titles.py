@@ -41,7 +41,7 @@ LONG = [
 ]
 # John wrote three letters. Without a number the first one is only a guess.
 SOME_LETTER = title(f"(?:{LETTER}{LINK}+ john|john {LETTER})")
-SEVERAL = re.compile(r"\b(?:first|second|1st|2nd|one|two|1|2)(?: and| or| ,)? $")
+SEVERAL = re.compile(r"(?<!number )(?<!point )\b(?:first|second|1st|2nd|one|two|1|2)(?: and| or| ,)? $")
 MOMENT = re.compile(r"\b(?:a|one|just|this|any|every|each|last|next) $")
 WAIT = re.compile(r"\b(?:a|one|just|this) second $")
 UNREAD = re.compile(rf"\b(?:{FIRST}|{LETTER})(?: (?:of|to|from|by|the|his|saint|st|apostle|general|in|is|uh|um|er|ah|,))* $")

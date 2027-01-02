@@ -14,6 +14,8 @@ VERSES = {
         "Psalms 19:2": "Day after day they pour forth speech.",
         "Matthew 5:8": "Blessed are the pure in heart, for they will see God.",
         "Matthew 11:28": "Come to me, all you who are weary.",
+        "Matthew 24:42": "Therefore keep watch, because you do not know the day.",
+        "Acts 2:22": "Men of Israel, listen to this message.",
         "Ephesians 6:1": "Children, obey your parents in the Lord.",
         "1 Peter 5:7": "casting all your worries on him.",
     },
@@ -33,6 +35,7 @@ READ = {
         ("joshua chapter one nine have i not commanded you", "Joshua 1:9"),
         ("first peter chapter five seven casting all your worries on him", "1 Peter 5:7"),
         ("matthew chapter eleven twenty eight come to me all you who are weary", "Matthew 11:28"),
+        ("acts chapter two verse twenty two men of israel listen to this", "Acts 2:22"),
     ],
     "ru": [
         ("Иоанна тринадцать тридцать четыре, заповедь новую даю вам", "Иоанна 13:34"),
@@ -46,6 +49,7 @@ COUNTED = {
         ("in exodus chapter twenty ten commandments were given", "Exodus 20:10"),
         ("in matthew chapter five the eight beatitudes describe the kingdom", "Matthew 5:8"),
         ("in matthew five eight beatitudes describe the kingdom", "Matthew 5:8"),
+        ("matthew chapter twenty four verse forty two men will be in the field", "Matthew 24:42"),
     ],
     "ru": [
         ("В двадцатой главе Исхода десять заповедей", "Исход 20:10"),

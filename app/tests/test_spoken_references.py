@@ -1,6 +1,7 @@
 """Phrases from sermons and announcements against the real parsers, without a recognizer.
 
-fixtures/spoken-* say what a preacher means, fixtures/heard-* say how the recognizer may write it.
+fixtures/spoken-* say what a preacher means, fixtures/around-* what else is said in the same breath,
+fixtures/heard-* how the recognizer may write it.
 """
 from pathlib import Path
 import unittest
@@ -14,7 +15,7 @@ SPOKEN = {"mention", "show", "read"}  # The same rule as frontend/src/scripture/
 
 
 def phrases(language):
-    for kind in ("spoken", "heard"):
+    for kind in ("spoken", "around", "heard"):
         lines = Path(__file__).with_name("fixtures").joinpath(f"{kind}-{language}.txt").read_text(encoding="utf-8")
         for line in lines.splitlines():
             if line and not line.startswith("#"):
