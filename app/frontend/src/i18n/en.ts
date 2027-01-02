@@ -2915,7 +2915,6 @@ export const english: Record<string, string> = {
   "Снять фон": "Clear background",
   "Со слайда": "From slide",
   "Со слайда №": "From slide",
-  "Соберите интерфейс командой npm run build в папке frontend": "Run npm run build in the frontend folder to build the interface",
   "Совпадающие блоки": "Matching blocks",
   "Совпадение в варианте": "Match in version",
   "Совпадение по цитате": "Quote match",
