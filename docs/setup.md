@@ -34,7 +34,9 @@ Unpack [Efir-Worship-Portable.zip](https://github.com/exserega/efir-worship/rele
 
 ### Updates, backups and removal
 
-- **Update.** **Help → Check for updates** opens the page of the latest release. Close Efir and run the new setup program. Songs, plans and settings stay. Efir saves a copy of the library before it changes its format.
+- **Update.** Efir tells you about a new version after it starts, but not while a screen is on. Press **Update**, keep working during the download, then press **Install now**. Efir closes for about a minute and opens again. **Help → Check for updates** does the same at any time. Songs, plans and settings stay. Efir saves a copy of the library before it changes its format.
+- **What the check sends.** Efir asks GitHub for the number of the latest release and sends its own version, nothing about you or your library. Turn this off with **Help → Tell me about new versions**. Without the internet Efir works as usual. It installs a file only if its checksum matches the one that GitHub publishes.
+- **From 0.3.0 or older.** These versions cannot update themselves. Run the new setup program once. A portable copy is always updated by hand.
 - **Where the library is.** In `%LOCALAPPDATA%\Efir Worship\library`. Paste this address into Explorer. Songs and plans are in `efir.sqlite3`, pictures, video and music in the folder `efir.sqlite3.media`. To move to another computer, close Efir on both and copy the whole `library` folder.
 - **Backups.** Efir copies `efir.sqlite3` at start if the last copy is older than 12 hours, and keeps the seven newest in `efir.sqlite3.backups`. This needs about 650 MB of free space. Press **Settings → General → Back up** before an important service. The copies do not include media. For a complete backup close Efir and copy the whole `library` folder.
 - **Going back to a copy.** Close Efir. In `library` rename `efir.sqlite3`, so that you can still return to it. Copy the file that you need from `efir.sqlite3.backups` to `library` and name it `efir.sqlite3`.

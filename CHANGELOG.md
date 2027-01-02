@@ -1,5 +1,16 @@
 # Release notes
 
+## 0.4.0 · Efir updates itself
+
+Download [Efir-Worship-Setup.exe](https://github.com/exserega/efir-worship/releases/download/v0.4.0/Efir-Worship-Setup.exe) for Windows 10 or 11 and run it over your version. This is the last time that you do it by hand. Windows asks before it starts a program that it does not know yet, see [what to do](https://github.com/exserega/efir-worship/blob/main/docs/setup.md#windows-protected-your-pc).
+
+[Описание и установка на русском](https://github.com/exserega/efir-worship/blob/main/docs/ru.md#установка)
+
+- **News about a new version.** Efir looks for it after the start and shows a small window. It never does so while a screen is on. **Do not show again until the next version** hides it.
+- **One button.** Efir downloads the update while you work, checks it, installs it and opens again. A broken download continues from where it stopped.
+- **Help → Check for updates** does the same at any time, and **Tell me about new versions** turns the automatic check off.
+- Songs, plans and settings stay. A portable copy is still updated by hand.
+
 ## 0.3.0 · Ready to use from the first minute
 
 Download [Efir-Worship-Setup.exe](https://github.com/exserega/efir-worship/releases/download/v0.3.0/Efir-Worship-Setup.exe) for Windows 10 or 11. Windows asks before it starts a program that it does not know yet, see [what to do](https://github.com/exserega/efir-worship/blob/main/docs/setup.md#windows-protected-your-pc).
