@@ -45,7 +45,7 @@ SEVERAL = re.compile(r"\b(?:first|second|1st|2nd|one|two|1|2)(?: and| or| ,)? $"
 MOMENT = re.compile(r"\b(?:a|one|just|this|any|every|each|last|next) $")
 WAIT = re.compile(r"\b(?:a|one|just|this) second $")
 UNREAD = re.compile(rf"\b(?:{FIRST}|{LETTER})(?: (?:of|to|from|by|the|his|saint|st|apostle|general|in|is|uh|um|er|ah|,))* $")
-HANGING = re.compile(rf"\b(?:{FIRST}(?: (?:{LETTER}|book))?|{LETTER}){LINK}*$")
+HANGING = re.compile(rf"\b(?:{FIRST}(?: (?:{LETTER}|book))?|{LETTER}|lamentations|revelations?){LINK}*$")
 
 
 def near_name(word):

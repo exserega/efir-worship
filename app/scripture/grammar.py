@@ -9,6 +9,8 @@ from .soundalike import WRITTEN_ONLY, heard_book
 ENGLISH_NAMES = dict(zip(ORDER, ENGLISH, strict=True))
 ONE_CHAPTER = {"OBA", "PHM", "2JO", "3JO", "JUD"}
 LETTERS_OF_JOHN = {"1JO", "2JO", "3JO"}
+# Книга названа по автору, а говорить он может в другой своей книге.
+ALSO_WROTE = {"JOH": {"REV", *LETTERS_OF_JOHN}, "LUK": {"ACT"}, "JER": {"LAM"}, "EZR": {"NEH"}}
 
 
 @dataclass(frozen=True)
@@ -123,9 +125,11 @@ def lex(text: str) -> list[Token]:
             position += size
             continue
         if value in CHAPTER:
-            result.append(Token("chapter"))
+            several = value == "главах" or value == "главы" and raw[position + 1:] and match_number(raw, position + 1)[1]
+            result.append(Token("chapter", "several" if several else None))
         elif value in VERSE:
-            result.append(Token("verse"))
+            # «Двадцать пять стихов» — счёт.
+            result.append(Token("verse", unsure=value == "стихов"))
         elif value in SYMBOLS and not (value == "по" and raw[position:position + 2] == ["по", "моему"]):
             result.append(Token(SYMBOLS[value]))
         elif (value not in FILLERS or value == "из" and [token.kind for token in result[-1:]] == ["num"]
@@ -242,6 +246,24 @@ def only_chapter(tokens):
         if kind_at(tokens, following) == "num" or "verse" not in kinds and following == len(tokens):
             return tokens
     return [*tokens[:book + 1], Token("chapter"), Token("num", 1), *tokens[book + 1:]]
+
+
+def several_chapters(tokens):
+    """«Главы пять и шесть»: стиха здесь нет."""
+    kinds = {token.kind for token in tokens}
+    return "and" in kinds and not {"verse", "colon"} & kinds and any(t.kind == "chapter" and t.value for t in tokens)
+
+
+def maybe_chapters(tokens):
+    """«Глава пять и шесть» — две главы либо стих, перед которым не расслышали слово."""
+    kinds = [token.kind for token in tokens if token.kind not in {"chapter", "comma"}]
+    several = any(token.kind == "chapter" and token.value for token in tokens)
+    return not {"verse", "colon"} & {*kinds} and (several or kinds == ["book", "num", "and", "num"])
+
+
+def author_speaks(found, named):
+    """«В Откровении Иоанн говорит в первой главе» — это не Евангелие от Иоанна."""
+    return any(not ALSO_WROTE.get(address.book_id, set()).isdisjoint(named) for address in found)
 
 
 def counting(tokens, found):

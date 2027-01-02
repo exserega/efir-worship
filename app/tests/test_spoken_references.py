@@ -51,6 +51,12 @@ class SpokenReferencesTest(unittest.TestCase):
             (SpeechContext, ["Откровение", "Иоанна, третья глава, двадцатый стих"], ["Откровение 3:20", "Иоанна 3:20"]),
             (SpeechContext, ["Второе послание апостола Павла", "к Тимофею, третья глава, шестнадцатый стих"],
              ["2 Тимофею 3:16"]),
+            (EnglishContext, ["turn to lamentations", "of jeremiah chapter three verse twenty two"],
+             ["Lamentations 3:22", "Jeremiah 3:22"]),
+            (SpeechContext, ["Откроем первое", "Иоанна, четвертая глава, восьмой стих"], ["1 Иоанна 4:8", "Иоанна 4:8"]),
+            (SpeechContext, ["Плач", "Иеремии, третья глава, двадцать второй стих"], ["Плач Иеремии 3:22", "Иеремия 3:22"]),
+            # Three letters of John have a first chapter, so the Gospel waits for the operator.
+            (SpeechContext, ["Откроем послание", "Иоанна один восемь"], ["Иоанна 1:8"]),
         ]
         for context, parts, expected in cases:
             with self.subTest(parts=parts):

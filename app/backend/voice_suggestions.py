@@ -1,4 +1,5 @@
 from difflib import SequenceMatcher
+import re
 
 from scripture import english_speech
 from scripture.commands import VerseRequest, split_version, verse_request
@@ -6,6 +7,11 @@ from scripture.grammar import Address
 from scripture.numbers import spelled
 from scripture.quotes import eligible, english_excerpt, excerpt, query_groups, rank_quote
 from scripture.resolve import SpeechContext, interpret
+
+
+def begins(verses, word):
+    """"Chapter eleven twenty eight come to me": the speaker reads the verse, so the number counts nothing."""
+    return any(word in re.findall(r"[^\W\d_]+", verse["text"].lower().replace("ё", "е"))[:3] for verse in verses)
 
 
 class VoiceSuggestions:
@@ -101,8 +107,9 @@ class VoiceSuggestions:
                 intent = decision.intent
                 if requested and address == self.active and requested != self.active_translation:
                     intent = "translation"
-                result.append({"reference": address.reference, "verses": self.verses(address, requested or self.translation),
-                               "evidence": decision.evidence, "intent": intent})
+                verses = self.verses(address, requested or self.translation)
+                evidence = "exact" if decision.counted and begins(verses, decision.counted) else decision.evidence
+                result.append({"reference": address.reference, "verses": verses, "evidence": evidence, "intent": intent})
             return result
         if decision.intent == "pending":
             return None

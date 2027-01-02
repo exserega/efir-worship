@@ -4,9 +4,10 @@ from time import monotonic
 
 from .books import ALIASES, hanging_title, words
 from .commands import verse_request
+from .counted import russian_thing
 from .grammar import (
-    Address, CHAPTER, LETTERS_OF_JOHN, ONE_CHAPTER, Token, VERSE, addresses, blocks, counting, lex, split_books,
-    spoken_blocks,
+    Address, CHAPTER, LETTERS_OF_JOHN, ONE_CHAPTER, Token, VERSE, addresses, author_speaks, blocks, counting, lex,
+    maybe_chapters, several_chapters, split_books, spoken_blocks,
 )
 
 
@@ -24,11 +25,10 @@ CHAPTER_STEP = re.compile(r"\b(следующ\w+|предыдущ\w+) глав\w
 REPEAT = re.compile(r"\b(?:повтори|повторите|повторим)(?: этот| тот же)? стих\b")
 MORE = re.compile(r"(?:^|\b)(?:еще|прочитаем|покажи|покажите|начнем|перейдем)\b")
 CONTEXT_TTL = 20.0
-# «Иуды три сына» и «Левит два три человека»: после числа идёт то, что считают.
-COUNTED = re.compile(r"(?:человек|люд|процент|рубл|тысяч|миллион|минут|секунд|недел|месяц|брат|сест|дет|раза?$|лет$|"
-                     r"д(?:ень|ня|ней)$|год(?:а|у|ов)?$|час(?:а|ов|у)?$|сын(?:а|ов|овей)$)")
+# «Три притчи», «двенадцать судей»: названия этих книг тоже считают.
+COUNTABLE = {"PRO", "JDG"}
 MEETING = re.compile(r"\b(?:встреч|собира|соберем|увидимся|приход|приед|приезж|утра\b|вечера\b|завтра|послезавтра|"
-                     r"понедельник|вторник|четверг|пятниц|суббот|воскресень|час(?:а|ов)\b)")
+                     r"понедельник|вторник|сред[ау]\b|четверг|пятниц|суббот|воскресень|час(?:а|ов)\b)")
 
 
 @dataclass(frozen=True)
@@ -37,6 +37,8 @@ class Decision:
     intent: str = "mention"
     expected_action: str = "none"
     evidence: str = "exact"
+    # Слово после номера, которое могут считать. Если с него начинается сам стих, сомнения нет.
+    counted: str = ""
 
 
 def clean(tokens):
@@ -59,13 +61,16 @@ def corrected(block):
 
 def doubtful(clause, found, following, text):
     """Без слов «глава» и «стих» числа могут быть временем встречи или счётом."""
-    if any(token.kind == "book" and token.unsure for token in clause):
+    kinds = {token.kind for token in clause}
+    if any(token.kind in {"book", "verse"} and token.unsure for token in clause):
         return True
-    if any(token.kind in {"chapter", "verse", "colon"} for token in clause):
+    if maybe_chapters(clause) and found.book_id not in ONE_CHAPTER:
+        return True
+    if kinds & {"chapter", "verse", "colon"}:
         return False
     first = found.spans[0][0]
     alone = sum(token.kind == "num" for token in clause) == 1
-    return (any(token.unsure for token in clause) or counting(clause, found) or bool(COUNTED.match(following))
+    return (any(token.unsure for token in clause) or counting(clause, found)
             or found.book_id in ONE_CHAPTER and alone and bool(following)
             or found.chapter <= 24 and first in {15, 30, 45} and bool(MEETING.search(text)))
 
@@ -144,7 +149,7 @@ def interpret(text, active=None, previous=None) -> Decision:
             Token("book", frozenset({previous.book_id})), Token("num", previous.chapter),
             Token("colon"), Token("num", previous.spans[-1][1]), *tokens,
         ]
-    matches = []
+    matches, mentioned, counted = [], set(), ""
     contextual = similar = doubt = False
     for group, following in spoken_blocks(tokens):
         if any(token.kind == "correct" for token in group):
@@ -154,8 +159,15 @@ def interpret(text, active=None, previous=None) -> Decision:
                          Token("colon"), Token("num", last.spans[-1][1]), *group]
             matches.clear()
             group = corrected(group)
+        bare = False  # Ссылка кончилась числом без слова «стих».
         for clause in split_books(group):
-            options = addresses(clause)
+            options = () if several_chapters(clause) else addresses(clause)
+            kinds = [token.kind for token in clause]
+            if not options:
+                books = [token.value for token in clause if token.kind == "book"]
+                doubt |= bare and kinds == ["book"] and books[0] <= COUNTABLE
+                mentioned.update(*books)
+            bare = bool(options) and kinds[-1] == "num" and not {"verse", "colon"} & {*kinds}
             if {option.book_id for option in options} == LETTERS_OF_JOHN and options[0].chapter > 1:
                 # Вторая и третья главы есть только в Первом послании Иоанна.
                 options, doubt = tuple(option for option in options if option.book_id == "1JO"), True
@@ -166,9 +178,13 @@ def interpret(text, active=None, previous=None) -> Decision:
                 matches.append(options[0])
                 similar |= any(token.similar for token in clause)
                 doubt |= doubtful(clause, options[0], following, normalized)
+                if not counted and not {"verse", "colon"} & {*kinds} and russian_thing(following, "chapter" in kinds):
+                    counted = following
     if matches:
-        evidence = "context" if contextual else "similar_name" if similar else "single" if doubt else "exact"
-        return Decision(tuple(dict.fromkeys(matches)), intent, "suggest", evidence)
+        doubt |= author_speaks(matches, mentioned)
+        evidence = "context" if contextual else "similar_name" if similar else "single" if doubt or counted else "exact"
+        return Decision(tuple(dict.fromkeys(matches)), intent, "suggest", evidence,
+                        "" if doubt or contextual or similar else counted)
     if not any(token.kind == "book" for token in tokens):
         if options := relative(normalized, active, text):
             return Decision(options, "relative", "suggest", "context")
@@ -203,7 +219,7 @@ class SpeechContext:
         self.pending.clear()
         self.previous = result.addresses[-1]
         self.previous_time = now
-        if len(valid) == 1 and len(decisions) > 1 and result.evidence == "exact":
+        if len(valid) == 1 and len(decisions) > 1 and (result.evidence == "exact" or result.counted):
             return Decision(result.addresses, result.intent, "suggest", "single")
         return result
 
@@ -218,9 +234,12 @@ class SpeechContext:
         if pending and parsed.expected_action != "dismiss" and hanging_title(pending):
             # «Первое послание апостола» — пауза — «Иоанна, четвертая глава, восьмой стих».
             joined = interpret(pending + " " + fragment, active, previous)
-            if joined.addresses:
+            if joined.addresses and joined.addresses != parsed.addresses:
                 found = tuple(dict.fromkeys((*joined.addresses, *parsed.addresses)))
                 return Decision(found, joined.intent, "suggest", "context")
+            if not joined.addresses and any(address.book_id == "JOH" for address in parsed.addresses):
+                # «Послание» — пауза — «Иоанна 1:8»: писем три, Евангелие показывать рано.
+                return Decision(parsed.addresses, parsed.intent, "suggest", "context")
         if parsed.expected_action != "none":
             return parsed
         previous_has_book = any(token.kind == "book" for token in lex(pending))
