@@ -1,4 +1,4 @@
-"""The desk starts on an unknown computer."""
+"""The desk starts on an unknown computer and answers only its own pages."""
 import asyncio
 import os
 from pathlib import Path
@@ -8,9 +8,32 @@ import unittest
 from unittest.mock import patch
 
 from backend import main
+from backend.origin import permitted_origin
 
 
 class LocalAccessTest(unittest.TestCase):
+    def test_other_sites_cannot_frame_the_desk(self):
+        with TemporaryDirectory() as folder, patch.object(main, "DIST", Path(folder)):
+            (Path(folder) / "index.html").write_text("<!doctype html>", encoding="utf-8")
+            headers = asyncio.run(main.frontend()).headers
+        self.assertEqual(headers["content-security-policy"], "frame-ancestors 'self'")
+        self.assertEqual(headers["x-frame-options"], "SAMEORIGIN")
+        self.assertEqual(headers["cache-control"], "no-store")
+
+    def test_requests_from_other_sites_are_refused(self):
+        desk = {"host": "127.0.0.1:8772"}
+        for headers, allowed in [
+            ({}, True),
+            ({"origin": "http://127.0.0.1:8772"}, True),
+            ({"sec-fetch-site": "same-origin"}, True),
+            ({"sec-fetch-site": "none"}, True),
+            ({"origin": "https://example.org"}, False),
+            ({"origin": "http://127.0.0.1:9000"}, False),
+            ({"sec-fetch-site": "cross-site"}, False),
+        ]:
+            with self.subTest(headers=headers):
+                self.assertEqual(permitted_origin({**desk, **headers}), allowed)
+
     def test_desk_starts_without_a_bundled_bible(self):
         async def start():
             async with main.lifespan(main.app):
@@ -21,6 +44,7 @@ class LocalAccessTest(unittest.TestCase):
               patch.object(main, "install_translations", side_effect=sqlite3.OperationalError("database or disk is full")),
               self.assertLogs(level="ERROR")):
             self.assertEqual(asyncio.run(start()), [])
+
 
 
 if __name__ == "__main__":
