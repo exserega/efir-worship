@@ -8,8 +8,33 @@ registerHooks({ resolve(name, context, next) {
   return next(name.startsWith('.') && !name.endsWith('.ts') ? name + '.ts' : name, context)
 } })
 
-const { dual, fields, fromLegacy } = await import('../frontend/src/display/verseLayout.ts')
+const { single, dual, fields, fromLegacy, layoutFor } = await import('../frontend/src/display/verseLayout.ts')
 const { versePresets } = await import('../frontend/src/scripture/templates/versePresets.ts')
+
+test('a single unthemed verse and its reference fit together on a transparent region', () => {
+  assert.ok(single)
+  assert.deepEqual([single.x,single.y,single.width,single.height], [7,8,86,84])
+  assert.equal(single.font, 'Georgia')
+  assert.equal(single.color, '#ffffff')
+  assert.equal(single.align, 'center')
+  assert.equal(single.vertical, 'center')
+  assert.ok(Math.abs(single.size - 1920 * .058) < 1)
+  assert.equal(single.reference, 'below')
+  assert.ok(single.reference_size < single.size / 2)
+  assert.equal(single.background_enabled, false)
+})
+
+test('only audience and stage fall back to single, behind themes and parallel verses', () => {
+  const verse = {kind:'scripture', text:'Verse', reference:'John 1:1'}
+  for (const surface of ['audience','stage','obs']) {
+    assert.equal(layoutFor(verse,surface), surface === 'obs' ? undefined : single)
+    const parallel = {...verse,parallel_text:'Second'}
+    assert.equal(layoutFor(parallel,surface), dual)
+    const theme = {...dual,size:72}
+    assert.equal(layoutFor({...parallel,verse_templates:{[surface]:theme}},surface), theme)
+    assert.equal(layoutFor({...verse,kind:'song'},surface), undefined)
+  }
+})
 
 test('the desk, legacy layouts and new presets follow the audience shape only', async () => {
   const { frameHeight, applyAudienceShape } = await import('../frontend/src/display/audienceShape.ts')

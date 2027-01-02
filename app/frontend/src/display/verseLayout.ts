@@ -1,11 +1,22 @@
-import type { ScriptureText, SongLayout, Surface, TextBox, Verse, VerseBlock, VerseTemplate } from '../protocol'
+import type { Material, ScriptureText, SongLayout, Surface, TextBox, Verse, VerseBlock, VerseTemplate } from '../protocol'
 import { fontFamily } from './fonts'
 import { frameHeight } from './audienceShape'
+
+export const single: VerseTemplate = {
+  x:7, y:8, width:86, height:84, font:'Georgia', size:111, bold:false, align:'center', vertical:'center',
+  color:'#ffffff', background:'#393327', background_enabled:false, opacity:100, reference:'below',
+  reference_size:50, reference_color:'#d9e0bd', show_translation:false,
+}
 
 export const dual: VerseTemplate = {
   x:4, y:5, width:92, height:90, font:'Montserrat', size:64, bold:false, align:'left', vertical:'center',
   color:'#ffffff', background:'#10151d', opacity:88, reference:'above', reference_size:36,
   reference_color:'#f5d599', show_translation:true,
+}
+
+export function layoutFor(material:Material,surface:Surface) {
+  if (material.kind !== 'scripture') return
+  return material.verse_templates?.[surface] ?? (material.parallel_text ? dual : surface === 'obs' ? undefined : single)
 }
 
 export function fromLegacy(t:VerseTemplate,surface:Surface):SongLayout {

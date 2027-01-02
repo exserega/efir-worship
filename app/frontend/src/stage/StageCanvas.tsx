@@ -5,7 +5,6 @@ import { fontFamily } from '../display/fonts'
 import { timerText } from '../display/TimerReadout'
 import { SlideContent } from '../display/SlideContent'
 import { forOutput } from '../display/outputStyle'
-import { VerseCanvas } from '../display/VerseCanvas'
 import type { Material, ShowLayers, Slide } from '../protocol'
 import { frame, sources } from './types'
 import type { CanvasBlock, StageBlock, StageTemplate } from './types'
@@ -87,8 +86,7 @@ function Block({ block, data, sample }: { block: StageBlock; data: Content; samp
   const value = blockText(block, data, paused ?? now) || (sample ? sources[source] : '')
   return <div className="stage-widget" data-source={source} style={bounds(block)}>
     {slide ? <div className="stage-thumbnail screen">
-      {slide.verse_templates?.stage ? <VerseCanvas verse={slide} layout={slide.verse_templates.stage}/>
-        : <SlideContent material={forOutput(slide, 'stage')}/>}
+      <SlideContent surface="stage" material={forOutput(slide, 'stage')}/>
     </div>
       : value && <Fitted block={block} text={value}/>}
   </div>

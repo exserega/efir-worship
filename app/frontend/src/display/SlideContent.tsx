@@ -1,6 +1,6 @@
 import { uiText } from '../i18n.ts'
 import { tickerVisible } from './SlideTicker'
-import { dual } from './verseLayout'
+import { layoutFor, single } from './verseLayout'
 import { forOutput } from './outputStyle'
 import { SceneArt } from './SceneArt'
 import { InputLayers, InputMode } from '../live/InputPicture'
@@ -12,19 +12,30 @@ import { effectStyle } from './effectStyle'
 import { SongCanvas, type RenderText } from './SongCanvas'
 import { BookOpen, Layers3, ListMusic, Type } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
-import type { Display, Material, ShowLayers, Slide } from '../protocol'
+import type { Display, Material, ShowLayers, Slide, Surface } from '../protocol'
 
 export const kindIcons = { title: Layers3, song: ListMusic, scripture: BookOpen, text: Type }
 
 interface SlideContentProps {
   material: Material
+  surface?: Surface
   styled?: boolean
   renderText?: RenderText
   renderLabel?: (field: 'title' | 'reference') => ReactNode
 }
 
-export function SlideContent({ material, styled = true, renderText, renderLabel }: SlideContentProps) {
+export function SlideContent({ material, styled = true, renderText, renderLabel, surface = 'audience' }: SlideContentProps) {
   const feeds = styled && <InputLayers items={material.style?.feeds}/>
+  const layout = !renderText && !renderLabel && layoutFor(material,surface)
+  if (layout) {
+    if (layout !== single) return <VerseCanvas surface={surface} verse={material} layout={layout}/>
+    // Фон остаётся у слайда: тема и полупрозрачная подложка поверх видео задаются в CSS.
+    const verse = material.reference ? material : {...material,reference:material.title}
+    return <div className="slide-content kind-scripture" data-theme={material.style?.theme}>
+      {feeds}
+      <VerseCanvas surface={surface} verse={verse} layout={layout} slideStyle={styled ? material.style : undefined}/>
+    </div>
+  }
   if (styled && material.style?.composition && material.kind !== 'scripture') {
     const frame = <SongCanvas layout={material.style.composition} text={material.text} renderText={renderText}>
       {material.style.scene && <SceneArt scene={material.style.scene} layout={material.style.composition} renderText={renderText}/>}
@@ -116,14 +127,15 @@ function SurfaceBody({ surface, material, next, layers }: {
     </div>
   }
   const output = surface === 'scripture' ? 'obs' : surface
-  const original = material
-  material = forOutput(material, surface)
-  const layout = material.kind === 'scripture' && (material.verse_templates?.[output] ?? (material.parallel_text ? dual : undefined))
-  const custom = layout && <VerseCanvas surface={output} layout={layout} verse={material}/>
+  const styled = forOutput(material, surface)
+  const override = styled !== material
+  material = styled
+  const layout = layoutFor(material,output)
+  const custom = layout && layout !== single && <VerseCanvas surface={output} layout={layout} verse={material}/>
   if (surface !== 'stage' && custom) return custom
-  if (surface === 'obs' && (original !== material || material.style?.feeds?.length || boxes &&
+  if (surface === 'obs' && (override || material.style?.feeds?.length || boxes &&
       [boxes.primary,...boxes.additional].some(box => box.entrance))) {
-    return <div className="surface-content surface-obs"><SlideContent material={material}/></div>
+    return <div className="surface-content surface-obs"><SlideContent surface="obs" material={material}/></div>
   }
   if (surface === 'obs' || surface === 'scripture') {
     return <div className="lower-third" data-dense={material.text.length > 180}>
@@ -138,7 +150,7 @@ function SurfaceBody({ surface, material, next, layers }: {
     if (layers?.stage_mode === 'slides') surface = 'audience'
   }
   return <div className={'surface-content surface-' + surface}>
-    {custom ? <div className="verse-stage-body">{custom}</div> : <SlideContent material={material} />}
+    {custom ? <div className="verse-stage-body">{custom}</div> : <SlideContent surface={output} material={material}/>}
     {surface === 'stage' && next && (
       <aside className="stage-next"><span>{uiText("Далее")}</span><strong>{next.title}</strong><p>{next.text}</p></aside>
     )}

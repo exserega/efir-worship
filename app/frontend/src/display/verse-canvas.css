@@ -10,6 +10,7 @@
   line-height: 1.2; overflow-wrap: anywhere; white-space: pre-wrap;
 }
 .verse-copy p { margin: 0; font: inherit; color: inherit; }
+.slide-content.kind-scripture .verse-copy p { font: inherit; }
 .verse-copy span { font-weight: 600; line-height: 1.2; }
 .verse-region[data-block=reference] .verse-copy span { font-weight: inherit; }
 .verse-stage-body { position: relative; min-height: 0; }

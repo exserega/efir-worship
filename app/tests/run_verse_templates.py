@@ -119,9 +119,12 @@ def verify(ctx, shots):
     assert after["program"] == before["program"] and after["outputs"] == before["outputs"]
     assert after["scripture"] == before["scripture"]
     assert after["verse_templates"]["audience"]["font"] == "Manrope"
-    for p in outputs.values():
-        expect(p.locator(".verse-viewport")).to_have_count(0)
+    for name in ("audience", "stage"):
+        expect(outputs[name].locator(".kind-scripture .verse-copy span")).to_have_text(verse["reference"])
+    for name in ("obs", "scripture"):
+        expect(outputs[name].locator(".verse-viewport")).to_have_count(0)
     send(api, "overlay", targets="program", material=material)
+    expect(outputs["audience"].locator(".kind-scripture")).to_have_count(0)
     for name in ("audience", "stage", "obs"):
         expect(outputs[name].locator(".verse-copy p")).to_have_text(verse["text"])
     expect(outputs["scripture"].locator(".verse-copy")).to_have_count(0)
