@@ -56,6 +56,13 @@ class QuoteSearchTest(TestCase):
         self.assertEqual(self.segment("Вера без дел мертва")[0]["evidence"], "quote")
         self.assertEqual(self.segment("Бог сотворил землю и небо в начале")[0]["reference"], "Бытие 1:1")
 
+    def test_digits_of_the_recognizer_match_number_words_of_a_verse(self):
+        self.load("Первый", {"Пример 2:1": "Семь золотых светильников горели, и двенадцать ворот стояли открытыми.",
+                             "Пример 2:2": "Двадцать семь глав и восемнадцать стихов прочитал мастер."})
+        match, = self.segment("7 золотых светильников горели и двенадцать ворот")
+        self.assertEqual((match["reference"], match["evidence"]), ("Пример 2:1", "quote"))
+        self.assertFalse(self.segment("Читаем 27 глав и 18 стихов"))
+
     def test_spelling_variants_in_quotes_preserve_address_keys(self):
         self.load("Первый", {"Пример 1:1": "Ребёнок несёт зелёный клён домой."})
         match, = self.segment("Ребенок несет зеленый клен домой")

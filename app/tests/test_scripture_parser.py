@@ -6,6 +6,7 @@ import unittest
 from backend.domain import Translation
 from backend.store import Store
 from backend.voice_suggestions import VoiceSuggestions
+from scripture.numbers import spelled
 from scripture.resolve import SpeechContext, interpret
 from scripture.test_corpus import generate
 
@@ -140,6 +141,17 @@ class ScriptureParserTest(unittest.TestCase):
         self.assertEqual(interpret(text, active).addresses[0].reference, "Марка 1:3")
         self.assertFalse(interpret("марака один три", active).addresses)
         self.assertEqual(interpret("Луки глава одна стих третий", active).addresses[0].reference, "Луки 1:3")
+
+
+    def test_numbers_in_words(self):
+        for digits, words in {
+            "7 светильников": "семь светильников", "100 овец": "сто овец", "1 раз": "один раз",
+            "10 000 причин": "десять тысяч причин", "1 000 лет": "тысяча лет", "2 000": "две тысячи",
+            "21 000": "двадцать одна тысяча", "12 000": "двенадцать тысяч", "144 000": "сто сорок четыре тысячи",
+            "3 16": "три шестнадцать", "365 дней": "триста шестьдесят пять дней", "5 200": "пять тысяч двести",
+            "007": "007", "1000000": "1000000", "слово": "слово",
+        }.items():
+            self.assertEqual(spelled(digits), words)
 
 
 class VoiceSuggestionsTest(unittest.TestCase):

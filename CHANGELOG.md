@@ -6,6 +6,7 @@
 - Recognize English and Russian speech on the computer itself, with both languages included in the program. One small engine replaces the separate Python environment with PyTorch. [Speech recognition](docs/setup.md#speech-recognition).
 - Show a spoken verse in a room with a loud projector or fan. A phrase used to end only when the room became silent.
 - Understand more ways to name a verse, and the usual slips of the recognizers, such as “John three hundred sixteen” or «плач иеремия».
+- Follow Russian songs and find quotations with number words. The recognizer writes “7 светильников” where the slide says “семь светильников”.
 - Start in English or Russian, following the language of Windows, with a sample service in the same language.
 - Recognize speech when the Windows user name or the program folder contains non-English letters.
 - Keep the microphone off until the operator starts it. **Start listening when the desk opens** is now a choice instead of the default.

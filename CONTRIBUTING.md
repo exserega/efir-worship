@@ -59,10 +59,10 @@ When a model writes a name in an unexpected way, add the phrase to `app/tests/fi
 Build the desk. Use Chrome and the Microsoft Zira Desktop voice on Windows, then run from `app`
 
 ```powershell
-uv run --locked --extra speech python tests/run_english_song.py
+uv run --locked --extra speech python tests/run_spoken_song.py
 uv run --locked --extra speech python tests/run_english_voice.py C:\path\to\john.wav
 ```
 
-The first check synthesizes short lines, feeds them through the test microphone of Chrome and expects the slides in the right order, including a repeated chorus. The second one takes a short mono PCM16 WAV at 16 kHz that says “John chapter three verse sixteen” and expects John 3:16 as a suggestion, an unchanged program and a successful switch to Russian. Neither uses your microphone or library.
+The first check synthesizes short lines, feeds them through the test microphone of Chrome and expects the slides in the right order, including a repeated chorus. Add `--language ru` if Windows has a Russian voice. The second one takes a short mono PCM16 WAV at 16 kHz that says “John chapter three verse sixteen” and expects John 3:16 as a suggestion, an unchanged program and a successful switch to Russian. Neither uses your microphone or library.
 
 For singing, the six test recordings in [Hebrish Singing Sentences](https://huggingface.co/datasets/Hebrish/Singing-Sentences/tree/a531b5040f1fea895085cd995d0971bc33811206) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) were resampled to mono 16 kHz for local testing. They cover one singer. No recordings are bundled. Test the intended mix and room before relying on automatic transitions.

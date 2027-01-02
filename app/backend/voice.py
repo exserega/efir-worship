@@ -11,6 +11,7 @@ from asr.utterance import PACKET_BYTES
 from backend.audio_hub import AudioInputError, AudioSubscription, dbfs
 from backend.voice_suggestions import VoiceSuggestions
 from backend.voice_engine import launch, model_folder, stop_process
+from scripture.numbers import spelled
 
 
 logger = logging.getLogger(__name__)
@@ -97,6 +98,8 @@ async def relay_results(socket, pipe, ready, suggestions, *, native=False, route
             if route and route.mode != "scripture":
                 heads = event["heads"]
                 text = (heads.get("raw", "").strip() or heads.get("e2e", "").strip())[-1600:]
+                if not suggestions.english:
+                    text = spelled(text)
                 await socket.send_json({"type": "lyrics", "text": text, "context": suggestions.context,
                                         "final": event["type"] == "segment"})
             if event["type"] == "partial" or route and (route.resets or route.mode == "songs"):
