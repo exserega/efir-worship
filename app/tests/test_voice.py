@@ -4,13 +4,17 @@ import struct
 from tempfile import TemporaryDirectory
 import unittest
 
-from asr.utterance import PACKET_BYTES, PAUSE_PACKETS, Utterance
+from asr.utterance import MAX_PACKETS, NOISE_PACKETS, PACKET_BYTES, PAUSE_PACKETS, Utterance
 from backend.domain import Translation
 from backend.store import Store
 
 
 SILENCE = bytes(PACKET_BYTES)
 SPEECH = struct.pack("<h", 1000) * (PACKET_BYTES // 2)
+
+
+def sound(level):
+    return struct.pack("<h", level) * (PACKET_BYTES // 2)
 
 
 class Adapter:
@@ -51,6 +55,31 @@ class UtteranceTest(unittest.TestCase):
         stream.feed(SPEECH)
         for _ in range(PAUSE_PACKETS):
             self.assertIsNone(stream.feed(SILENCE))
+
+
+    def test_phrase_ends_in_a_room_with_a_loud_fan(self):
+        adapter = Adapter()
+        stream = Utterance(adapter)
+        for number in range(NOISE_PACKETS):
+            self.assertIsNone(stream.feed(sound(400 + number % 3 * 40)))
+        opened = len(adapter.packets)
+        self.assertLess(opened, NOISE_PACKETS / 2)
+        for _ in range(NOISE_PACKETS):
+            self.assertIsNone(stream.feed(sound(430)))
+        self.assertEqual(len(adapter.packets), opened, "the fan alone must not keep the recognizer busy")
+        for level in (900, 4000, 3000, 420, 420, 3500, 2000):
+            self.assertIsNone(stream.feed(sound(level)))
+        for _ in range(PAUSE_PACKETS - 1):
+            self.assertIsNone(stream.feed(sound(420)))
+        self.assertEqual(stream.feed(sound(420)), adapter.finish())
+        self.assertEqual(adapter.packets[opened:][:3], [sound(430), sound(430), sound(900)])
+
+    def test_even_music_is_not_a_pause(self):
+        stream = Utterance(Adapter())
+        stream.feed(SILENCE)
+        for number in range(MAX_PACKETS - 1):
+            self.assertIsNone(stream.feed(sound(2000 + number % 5 * 500)), number)
+        self.assertTrue(stream.feed(sound(2000)))
 
 
 class VerseTest(unittest.TestCase):
