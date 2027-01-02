@@ -1,13 +1,16 @@
-import { uiText } from '../../i18n.ts'
+import { language, uiLocale, uiText } from '../../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { SongCanvas } from '../../display/SongCanvas'
 import { readPhrases, sendPhrases, type Source } from '../../transport/phrases'
 import type { Command, Slide, State } from '../../protocol'
-import { combine, compare, rowsFrom, setText, split, type Row } from './draft'
+import { choices } from './guess'
+import { combine, compare, pairFor, relabel, rowsFrom, savedLanguages, setText, split, type Row } from './draft'
 import { languageSlides } from './layout'
-import { defaultPair, label, type Phrase } from './types'
+import { label, type Phrase } from './types'
 
 type Props = {state:State; command:(cmd:Command)=>Promise<boolean>; error:string; close:()=>void}
+type Draft = {rows:Row[]; order:string}
+const names = new Intl.DisplayNames(uiLocale, {type:'language'})
 const words = (p:Phrase)=>Object.entries(p.texts).map(([code,text])=>label(code)+' · '+text).join('\n')
 
 export function TranslationEditor({state,command,error,close}:Props) {
@@ -17,10 +20,11 @@ export function TranslationEditor({state,command,error,close}:Props) {
   const key='efir.phrases.v1.'+start.library_id+'.'+pid
   const [source,load]=useState<Source>()
   const [rows,update]=useState(()=>rowsFrom(start.plan))
-  const [undo,remember]=useState<Row[][]>([])
-  const [recovery,recover]=useState<Row[]>()
+  const [undo,remember]=useState<Draft[]>([])
+  const [recovery,recover]=useState<Draft>()
   const [index,select]=useState(0)
-  const [order,prefer]=useState(start.plan[0].languages?.pair||'')
+  const saved = savedLanguages(start.plan)
+  const [order,prefer]=useState(saved?.pair||'')
   const [notice,report]=useState('')
   const [preview,show]=useState<Slide>()
   const [problem,fail]=useState('')
@@ -31,14 +35,16 @@ export function TranslationEditor({state,command,error,close}:Props) {
   const offsets=useRef<Record<string,number>>({})
   const row=rows[index], phrase=row.phrase
   const original=phrase.original
-  const langs=[...new Set(['ru','kk','en','ky', ...rows.flatMap(r=>Object.keys(r.phrase.texts))])]
-  const pair=order||defaultPair(rows.map(r=>r.phrase))
+  const [added,add]=useState(() => [...new Set(rows.flatMap(r=>Object.keys(r.phrase.texts)))])
+  const initial=language==='ru' ? ['ru','kk','en','ky'] : [language]
+  const langs=[...new Set([...initial,...rows.flatMap(r=>[r.phrase.original,...Object.keys(r.phrase.texts)]),...added])]
+  const pair=pairFor(rows,order)
   const remote=source?.phrases?.find(p=>p.id===phrase.id)
   const {merged,conflicts,base}=compare(row,remote)
   const changed=JSON.stringify(base)!==JSON.stringify(remote) && !!remote
   const needsCheck=!!source?.stale || rows.some(r=>!r.slide?.languages || r.origins?.length)
-  const draft={sourceHash:source?.sourceHash||start.plan[0].languages?.sourceHash||'',
-    revision:source?.revision??start.plan[0].languages?.revision??0, phrases:rows.map(r=>r.phrase)}
+  const draft={sourceHash:source?.sourceHash||saved?.sourceHash||'',
+    revision:source?.revision??saved?.revision??0, phrases:rows.map(r=>r.phrase)}
   useLayoutEffect(()=>{
     const dialog=modal.current!
     dialog.showModal()
@@ -47,9 +53,9 @@ export function TranslationEditor({state,command,error,close}:Props) {
   useEffect(()=>{
     void readPhrases(pid).then(load).catch(()=>report(uiText("Источник недоступен. Можно сохранить локально.")))
     try {
-      const saved=JSON.parse(localStorage.getItem(key)||'null')
-      if (saved && JSON.stringify(saved.before)===JSON.stringify(start.plan)) recover(saved.rows)
-      else if (saved) report(uiText("Презентация менялась. Восстановление поверх новых слайдов отключено."))
+      const local=JSON.parse(localStorage.getItem(key)||'null')
+      if (local && JSON.stringify(local.before)===JSON.stringify(start.plan)) recover({rows:local.rows,order:local.order??order})
+      else if (local) report(uiText("Презентация менялась. Восстановление поверх новых слайдов отключено."))
     } catch {report(uiText("Не удалось прочитать местный черновик."))}
   },[])
   useEffect(()=>{
@@ -61,14 +67,15 @@ export function TranslationEditor({state,command,error,close}:Props) {
     },100)
     return ()=>{active=false;clearTimeout(timer)}
   },[row,pair])
-  function change(next:Row[],back=false) {
-    remember(back?undo.slice(0,-1):[...undo.slice(-39),rows])
+  function change(next:Row[],nextOrder=order,back=false) {
+    remember(back?undo.slice(0,-1):[...undo.slice(-39),{rows,order}])
+    prefer(nextOrder)
     update(next)
     verify(false)
     recover(undefined)
     select(Math.min(index,next.length-1))
     report('')
-    try {localStorage.setItem(key,JSON.stringify({before:start.plan,rows:next}))}
+    try {localStorage.setItem(key,JSON.stringify({before:start.plan,rows:next,order:nextOrder}))}
     catch {report(uiText("Черновик не записан. Сохраните перед выходом."))}
   }
   function applyArrangement(upstream:Phrase[]) {
@@ -95,7 +102,7 @@ export function TranslationEditor({state,command,error,close}:Props) {
     close()
   }
   function exit() {
-    if (!undo.length && !order) close()
+    if (!undo.length && order===(saved?.pair||'')) close()
     else leave(true)
   }
   async function save(send=false) {
@@ -126,7 +133,7 @@ export function TranslationEditor({state,command,error,close}:Props) {
     onCancel={e=>{e.preventDefault(); if (!busy) sending?review(false):exit()}} onKeyDown={e=>e.stopPropagation()}>
     <header><strong>{start.title} · {sending?uiText("Отправка в Agape"):uiText("Языки песни")}</strong>
       <button type="button" disabled={busy} onClick={()=>sending?review(false):exit()}>{uiText("Закрыть")}</button></header>
-    {recovery && <button type="button" onClick={()=>change(recovery)}>{uiText("Восстановить черновик")}</button>}
+    {recovery && <button type="button" onClick={()=>change(recovery.rows,recovery.order)}>{uiText("Восстановить черновик")}</button>}
     {sending ? <><p>{uiText("Общий каталог · ")}{source?.songId}{uiText(" · версия ")}{draft.revision}{uiText(". Оформление останется на пульте.")}</p>
       {rows.map(({phrase:p},i)=><pre key={i}>{i+1}. {p.section}{'\n'}{words(p)}</pre>)}
       <button type="button" disabled={busy} onClick={()=>save(true)}>{uiText("Подтвердить отправку")}</button></> : <>
@@ -134,14 +141,21 @@ export function TranslationEditor({state,command,error,close}:Props) {
         <select aria-label={uiText("Кадр")} value={index} onChange={e=>{select(+e.target.value);offsets.current={}}}>
           {rows.map(({phrase:p},i)=><option key={i} value={i}>{i+1} · {p.section} · {Object.keys(p.texts).map(label).join('/')}</option>)}
         </select>
-        <label>{uiText("Оригинал ")}<select value={original} onChange={e=>patch({...phrase,original:e.target.value})}>
+        <label>{uiText("Оригинал ")}<select value={original} onChange={e=>{change(relabel(rows,index,e.target.value)); offsets.current={}}}>
           {langs.map(c=><option key={c} value={c}>{label(c)}</option>)}</select></label>
+        <select aria-label={uiText("Добавить язык…")} value="" onChange={e=>add([...added,e.target.value])}>
+          <option value="" disabled>{uiText("Добавить язык…")}</option>
+          {choices.filter(c=>!langs.includes(c)).map(c=><option key={c} value={c}>{names.of(c)} · {label(c)}</option>)}
+        </select>
         <label>{uiText("Песня ")}<select value={pair} onChange={e=>prefer(e.target.value)}>
           {langs.flatMap(a=>['',...langs.filter(b=>a!==b)].map(b=>{
             const code=b?a+'-'+b:a
             return <option key={code} value={code}>{[a,b].filter(Boolean).map(label).join(' / ')}</option>
           }))}</select></label>
-        <button type="button" disabled={!undo.length} onClick={()=>change(undo.at(-1)!,true)}>{uiText("Отменить")}</button>
+        <button type="button" disabled={!undo.length} onClick={()=>{
+          const last = undo.at(-1)!
+          change(last.rows,last.order,true)
+        }}>{uiText("Отменить")}</button>
       </div>
       <div className="phrase-work">
         <div className="phrase-fields">{langs.map(c=><div key={c}>

@@ -165,6 +165,8 @@ class Library:
             raise InvalidCommand("Сначала откройте презентацию")
         self.content_version += 1
         revise(self.db, active.presentation_id, state.title, state.plan)
+        from backend.language_control import forget_lost_languages
+        forget_lost_languages(self.db, active.presentation_id, state.plan)
         state.library = self.view(active.plan_id, active.presentation_id, active.item_id)
 
     def next_in_plan(self, active: LibraryView) -> Slide | None:

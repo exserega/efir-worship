@@ -189,6 +189,28 @@ class Languages(TestCase):
         self.library(**fields,unlink=True)
         self.assertIsNone(lookup()["presentation"])
 
+    def test_relabelled_language_leaves_the_plan_choice(self):
+        self.library(kind="open_presentation", presentation_id=self.first.presentation_id, item_id=self.first.id)
+        for item, pair in ((self.first, "ru-kk"), (self.second, "kk")):
+            self.library(kind="item_languages", item_id=item.id, pair=pair)
+        before = self.store.state.plan
+        after = []
+        for slide in before:
+            data = slide.languages
+            texts = {("de" if code == "ru" else code): text for code, text in data.phrase.texts.items()}
+            variants = {"-".join("de" if code == "ru" else code for code in key.split("-")): value
+                        for key, value in data.variants.items()}
+            phrase = data.phrase.model_copy(update=dict(original="de", texts=texts))
+            languages = data.model_copy(update=dict(phrase=phrase, pair="de-kk", variants=variants))
+            after.append(slide.model_copy(update=dict(languages=languages)))
+        self.send("save_deck", presentation_id=self.first.presentation_id, before=before, slides=after)
+        self.assertEqual([item.song_pair for item in self.store.state.library.items], [None, "kk"])
+        self.send("arm", value=True)
+        self.send("publish", targets="program", slide_id=after[0].id)
+        shown = self.store.state.program.base
+        self.assertEqual([shown.text, shown.style.composition.additional[0].text],
+                         [after[0].languages.phrase.texts["de"], after[0].languages.phrase.texts["kk"]])
+
     def test_fallback_and_missing_variant(self):
         self.send("arm",value=True)
         self.send("publish",targets="program",slide_id="0")
