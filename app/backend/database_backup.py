@@ -38,6 +38,8 @@ def backup(database: Path, folder: Path, now: datetime, label: str = "") -> Path
         # Отдельное соединение читает согласованный снимок, включая записанные страницы WAL.
         with readonly(database) as source, closing(sqlite3.connect(target)) as copy:
             source.backup(copy)
+            # Запуск мог прерваться между созданием и удалением запаса.
+            copy.execute("DROP TABLE IF EXISTS efir_reserve")
             copy.execute("PRAGMA journal_mode=DELETE")
         return target
     except (OSError, sqlite3.Error):

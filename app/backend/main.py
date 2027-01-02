@@ -213,6 +213,10 @@ async def submit(command: Command, request: Request) -> State:
         raise HTTPException(409, str(error)) from error
     except InvalidCommand as error:
         raise HTTPException(400, str(error)) from error
+    except sqlite3.OperationalError as error:
+        if getattr(error, "sqlite_errorcode", None) != sqlite3.SQLITE_FULL:
+            raise
+        raise HTTPException(507, "На диске нет места. Освободите место и повторите команду.") from error
     if changed:
         request.app.state.updates.publish(state)
         schedule_timed_layers(request.app)

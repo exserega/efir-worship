@@ -5,7 +5,10 @@ export async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const result = await fetch(path, { cache: 'no-store', ...options })
   if (!result.ok) {
     const body = await result.json().catch(() => null)
-    throw new Error(typeof body?.detail === 'string' ? serverText(body.detail) : uiText("Не удалось обработать запрос. Проверьте введённые данные."))
+    if (typeof body?.detail === 'string' && body.detail.trim()) throw new Error(serverText(body.detail))
+    throw new Error(result.status >= 500
+      ? uiText("Сервер не выполнил команду. Повторите её.")
+      : uiText("Не удалось обработать запрос. Проверьте введённые данные."))
   }
   return result.json()
 }

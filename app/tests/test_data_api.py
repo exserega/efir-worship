@@ -34,11 +34,11 @@ class DataTest(TestCase):
         self.catalog = Catalog(self.store, self.store.path)
         self.enterContext(patch.object(app, "state", AppState({"store": self.store, "catalog": self.catalog})))
 
-    def request(self, method, url, origin=None):
+    def request(self, method, url, origin=None, body=b""):
         async def run():
             app.state.propresenter = asyncio.Lock()
             target = urlsplit(url)
-            headers = [(b"host", b"127.0.0.1:8784")]
+            headers = [(b"host", b"127.0.0.1:8784"), (b"content-type", b"application/json")]
             if origin is not None:
                 headers.append((b"origin", origin.encode()))
             scope = dict(type="http", method=method, path=target.path, query_string=target.query.encode(),
@@ -46,7 +46,7 @@ class DataTest(TestCase):
             messages = []
 
             async def receive():
-                return {"type": "http.request", "body": b""}
+                return {"type": "http.request", "body": body}
 
             async def send(message):
                 messages.append(message)
@@ -105,6 +105,28 @@ class DataTest(TestCase):
                 with self.subTest(path=path, origin=origin):
                     self.assertEqual(self.request("POST", path, origin)[0], 403)
         self.assertFalse(backup_folder(self.store).exists())
+
+    def test_only_full_disk_is_reported_as_507(self):
+        command = json.dumps(dict(id="afc6f932-0997-4e93-88b4-204ff972b4ac", action="arm", value=True,
+                                  epoch=self.store.state.epoch, revision=0)).encode()
+        db = self.store.db
+        pages = db.execute("PRAGMA page_count").fetchone()[0]
+        db.execute(f"PRAGMA max_page_count={pages}")
+        db.execute("""
+            CREATE TEMP TRIGGER fill_disk BEFORE INSERT ON commands BEGIN
+                INSERT INTO commands VALUES ('too-big', zeroblob(16 * 1024 * 1024));
+            END
+        """)
+        self.assertEqual(self.request("POST", "/api/commands", ORIGIN, command),
+                         (507, {"detail": "На диске нет места. Освободите место и повторите команду."}))
+        self.assertFalse(self.store.state.armed)
+        self.assertEqual(db.execute("SELECT count(*) FROM commands").fetchone()[0], 0)
+        db.execute("DROP TRIGGER fill_disk")
+        error = sqlite3.OperationalError()
+        error.sqlite_errorcode = sqlite3.SQLITE_BUSY
+        with patch.object(self.store, "apply", side_effect=error):
+            with self.assertRaises(sqlite3.OperationalError):
+                self.request("POST", "/api/commands", ORIGIN, command)
 
     def test_backup_route_returns_file_details(self):
         status, body = self.request("POST", "/api/data/backup", ORIGIN)

@@ -48,6 +48,60 @@ class DatabaseSafetyTest(TestCase):
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE state SET document = substr(document, 1, 500)")
 
+    def test_publish_reuses_reserved_pages_and_journal_on_full_disk(self):
+        with closing(Store(self.path)) as store:
+            db = store.db
+            page_size = db.execute("PRAGMA page_size").fetchone()[0]
+            free = db.execute("PRAGMA freelist_count").fetchone()[0] * page_size
+            wal = Path(f"{self.path}-wal")
+            size = wal.stat().st_size
+            self.assertGreaterEqual(free, 8 * 1024 ** 2)
+            self.assertGreaterEqual(size, 8 * 1024 ** 2)
+            pages = db.execute("PRAGMA page_count").fetchone()[0]
+            self.assertEqual(db.execute(f"PRAGMA max_page_count={pages}").fetchone()[0], pages)
+            with self.assertRaises(sqlite3.OperationalError) as full, db:
+                db.execute("INSERT INTO commands VALUES ('too-big', zeroblob(?))", (free + page_size,))
+            self.assertEqual(full.exception.sqlite_errorcode, sqlite3.SQLITE_FULL)
+            self.send(store, "arm", value=True)
+            for index in range(500):
+                slide = "welcome" if index % 2 else "chorus"
+                self.send(store, "publish", targets="program", slide_id=slide)
+                self.assertEqual(store.state.outputs["audience"].base_id, slide)
+            self.assertEqual(store.state.revision, 501)
+            self.assertEqual(wal.stat().st_size, size)
+            self.assertEqual(db.execute("PRAGMA page_count").fetchone()[0], pages)
+
+    def test_repeated_reservation_does_not_grow_the_database(self):
+        size = self.path.stat().st_size
+        self.assertGreaterEqual(size, 8 * 1024 ** 2)
+        for _ in range(10):
+            self.reopen()
+            self.assertEqual(self.path.stat().st_size, size)
+
+    def test_interrupted_reservation_does_not_change_backup_or_store_schema(self):
+        def tables(db):
+            return db.execute("SELECT name, sql FROM sqlite_schema ORDER BY name").fetchall()
+
+        with closing(sqlite3.connect(self.path)) as db:
+            original = tables(db)
+            self.assertNotIn("efir_reserve", [name for name, _ in original])
+            db.execute("CREATE TABLE efir_reserve (space BLOB)")
+        self.reopen()
+        for path in (self.path, *self.copies()):
+            with closing(sqlite3.connect(path)) as db:
+                self.assertEqual(tables(db), original)
+        self.assertEqual(len(self.copies()), 1)
+
+    def test_no_room_for_reservation_leaves_connection_usable(self):
+        from backend.store import reserve_space
+
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.execute("PRAGMA max_page_count=4")
+            with self.assertLogs(level="ERROR"):
+                reserve_space(db)
+            self.assertIsNone(db.execute("SELECT name FROM sqlite_schema WHERE name='efir_reserve'").fetchone())
+            db.execute("CREATE TABLE songs (title TEXT)")
+
     def test_start_copies_once_and_keeps_manual_copies(self):
         self.assertFalse(backups_of(self.path).exists())
         self.reopen()

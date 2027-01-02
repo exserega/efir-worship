@@ -45,6 +45,21 @@ function nodes(node) {
   return node?.props ? [node.props,...nodes(node.props.children)] : []
 }
 
+test('HTTP errors preserve details and distinguish server errors from bad input', async t => {
+  const original = globalThis.fetch
+  t.after(()=>{globalThis.fetch = original})
+  const { api } = renderModule('transport/http.ts', {'../i18n.ts':english})
+  for (const [status,body,message] of [
+    [500,'Internal Server Error','The server could not carry out the command. Try again.'],
+    [503,'{"detail":"  "}','The server could not carry out the command. Try again.'],
+    [507,'{"detail":"На диске нет места. Освободите место и повторите команду."}','The disk is full. Free some space and repeat the command.'],
+    [422,'{"detail":[]}','Could not process the request. Check the data you entered.'],
+  ]) {
+    globalThis.fetch = async ()=>new Response(body,{status})
+    await assert.rejects(api('/api/commands'),{message})
+  }
+})
+
 const lines = n=>Array(n).fill('Glass bells').join('\n')
 test('catalog sizes the shown slides together and skipped ones separately', async t=>{
   t.after(()=>{delete globalThis.document})
