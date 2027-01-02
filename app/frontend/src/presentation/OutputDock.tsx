@@ -73,13 +73,14 @@ interface Props {
   monitorMode: MonitorMode
   onMonitorMode: (mode: MonitorMode) => void
   onScreen: (surface: Surface) => void
+  onOpen?: (surface: Surface) => void
   onVerse: (verse: Verse) => void
   onEdit: (slide: Slide) => void
   onClearPreview: () => void
   onNotice: (message: string) => void
 }
 
-export function OutputDock({ step, systemKeys, songs, status, onStatus, preferences, studioRequest, onStudioOpen, error, state, enabled, targets, slide, prepared, pane, onPane, command, toggleOutput, clearToLogo, logo, logoKeySlide, monitorMode, monitorTarget, selectTarget, onMonitorMode, onScreen, onVerse, onEdit, onClearPreview, onNotice }: Props) {
+export function OutputDock({ step, systemKeys, songs, status, onStatus, preferences, studioRequest, onStudioOpen, error, state, enabled, targets, slide, prepared, pane, onPane, command, toggleOutput, clearToLogo, logo, logoKeySlide, monitorMode, monitorTarget, selectTarget, onMonitorMode, onScreen, onOpen, onVerse, onEdit, onClearPreview, onNotice }: Props) {
   const locked = useProtected()
   const monitorMenu = useRef<HTMLDivElement>(null)
   const navigation = useDockLayout()
@@ -271,7 +272,7 @@ export function OutputDock({ step, systemKeys, songs, status, onStatus, preferen
         {pane === 'props' && <PropPanel {...controls} error={error}/>}
         {pane === 'stage' && <StagePanel {...controls} studioRequest={studioRequest} onStudioOpen={onStudioOpen} error={error} extra={chosenStage} select={id => {
           selectTarget(id || 'stage')
-        }} toggle={() => onScreen('stage')}/>}
+        }} toggle={() => onScreen('stage')} onOpen={onOpen && (() => onOpen('stage'))}/>}
         {pane === 'messages' && <NotePanel {...controls} stage={false}/>}
       <div id="output-show" className="output-show" hidden={pane !== 'show'}>
       <div className="show-controls-area">
@@ -306,7 +307,7 @@ export function OutputDock({ step, systemKeys, songs, status, onStatus, preferen
       </section>
       </div></div>
       <div id="output-outputs" hidden={pane !== 'outputs'}>
-      <Destinations {...controls} targets={targets} onScreen={onScreen} onNotice={onNotice}/>
+      <Destinations {...controls} targets={targets} onScreen={onScreen} onOpen={onOpen} onNotice={onNotice}/>
       </div>
       <section className="layer-settings" id="output-layers" hidden={pane !== 'layers'}>
         <h3>{uiText("Слои · ")}{screenName}</h3>

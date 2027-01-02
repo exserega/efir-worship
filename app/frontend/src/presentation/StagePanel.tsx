@@ -16,7 +16,7 @@ import './stage-panel.css'
 type Props = {
   studioRequest?: { route?: string }; onStudioOpen: () => void
   state: State; enabled: boolean; command: (command: Command) => Promise<boolean>
-  extra?: StageScreen; select: (id: string) => void; toggle: () => void; error: string
+  extra?: StageScreen; select: (id: string) => void; toggle: () => void; onOpen?: () => void; error: string
 }
 
 const presets: Record<StageMode, string> = {
@@ -41,7 +41,7 @@ function Thumbnail({ state, layers }: { state: State; layers?: ShowLayers }) {
 
 type Drawer = 'note' | 'add' | 'create' | 'rename' | 'settings' | 'monitors'
 
-export function StagePanel({ studioRequest, onStudioOpen, state, command, enabled, toggle, extra, select, error }: Props) {
+export function StagePanel({ studioRequest, onStudioOpen, state, command, enabled, toggle, onOpen, extra, select, error }: Props) {
   const [studio, edit] = useState<{ id?: string; name: string }>()
   const [name, setName] = useState('')
   const [drawer, show] = useState<Drawer>()
@@ -119,7 +119,7 @@ export function StagePanel({ studioRequest, onStudioOpen, state, command, enable
     close={() => show(drawer === 'add' ? undefined : 'settings')}/> : null
   const settings = <div className="stage-settings">
     <div className="stage-target">
-      {locked ? <span title={protectionHint}>{uiText("Монитор защищён")}</span> : <MonitorButton displays={displays} screen={screen} expanded={drawer === 'monitors'}
+      {locked ? <span title={protectionHint}>{uiText("Монитор защищён")}</span> : <MonitorButton displays={displays} screen={screen} onOpen={onOpen} expanded={drawer === 'monitors'}
         open={() => show(drawer === 'monitors' ? 'settings' : 'monitors')}/>}
       <button disabled={!enabled || locked} aria-pressed={active}
         onClick={() => screen ? void send({kind:'switch',screen,value:!active}) : toggle()}>

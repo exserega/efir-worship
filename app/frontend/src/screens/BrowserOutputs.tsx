@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { Fragment, type ReactNode } from 'react'
 import { Copy, ExternalLink, Lock } from 'lucide-react'
 import { surfaceNames, surfaces, type Command, type State, type Surface } from '../protocol'
@@ -10,13 +10,13 @@ import { OutputName } from './OutputNames'
 type Props = {
   shape?: ReactNode
   state: State; enabled: boolean; targets: Surface[]; command: (payload: Command) => Promise<boolean>
-  onScreen: (surface: Surface) => void; onNotice: (message: string) => void
+  onScreen: (surface: Surface) => void; onOpen?: (surface: Surface) => void; onNotice: (message: string) => void
 }
 
 const roles = { audience: 'audience', stage: 'stage', obs: 'obs' } as const
 
 /** Выходы без назначения мониторов: браузер, репетиция и режим служения. */
-export function BrowserOutputs({ state, enabled, targets, command, onScreen, onNotice, shape }: Props) {
+export function BrowserOutputs({ state, enabled, targets, command, onScreen, onOpen, onNotice, shape }: Props) {
   const locked = useProtected()
   function describe(target: Surface): [Tone, string] {
     const output = state.outputs[target]
@@ -42,10 +42,11 @@ export function BrowserOutputs({ state, enabled, targets, command, onScreen, onN
         <Pill tone={tone}>{status}</Pill>
         {target === 'obs' && <IconButton label={uiText("Копировать адрес OBS")} onClick={() => void copy(address)}>
           <Copy size={15} aria-hidden="true"/></IconButton>}
-        {(!locked || target === 'obs') && <a className="pref-ghost pref-link-icon" href={'/display/' + target} target="_blank"
-          rel="noreferrer" aria-label={uiText("Открыть выход «") + surfaceNames[target] + '»'} title={uiText("Открыть в новом окне")}>
-          <ExternalLink size={15} aria-hidden="true"/></a>}
-        <Switch label={uiText("Выход «") + surfaceNames[target] + '»'} checked={targets.includes(target)}
+        {(!locked || target === 'obs') && <a className="pref-ghost pref-ghost-text pref-window" href={'/display/' + target} target="_blank"
+          rel="noreferrer" onClick={onOpen && target !== 'obs' ? event => { event.preventDefault(); onOpen(target) } : undefined}
+          aria-label={uiText("Открыть выход «") + surfaceNames[target] + closingQuote} title={uiText("Открыть в новом окне")}>
+          <ExternalLink size={15} aria-hidden="true"/>{uiText("Открыть окно")}</a>}
+        <Switch label={uiText("Выход «") + surfaceNames[target] + closingQuote} checked={targets.includes(target)}
           disabled={!enabled || locked} onChange={() => onScreen(target)}/>
       </Row>{target === 'audience' && shape}</Fragment>
     })}
@@ -54,9 +55,9 @@ export function BrowserOutputs({ state, enabled, targets, command, onScreen, onN
       return <Row key={s.id} name={'screens.' + s.id} lead={<span className="pref-dot" data-role="stage"/>}
         label={s.name} detail={uiText("Дополнительный экран сцены")}>
         <Pill tone={on ? 'ok' : 'off'}>{on ? uiText("Включён") : uiText("Выключен")}</Pill>
-        {!locked && <a className="pref-ghost pref-link-icon" href={stageUrl(s.id)} target="_blank" rel="noreferrer"
-          aria-label={uiText("Открыть экран «") + s.name + '»'} title={uiText("Открыть в новом окне")}><ExternalLink size={15} aria-hidden="true"/></a>}
-        <Switch label={uiText("Выход «") + s.name + '»'} checked={on} disabled={!enabled || locked}
+        {!locked && <a className="pref-ghost pref-ghost-text pref-window" href={stageUrl(s.id)} target="_blank" rel="noreferrer"
+          aria-label={uiText("Открыть экран «") + s.name + closingQuote} title={uiText("Открыть в новом окне")}><ExternalLink size={15} aria-hidden="true"/>{uiText("Открыть окно")}</a>}
+        <Switch label={uiText("Выход «") + s.name + closingQuote} checked={on} disabled={!enabled || locked}
           onChange={() => void command({ action: 'stage_edit', operation: { kind: 'switch', screen: s.id, value: !s.output.enabled } })}/>
       </Row>
     })}

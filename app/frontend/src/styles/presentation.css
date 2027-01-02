@@ -45,6 +45,7 @@
 .destinations { display: grid; gap: 0; border-top: 1px solid var(--line); }
 .destinations h3 { font-size: .93rem; font-weight: 600; margin: 14px 0 5px; }
 .destination { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--line); min-height: 43px; }
+.destination .button { font-size: .8rem; gap: 4px; text-decoration: none; }
 .destination label { display: grid; grid-template-columns: 23px 61px 1fr; align-items: center; flex: 1; gap: 8px; cursor: pointer; }
 .destination input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
 .destination strong { font-size: .87rem; }
