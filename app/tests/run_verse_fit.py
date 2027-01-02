@@ -70,7 +70,10 @@ MEASURE = """async root => {
 
 def measure(root, material):
     copy = root.locator(".slide-layer:last-child .verse-copy")
-    expect(copy.locator("p")).to_have_text(material["text"])
+    text = material["text"]
+    if material["translation"] == "American Standard Version 1901 (ASV)":
+        text = text.replace("[", "").replace("]", "")
+    expect(copy.locator("p")).to_have_text(text)
     expect(copy.locator("span")).to_have_text(material["reference"])
     return root.evaluate(MEASURE)
 

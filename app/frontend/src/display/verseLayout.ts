@@ -8,6 +8,17 @@ export const single: VerseTemplate = {
   reference_size:50, reference_color:'#d9e0bd', show_translation:false,
 }
 
+// В ASV квадратными скобками отмечены слова, добавленные переводчиками.
+// Поиск, копирование и сохранение используют исходный текст.
+export function displayVerse<T extends ScriptureText>(verse:T):T {
+  const asv = 'American Standard Version 1901 (ASV)'
+  const primary = (verse.translation || verse.reference.split(' · ')[1]) === asv
+  const parallel = verse.parallel_translation === asv
+  if (!primary && !parallel) return verse
+  return {...verse, text:primary ? verse.text.replace(/[\[\]]/g,'') : verse.text,
+    parallel_text:parallel ? verse.parallel_text?.replace(/[\[\]]/g,'') : verse.parallel_text}
+}
+
 export const dual: VerseTemplate = {
   x:4, y:5, width:92, height:90, font:'Montserrat', size:64, bold:false, align:'left', vertical:'center',
   color:'#ffffff', background:'#10151d', opacity:88, reference:'above', reference_size:36,

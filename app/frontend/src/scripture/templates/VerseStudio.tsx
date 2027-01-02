@@ -2,7 +2,7 @@ import { uiText } from '../../i18n.ts'
 import { useMemo, useRef, useState } from 'react'
 import { Eye, Magnet, Redo2, Undo2, WandSparkles } from 'lucide-react'
 import type { ScriptureText, Surface, TextBox, VerseTemplate, SongLayout } from '../../protocol'
-import { fromLegacy } from '../../display/verseLayout'
+import { displayVerse, fromLegacy } from '../../display/verseLayout'
 import { frameHeight } from '../../display/audienceShape'
 import { MediaThumbnail } from '../../media/MediaBackdrop'
 import type { MediaCue } from '../../media/types'
@@ -29,7 +29,8 @@ type Snapshot = VerseTemplate | undefined
 export function VerseStudio({value,surface,verse,media,apply,active,reset,simple}:Props) {
   const layout = useMemo(() => value.composition ?? fromLegacy(value,surface),[value,surface,frameHeight(surface)])
   const template = useMemo(() => ({...value,composition:layout}),[value,layout])
-  const {displayed, options:examples} = usePreviewPassage(verse)
+  const {displayed:passage, options:examples} = usePreviewPassage(verse)
+  const displayed = useMemo(() => displayVerse(passage),[passage])
   const [indices, select] = useState([0])
   const [mode, setMode] = useState<'effects'|'motion'>()
   const [font, previewFont] = useState<string>()
