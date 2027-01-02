@@ -147,4 +147,17 @@ def search(db, query, translation=None):
     informative = list(dict.fromkeys(prefix(word) for word in words if len(word) >= 3))
     if len(terms) >= 3 and len(ranked) < 20 and informative:
         collect(lookup(" OR ".join(informative), 120))
-    return [row for _, row in sorted(ranked.values(), key=lambda item: item[0])[:20]]
+    best = [row for _, row in sorted(ranked.values(), key=lambda item: item[0])[:20]]
+    return best if translation else with_editions(db, best, words)
+
+
+def with_editions(db, rows, words):
+    """Каждое найденное место со всеми переводами, где есть эти слова. Иначе предел выдачи отрезает выбранный перевод."""
+    shown = {(row["translation"], row["reference"]) for row in rows}
+    places = {}
+    for row in rows:
+        places.setdefault(row["reference"], []).append(row)
+    for reference, same in places.items():
+        same += [row for row in exact_verses(db, reference, None)
+                 if (row["translation"], row["reference"]) not in shown and score(row, words) is not None]
+    return [row for same in places.values() for row in same]

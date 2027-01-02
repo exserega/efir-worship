@@ -32,3 +32,21 @@ class ManualSearch(TestCase):
         self.assertEqual(self.store.search("Ин. 3:2-3", "Первый")[0]["reference"], "Иоанна 3:2–3")
         for address in ("Ин 3:99", "Ин 3:2–5", "Ин 3:4–1", "Ибо 3:1"):
             self.assertEqual(self.store.search(address), [])
+
+    def test_every_edition_of_a_found_place_survives_the_limit(self):
+        # Двенадцать мест в двух переводах дают 24 строки, а выдача ограничена двадцатью.
+        for name, tail in (("A", "came near"), ("B", "came near him")):
+            rows = [dict(reference=f"Mark 1:{i}", text=f"verse {i} the son of man {tail}", translation=name)
+                    for i in range(1, 13)]
+            self.store.import_translation(Translation(translation=name, verses=rows))
+        rows = self.store.search("son of man")
+        places = {row["reference"] for row in rows}
+        self.assertGreaterEqual(len(places), 10)
+        for place in places:
+            self.assertEqual({row["translation"] for row in rows if row["reference"] == place}, {"A", "B"}, place)
+        self.assertEqual(len({(row["translation"], row["reference"]) for row in rows}), len(rows))
+        self.assertEqual({row["translation"] for row in self.store.search("son of man", "B")}, {"B"})
+        # В другом переводе слов может не быть, тогда он к месту не добавляется.
+        self.store.import_translation(Translation(translation="C", verses=[
+            dict(reference="Mark 1:1", text="something else", translation="C")]))
+        self.assertNotIn("C", {row["translation"] for row in self.store.search("son of man")})

@@ -10,6 +10,7 @@ from scripture.resolve import SpeechContext, interpret
 
 class VoiceSuggestions:
     def __init__(self, store, language="ru"):
+        self.language = language
         self.english = language == "en"
         self.context_factory = english_speech.EnglishContext if self.english else SpeechContext
         self.store = store
@@ -19,6 +20,9 @@ class VoiceSuggestions:
         self.active_translation = None
         self.context = None
         self.notice = None
+
+    def translations(self):
+        return self.store.spoken_translations(self.language)
 
     def settings(self, reference, translation, *, active_translation=None, active_text=None, context=None):
         if translation and translation not in self.store.translations():

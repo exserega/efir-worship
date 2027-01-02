@@ -9,13 +9,14 @@ import { BookPicker } from './BookPicker'
 import { combine, locate, programVerses, type Place } from './passage'
 import { materialDestinations } from '../display/frame'
 import { useCompactNames } from '../screens/OutputNames'
-import { remember, useManualFields } from './BibleSession'
+import { useManualFields } from './BibleSession'
+import { remember } from './edition'
 import { useChapter } from './useChapter'
 import { makeTiles, VerseTiles } from './VerseTiles'
 import './workspace.css'
 
 interface Props {
-  state:State; enabled:boolean; connected:boolean; error:string; request?:{verse?:Verse}
+  state:State; enabled:boolean; connected:boolean; error:string; request?:{verse?:Verse; query?:string}
   command:(payload:Command)=>Promise<boolean>; show:(verse:Verse)=>Promise<boolean>
   prepare:(verse:Verse)=>void; hide:()=>Promise<boolean>; close:()=>void
 }
@@ -213,8 +214,8 @@ export function BibleWorkspace({state,enabled,connected,error,request,prepare,sh
     <div className="bw-top">
       <div className="bw-lookup">
         <BookPicker {...{book,number,rows,translation}} shelf={c.shelf} problem={c.catalogError || c.problem}
-          verse={tile?.number} retry={c.retry} choose={navigate} request={request?.verse ? undefined : request}/>
-        <Bible central focus onConfirm={selectionLive && !pending ? undefined : confirm} canImport={!state.armed && connected}
+          verse={tile?.number} retry={c.retry} choose={navigate} request={request?.verse || request?.query ? undefined : request}/>
+        <Bible central focus searchRequest={request?.query ? request : undefined} onConfirm={selectionLive && !pending ? undefined : confirm} canImport={!state.armed && connected}
           onSelect={open} onImported={c.retry}
           plan={state.library ? {id:state.library.plan_id,translation,parallel,enabled,command,inform,error} : undefined}/>
       </div>

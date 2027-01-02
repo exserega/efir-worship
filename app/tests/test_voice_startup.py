@@ -18,9 +18,7 @@ class VoiceStartupTest(IsolatedAsyncioTestCase):
             events.append((ready.is_set(), event))
 
         socket = SimpleNamespace(query_params={}, send_json=send)
-        store = Mock()
-        store.translations.return_value = ["А", "Б"]
-        await relay_results(socket, reader, ready, SimpleNamespace(store=store))
+        await relay_results(socket, reader, ready, SimpleNamespace(translations=lambda: ["А", "Б"]))
         self.assertEqual(events, [
             (False, {"type": "startup", "stage": "weights"}),
             (True, {"type": "ready", "translations": ["А", "Б"]}),
