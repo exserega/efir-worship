@@ -53,6 +53,7 @@ class SpokenReferencesTest(TestCase):
         result = speech.accept({"raw": "verse sixteen"})
         self.assertEqual(result.addresses[0].reference, "John 3:16")
         self.assertEqual(result.evidence, "context")
+        speech = EnglishContext()
         with patch("scripture.english_speech.monotonic", side_effect=[0, 60]):
             speech.accept({"raw": "John three"})
             self.assertFalse(speech.accept({"raw": "verse sixteen"}).addresses)
