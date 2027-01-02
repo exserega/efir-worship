@@ -19,8 +19,8 @@ export function LanguageSelect({voice, labelledBy}: Omit<FieldProps, 'disabled'>
   return <select aria-labelledby={labelledBy} disabled={voice.phase !== 'idle'} value={voice.language}
     title={voice.phase === 'idle' ? uiText("Один язык для всего звукового входа") : uiText("Сначала остановите микрофон")}
     onChange={e => voice.selectLanguage(e.target.value)}>
-    <option value="ru">{uiText("Русский · GigaAM")}</option>
-    <option value="en">English · Zipformer</option>
+    <option value="ru">{uiText("Русский")}</option>
+    <option value="en">English</option>
   </select>
 }
 

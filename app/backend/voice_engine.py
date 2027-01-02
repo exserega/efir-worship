@@ -20,27 +20,20 @@ LOCAL = APP.parent / ".local"
 router = APIRouter()
 
 
-def paths(env=os.environ, language="ru"):
-    if language == "en":
-        speech = MODELS["en"]
-        model = Path(env.get("EFIR_ASR_EN_MODEL_DIR", LOCAL / "models" / speech.folder)).resolve()
-        if find_spec("sherpa_onnx") is None or not all((model / file.name).is_file() for file in speech.files):
-            raise FileNotFoundError("Для English запустите app/asr/setup-english.ps1 из папки проекта.")
-        return Path(sys.executable), model
-    if language != "ru":
+def model_folder(language: str, env=os.environ) -> Path:
+    """Готовая программа указывает свою папку с моделями. В исходниках их скачивает app/asr/setup.ps1."""
+    if language not in MODELS:
         raise ValueError("Unsupported speech language")
-    python = Path(env.get("EFIR_ASR_PYTHON", LOCAL / "asr" / "venv" /
-                          ("Scripts/python.exe" if os.name == "nt" else "bin/python"))).resolve()
-    model = Path(env.get("EFIR_ASR_MODEL_DIR", LOCAL / "models" / "gigaam")).resolve()
-    if not python.is_file() or not model.is_dir():
-        raise FileNotFoundError("Подготовьте локальный GigaAM по инструкции стенда.")
-    return python, model
+    speech = MODELS[language]
+    folder = Path(env.get("EFIR_SPEECH_DIR", LOCAL / "models"), speech.folder).resolve()
+    if find_spec("sherpa_onnx") is None or not all((folder / file.name).is_file() for file in speech.files):
+        raise FileNotFoundError("Распознавание речи не установлено. Запустите app/asr/setup.ps1 из папки проекта.")
+    return folder
 
 
-async def launch(python, model, *, framed=True, language="ru"):
+async def launch(model: Path, *, framed=True):
     return await asyncio.create_subprocess_exec(
-        str(python), "-m", "asr.listen", "--model-dir", str(model), "--language", language,
-        *(["--framed"] if framed else []),
+        sys.executable, "-m", "asr.listen", "--model-dir", str(model), *(["--framed"] if framed else []),
         cwd=APP, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
@@ -73,7 +66,7 @@ class VoiceEngine:
         async with self.lock:
             if active.locked() or await self.reuse(language):
                 return
-            worker = await launch(*paths(language=language), language=language)
+            worker = await launch(model_folder(language))
             try:
                 async with asyncio.timeout(90):
                     while line := await worker.stdout.readline():
@@ -91,7 +84,7 @@ class VoiceEngine:
             if await self.reuse(language):
                 worker, self.standby = self.standby, None
                 return worker, True
-            return await launch(*paths(language=language), language=language), False
+            return await launch(model_folder(language)), False
 
     async def close(self):
         async with self.lock:
@@ -104,7 +97,7 @@ class VoiceEngine:
 async def warmup(request: Request, language: str = "ru"):
     if not permitted_origin(request.headers):
         raise HTTPException(403, "Запуск доступен из локального пульта")
-    if language not in ("ru", "en"):
+    if language not in MODELS:
         raise HTTPException(400, "Неизвестный язык речи")
     state = request.app.state
     try:

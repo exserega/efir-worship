@@ -3,8 +3,9 @@ from tempfile import TemporaryDirectory
 import unittest
 import wave
 
-from asr.benchmark import replay, score
-from asr.references import candidates, references
+from asr.benchmark import packets, replay, score
+from asr.utterance import PACKET_BYTES
+from scripture.resolve import SpeechContext, interpret
 
 
 class ReferenceTest(unittest.TestCase):
@@ -22,37 +23,45 @@ class ReferenceTest(unittest.TestCase):
             ("Бытие 0:2", ()),
         ):
             with self.subTest(text=text):
-                self.assertEqual(references(text), expected)
-
-    def test_conflicting_heads_withhold_candidate(self):
-        self.assertEqual(candidates({"e2e": "Бытие 1:1", "raw": "Бытие 1:2"}), ())
-        self.assertEqual(candidates({"e2e": "Бытие 1:2", "raw": ""}), ("Бытие 1:2",))
+                self.assertEqual(tuple(address.reference for address in interpret(text).addresses), expected)
 
 
-class FakeAdapter:
+class FakeRecognizer:
+    """Names the verse once the phrase ends."""
+
     def reset(self):
-        self.packets = []
+        self.packets = 0
 
     def feed(self, packet):
-        self.packets.append(len(packet))
-        return {"raw": "Бытие", "e2e": ""}
+        self.packets += 1
+        return {"raw": "бытие"}
 
     def finish(self):
-        return {"raw": "Бытие первая глава второй стих", "e2e": ""}
+        return {"raw": "бытие первая глава второй стих"}
 
 
 class BenchmarkTest(unittest.TestCase):
-    def test_stream_flushes_last_packet_and_scores_the_final_reference(self):
+    def test_phrase_ends_after_the_recording_and_is_scored(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "short.wav"
             with wave.open(str(path), "wb") as output:
                 output.setparams((1, 2, 16000, 0, "NONE", ""))
-                output.writeframes(b"\0" * 5300)
-            adapter = FakeAdapter()
-            result = replay(path, adapter, 160, realtime=False)
-            self.assertEqual(adapter.packets, [5120, 180])
-            self.assertEqual(result["references"], ["Бытие 1:2"])
-            self.assertTrue(result["candidate_events"][0]["final"])
-            metrics = score([{**result, "expected": ["Бытие 1:2"], "delay_ms": None}])
-            self.assertEqual(metrics["exact_cases"], 1)
-            self.assertEqual(metrics["delay_samples"], 0)
+                output.writeframes(b"\x00\x10" * (PACKET_BYTES + 90))
+            sound = packets(path)
+        self.assertEqual({len(packet) for packet in sound}, {PACKET_BYTES})
+        found = replay(sound, FakeRecognizer(), SpeechContext())
+        self.assertEqual(found["offered"], {})
+        # Four quiet packets of 160 ms close the phrase.
+        self.assertIn(found["shown"]["Бытие 1:2"], range(640, 800))
+
+    def test_score_separates_what_appears_by_itself(self):
+        heard = {"shown": {}, "offered": {}, "load": 0.1}
+        verse = {**heard, "shown": {"Бытие 1:2": 700}}
+        totals = score([{**verse, "expected": "Бытие 1:2"}, {**verse, "expected": "Бытие 1:3"}, {**verse, "expected": "-"},
+                        {**heard, "offered": {"Бытие 1:4": 900}, "expected": "Бытие 1:4 ?"}, {**heard, "expected": "-"}])
+        self.assertEqual(totals, {"references": 3, "shown": 1, "offered": 1, "missed": 1, "other_phrases": 2, "wrong": 2,
+                                  "median_delay_ms": 900, "load": 0.1})
+
+
+if __name__ == "__main__":
+    unittest.main()

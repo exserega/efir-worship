@@ -40,32 +40,29 @@ Run `uv run --locked python tests/run_english_interface.py` from `app` after bui
 
 Wrap interface labels in `uiText("…")` and add the English copy to `app/frontend/src/i18n/en.ts`. Keep command IDs, saved keys, template tokens and user content independent of the interface language.
 
-## Check English song following
+## Measure speech recognition
 
-After building the desk and [installing English speech](docs/setup.md#english-speech), run `uv run --locked python tests/run_english_song.py` from `app` on Windows with Chrome and the Microsoft Zira Desktop voice installed. The test synthesizes short spoken lines in a temporary directory, feeds a WAV to the real worker via Chrome and checks the program slide sequence including a repeated chorus. The test does not use your microphone or library.
-
-The automated speech test checks integration. For a separate singing check, the six test recordings in [Hebrish Singing Sentences](https://huggingface.co/datasets/Hebrish/Singing-Sentences/tree/a531b5040f1fea895085cd995d0971bc33811206) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) were resampled to mono 16 kHz for local testing. They cover one singer. No recordings are bundled. Test the intended mix and room before relying on automatic transitions.
-
-## Check English speech with a WAV file
-
-Build the desk and [install English speech](docs/setup.md#english-speech). Use Chrome and a short mono PCM16 WAV at 16 kHz saying “John chapter three verse sixteen”. Use a test recording you can share or synthesize it locally. From the root run
+[Set up speech](docs/setup.md#speech-recognition) first. Phrases from sermons live in `app/tests/fixtures/spoken-*.txt` with the verse that each of them must give. `test_spoken_references.py` runs them through the parsers without any sound. To hear what the real models make of them, let a voice of Windows read the same list and measure the result
 
 ```powershell
+.\app\asr\new-prompts.ps1 -Language en -Out .local\prompts-en
 cd app
-uv run --locked python tests/run_english_voice.py C:\path\to\john.wav
+uv run --locked --extra speech python -m asr.benchmark --language en --manifest ../.local/prompts-en/manifest.json --out ../.local/score-en.json
 ```
 
-Chrome reads the file through its test microphone. This exercises the audio worklet, WebSocket, English worker and real bundled texts in a temporary library. The check expects three English results, no change to the program and a successful switch back to Russian. No worship recording or model weights are committed. The regular unit suite checks both parsers without downloading models.
+The sound goes through the same packets and pauses as the microphone of the desk. The report counts verses that would appear by themselves, verses offered to the operator, missed ones and wrong ones. `-Language ru` needs a Russian voice of Windows. `-Rate 3` speaks faster. A folder with your own mono WAV files at 16 kHz works too.
 
-## Reproduce the Russian speech check
+When a model writes a name in an unexpected way, add the phrase to `app/tests/fixtures/heard-*.txt` and teach the parser. A synthetic voice checks the parser and the sound path. It does not predict accuracy for live preaching, accents, a large hall or singing.
 
-With the optional speech setup completed, use PowerShell 7 on Windows with the Microsoft Irina Desktop voice installed. Run from the repository root. The fixture contains eleven invented test prompts. It does not record the microphone.
+## Check speech in the desk
+
+Build the desk. Use Chrome and the Microsoft Zira Desktop voice on Windows, then run from `app`
 
 ```powershell
-$run = Join-Path (Resolve-Path .local) ([guid]::NewGuid().ToString('N'))
-.\app\asr\new-pilot-audio.ps1 -OutDir $run -CorpusPath app/tests/fixtures/spoken-address-audio.json
-cd app
-& ../.local/asr/venv/Scripts/python.exe -m asr.benchmark --manifest "$run/manifest.json" --model-dir ../.local/models/gigaam --out "$run/score.json"
+uv run --locked --extra speech python tests/run_english_song.py
+uv run --locked --extra speech python tests/run_english_voice.py C:\path\to\john.wav
 ```
 
-In the initial Windows CPU run, all seven explicit references and all four negative cases matched their expected results. This small synthetic test checks the audio pipeline and reference parser. It does not measure performance on live sermons or music.
+The first check synthesizes short lines, feeds them through the test microphone of Chrome and expects the slides in the right order, including a repeated chorus. The second one takes a short mono PCM16 WAV at 16 kHz that says “John chapter three verse sixteen” and expects John 3:16 as a suggestion, an unchanged program and a successful switch to Russian. Neither uses your microphone or library.
+
+For singing, the six test recordings in [Hebrish Singing Sentences](https://huggingface.co/datasets/Hebrish/Singing-Sentences/tree/a531b5040f1fea895085cd995d0971bc33811206) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) were resampled to mono 16 kHz for local testing. They cover one singer. No recordings are bundled. Test the intended mix and room before relying on automatic transitions.

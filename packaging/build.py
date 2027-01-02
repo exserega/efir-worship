@@ -1,4 +1,4 @@
-"""Builds the Windows release: one folder with the desk, the server and English speech.
+"""Builds the Windows release: one folder with the desk, the server and speech recognition.
 
 Needs Windows x64, uv, Node.js 22.22+ and the .NET 10 SDK on PATH. Run from the repository root:
 
@@ -138,6 +138,7 @@ def add_licenses(stage, cache):
     shutil.copyfile(ROOT / "NOTICE.md", stage / "NOTICE.md")
     folder = stage / "licenses"
     folder.mkdir()
+    shutil.copyfile(ROOT / "packaging" / "speech-models.txt", folder / "speech-models.txt")
     runtime = newest_package("microsoft.netcore.app.runtime.win-x64")
     desktop = newest_package("microsoft.windowsdesktop.app.runtime.win-x64")
     webview = newest_package("microsoft.web.webview2")

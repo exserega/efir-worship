@@ -30,7 +30,8 @@ import websockets
 
 DEBUG_PORT = 9377
 FIRST_PORT, PORTS = 8772, 10
-SPOKEN = "John chapter three verse sixteen."
+SPOKEN = {"en": ("en-US", "John chapter three verse sixteen.", "John 3:16"),
+          "ru": ("ru-RU", "Иоанна, третья глава, шестнадцатый стих.", "Иоанна 3:16")}
 PACKET = 5120  # 160 ms of mono PCM16 at 16 kHz
 user32, kernel32 = ctypes.WinDLL("user32", use_last_error=True), ctypes.WinDLL("kernel32", use_last_error=True)
 
@@ -169,16 +170,16 @@ def listener(port):
     return None
 
 
-def speak(folder: Path) -> dict[str, bytes]:
-    """The same words in every English voice of this computer."""
+def speak(folder: Path, culture: str, words: str) -> dict[str, bytes]:
+    """The same words in every voice of this computer for the language."""
     script = f"""
 Add-Type -AssemblyName System.Speech
 $speaker = New-Object System.Speech.Synthesis.SpeechSynthesizer
 $format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000, 'Sixteen', 'Mono')
-foreach ($voice in $speaker.GetInstalledVoices([Globalization.CultureInfo]'en-US')) {{
+foreach ($voice in $speaker.GetInstalledVoices([Globalization.CultureInfo]'{culture}')) {{
   $speaker.SelectVoice($voice.VoiceInfo.Name)
   $speaker.SetOutputToWaveFile((Join-Path '{folder}' ($voice.VoiceInfo.Name + '.wav')), $format)
-  $speaker.Speak('{SPOKEN}')
+  $speaker.Speak('{words}')
 }}
 $speaker.Dispose()
 """
@@ -187,15 +188,14 @@ $speaker.Dispose()
     for audio in sorted(folder.glob("*.wav")):
         with wave.open(str(audio)) as source:
             spoken[audio.stem] = source.readframes(source.getnframes())
-    assert spoken, "This computer has no English voice to test with"
     return spoken
 
 
-async def recognize(address, speech):
+async def recognize(address, language, speech):
     """Sends speech through the same socket as the microphone button and reads until the last answer."""
     silence = bytes(PACKET)
     packets = [silence] * 3 + [speech[i:i + PACKET].ljust(PACKET, b"\0") for i in range(0, len(speech), PACKET)] + [silence] * 12
-    url = address.replace("http", "ws") + "/ws/voice?language=en&mode=scripture&transcript=1"
+    url = address.replace("http", "ws") + f"/ws/voice?language={language}&mode=scripture&transcript=1"
     heard, references, sender = [], [], None
 
     async def send(socket):
@@ -218,6 +218,26 @@ async def recognize(address, speech):
     assert sender, "Speech recognition did not start"
     await sender
     return heard, references
+
+
+def check_speech(address):
+    """Any voice that gives exactly the spoken verse proves the language. Windows on GitHub has no Russian voice,
+    there the Russian model, which also knows English, has to write down English words."""
+    voices = {}
+    for language, (culture, words, verse) in SPOKEN.items():
+        with TemporaryDirectory() as folder:
+            own = speak(Path(folder), culture, words)
+        voices |= {language: own}
+        results = {}
+        for voice, speech in (own or voices["en"]).items():
+            started = time.monotonic()
+            heard, found = results[voice] = asyncio.run(recognize(address, language, speech))
+            print(f"{language}, {voice}, {time.monotonic() - started:.0f} s: heard {heard}, found {found}")
+        if own:
+            assert any(found == [verse] for _, found in results.values()), results
+        else:
+            assert language != "en", "This computer has no English voice to test with"
+            assert any("john" in " ".join(heard) for heard, _ in results.values()), results
 
 
 def describe_failure(folder: Path):
@@ -287,7 +307,7 @@ def check(program: Path, data: Path, *, shots=None, hidden=False, language=None,
     assert database.exists() == kept, f"Unexpected library state: {database}"
     arguments = f"--remote-debugging-port={DEBUG_PORT} --disable-features=CalculateNativeWinOcclusion"
     started = time.monotonic()
-    with TemporaryDirectory() as folder, browser_arguments(arguments), Desk(program, hidden) as desk:
+    with browser_arguments(arguments), Desk(program, hidden) as desk:
         address = desk.address()
         print(f"Server ready in {time.monotonic() - started:.1f} s at {address}")
         assert len(read(address, "/api/bible/translations")) == 4
@@ -300,11 +320,7 @@ def check(program: Path, data: Path, *, shots=None, hidden=False, language=None,
                 describe_failure(shots)
             raise
         print("Desk window, Bible search and English editions work")
-        started, results = time.monotonic(), {}
-        for voice, speech in speak(Path(folder)).items():
-            results[voice] = asyncio.run(recognize(address, speech))
-            print(f"{voice}, {time.monotonic() - started:.0f} s: heard {results[voice][0]}, found {results[voice][1]}")
-        assert any(references == ["John 3:16"] for _, references in results.values()), results
+        check_speech(address)
 
         second = desk.launch()
         assert kernel32.WaitForSingleObject(second.process, 15000) == 0, "A second start must only show the open desk"

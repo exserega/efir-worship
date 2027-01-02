@@ -49,45 +49,35 @@ The first start follows the language of Windows. Russian, Belarusian, Kazakh, Ky
 
 Each browser profile remembers its choice. Reload other open windows to pick it up. For a one-time preview use `/?lang=en` or `/?lang=ru` on the local server. Changing the interface preserves slide text, songs, imported content and plan names. The sample service is written once, in the language of the first start. On a fresh English desk the Bible opens with BSB if installed. You can select another edition or a different speech language independently.
 
-## English speech
+## Speech recognition
 
-English speech runs on the CPU. The Windows release already includes it. When you work from source, run this once from the repository root on Windows x64 with uv and internet access
+Efir recognizes English and Russian on the CPU of your computer. It needs neither a cloud account nor a graphics card, and the sound stays on the computer. The Windows release already includes both languages. When you work from source, run this once from the repository root on Windows x64 with uv and internet access
 
 ```powershell
-.\app\asr\setup-english.ps1
+.\app\asr\setup.ps1
 ```
 
-The script adds the recognizer to the desk environment. It downloads about 73 MB of [Zipformer model files](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/tree/672fbf1b30579d6585301139bb363f42a0ad4a24), checks their SHA-256 digests and keeps them in `.local/models/zipformer-en`. Run it again to repair a missing file. Recognition and Scripture lookup then run locally. Neither a cloud account nor a GPU is required.
+The script adds the recognizer to the desk environment, downloads the models (about 108 MB for English and 248 MB for Russian), checks their SHA-256 digests and keeps them in `.local/models`. Add `-Language en` for English alone. Run it again to repair a missing file.
 
-1. Stop the microphone. Open **Spoken verses → Speech recognition settings → Spoken language → English · Zipformer**. In the separate Scripture assistant, expand **Audio input**. The choice is saved in this browser. Until you make one, speech follows the language of the interface.
-2. Use the Scripture or automatic listening mode. Start the microphone and wait for **Listening EN** on the desk. Choose an English Bible under **Search in**, or leave the filter on all translations.
-3. Say “John chapter three verse sixteen” and pause briefly. Try “First Corinthians thirteen verses four through seven” or “Romans eight twenty eight”. Efir looks up existing verses in the selected editions. It can also suggest a passage from a quotation such as “For God so loved the world”.
+1. Stop the microphone. Open **Spoken verses → Speech recognition settings** and choose the **Spoken language** and the input. In the separate Scripture assistant, expand **Audio input**. The choice is saved in this browser. Until you make one, speech follows the language of the interface.
+2. Use the Scripture or automatic listening mode. Start the microphone and wait for **Listening** on the desk. Choose a Bible under **Search in**, or leave the filter on all translations.
+3. Name a verse and pause briefly. In English try “John chapter three verse sixteen”, “First Corinthians thirteen verses four through seven” or “Romans eight twenty eight”. In Russian try «Евангелие от Иоанна, третья глава, шестнадцатый стих» or «Римлянам восемь двадцать восемь». Efir looks the verses up in the selected editions. It can also suggest a passage from a quotation such as “For God so loved the world”.
 4. With a verse on screen, try “next verse”, “previous verse” or “verse seventeen”. Review the suggestion before sending it to the audience.
 
-With **Auto-show spoken references** enabled, a single clear reference can go straight to the audience. [See John 3:16 on screen](scripture-live.png).
+With **Auto-show spoken references** enabled, a single clear reference can go straight to the audience. [See John 3:16 on screen](scripture-live.png). Quotes, split references and uncertain readings always wait for the operator. Keep automatic display off during rehearsal.
 
-Only one language runs at a time on the shared microphone. The Bible edition determines verse numbering. Keep automatic display off during rehearsal. If the operator enables it, only a single explicit address with available text is eligible. Quotes, split references and uncertain readings require review. Check real microphones, speaker accents, room noise and timing before a service.
+Only one language runs at a time on the shared microphone. The Bible edition determines verse numbering. Take the sound from the mixer if you can. Check real microphones, speaker accents, room noise and timing before a service.
 
-See the [audio test](../CONTRIBUTING.md#check-english-speech-with-a-wav-file) to exercise the microphone path without a live input.
+[Measure recognition](../CONTRIBUTING.md#measure-speech-recognition) with your own recordings or with a voice of Windows.
 
-## Following English songs
+## Following a song
 
-1. [Install English speech](#english-speech) once. Open a presentation with song slides in performance order. If you sing the chorus twice, include both occurrences. The desk searches visible lyrics, including a second text track.
-2. Open **Follow vocals** and stop the microphone. In **Song recognition settings** choose **Spoken language → English · Zipformer** and the audio source. Select **Songs** to listen for lyrics only, or **Auto** to include Scripture. The selected language applies to both.
+1. From source, [set up speech](#speech-recognition) once. Open a presentation with song slides in performance order. If you sing the chorus twice, include both occurrences. The desk searches visible lyrics, including a second text track.
+2. Open **Follow vocals** and stop the microphone. In **Song recognition settings** choose the **Spoken language** and the audio source. Select **Songs** to listen for lyrics only, or **Auto** to include Scripture. The selected language applies to both.
 3. Start the microphone with **Follow the singer** off. Check the suggested slide and the transcript. Use a clean vocal feed if possible. Test the actual singers and backing music in rehearsal.
 4. Put the first song slide on screen, then turn on **Follow the singer**. An exact ending can bring up the next slide. If an ending is missed, the next line can catch up. Selecting a slide manually pauses automatic following.
 
-The matcher understands common contractions such as “we’re” and “we are”, sustained vowels, and some words split across beats. It leaves the original lyrics unchanged. Short phrases, approximate endings and conflicting matches do not authorize a transition. A missed final line may require a manual advance. The English model is a speech recognizer. Music, harmony and strong reverberation can reduce accuracy.
-
-## Russian speech
-
-Optional. Install Git and uv. Review the [GigaAM project](https://github.com/salute-developers/GigaAM) and the [pinned dependencies](../app/asr/pilot-win-cpu.txt). From the root with internet access run
-
-```powershell
-.\app\asr\setup-pilot.ps1
-```
-
-The script creates a separate Python 3.12 environment under `.local/asr` and verifies downloaded model files under `.local/models/gigaam` against pinned checksums. Allow several GB of free space. Restart Efir, choose an input and enable the microphone in **Стих по речи**. The browser requests permission. The desktop host can remember microphone settings. Check listening status before a service. Use **По вокалу** with local songs. Test actual singing before enabling automatic transitions. English text search works independently of the Russian recognizer.
+The matcher understands common contractions such as “we’re” and “we are”, sustained vowels, and some words split across beats. It leaves the original lyrics unchanged. Short phrases, approximate endings and conflicting matches do not authorize a transition. A missed final line may require a manual advance. Both models learned from speech. Music, harmony and strong reverberation can reduce accuracy.
 
 ## Semantic search
 

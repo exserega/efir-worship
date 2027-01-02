@@ -2,18 +2,21 @@
 
 ## Unreleased
 
-- Install Efir like any other Windows program, or unpack a portable copy. One icon starts the local server and the desk, closing the desk stops both. Python, Node.js and a terminal are no longer needed. English speech is included.
+- Install Efir like any other Windows program, or unpack a portable copy. One icon starts the local server and the desk, closing the desk stops both. Python, Node.js and a terminal are no longer needed.
+- Recognize English and Russian speech on the computer itself, with both languages included in the program. One small engine replaces the separate Python environment with PyTorch. [Speech recognition](docs/setup.md#speech-recognition).
+- Show a spoken verse in a room with a loud projector or fan. A phrase used to end only when the room became silent.
+- Understand more ways to name a verse, and the usual slips of the recognizers, such as “John three hundred sixteen” or «плач иеремия».
 - Start in English or Russian, following the language of Windows, with a sample service in the same language.
-- Recognize English speech when the Windows user name or the program folder contains non-English letters.
+- Recognize speech when the Windows user name or the program folder contains non-English letters.
 - Keep the microphone off until the operator starts it. **Start listening when the desk opens** is now a choice instead of the default.
 - Use port 8772 in the server, the desk and the documentation. Change the address of an OBS Browser Source made with an earlier source version.
-- Install English speech into the desk environment. The separate folder `.local/asr-en` is no longer used.
+- Source checkouts install speech with `app/asr/setup.ps1`. The folders `.local/asr`, `.local/asr-en`, `.local/models/gigaam` and `.local/models/zipformer-en` are no longer used.
 
-- Improve [English song following](docs/setup.md#following-english-songs) for contractions, sustained vowels and split words. Keep uncertain matches as hints and distinguish repeated choruses from different lines with a shared ending.
+- Improve [song following](docs/setup.md#following-a-song) for contractions, sustained vowels and split words. Keep uncertain matches as hints and distinguish repeated choruses from different lines with a shared ending.
 
 - Switch between English and Russian on the desk, in the Scripture assistant and in the Windows operator menu. The choice stays local to the browser profile. [Interface language](docs/setup.md#interface-language).
 
-- Choose English or Russian for local speech recognition. The optional English CPU worker suggests spoken Bible references, ranges, quotations and follow-up verses on the desk and in the Scripture assistant. See [setup](docs/setup.md#english-speech).
+- Choose English or Russian for local speech recognition on the desk and in the Scripture assistant. It suggests spoken Bible references, ranges, quotations and follow-up verses.
 
 - Search three English editions offline. Berean Standard Bible and American Standard Version (1901) join World English Bible Updated.
 - Use short book names in searches and passage lists, including `Jn 3:16`, `1 Cor 13:4-7` and `Ps 23:1`. Exact address lookups use a dedicated SQLite index.

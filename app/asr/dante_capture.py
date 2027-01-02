@@ -5,8 +5,7 @@ from ctypes import wintypes as w
 from socket import create_connection
 import sys
 
-from .gigaam_adapter import SAMPLE_RATE
-from .utterance import PACKET_MS
+from .utterance import PACKET_MS, SAMPLE_RATE
 
 
 DEVICE_LABEL = "dante via receive"

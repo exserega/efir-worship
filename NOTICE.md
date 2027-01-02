@@ -23,9 +23,16 @@ The [WEBP VPL file](https://ebible.org/Scriptures/engwebp_vpl.zip) contains five
 
 The [BSB VPL file](https://ebible.org/Scriptures/engbsb_vpl.zip) has no empty rows. The [ASV VPL file](https://ebible.org/Scriptures/eng-asv_vpl.zip) contains 16 empty rows. Efir preserves each edition's text and verse numbers, skipping empty rows. See [reproduction instructions](docs/setup.md#english-bible-data) for the three English editions.
 
-## English recognition
+## Speech recognition
 
-Efir recognizes English with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) and the [streaming English Zipformer model](https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-en-2023-06-26/blob/672fbf1b30579d6585301139bb363f42a0ad4a24/README.md), both under the Apache License 2.0. The Windows release includes them. In a source checkout the [English setup script](app/asr/setup-english.ps1) downloads the same model files. See the upstream model card for training sources.
+Efir runs speech models on your computer with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache License 2.0). The Windows release includes both models. In a source checkout the [setup script](app/asr/setup.ps1) downloads the same files and checks their SHA-256 digests.
+
+| Language | Model | License |
+| --- | --- | --- |
+| English | [Parakeet TDT-CTC 110M PnC](https://huggingface.co/nvidia/parakeet-tdt_ctc-110m) by NVIDIA NeMo and Suno.ai | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| Russian | [GigaAM v4](https://github.com/salute-developers/GigaAM) by the GigaAM team | MIT |
+
+The sherpa-onnx project converted both models to ONNX and reduced their weights to 8 bits. [packaging/speech-models.txt](packaging/speech-models.txt) keeps the notices. See the upstream model cards for training sources.
 
 ## Windows release
 
@@ -36,6 +43,7 @@ The setup program and the portable copy contain Efir and the components below. E
 | [Python 3.12](https://www.python.org/) | PSF-2.0 | `server/python/LICENSE.txt` |
 | [Python packages](app/uv.lock), including Playwright with Node.js | MIT, BSD, Apache-2.0, PSF-2.0 and others | `server/python/Lib/site-packages`, in each `*.dist-info/licenses` and in `playwright/driver` |
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), which contains [eSpeak NG](https://github.com/espeak-ng/espeak-ng) | Apache-2.0, eSpeak NG under GPL-3.0-or-later | `server/python/Lib/site-packages/sherpa_onnx-*.dist-info/licenses`, `LICENSE.txt` |
+| Speech models for English and Russian | CC BY 4.0, MIT | `licenses/speech-models.txt` |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime/tree/v1.24.4) | MIT | `licenses/onnxruntime-*.txt` |
 | [.NET 10 and Windows Forms](https://github.com/dotnet/dotnet) | MIT | `licenses/dotnet-*.txt`, `licenses/windows-desktop-LICENSE.txt` |
 | [WebView2 SDK](https://www.nuget.org/packages/Microsoft.Web.WebView2) | BSD-3-Clause | `licenses/webview2-*.txt` |
@@ -45,4 +53,4 @@ The source code of each release is the repository at the tag with the same versi
 
 ## Dependencies
 
-See [Python dependencies](app/uv.lock), [web packages](app/frontend/package-lock.json), [Windows host](app/desktop/packages.lock.json) and [optional speech dependencies](app/asr/pilot-win-cpu.txt). The NDI runtime, the Russian speech model with PyTorch, third-party desktop programs and song collections are not part of the repository or the release. Review the licenses of external runtimes and model weights before redistributing any other assembled package. Product names identify compatibility. The respective vendors do not maintain this repository.
+See [Python dependencies](app/uv.lock), [web packages](app/frontend/package-lock.json) and [Windows host](app/desktop/packages.lock.json). The NDI runtime, third-party desktop programs and song collections are not part of the repository or the release. Review the licenses of external runtimes and model weights before redistributing any other assembled package. Product names identify compatibility. The respective vendors do not maintain this repository.

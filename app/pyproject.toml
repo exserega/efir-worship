@@ -13,7 +13,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Local English recognition. The release includes it.
+# Local speech recognition. The release includes it.
 speech = [
     "numpy>=2.2",
     "sherpa-onnx==1.12.40",
