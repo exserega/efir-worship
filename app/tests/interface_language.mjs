@@ -86,6 +86,23 @@ test('counts follow the language of the desk', () => inEnglish(async en => {
   assert.match(quote(21), /21 words in a row$/)
 }))
 
+test('saved media looks keep their names even when a name matches a translated preset', () => inEnglish(async () => {
+  const { lookOptions } = await import('../frontend/src/media/looks.ts?english')
+  const options = lookOptions({ 'Dark background': { brightness: 25 }, 'Размер': { brightness: 50 } })
+  assert.deepEqual(options.filter(o => o.name === 'Dark background').map(o => o.look.brightness), [52, 25])
+  assert.equal(options.at(-1).name, 'Размер')
+}))
+
+test('transition groups have stable ids and English labels', () => inEnglish(async () => {
+  const { transitionGroups, transitions } = await import('../frontend/src/media/options.ts?english')
+  assert.deepEqual(transitionGroups.all.effects, Object.keys(transitions))
+  assert.equal(transitionGroups.all.label, 'All')
+  for (const { label, effects } of Object.values(transitionGroups)) {
+    assert.doesNotMatch(label, /[а-яё]/i)
+    assert.ok(effects.length && effects.every(id => Object.hasOwn(transitions, id)))
+  }
+}))
+
 test('all explicit UI labels have English translations', () => {
   const root = fileURLToPath(new URL('../frontend/src/', import.meta.url))
   const missing = new Set()

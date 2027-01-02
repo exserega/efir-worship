@@ -3,17 +3,12 @@ import { showNow } from '../transport/showClock'
 import { useState } from 'react'
 import { RotateCcw, Search, Star } from 'lucide-react'
 import { MediaBackdrop } from './MediaBackdrop'
-import { transitions, type Options } from './options'
+import { transitionGroups, transitions, type Options } from './options'
 import { remember, savedEffects, type Effect } from './transitionHistory'
 import type { MediaAsset, MediaFit } from './types'
 import './transitions.css'
 
-const groups: Record<string, Effect[]> = {
-  Все: Object.keys(transitions) as Effect[],
-  Растворение: ['fade', 'scatter', 'blur'],
-  Раскрытие: ['wipe', 'curtain', 'iris', 'diagonal', 'blinds'],
-  Движение: ['push', 'slide_up', 'zoom'],
-}
+type Group = keyof typeof transitionGroups
 
 interface Props {
   file: MediaAsset
@@ -26,13 +21,13 @@ export function TransitionGallery({ file, options, fit, set }: Props) {
   const [favorites, setFavorites] = useState(() => savedEffects('favorites'))
   const [recent, setRecent] = useState(() => savedEffects('recent'))
   const [query, setQuery] = useState('')
-  const [group, setGroup] = useState(uiText("Все"))
+  const [group, setGroup] = useState<Group>('all')
   const [replay, setReplay] = useState(showNow)
   const current = options.transition as Effect
   const plain = current === 'cut' || current === 'instant'
   const starred = favorites.includes(current)
-  const filtered = groups[group].filter(id => transitions[id].toLowerCase().includes(query.trim().toLowerCase()))
-  const filtering = group !== uiText("Все") || Boolean(query)
+  const filtered = transitionGroups[group].effects.filter(id => transitions[id].toLowerCase().includes(query.trim().toLowerCase()))
+  const filtering = group !== 'all' || Boolean(query)
 
   function select(id: Effect) {
     set({ transition: id })
@@ -57,10 +52,10 @@ export function TransitionGallery({ file, options, fit, set }: Props) {
   return <>
     <div className="cue-gallery">
       <div className="cue-filter">
-        <button type="button" onClick={() => { setGroup(uiText("Все")); setQuery(''); setReplay(showNow()); set({ transition: 'cut', transition_ms: 500 }) }}>
+        <button type="button" onClick={() => { setGroup('all'); setQuery(''); setReplay(showNow()); set({ transition: 'cut', transition_ms: 500 }) }}>
           {uiText("По умолчанию")}</button>
-        <select aria-label={uiText("Категория перехода")} value={group} onChange={e => setGroup(e.target.value)}>
-          {Object.keys(groups).map(name => <option key={name}>{name}</option>)}
+        <select aria-label={uiText("Категория перехода")} value={group} onChange={e => setGroup(e.target.value as Group)}>
+          {Object.entries(transitionGroups).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
         </select>
         <div><Search size={14}/><input type="search" placeholder={uiText("Фильтр")} aria-label={uiText("Фильтр переходов")}
           value={query} onChange={e => setQuery(e.target.value)} onKeyDown={e => {

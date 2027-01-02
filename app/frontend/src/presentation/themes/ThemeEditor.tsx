@@ -56,7 +56,7 @@ function Studio({ slide,slides,presets,store,back,theme,media,fonts }:Props) {
   const [written,mark] = useState(items)
   const [source,pick] = useState(slide)
   const [panel,open] = useState<Panel>('layouts')
-  const [notice,tell] = useState('')
+  const [notice,tell] = useState<{ error?: string; status?: string }>({})
   const [asking,ask] = useState<'leave' | 'delete'>()
   const [rehearsing,rehearse] = useState(false)
   const item = items[active]
@@ -91,7 +91,7 @@ function Studio({ slide,slides,presets,store,back,theme,media,fonts }:Props) {
   },[])
 
   function replace(next:ThemeLayout, key?:string | object, selection=indices) {
-    tell('')
+    tell({})
     record({ items:items.map((m,i) => i === active ? next : m),indices:selection },key)
   }
   function arrange(objects:SceneObject[], selection:number[], key?:string) {
@@ -162,19 +162,19 @@ function Studio({ slide,slides,presets,store,back,theme,media,fonts }:Props) {
   function commit(copy=false) {
     const value = copy ? freeName(presets,name.trim()+uiText(" · копия")) : name.trim()
     if (!value || !copy && conflict) {
-      tell(value ? uiText("Это название уже занято. Введите другое.") : uiText("Введите название темы."))
+      tell({ error: value ? uiText("Это название уже занято. Введите другое.") : uiText("Введите название темы.") })
       title.current?.focus()
       return false
     }
     const next:Theme = { name:value,folder:folder.trim(),...items[0],variants:items.slice(1) }
     if (!store(saveTheme(presets,next,copy ? undefined : saved.key))) {
-      tell(uiText("Не удалось сохранить тему. Черновик открыт, повторите сохранение."))
+      tell({ error: uiText("Не удалось сохранить тему. Черновик открыт, повторите сохранение.") })
       return false
     }
     keep({ key:value,name:value,folder:next.folder! })
     rename(value)
     mark(items)
-    tell(copy ? uiText("Копия сохранена") : uiText("Тема сохранена"))
+    tell({ status: copy ? uiText("Копия сохранена") : uiText("Тема сохранена") })
     return true
   }
   const leave = () => dirty ? ask('leave') : back(saved.key)
@@ -193,8 +193,7 @@ function Studio({ slide,slides,presets,store,back,theme,media,fonts }:Props) {
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); commands.remove() }
   }
 
-  const failed = !!notice && !notice.includes(uiText("сохранена"))
-  const alert = failed ? notice : conflict ? uiText("Это название уже занято. Введите другое.") : ''
+  const alert = notice.error || (conflict ? uiText("Это название уже занято. Введите другое.") : '')
   const motionTarget = shape ? 'art'+(index-texts) : String(index)
   const preview = painter.preview?.style?.composition
   const shown = preview && all ? sceneSlide(withFrames(item,all,preview),reference) : current
@@ -229,19 +228,19 @@ function Studio({ slide,slides,presets,store,back,theme,media,fonts }:Props) {
         <button className="button" type="button" onClick={leave}><ArrowLeft size={16}/>{uiText("Темы")}</button>
         <div className="studio-title"><h2 id="theme-title">{uiText("Редактор тем")}</h2>
           <input ref={title} aria-label={uiText("Название")} placeholder={uiText("Название темы")} maxLength={100} value={name} aria-invalid={conflict}
-            onChange={e => { rename(e.target.value); tell('') }}/>
+            onChange={e => { rename(e.target.value); tell({}) }}/>
           <input aria-label={uiText("Папка")} title={uiText("Папка в списке тем")} list="theme-folders" placeholder={uiText("Папка · Мои темы")} maxLength={42}
             value={folder} onChange={e => group(e.target.value)}/>
           <datalist id="theme-folders">{[...new Set(presets.theme.flatMap(t => t.folder || []))].map(n => <option key={n} value={n}/>)}</datalist>
         </div>
         <div className="studio-history">
           <button className="icon-button" type="button" aria-label={uiText("Отменить")} title={uiText("Отменить (Ctrl+Z)")} disabled={!history.canUndo} onClick={() => history.travel(false)}><Undo2 size={16}/></button>
-          <button className="icon-button" type="button" aria-label={uiText("Повторить")} title={uiText("Повторить (Ctrl+Y)")} disabled={!history.canRedo} onClick={() => history.travel(true)}><Redo2 size={16}/></button>
+          <button className="icon-button" type="button" aria-label={uiText('Повторить', 'redo')} title={uiText("Повторить (Ctrl+Y)")} disabled={!history.canRedo} onClick={() => history.travel(true)}><Redo2 size={16}/></button>
           {!fresh && <ToolMenu label={uiText("Действия с темой")} icon={<MoreHorizontal size={17}/>}>
             <button type="button" onClick={() => commit(true)}><CopyPlus size={15}/>{uiText("Сохранить копией")}</button>
             <button type="button" onClick={() => ask('delete')}><Trash2 size={15}/>{uiText("Удалить тему…")}</button>
           </ToolMenu>}
-          <span className="studio-save-status" role="status">{dirty ? uiText("Есть правки") : failed ? '' : notice}</span>
+          <span className="studio-save-status" role="status">{dirty ? uiText("Есть правки") : notice.status}</span>
         </div>
         <button className="button primary" disabled={!dirty && !fresh}><Save size={15}/>{uiText("Сохранить")}</button>
       </header>
@@ -284,7 +283,7 @@ function Studio({ slide,slides,presets,store,back,theme,media,fonts }:Props) {
       save={() => { if (commit()) back(name.trim()) }}/>}
     {asking === 'delete' && <RemoveTheme name={saved.name} cancel={() => ask(undefined)} remove={() => {
       if (store(saveTheme(presets,undefined,saved.key))) back()
-      else { ask(undefined); tell(uiText("Не удалось удалить тему. Повторите.")) }
+      else { ask(undefined); tell({ error: uiText("Не удалось удалить тему. Повторите.") }) }
     }}/>}
   </dialog>
 }

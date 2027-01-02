@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { numberLabel, uiText } from '../i18n.ts'
 import { useDraftBackup } from './editor/useDraftBackup'
 import { sameDeck } from './editor/DraftDialog'
 import type { Draft } from './editor/draftStore'
@@ -113,7 +113,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
   const [preview, setPreview] = useState(false)
   const [saving, setSaving] = useState(false)
   const [confirmation, setConfirmation] = useState(false)
-  const [notice, setNotice] = useState('')
+  const [notice, setNotice] = useState<{ error?: string; status?: string }>({})
   const tips = useToast(slides)
   const find = useRef<FindHandle>(null)
   const [dressed, dress] = useState<Map<string, Slide>>()
@@ -135,7 +135,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
 
   function update(patch: Partial<Material>, group?: string | object) {
     painter.cancel()
-    setNotice('')
+    setNotice({})
     record({ ...draft, material: { ...draft.material, ...patch } }, group)
   }
 
@@ -144,7 +144,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
     const origin = document.activeElement
     const object = origin?.matches('.canvas-object,.grid-line,[data-object]')
     const card = origin?.matches('[data-slide]')
-    setNotice('')
+    setNotice({})
     painter.cancel()
     range.select()
     batchSelection.clear()
@@ -167,7 +167,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
     showGallery(undefined)
     restoreEntry.current = null
     previewFont(undefined)
-    setNotice('')
+    setNotice({})
     onClearError()
   }
 
@@ -221,7 +221,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
       setConfirmation(false)
       go(slide)
       setPane(!slide.section.trim() || slide.title.trim().length > 100 ? 'properties' : 'text')
-      setNotice(uiText("Слайд ") + (invalid + 1) + ' — ' + reason)
+      setNotice({ error: uiText("Слайд ") + (invalid + 1) + ' — ' + reason })
       requestAnimationFrame(() => form.current?.reportValidity())
       return
     }
@@ -238,7 +238,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
       return
     }
     setSaving(true)
-    setNotice('')
+    setNotice({})
     try {
       const result = await onSave(history.saved, ready, selected.id)
       if (!result) return
@@ -246,7 +246,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
       if (close) onClose()
       else {
         history.confirm(result)
-        setNotice(many ? uiText("Слайды сохранены") : uiText("Слайд сохранён"))
+        setNotice({ status: many ? uiText("Слайды сохранены") : uiText("Слайд сохранён") })
       }
     } finally { setSaving(false) }
   }
@@ -290,7 +290,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
   function split() {
     const node = dialog.current?.querySelector<HTMLElement>('.canvas-entry')
     const result = splitFrame(material, index, node ? offsets(node)?.start : undefined)
-    if (typeof result === 'string') return setNotice(uiText("Слайд ") + (slides.indexOf(selected) + 1) + ' — ' + result)
+    if (typeof result === 'string') return setNotice({ error: uiText("Слайд ") + (slides.indexOf(selected) + 1) + ' — ' + result })
     node?.blur()
     update({ text: result.text, style: { ...material.style!, composition: result.composition } })
     selectObject(index + 1)
@@ -391,16 +391,16 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
         <div className="studio-history">
           <button className="icon-button" type="button" aria-label={uiText("Отменить")} title={uiText("Отменить (Ctrl+Z)")}
             disabled={historyDisabled || !history.canUndo} onClick={() => travel(false)}><Undo2 size={16} /></button>
-          <button className="icon-button" type="button" aria-label={uiText("Повторить")} title={uiText("Повторить (Ctrl+Y)")}
+          <button className="icon-button" type="button" aria-label={uiText('Повторить', 'redo')} title={uiText("Повторить (Ctrl+Y)")}
             disabled={historyDisabled || !history.canRedo} onClick={() => travel(true)}><Redo2 size={16} /></button>
-          <span className="studio-save-status" role="status" data-backup={backup.written || undefined}
-            title={backup.written ? uiText("Черновик на этом ПК · ") + backup.written : undefined}>{many ? uiText("Изменено · ") + changes.size : dirty ? uiText("Есть правки") : notice.startsWith(uiText("Слайд ")) && notice !== uiText("Слайд сохранён") ? '' : notice}</span>
+          <span className="studio-save-status" role="status" data-backup={backup.written ? ' · ' + uiText('На ПК ') + backup.written : undefined}
+            title={backup.written ? uiText("Черновик на этом ПК · ") + backup.written : undefined}>{many ? uiText("Изменено · ") + changes.size : dirty ? uiText("Есть правки") : notice.status}</span>
         </div>
         <button className="button primary" disabled={saving || !enabled || !sameLibrary || Boolean(confirmation) || !dirty}>
           <Save size={15} /> {saving ? uiText("Сохраняем…") : conflict && dirty ? uiText("Сохранить копию…") : uiText("Сохранить")}
         </button>
       </header>
-      {notice.startsWith(uiText("Слайд ")) && notice !== uiText("Слайд сохранён") && <p className="studio-notice" role="alert">{notice}</p>}
+      {notice.error && <p className="studio-notice" role="alert">{notice.error}</p>}
       {(storageWarning || backup.failure) && <p className="studio-notice" role="alert">{backup.failure || storageWarning}</p>}
       {!sameLibrary && <p className="studio-notice" role="alert">{uiText("Подключена другая библиотека. Вернитесь к исходной базе, чтобы записать правки.")}</p>}
       {sameLibrary && conflict && dirty && !copy && <p className="studio-notice" role="status">
@@ -415,7 +415,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
         {panel === 'styles' && <StylePanel slides={slides} selected={selected} marked={batchSelection.ids} saving={saving} preview={dress}
           fail={tips.notify} close={() => openPanel('slides')} apply={(next, name, skipped) => {
             history.commit(next)
-            tips.notify(uiText("Стиль «") + name + '»' + (skipped.length ? uiText(" применён. Без изменений № ") + skipped.join(', ') : uiText(" применён")), true)
+            tips.notify(uiText("Стиль «") + name + '»' + (skipped.length ? uiText(' применён. Без изменений ') + numberLabel + skipped.join(', ') : uiText(" применён")), true)
           }}/>}
         {panel === 'check' && <CheckPanel issues={song.issues} slides={slides} saving={saving} go={go} fix={song.fix} close={() => openPanel('slides')}/>}
         {panel === 'insert' && <InsertPanel saving={saving} full={slides.length >= 300} close={() => openPanel('slides')} commands={{
@@ -426,11 +426,11 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
         }}/>}
         {mode && <DesignPanel slideNumber={number} key={selected.id + ':' + index} mode={mode} box={objects[index]} index={index}
           song={mode === 'motion' ? songMotion(slides, selected, index, objects[index], next => {
-            setNotice('')
+            setNotice({})
             history.commit(next)
           }) : undefined}
           change={mode === 'motion' ? (patch, group) => {
-            setNotice('')
+            setNotice({})
             const next = animateBlock(selected,material,index,patch)
             // Анимация принадлежит одной рамке, даже при связанном оформлении «Подобных».
             history.commit(slides.map(s => s.id === selected.id ? next : s),selected.id,
@@ -441,7 +441,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
         }} slides={slides} selected={selected} material={material} presentation={presentation}
           strip={pane !== 'slides'} marked={batchSelection.ids} capture={batchSelection.capture}
           add={() => lyrics ? addSlide(slides.indexOf(selected)) : addBlank()} changed={changes} saving={saving}
-          onPlace={(moving, anchor, after) => { setNotice(''); history.place(moving, anchor, after) }} go={go} />
+          onPlace={(moving, anchor, after) => { setNotice({}); history.place(moving, anchor, after) }} go={go} />
         {grid ? <SlideGrid clear={clear} selection={batchSelection} history={history} material={canvasMaterial} saving={saving} tools={tools}
           index={indices[0]} brush={painter.brush} go={go} select={selectObject} range={range.select}
           change={(text, at) => update(layout ? editObject(material, at, { text }) : { text }, at + ':text')}
@@ -468,7 +468,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
         <EditorInspector arranging={panel === 'text'} material={material} selected={selected} number={number} sections={sections} saving={saving}
           objects={objects} indices={indices} field={textField} update={update} changeObject={changeObject} select={select} add={addText}
           choose={(i, extend) => painter.brush ? painter.brush.apply(i) : select(extend ? toggleIndex(indices, i) : [i])}
-          section={section => { setNotice(''); record({ ...draft, section }, 'section') }}
+          section={section => { setNotice({}); record({ ...draft, section }, 'section') }}
           transfer={() => { setPane('slides'); setPreview(true) }} previewFont={previewFont} allFonts={allFonts}
           write={() => { selectObject(0); if (!material.text) canvasEntry.current?.(0) }}
           backdrop={panel === 'properties' && <SlideBackdrop key={selected.id} slide={selected} first={lyrics ? song.slides[0] : undefined}
@@ -531,7 +531,7 @@ export function SlideEditor({ libraryId, retrying, recovered, storageWarning, st
       close={() => setPreview(false)} apply={batch => {
         history.commit(slides.map(slide => batch.get(slide.id)?.after ?? slide))
         batchSelection.clear()
-        setNotice('')
+        setNotice({})
         setPreview(false)
       }} />}
   </dialog></EditorFonts>

@@ -97,10 +97,12 @@ export function fileActions(library:LibraryView, file:File, command:LibraryComma
   if (file.count) actions.push({label:file.song ? uiText("Редактировать песню") : uiText("Редактировать презентацию"),
     icon:SquarePen,run:() => command({kind:'open_presentation',presentation_id,item_id:item?.id},true)})
   if (item && file.song) {
-    for (const label of [uiText("Основной язык"),uiText("Второй язык"),uiText("Без перевода"),uiText("Поменять местами"),askLanguage]) {
+    const languages = { primary:uiText('Основной язык'), secondary:uiText('Второй язык'),
+      hide:uiText('Без перевода'), swap:uiText('Поменять местами'), edit:askLanguage }
+    for (const [action,label] of Object.entries(languages)) {
       actions.push({label,icon:Languages,run:async () => {
         const ok = library.item_id === item.id || await command({kind:'open_presentation',presentation_id,item_id:item.id})
-        if (ok) requestAnimationFrame(()=>openLanguages(item.id,label))
+        if (ok) requestAnimationFrame(()=>openLanguages(item.id,action))
         return ok
       }})
     }

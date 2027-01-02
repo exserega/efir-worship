@@ -4,8 +4,8 @@ import type { State } from '../../protocol'
 /** Команда открывает окно со словами на всех языках песни. */
 export const askLanguage = uiText("Языки песни")
 
-export function openLanguages(id:string | undefined, label=askLanguage) {
-  window.dispatchEvent(new CustomEvent('efir-language',{ detail:{ id,label } }))
+export function openLanguages(id:string | undefined, action='edit') {
+  window.dispatchEvent(new CustomEvent('efir-language',{ detail:{ id,action } }))
 }
 
 export function songLanguages({ library,plan }:Pick<State,'library' | 'plan'>) {
