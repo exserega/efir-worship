@@ -18,7 +18,7 @@ from uuid import uuid4
 from pydantic import TypeAdapter
 
 from backend.database_backup import KEEP, backups_of, protect
-from backend.database_repair import HEALTHY, LOST, REPAIRABLE, healthy, main, restore
+from backend.database_repair import HEALTHY, LOST, REPAIRABLE, healthy, main, newest_copy, restore
 from backend.domain import Command, State
 from backend.store import COMMANDS_KEPT, SCHEMA_VERSION, Store
 from backend.usage_api import find_usage
@@ -106,6 +106,23 @@ class DatabaseSafetyTest(TestCase):
         self.assertEqual(main(["restore"]), 0)
         self.assertTrue(healthy(self.path))
         self.assertIn("восстановлена", self.reopen().slide_warning)
+
+    def test_library_of_a_newer_version_is_left_alone(self):
+        self.reopen()
+        older, = self.copies()
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute(f"PRAGMA user_version = {SCHEMA_VERSION + 1}")
+            db.execute("UPDATE state SET document = json_set(document, '$.plan[0].kind', 'hologram')")
+        before = self.path.read_bytes()
+        self.assertEqual(main(["check"]), HEALTHY)
+        self.assertEqual(main(["restore"]), 1)
+        self.assertEqual(self.path.read_bytes(), before)
+        with self.assertRaisesRegex(RuntimeError, "более новой версией"):
+            Store(self.path)
+
+        newer = older.with_name("efir-auto-29991231-000000.sqlite3")
+        newer.write_bytes(before)
+        self.assertEqual(newest_copy(self.path), older)
 
     def test_no_copy_is_reported(self):
         self.break_state()

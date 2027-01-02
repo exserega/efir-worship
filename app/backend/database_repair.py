@@ -1,6 +1,7 @@
 """Проверка и восстановление базы, когда сервер не запускается.
 
-python -m backend.database_repair check — 0: цела, 4: повреждена и есть копия, 5: повреждена, копий нет.
+python -m backend.database_repair check — 0: цела или создана более новой версией, 4: повреждена и есть копия,
+5: повреждена, копий нет.
 python -m backend.database_repair restore — вернуть последнюю исправную копию.
 """
 
@@ -18,6 +19,7 @@ from pydantic import ValidationError
 from backend.database_backup import backup, backups_of, intact, readonly
 from backend.database_lease import DatabaseLease
 from backend.domain import State
+from backend.store import SCHEMA_VERSION
 
 HEALTHY, REPAIRABLE, LOST = 0, 4, 5
 
@@ -31,13 +33,22 @@ def saved_state(database: Path) -> State | None:
         return None
 
 
+def newer(database: Path) -> bool:
+    """Незнакомое состояние из будущей версии — не повреждение, восстанавливать старую копию нельзя."""
+    try:
+        with readonly(database) as db:
+            return db.execute("PRAGMA user_version").fetchone()[0] > SCHEMA_VERSION
+    except sqlite3.Error:
+        return False
+
+
 def healthy(database: Path) -> bool:
     return database.is_file() and intact(database) and saved_state(database) is not None
 
 
 def newest_copy(database: Path) -> Path | None:
     copies = sorted(backups_of(database).glob("*.sqlite3"), key=lambda path: path.stat().st_mtime, reverse=True)
-    return next((path for path in copies if healthy(path)), None)
+    return next((path for path in copies if not newer(path) and healthy(path)), None)
 
 
 def made(copy: Path) -> str:
@@ -45,6 +56,8 @@ def made(copy: Path) -> str:
 
 
 def restore(database: Path, now: datetime | None = None) -> Path:
+    if newer(database):
+        raise RuntimeError("База создана более новой версией «Эфира». Установите последнюю версию")
     copy = newest_copy(database)
     if copy is None:
         raise RuntimeError("Исправной копии базы нет")
@@ -83,7 +96,7 @@ def main(arguments: list[str]) -> int:
     database = Path(os.environ.get("EFIR_DB_PATH", root / ".data" / "efir.sqlite3")).resolve()
     if arguments == ["check"]:
         # Базы ещё нет — сервер создаст её сам.
-        if not database.exists() or healthy(database):
+        if not database.exists() or newer(database) or healthy(database):
             return HEALTHY
         copy = newest_copy(database)
         print(json.dumps({"backup": made(copy) if copy else ""}, ensure_ascii=False))
