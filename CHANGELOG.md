@@ -1,6 +1,14 @@
 # Release notes
 
-## Unreleased
+## 0.2.0 · First Windows release
+
+Efir shows song lyrics, Bible verses and video on the projector, the stage monitor and the stream. Connect the mixer, and it can show the verse that the preacher names and turn the slides with the singer. It is free and needs no account.
+
+Download [Efir-Worship-Setup.exe](https://github.com/exserega/efir-worship/releases/download/v0.2.0/Efir-Worship-Setup.exe) for Windows 10 or 11. Windows asks before it starts a program that it does not know yet, see [what to do](https://github.com/exserega/efir-worship/blob/main/docs/setup.md#windows-protected-your-pc).
+
+[Описание и установка на русском](https://github.com/exserega/efir-worship/blob/main/docs/ru.md#установка)
+
+![A voice names Philippians 4:13, and the verse appears on the audience screen. Then the slides of a song follow the singer.](https://raw.githubusercontent.com/exserega/efir-worship/main/docs/demo.gif)
 
 Efir now installs like any other Windows program and recognizes English and Russian speech on the computer itself.
 
