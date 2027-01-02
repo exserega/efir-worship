@@ -35,6 +35,7 @@ def interfaces():
 
 class Start(BaseModel):
     kind: Literal["phone", "windows", "ndi", "web"]
+    language: Literal["en", "ru"] | None = None
     address: str = Field(default="", max_length=2048)
     ip: str = Field(default="", max_length=64)
 
@@ -114,7 +115,7 @@ async def source(start, session, hub):
     elif start.kind == "ndi":
         await receive(session, start.address, start.ip)
     elif start.kind == "web":
-        await web_session(session, start.address)
+        await web_session(session, start.address, start.language)
     else:
         await session.status("Ожидание камеры")
         await asyncio.Future()

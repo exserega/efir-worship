@@ -1,26 +1,36 @@
 """Изолированная страница. В пульт и зрительские окна передаются только кадры."""
 
 import asyncio
+import os
 import socket
 from ipaddress import ip_address
+from string import Template
 from urllib.parse import urlsplit
 
 from playwright.async_api import Error as BrowserError, async_playwright
 
 
-CLOCK = """<!doctype html><html lang="ru"><meta charset=utf-8><style>
+CLOCK = Template("""<!doctype html><html lang="$language"><meta charset=utf-8><style>
 body {margin:0;display:grid;place-content:center;height:100vh;text-align:center;
 background:#102439;color:white;font:500 5vw 'Segoe UI',sans-serif}
 time {font:bold 19vw 'Segoe UI';font-variant-numeric:tabular-nums}
 </style><time></time><div></div><script>
 function tick(){
  const now=new Date()
- document.querySelector('time').textContent=now.toLocaleTimeString('ru-RU')
- document.querySelector('div').textContent=now.toLocaleDateString('ru-RU',
+ document.querySelector('time').textContent=now.toLocaleTimeString('$locale',{hourCycle:'h23'})
+ document.querySelector('div').textContent=now.toLocaleDateString('$locale',
  {weekday:'long',day:'numeric',month:'long'})
 }
 tick();setInterval(tick,500)
-</script></html>"""
+</script></html>""")
+
+
+def clock_page(language=None):
+    if language is None:
+        language = os.getenv("EFIR_LANGUAGE")
+    if language == "en":
+        return CLOCK.substitute(language="en", locale="en-US")
+    return CLOCK.substitute(language="ru", locale="ru-RU")
 
 
 async def public_site(url):
@@ -35,7 +45,7 @@ async def public_site(url):
         return False
 
 
-async def web_session(session, url):
+async def web_session(session, url, language=None):
     clock = url == "efir:clock"
     if not clock and not await public_site(url):
         raise ValueError("Укажите доступную публичную страницу HTTPS без логина и пароля.")
@@ -77,7 +87,7 @@ async def web_session(session, url):
             await context.route("**/*", guard)
             await context.route_web_socket("**/*", lambda ws: ws.close())
             if clock:
-                await page.set_content(CLOCK)
+                await page.set_content(clock_page(language))
             else:
                 response = await page.goto(url, wait_until="domcontentloaded", timeout=15000)
                 if not response or not response.ok:

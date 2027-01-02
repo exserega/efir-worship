@@ -1,10 +1,10 @@
-import { uiText } from '../i18n.ts'
+import { language, uiText } from '../i18n.ts'
 import { useSyncExternalStore } from 'react'
 import { api, json } from './http'
 
 export type Kind = 'windows' | 'phone' | 'ndi' | 'web'
 export type Source = { id: string; name: string; kind: Kind; address: string; ip: string }
-type Status = { status: string; failed?: boolean; pending?: boolean; url?: string; certificate?: string
+type Status = { status: string; connecting?: boolean; failed?: boolean; pending?: boolean; url?: string; certificate?: string
   offer?: string; transport?: 'WebRTC' | 'HTTPS' }
 type Connection = { socket: WebSocket; camera?: MediaStream; peer?: RTCPeerConnection; stop?: () => void }
 
@@ -135,11 +135,11 @@ export function connect(item: Source) {
   const session: Connection = { socket }
   const current = () => connections.get(item.id) === session
   connections.set(item.id, session)
-  phases.set(item.id, { status: uiText("Подключение…") })
+  phases.set(item.id, { status: uiText("Подключение…"), connecting: true })
   notify()
   socket.onopen = () => {
     if (!current()) return
-    socket.send(JSON.stringify({ kind:item.kind, ip:item.ip, address:item.address }))
+    socket.send(JSON.stringify({ kind:item.kind, ip:item.ip, address:item.address, language }))
     if (item.kind === 'windows') void streamCamera(item, session).catch(() => {
       if (current()) disconnect(item.id, uiText("Камера недоступна. Проверьте разрешение Windows и выбор устройства."))
     })
@@ -147,6 +147,7 @@ export function connect(item: Source) {
   socket.onmessage = event => {
     if (!current()) return
     const next: Status = JSON.parse(event.data)
+    next.status = uiText(next.status)
     if (next.failed) { disconnect(item.id, next.status); return }
     if (next.offer) void answerPhone(item, session, next.offer)
     if (next.transport === 'HTTPS' && session.peer) {

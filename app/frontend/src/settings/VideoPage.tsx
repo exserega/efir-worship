@@ -23,7 +23,7 @@ export function VideoPage() {
           const active = connections.has(source.id)
           const phase = phases.get(source.id)
           const [tone, status]: [Tone, string] = !active ? ['off', uiText("Отключён")] : phase?.url || phase?.pending ? ['warn', uiText("Ожидание")] :
-            phase?.status === uiText("Подключение…") || (source.kind === 'phone' && !phase?.transport) ?
+            phase?.connecting || (source.kind === 'phone' && !phase?.transport) ?
               ['off', uiText("Подключение…")] : ['ok', uiText("Подключён")]
           const Icon = icons[source.kind]
           return <button key={source.id} className="pref-row pref-pick" aria-current={source.id === selected ? 'true' : undefined}

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
+import { runInNewContext } from 'node:vm'
 import { english } from '../frontend/src/i18n/en.ts'
 import * as ru from '../frontend/src/i18n.ts?russian'
 
@@ -107,6 +108,31 @@ test('transition groups have stable ids and English labels', () => inEnglish(asy
   for (const { label, effects } of Object.values(transitionGroups)) {
     assert.doesNotMatch(label, /[а-яё]/i)
     assert.ok(effects.length && effects.every(id => Object.hasOwn(transitions, id)))
+  }
+}))
+
+test('phone camera follows the phone language, including the missing QR message', () => {
+  const html = readFileSync(new URL('../backend/live/phone.html', import.meta.url), 'utf8')
+  const script = html.split('<script>')[1].split('</script>')[0]
+  for (const language of ['ru-RU', 'be', 'kk-KZ', 'ky', 'tg', 'uz-Latn', 'en-US', 'fr', 'pt-BR']) {
+    const russian = /^(ru|be|kk|ky|tg|uz)\b/.test(language)
+    const elements = {}
+    const document = { documentElement: {}, querySelector: key => elements[key] ??= {}, createElement: () => ({ getContext() {} }) }
+    runInNewContext(script, { document, window: {}, location: { hash: '' }, history: { replaceState() {} },
+      navigator: { language }, clearTimeout, clearInterval })
+    assert.equal(document.documentElement.lang, russian ? 'ru' : 'en', language)
+    assert.equal(elements['#start'].textContent, russian ? 'Включить камеру' : 'Turn on camera')
+    assert.equal(elements.p.textContent, russian ? 'Отсканируйте QR в настройках видеоввода.' : 'Scan the QR code in the video input settings.')
+  }
+})
+
+test('live input status messages have English translations', () => inEnglish(({ uiText }) => {
+  const live = new URL('../backend/live/', import.meta.url)
+  for (const name of ['api.py', 'web.py', 'phone.py', 'ndi.py']) {
+    const source = readFileSync(new URL(name, live), 'utf8')
+    for (const [, status] of source.matchAll(/\.status\("([^"]+)"/g)) {
+      assert.doesNotMatch(uiText(status), /[а-яё]/i, status)
+    }
   }
 }))
 
