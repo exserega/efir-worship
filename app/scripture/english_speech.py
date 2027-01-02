@@ -219,12 +219,22 @@ def corrected(run, previous):
     return [book, *after] if whole or not chapter else [book, Token("chapter"), chapter, *after]
 
 
+def another_verse(tokens):
+    """"Verse seventeen", "and the seventeenth verse" in the chapter that was named last."""
+    first = next((index for index, token in enumerate(tokens) if token.kind not in {"and", "comma"}), len(tokens))
+    if any(token.kind == "book" for token in tokens) or not {t.kind for t in tokens[first:first + 1]} & {"verse", "num"}:
+        return []
+    run = next(runs(tokens[first:]))[0]
+    if [token.kind for token in run] == ["num", "verse"] and not run[1].unsure:
+        run.reverse()
+    return run if run[0].kind == "verse" else []
+
+
 def parse(text, active=None):
     tokens, doubt = lex(text)
-    named = any(token.kind == "book" for token in tokens)
-    if active and not named and tokens and tokens[0].kind == "verse":
+    if active and (verse := another_verse(tokens)):
         place = [Token("book", frozenset({active.book_id})), Token("chapter"), Token("num", active.chapter)]
-        if found := address([*place, *next(runs(tokens))[0]]):
+        if found := address([*place, *verse]):
             return Decision((found,), "relative", "suggest", "context")
     matches, mentioned, counted, pending, loose = [], set(), "", False, False
     spoken = " ".join(spoken_words(text))
@@ -268,13 +278,24 @@ class EnglishContext:
     def __init__(self):
         self.fragment = ""
         self.time = 0
+        self.named = None
+        self.named_time = 0
 
     def accept(self, heads, active=None):
         text = (heads.get("raw") or heads.get("e2e") or "").lower().strip()
         previous, self.fragment = self.fragment, ""
         if CANCEL.search(text):
+            self.named = None
             return Decision(intent="cancel", expected_action="dismiss")
         now = monotonic()
+        # The passage named a moment ago may still wait for the operator, so it goes before the one on the screen.
+        recent = self.named if self.named and now - self.named_time <= CONTEXT_TTL else active
+        result = self.read(text, previous, recent, now)
+        if result.addresses:
+            self.named, self.named_time = result.addresses[-1], now
+        return result
+
+    def read(self, text, previous, active, now):
         result = parse(text, active)
         if previous and now - self.time <= CONTEXT_TTL and text:
             # "The first epistle of", a breath, "John chapter four verse eight".

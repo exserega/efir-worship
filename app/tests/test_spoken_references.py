@@ -6,6 +6,7 @@ from pathlib import Path
 import unittest
 
 from scripture.english_speech import EnglishContext
+from scripture.grammar import Address
 from scripture.resolve import SpeechContext
 
 
@@ -64,6 +65,30 @@ class SpokenReferencesTest(unittest.TestCase):
                 *_, decision = [speech.accept({"raw": part, "e2e": part}) for part in parts]
                 self.assertEqual([address.reference for address in decision.addresses], expected)
                 self.assertEqual(decision.evidence, "context")
+
+    def test_verse_of_the_same_chapter(self):
+        """The chapter is the one that was named last, or else the one on the screen. The operator confirms the verse."""
+        english, russian = Address("JOH", 3, ((16, 16),), "en"), Address("JOH", 3, ((16, 16),))
+        cases = [
+            (EnglishContext, english, ["verse seventeen", "and the eighteenth verse"], ["John 3:17", "John 3:18"]),
+            (EnglishContext, english, ["romans chapter eight", "verse twenty eight", "now verse twenty nine"],
+             ["Romans 8:28", "Romans 8:29"]),
+            (EnglishContext, english, ["seventeen verses"], []),
+            (SpeechContext, russian, ["Стих семнадцатый.", "Восемнадцатый стих.", "Прочитаем девятнадцатый стих"],
+             ["Иоанна 3:17", "Иоанна 3:18", "Иоанна 3:19"]),
+            (SpeechContext, russian, ["Римлянам, восьмая глава", "двадцать восьмой стих", "двадцать девятый стих"],
+             ["Римлянам 8:28", "Римлянам 8:29"]),
+            (SpeechContext, russian, ["двадцать восьмой стих", "Римлянам, восьмая глава"], ["Иоанна 3:28", "Римлянам 8:28"]),
+            (SpeechContext, russian, ["Стихи с семнадцатого по девятнадцатый"], ["Иоанна 3:17–19"]),
+            (SpeechContext, russian, ["семнадцать стихов"], []),
+            (SpeechContext, None, ["стих семнадцатый"], []),
+        ]
+        for context, active, parts, expected in cases:
+            with self.subTest(parts=parts):
+                speech = context()
+                decisions = [speech.accept({"raw": part, "e2e": part}, active) for part in parts]
+                self.assertEqual([address.reference for item in decisions for address in item.addresses], expected)
+                self.assertNotIn("exact", {item.evidence for item in decisions if item.addresses})
 
 
 if __name__ == "__main__":

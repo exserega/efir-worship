@@ -75,6 +75,16 @@ def doubtful(clause, found, following, text):
             or found.chapter <= 24 and first in {15, 30, 45} and bool(MEETING.search(text)))
 
 
+def another_verse(tokens, place):
+    """«Стих семнадцатый», «стихи с 17 по 19»: глава та же, что названа только что или стоит на экране."""
+    kinds = {token.kind for token in tokens}
+    if (not place or not {"verse", "num"} <= kinds <= {"verse", "num", "range", "and", "comma"}
+            or any(token.unsure for token in tokens)):
+        return ()
+    found = addresses([Token("book", frozenset({place.book_id})), Token("chapter"), Token("num", place.chapter), *tokens])
+    return found if len(found) == 1 else ()
+
+
 def relative(text, active, original):
     if not active:
         return ()
@@ -88,15 +98,6 @@ def relative(text, active, original):
         return (Address(active.book_id, chapter, ((1, 1),)),) if chapter > 0 else ()
     if REPEAT.search(text):
         return (active,)
-    if MORE.search(text):
-        for group in blocks(lex(text)):
-            span = clean(group)
-            if sorted(token.kind for token in span) == ["num", "verse"] and not any(
-                token.kind == "book" for token in lex(text)
-            ):
-                number = next(token.value for token in span if token.kind == "num")
-                if number > 0:
-                    return (Address(active.book_id, active.chapter, ((number, number),)),)
     return ()
 
 
@@ -186,7 +187,10 @@ def interpret(text, active=None, previous=None) -> Decision:
         return Decision(tuple(dict.fromkeys(matches)), intent, "suggest", evidence,
                         "" if doubt or contextual or similar else counted)
     if not any(token.kind == "book" for token in tokens):
-        if options := relative(normalized, active, text):
+        options = relative(normalized, active, text)
+        if not options and MORE.search(normalized):
+            options = next(filter(None, (another_verse(group, previous or active) for group in blocks(tokens))), ())
+        if options:
             return Decision(options, "relative", "suggest", "context")
         if options := repair_in_active_book(raw, active):
             return Decision(options, intent, "suggest", "context")
@@ -216,7 +220,8 @@ class SpeechContext:
         if not valid:
             return Decision(intent="pending" if self.pending else "mention")
         result = valid[0]
-        self.pending.clear()
+        # Остаётся только что услышанный «семнадцатый стих»: следом могут назвать книгу.
+        self.pending = {key: item for key, item in self.pending.items() if result.intent == "relative" and item[1] == now}
         self.previous = result.addresses[-1]
         self.previous_time = now
         if len(valid) == 1 and len(decisions) > 1 and (result.evidence == "exact" or result.counted):
@@ -266,4 +271,8 @@ class SpeechContext:
             self.pending[key] = (fragment, now)
         elif pending and len(words(value)) <= 12:
             self.pending[key] = (pending, last)
+        found = another_verse(tokens, previous or active)
+        if found and {"book", "chapter"}.isdisjoint(token.kind for token in lex(pending)):
+            self.pending[key] = (fragment, now)
+            return Decision(found, "relative", "suggest", "context")
         return parsed
