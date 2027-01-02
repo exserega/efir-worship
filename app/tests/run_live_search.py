@@ -28,6 +28,7 @@ def check(page, shots):
 
     page.add_init_script("localStorage.setItem('efir-voice-input','python')")
     page.route_web_socket("**/ws/voice*", ready)
+    page.route("**/api/features", lambda route: route.fulfill(json=dict(meaning=True, web=False, ndi=False)))
     page.goto("/")
     dock = page.locator("#output-voice")
     tab = page.locator("button[aria-controls='output-voice']")

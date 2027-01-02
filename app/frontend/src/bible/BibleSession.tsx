@@ -2,14 +2,7 @@ import { uiText } from '../i18n.ts'
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { BookOpen, LayoutGrid } from 'lucide-react'
 import type { Verse } from '../protocol'
-
-export function remember(name?: string) {
-  try {
-    const key = 'efir.manual.translation'
-    if (name !== undefined) localStorage.setItem(key, name)
-    return localStorage.getItem(key) || ''
-  } catch { return '' }
-}
+import { remember } from './edition'
 
 function useFields() {
   const [query, setQuery] = useState('')

@@ -63,6 +63,7 @@
 }
 .find-list { min-height:0; position:relative; display:flex; flex-direction:column; }
 .find-list[hidden] { display:none; }
+.find-bible { margin:6px; overflow-wrap:anywhere; white-space:normal; }
 .find-note { margin:16px; color:var(--menu-muted); }
 .find-note button { margin-left:6px; }
 #find-results { max-height:100%; overflow:auto; padding:6px; }

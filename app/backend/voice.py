@@ -119,7 +119,7 @@ async def relay_results(socket, pipe, ready, suggestions, *, native=False, route
                      "notice": suggestions.notice}
         elif event["type"] == "ready":
             ready.set()
-            event["translations"] = suggestions.store.translations()
+            event["translations"] = suggestions.translations()
         await socket.send_json(event)
 
 
@@ -147,7 +147,7 @@ async def session(socket, worker, capture=None, *, framed=False, warmed=False):
     native = capture is not None
     route = VoiceRoute(socket.query_params.get("mode")) if framed else None
     if warmed:
-        await socket.send_json({"type": "ready", "translations": suggestions.store.translations()})
+        await socket.send_json({"type": "ready", "translations": suggestions.translations()})
         ready.set()
     receive = asyncio.create_task(receive_audio(socket, worker.stdin, ready, suggestions, native=native, route=route))
     relay = asyncio.create_task(relay_results(socket, worker.stdout, ready, suggestions, native=native, route=route))

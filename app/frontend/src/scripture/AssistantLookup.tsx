@@ -1,10 +1,11 @@
 import { uiText } from '../i18n.ts'
 import { Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { api } from '../transport/http'
+import { preferredFirst } from '../bible/preferredFirst'
+import { searchBible } from '../transport/bible'
 import type { Verse } from '../protocol'
 
-export function AssistantLookup({ ready, onShow }: { ready: boolean; onShow: (verse: Verse) => void }) {
+export function AssistantLookup({ ready, preferred, onShow }: { ready: boolean; preferred: string; onShow: (verse: Verse) => void }) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<Verse[]>([])
   const [status, setStatus] = useState('')
@@ -19,9 +20,9 @@ export function AssistantLookup({ ready, onShow }: { ready: boolean; onShow: (ve
     setResults([])
     setStatus(uiText("Ищем…"))
     try {
-      const matches = await api<Verse[]>('/api/bible/search?q=' + encodeURIComponent(query.trim()), { signal: current.signal })
+      const matches = await searchBible(query.trim(), '', current.signal)
       if (current.signal.aborted) return
-      setResults(matches.slice(0, 5))
+      setResults(preferredFirst(matches, preferred).slice(0, 5))
       setStatus(matches.length ? '' : uiText("Стих не найден в локальном переводе."))
     } catch (error) {
       if (!current.signal.aborted) setStatus((error as Error).message)

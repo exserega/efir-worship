@@ -1,4 +1,5 @@
-import { language, uiText } from '../i18n.ts'
+import { preferredEdition } from './edition'
+import { uiText } from '../i18n.ts'
 import { useEffect, useState } from 'react'
 import { books, chapter, translations, type Book, type Line } from '../transport/bible'
 import { locate, type Place } from './passage'
@@ -26,7 +27,7 @@ export function useChapter(preference:string, connected:boolean) {
     translations(c.signal).then(names => {
       if (c.signal.aborted) return
       setVersions(names)
-      version(v => names.includes(v) ? v : names.find(n => n === (language === 'en' ? 'Berean Standard Bible (BSB)' : 'Синодальный перевод')) || names[0] || '')
+      version(v => preferredEdition(v, names))
       if (!names.length) { warn(uiText("Нет переводов. Импортируйте перевод из файла.")); busy(false) }
     }).catch(() => { if (!c.signal.aborted) { warn(uiText("Не удалось открыть переводы.")); busy(false) } })
     return () => c.abort()

@@ -1,4 +1,6 @@
-import { uiText, language, changeLanguage } from '../i18n.ts'
+import { uiText, language, changeLanguage, serverText } from '../i18n.ts'
+import { preferredEdition } from '../bible/edition'
+import { preferredFirst } from '../bible/preferredFirst'
 import { VerseNavigator } from './VerseNavigator'
 import { Cable, Check, EyeOff, Mic, Settings2, Square } from 'lucide-react'
 import { useState } from 'react'
@@ -13,6 +15,7 @@ export function ScriptureAssistant() {
   const voice = useVoice(presenter.current, presenter.destination + presenter.port)
   const [settings, showSettings] = useState(false)
   const ready = presenter.ready
+  const preferred = preferredEdition(voice.translation, voice.translations.length ? voice.translations : undefined, voice.language)
   const bridgeLabel = presenter.destination === 'efir' ? uiText("Выход · Эфир") : ready ? uiText("ProPresenter готов") : presenter.busy ? uiText("Проверяем связь") : uiText("Настроить связь")
 
   return <main className="console scripture-assistant">
@@ -59,8 +62,8 @@ export function ScriptureAssistant() {
         onChange={(event) => voice.selectTranslation(event.currentTarget.value)}>
         <option value="">{uiText("Все переводы")}</option>{voice.translations.map((name) => <option key={name}>{name}</option>)}
       </select>}</div>
-      {!voice.matches.length && <p className="muted" role="status">{voice.notice ?? uiText("Пока нет совпадений.")}</p>}
-      {voice.matches.map(match => match.verses.length ? match.verses.map(verse =>
+      {!voice.matches.length && <p className="muted" role="status">{voice.notice ? serverText(voice.notice) : uiText("Пока нет совпадений.")}</p>}
+      {voice.matches.map(match => match.verses.length ? preferredFirst(match.verses, preferred).map(verse =>
         <button key={match.reference + verse.translation} className="assistant-choice" type="button"
           aria-label={`${uiText("Показать ")}${match.reference} · ${verse.translation}`} disabled={!ready || presenter.busy} onClick={() => void presenter.send(verse)}>
           <strong>{match.reference}</strong><span>{verse.text}</span><small>{evidenceLabel(match, verse.translation)} · {verse.translation}</small>
@@ -69,6 +72,6 @@ export function ScriptureAssistant() {
     <button type="button" className="button" onClick={() => changeLanguage(language === 'en' ? 'ru' : 'en')}>
       {language === 'en' ? uiText('Русский') : 'English'}
     </button>
-    <AssistantLookup ready={ready && !presenter.busy} onShow={(verse) => void presenter.send(verse)} />
+    <AssistantLookup preferred={preferredEdition(voice.translation)} ready={ready && !presenter.busy} onShow={(verse) => void presenter.send(verse)} />
   </main>
 }

@@ -30,6 +30,8 @@ class BundledTranslationsTest(TestCase):
     def test_every_edition_reaches_a_new_computer_once(self):
         self.assertEqual(install(self.store, DIRECTORY), list(COUNTS))
         self.assertEqual(set(self.store.translations()), set(COUNTS))
+        self.assertEqual(self.store.spoken_translations("ru"), ["Синодальный перевод"])
+        self.assertEqual(self.store.spoken_translations("en"), sorted(set(COUNTS) - {"Синодальный перевод"}))
         db = self.store.db
         db.execute("INSERT INTO verse_search(verse_search) VALUES('integrity-check')")
         for table in ("verses", "verse_search"):

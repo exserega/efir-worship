@@ -347,6 +347,12 @@ class Store:
     def translations(self) -> list[str]:
         return [row[0] for row in self.db.execute("SELECT DISTINCT translation FROM verses ORDER BY translation")]
 
+    def spoken_translations(self, language: str) -> list[str]:
+        """Переводы, где книги подписаны буквами языка речи. В остальных названный стих не найти."""
+        return [row[0] for row in self.db.execute(
+            "SELECT translation FROM verses GROUP BY translation HAVING (max(key) < 'а') = ? ORDER BY translation",
+            (language == "en",))]
+
     def exact_verses(self, reference: str, translation: str | None = None) -> list[dict]:
         return manual_search.exact_verses(self.db, reference, translation)
 

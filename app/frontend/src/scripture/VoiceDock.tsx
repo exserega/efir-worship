@@ -1,4 +1,6 @@
-import { uiText } from '../i18n.ts'
+import { preferredEdition } from '../bible/edition'
+import { useFeatures } from '../transport/features'
+import { serverText, uiText } from '../i18n.ts'
 import { displayVerse } from '../display/verseLayout'
 import { ChapterLink } from '../bible/BibleSession'
 import { Bible } from '../bible/Bible'
@@ -77,7 +79,7 @@ function Microphone({ voice, designer }: Pick<Props, 'voice' | 'designer'>) {
       {listening && <p>{voice.source}{voice.level !== null && ' · ' + voice.level + uiText(" дБFS")}</p>}
     </div>}
     {error && <p role="alert" className="speech-error">{error}</p>}
-    {!error && voice.notice && <p role="status" className="speech-error">{voice.notice}</p>}
+    {!error && voice.notice && <p role="status" className="speech-error">{serverText(voice.notice)}</p>}
   </>
 }
 
@@ -95,6 +97,7 @@ function DraftTranslations({ verses, selected, choose }: {
 }
 
 export function VoiceDock({ visible, current, prepared, enabled, onPreview, onShow, onCancel, designer, voice, named }: Props) {
+  const features = useFeatures()
   const [pinned, setPinned] = useState<VoiceMatch>()
   const [handled, setHandled] = useState<VoiceMatch[]>()
   const [manual, setManual] = useState(false)
@@ -111,7 +114,9 @@ export function VoiceDock({ visible, current, prepared, enabled, onPreview, onSh
       item.verses.some(v => v.translation === pending.translation && v.text === pending.text))
     : available.find(item => item.verses.length > 0)
   const variants = candidate?.verses ?? (pending ? [pending] : [])
-  const selected = pending ?? variants.find(v => v.translation === current?.translation) ?? variants[0]
+  const preferred = preferredEdition(voice.translation || current?.translation,
+    voice.translations.length ? voice.translations : undefined, voice.language)
+  const selected = pending ?? variants.find(v => v.translation === preferred) ?? variants[0]
   const remaining = available.filter(match => match !== candidate && (match.reference !== selected?.reference ||
     (match.intent === 'translation' && match.verses[0]?.translation !== selected?.translation)))
 
@@ -160,8 +165,8 @@ export function VoiceDock({ visible, current, prepared, enabled, onPreview, onSh
           disabled={!enabled} onClick={() => void take(selected)}>{isPassage(selected) ? uiText("Показать отрывок") : uiText("Показать стих")} <ArrowRight size={19}/></button>
       </div>
     </div>}
-    {!manual && voice.language === 'ru' && last && <MeaningSearch key={voice.translation} last={voice.isCommand ? '' : last} translation={voice.translation}
-      preferred={selected?.translation ?? current?.translation} onPreview={preview}/>}
+    {features?.meaning !== false && !manual && voice.language === 'ru' && last && <MeaningSearch key={voice.translation} last={voice.isCommand ? '' : last} translation={voice.translation}
+      preferred={selected?.translation ?? preferred} onPreview={preview}/>}
     {remaining.map(match => {
       const variant = match.verses.find(v => v.translation === selected?.translation) ?? match.verses[0]
       if (!variant) return <p key={match.reference} className="speech-error">

@@ -161,9 +161,9 @@ export function PresentationConsole() {
     setEditor(item)
   }
 
-  function editOpenedSong(next: State, edit?: boolean | 'reflow') {
+  function editOpenedSong(next: State, edit?: boolean | 'reflow', start?: string) {
     if (!edit || !next.plan.length) return
-    openEditor(next.plan[0], false, edit === 'reflow' ? 'reflow' : undefined)
+    openEditor(next.plan.find(item => item.id === start) ?? next.plan[0], false, edit === 'reflow' ? 'reflow' : undefined)
     editorPresentation.current = next.library?.presentation_id ?? undefined
   }
 
@@ -183,7 +183,7 @@ export function PresentationConsole() {
   }
 
   const [bible, setBible] = useState(false)
-  const [address, setAddress] = useState<{verse?:Verse}>()
+  const [address, setAddress] = useState<{verse?:Verse; query?:string}>()
   function focusBible() {
     if (bible) {
       setAddress(undefined)
@@ -391,11 +391,14 @@ export function PresentationConsole() {
       </ConsoleHeader>
       {finding && state.library && <PanelBoundary close={() => find(false)}><QuickFind library={state.library} enabled={enabled} connected={connected}
         error={message} close={() => find(false)}
-        command={(operation, edit) => history.libraryCommand(operation, service.active, next => {
+        searchBible={query => { find(false); setBible(true); setAddress({query}) }}
+        command={(operation, edit, start) => history.libraryCommand(operation, service.active, next => {
+          const found = start?.(next.plan)
+          if (found) setSelected(found)
           setBible(false)
           setAddress(undefined)
           setMonitorMode('draft')
-          editOpenedSong(next, edit)
+          editOpenedSong(next, edit, found)
         })}/></PanelBoundary>}
 
       {setup && physical && displays && <PanelBoundary close={() => configure('')}><ScreenSetup state={state} displays={displays} initial={setup}

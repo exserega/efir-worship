@@ -172,6 +172,25 @@ def create_song(page, shots, live):
     assert saved["items"] == added["items"] and saved["presentation_id"] == result["library"]["presentation_id"]
     live()
 
+    # Найденная строка открывает песню на своём слайде, название — с начала.
+    chosen = page.locator('.slide-tile[aria-pressed="true"]')
+    for query, line in [("начинается день", "Начинается день"), (title, "Над рекой поднимается солнце")]:
+        field.fill(query)
+        expect(search.get_by_role("option")).to_have_count(1)
+        field.press("Enter")
+        expect(search).to_have_count(0)
+        expect(chosen).to_have_count(1)
+        expect(chosen).to_contain_text(line)
+        page.keyboard.press("Control+f")
+    field.fill("начинается день")
+    expect(search.get_by_role("option")).to_have_count(1)
+    search.get_by_role("button", name="Редактировать").click()
+    expect(editor).to_be_visible()
+    expect(editor.locator('.grid-caption[aria-current="true"]')).to_contain_text("Припев")
+    editor.get_by_role("button", name="К показу").click()
+    expect(editor).to_have_count(0)
+    live()
+
 
 def check(page, shots):
     api = page.request

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { remember } from '../bible/BibleSession'
+import { spokenEdition } from '../bible/edition'
 import type { State, Verse, VerseNeighbors } from '../protocol'
 import { api } from '../transport/http'
 import { isPassage } from './PassageStart'
@@ -44,7 +44,8 @@ export function useNamedVerse(voice: ReturnType<typeof useVoice>, mode: VoiceMod
     if (handled.current === voice.matches || (on && !enabled)) return
     handled.current = voice.matches
     if (!on || !listening || stopped) return
-    const verse = namedVerse(voice.matches, voice.translation || overlay?.translation || remember())
+    const verse = namedVerse(voice.matches, spokenEdition([voice.translation, overlay?.translation], voice.translations,
+      voice.matches[0]?.verses.map(row => row.translation) ?? [], voice.language))
     if (!verse || onScreen(verse, overlay)) return
     const matches = voice.matches
     void opening(verse).then(async first => {

@@ -1,16 +1,19 @@
-import { numberSign, uiText } from '../../i18n.ts'
+import { closingQuote, numberSign, uiText } from '../../i18n.ts'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Plus, Search } from 'lucide-react'
 import { useCatalog, type CatalogSong } from '../../transport/catalog'
 import { useFindSource, type FindScope } from '../../transport/find'
-import type { LibraryCommand, LibraryOperation, LibraryView } from '../libraryProtocol'
+import type { Slide } from '../../protocol'
+import type { LibraryOperation, LibraryView } from '../libraryProtocol'
 import { catalogIndex, prepareEntry } from '../catalog/search'
 import { CatalogDialog } from '../catalog/CatalogDialog'
 import { layoutEntries } from '../catalog/layout'
 import { assets, documents, songs, type Hit } from './results'
+import { foundSlide } from './foundSlide'
 import { operation, type Intent } from './operations'
 import { Highlight, Preview } from './Preview'
 import { useFindGeometry } from './FindGeometry'
+import { looksLikeReference } from './reference'
 import { useBackdrop } from '../useBackdrop'
 import './quick-find.css'
 
@@ -25,11 +28,12 @@ type Props = {
   enabled:boolean
   connected:boolean
   error:string
-  command:LibraryCommand
+  command:(operation:LibraryOperation, edit:boolean, start?:(slides:Slide[])=>string|undefined)=>Promise<boolean>
+  searchBible:(query:string)=>void
   close:()=>void
 }
 
-export function QuickFind({library,enabled,connected,error,command,close}:Props) {
+export function QuickFind({library,enabled,connected,error,command,searchBible,close}:Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [scope,choose] = useState<FindScope>('songs')
@@ -53,6 +57,7 @@ export function QuickFind({library,enabled,connected,error,command,close}:Props)
   },[scope,index,source.data,library,query])
   const problem = scope === 'songs' ? catalog.error : source.data?.error
   const loading = !problem && (scope === 'songs' ? !catalog.data : !source.data)
+  const reference = looksLikeReference(query)
   const current = Math.min(cursor,rows.length-1)
   const hit = rows[current]
   const geometry = useFindGeometry(!!hit && !expanded)
@@ -93,14 +98,15 @@ export function QuickFind({library,enabled,connected,error,command,close}:Props)
     if (expanded) { expand(false); input.current?.focus() }
     else close()
   }
-  async function submit(prepare:()=>Promise<LibraryOperation>, intent:Intent|'save', title:string, edit=false) {
+  async function submit(prepare:()=>Promise<LibraryOperation>, intent:Intent|'save', title:string, edit=false,
+    start?:(slides:Slide[])=>string|undefined) {
     if (!enabled || busy) return false
     wait(true)
     fail('')
     inform('')
     try {
       const op = await prepare()
-      if (!await command(op,edit)) {
+      if (!await command(op,edit,start)) {
         fail(uiText("Проверьте состояние плана и повторите."))
         return false
       }
@@ -130,7 +136,8 @@ export function QuickFind({library,enabled,connected,error,command,close}:Props)
       return
     }
     if (!enabled || (row.kind === 'song' && (row.song.changed || !row.song.text))) return
-    void submit(() => operation(row,intent,library,catalog.data?.scope ?? ''),intent,row.title,edit)
+    void submit(() => operation(row,intent,library,catalog.data?.scope ?? ''),intent,row.title,edit,
+      slides => foundSlide(slides,row,query))
   }
   function move(offset:number) {
     const next = Math.max(0,Math.min(rows.length-1,current+offset))
@@ -178,6 +185,10 @@ export function QuickFind({library,enabled,connected,error,command,close}:Props)
       <div className="find-list" hidden={expanded}>
         {problem && <div className="find-note" role="alert">{uiText("Не удалось обновить список.")}
           {scope !== 'songs' && <button className="button" onClick={source.retry}>{uiText("Повторить")}</button>}</div>}
+        {query.trim() && (reference || (!loading && !rows.length && !problem)) &&
+          <button type="button" className="button find-bible" disabled={busy} onClick={() => searchBible(query.trim())}>
+            {uiText("Искать в Библии «")}{query.trim()}{closingQuote}
+          </button>}
         <div id="find-results" role="listbox" aria-label={labels[scope]}
           onScroll={e => {
             const el = e.currentTarget

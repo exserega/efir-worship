@@ -1,6 +1,10 @@
+import { useFeatures } from '../transport/features'
 import { uiText } from '../i18n.ts'
 import { useDropdown } from './useDropdown'
-import { ContentsLink, useManualFields, remember } from './BibleSession'
+import { ContentsLink, useManualFields } from './BibleSession'
+import { preferredFirst } from './preferredFirst'
+import { preferredEdition, remember } from './edition'
+import { matchesWord } from '../matchesWord'
 import { Search, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
@@ -13,6 +17,7 @@ import { searchMeaning } from '../transport/semantic'
 import './verse-search.css'
 
 type Props = {
+  searchRequest?: {query?:string}
   central?: boolean
   plan?: VersePlan
   focus: boolean
@@ -27,11 +32,14 @@ const normalize = (value: string) => value.toLowerCase().replaceAll('ё', 'е')
 const terms = (value: string) => normalize(value).match(/\p{L}+|\d+/gu) ?? []
 
 function highlight(text: string, words: string[]) {
-  return text.split(/(\p{L}+|\d+)/gu).map((part, index) =>
-    index % 2 && words.some(word => normalize(part).startsWith(word)) ? <mark key={index}>{part}</mark> : part)
+  return text.split(/(\p{L}+|\d+)/gu).map((part, index) => {
+    if (!(index % 2)) return part
+    const token = normalize(part)
+    return words.some(word => matchesWord(token, word)) ? <mark key={index}>{part}</mark> : part
+  })
 }
 
-export function VerseSearch({ central, plan, focus, compact, onSelect, onSearching, onConfirm }: Props) {
+export function VerseSearch({ searchRequest, central, plan, focus, compact, onSelect, onSearching, onConfirm }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const pasted = useRef<{summary:string; text:string} | null>(null)
   const addButton = useRef<HTMLButtonElement>(null)
@@ -54,7 +62,7 @@ export function VerseSearch({ central, plan, focus, compact, onSelect, onSearchi
   const again = useRef(false)
   const search = JSON.stringify([query.trim(), translation])
   const words = terms(query)
-  const canSuggest = words.length > 1 && !/\d/.test(query)
+  const canSuggest = useFeatures()?.meaning !== false && words.length > 1 && !/\d/.test(query)
 
   useEffect(() => { if (focus) input.current?.focus() }, [focus])
   useEffect(() => { onSearching?.(opened) }, [opened, onSearching])
@@ -77,6 +85,15 @@ export function VerseSearch({ central, plan, focus, compact, onSelect, onSearchi
   useEffect(() => {
     if (opened && !input.current?.closest('.manual-search')?.contains(document.activeElement)) close()
   }, [query, translation])
+
+  useEffect(() => {
+    if (!searchRequest?.query) return
+    pasted.current = null
+    setChosen('')
+    setQuery(searchRequest.query)
+    input.current?.focus()
+    find(searchRequest.query, translation, 'submit')
+  }, [searchRequest])
 
   function clear() {
     request.current?.abort()
@@ -140,7 +157,7 @@ export function VerseSearch({ central, plan, focus, compact, onSelect, onSearchi
     if (mode === 'prepare') preparing.current = search
     async function load() {
       try {
-        const primary = version || plan?.translation
+        const primary = preferredEdition(version || plan?.translation, versions.length ? versions : undefined)
         if (central && plan && primary && !meaning && looksLikeList(source)) {
           if (source.length > 6000) throw Error(uiText("Разделите список на части до 6000 знаков."))
           const parallel = plan.parallel && plan.parallel !== primary ? plan.parallel : undefined
@@ -156,10 +173,11 @@ export function VerseSearch({ central, plan, focus, compact, onSelect, onSearchi
             return
           }
         }
-        const rows = meaning
+        const matches = meaning
           ? (await searchMeaning(text, version, signal)).flatMap(match => match.verses)
           : await searchBible(text, version, signal)
         if (signal.aborted) return
+        const rows = preferredFirst(matches, primary)
         setResults(rows)
         if (!rows.length) setMessage(isPassage({ reference: text })
           ? uiText("Отрывок доступен, если в переводе есть все его стихи.") : uiText("Совпадений нет. Проверьте слова или перевод."))

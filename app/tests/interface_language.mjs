@@ -113,6 +113,13 @@ test('saved media looks keep their names even when a name matches a translated p
   assert.equal(options.at(-1).name, 'Размер')
 }))
 
+test('English desk starts with Berean and empty lyrics use English', () => inEnglish(async () => {
+  const { preferredEdition } = await import('../frontend/src/bible/edition.ts')
+  const { guess } = await import('../frontend/src/presentation/languages/guess.ts')
+  assert.equal(preferredEdition(), 'Berean Standard Bible (BSB)')
+  assert.equal(guess(''), 'en')
+}))
+
 test('transition groups have stable ids and English labels', () => inEnglish(async () => {
   const { transitionGroups, transitions } = await import('../frontend/src/media/options.ts?english')
   assert.deepEqual(transitionGroups.all.effects, Object.keys(transitions))
