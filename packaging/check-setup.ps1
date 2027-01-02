@@ -46,8 +46,12 @@ Test-Efir @('--language', $Language, '--kept')
 Write-Host 'Update from the desk'
 # The English window is pressed by the text of its buttons.
 if ($Language -eq 'en') {
-    & (Join-Path $program 'server\python\python.exe') -X utf8 -B (Join-Path $PSScriptRoot 'check_update.py') $program --setup $Setup --shots $Shots
+    # Setup closes every program that runs from the folder, so the check needs its own Python.
+    $python = Join-Path ([IO.Path]::GetTempPath()) 'efir-check-python'
+    Copy-Item (Join-Path $program 'server\python') $python -Recurse
+    & (Join-Path $python 'python.exe') -X utf8 -B (Join-Path $PSScriptRoot 'check_update.py') $program --setup $Setup --shots $Shots
     if ($LASTEXITCODE) { throw 'The desk could not update itself' }
+    Remove-Item $python -Recurse -Force
 }
 
 Write-Host 'Removal'
