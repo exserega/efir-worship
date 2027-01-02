@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { openingQuote, uiText } from '../../i18n.ts'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { fontLabel, fontName } from '../../display/fonts'
@@ -187,7 +187,7 @@ export function QuickFormat({initial, state, enabled, error, close, save}: Props
               <small id="format-whole-details">{uiText("шрифт, кегль, цвет, начертание, выравнивание, эффекты")}</small>
             </span>
           </label>
-          <small>«{playlist}{uiText("» · Общие оригиналы изменятся во всех планах. Без слайдов Писания.")}</small>
+          <small>{openingQuote}{playlist}{uiText("» · Общие оригиналы изменятся во всех планах. Без слайдов Писания.")}</small>
         </>}
         {!inPlan && <small>{uiText("Чтобы выбрать плейлист, откройте материал из плана.")}</small>}
       </fieldset>

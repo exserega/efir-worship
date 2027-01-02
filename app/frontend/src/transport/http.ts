@@ -1,11 +1,11 @@
-import { uiText } from '../i18n.ts'
+import { serverText, uiText } from '../i18n.ts'
 import type { Command, State } from '../protocol'
 
 export async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const result = await fetch(path, { cache: 'no-store', ...options })
   if (!result.ok) {
     const body = await result.json().catch(() => null)
-    throw new Error(typeof body?.detail === 'string' ? uiText(body.detail) : uiText("Не удалось обработать запрос. Проверьте введённые данные."))
+    throw new Error(typeof body?.detail === 'string' ? serverText(body.detail) : uiText("Не удалось обработать запрос. Проверьте введённые данные."))
   }
   return result.json()
 }

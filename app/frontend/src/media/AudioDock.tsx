@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { AudioLines, Music2, Pause, Repeat, Search, SkipForward, Upload } from 'lucide-react'
 import { useEffect, useRef, useState, type DragEvent } from 'react'
 import { PaneSplit } from '../presentation/PaneSplit'
@@ -104,7 +104,7 @@ export function AudioDock({ split, visible, queue, musicState, stopMusic, onSele
       else if (group && !updated.some(node => node.id === group.id)) choose('all')
       if (edit.target && ['add', 'move'].includes(edit.action)) {
         const destination = updated.find(node => node.id === edit.target)
-        setNotice((edit.action === 'add' ? uiText("Добавлено") : uiText("Перемещено")) + uiText(" в «") + destination?.name + '»')
+        setNotice((edit.action === 'add' ? uiText("Добавлено") : uiText("Перемещено")) + uiText(" в «") + destination?.name + closingQuote)
       }
       return true
     } catch (failure) {

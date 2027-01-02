@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { serverText, uiText } from '../i18n.ts'
 import { VoiceInputSettings } from './VoiceInputSettings'
 import { Mic, Square } from 'lucide-react'
 import type { ScriptureText, Verse } from '../protocol'
@@ -29,7 +29,7 @@ export function VoiceSuggestions({ current, destination, onSelect }: {
         : phase === 'stopping' ? uiText("Завершаем распознавание…") : uiText("Микрофон включён. Назовите книгу, главу и стих, затем сделайте паузу.")}
     </p>}
     {error && <p role="alert" className="feedback">{error}</p>}
-    {!error && voice.notice && <p role="status" className="muted">{voice.notice}</p>}
+    {!error && voice.notice && <p role="status" className="muted">{serverText(voice.notice)}</p>}
     {translations.length > 1 && <label className="voice-controls">{uiText("Перевод для подсказок")}
       <select value={translation} onChange={(event) => selectTranslation(event.target.value)}>
         <option value="">{uiText("Все переводы")}</option>

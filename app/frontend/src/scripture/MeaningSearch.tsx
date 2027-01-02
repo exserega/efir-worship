@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { Eye, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Verse } from '../protocol'
@@ -65,7 +65,7 @@ export function MeaningSearch({ last, translation, preferred, onPreview }: Props
       {search && <button type="button" className="meaning-close" aria-label={uiText("Закрыть поиск по смыслу")}
         onClick={close}><X size={15}/></button>}
     </div>
-    {last && search && search.phrase !== last && <p className="meaning-snapshot">{uiText("По запросу «")}{search.phrase}»</p>}
+    {last && search && search.phrase !== last && <p className="meaning-snapshot">{uiText("По запросу «")}{search.phrase}{closingQuote}</p>}
     {loading && <p role="status">{uiText("При первом поиске загружается локальная модель.")}</p>}
     {search?.error && <p role="alert" className="speech-error">{search.error}</p>}
     {search?.matches?.length === 0 && <p role="status">{uiText("Подходящих стихов нет. Проверьте перевод или адрес.")}</p>}

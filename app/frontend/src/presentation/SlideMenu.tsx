@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { Check, ChevronRight } from 'lucide-react'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { SlideContent } from '../display/SlideContent'
@@ -175,7 +175,7 @@ export function SlideMenu({ anchor, onClose, tools }: { anchor: SlideMenuAnchor;
     </div>
   }
   return <>
-    {menu(rows,uiText("Действия со слайдом «") + slide.title + '»')}
+    {menu(rows,uiText("Действия со слайдом «") + slide.title + closingQuote)}
     {sub && menu([...(stacked ? [{ text:uiText("Назад"), keep:true, run:back }] : []),
       ...submenu(sub)],rows.find(row => row.sub === sub)!.text,true)}
   </>

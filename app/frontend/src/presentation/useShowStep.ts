@@ -115,7 +115,7 @@ export function useShowStep({ state, enabled, slide, overlay, monitor, command, 
   const end = waiting ? uiText("Ищу стих…") : shownVerse ? uiText("Дальше стихов нет")
     : place ? uiText("Конец плана") : uiText("Выберите материал")
   return { next, previous, end, waiting, verse:!!shownVerse,
-    restore:state?.restore ? { label:state.restore, run:() => {
+    restore:state?.restore ? { label:state.restore === 'Пустой экран' ? uiText("Пустой экран") : state.restore, run:() => {
       moved.current = true
       void command({ action:'restore_show' }, (_, value) => onShown(value))
     } } : undefined }

@@ -9,7 +9,7 @@ export function Segmented<T extends string>({ options, value, onChange, disabled
 }) {
   const group = useRef<HTMLDivElement>(null)
   const enabled = options.filter(option => !disabled && !option.disabled)
-  const focusable = options.some(option => option.value === value) ? value : enabled[0]?.value
+  const focusable = enabled.some(option => option.value === value) ? value : enabled[0]?.value
 
   function step(event: KeyboardEvent, current: T) {
     const shift = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key]

@@ -1,4 +1,4 @@
-import { numberSign, uiText } from '../i18n.ts'
+import { closingQuote, numberSign, uiText } from '../i18n.ts'
 import { DockMenu } from './DockMenu'
 import { ArrowRight, ChevronDown, Image, Snowflake, Square } from 'lucide-react'
 import { useCompactNames } from '../screens/OutputNames'
@@ -135,7 +135,7 @@ export function MonitorControls(props: Props) {
           <button type="button" aria-label={uiText("Удержать")} aria-pressed={frozen} disabled={!enabled || !active.length} title={uiText("Удержать все выходы · F")}
             onClick={() => toggle('freeze')}><Snowflake size={14}/>{uiText("Удержать")}<kbd className="shortcut-key">F</kbd></button>
           <button type="button" aria-label={uiText("Снять до логотипа")} disabled={!enabled || !active.length}
-            title={props.logoKeySlide ? uiText("Клавиша L занята слайдом «") + props.logoKeySlide + '» · L'
+            title={props.logoKeySlide ? uiText("Клавиша L занята слайдом «") + props.logoKeySlide + closingQuote + ' · L'
               : props.logo ? uiText("Снять всё и показать логотип · L") : uiText("Логотип не выбран — экраны станут пустыми · L")}
             onClick={props.clearToLogo}><Image size={14}/>{uiText("Логотип")}<kbd className="shortcut-key">L</kbd></button>
         </div>

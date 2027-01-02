@@ -8,7 +8,7 @@ import type { Command, State } from '../protocol'
 import { uniqueName } from '../stage/layout'
 import { PropCanvas } from './PropCanvas'
 import { PropStudio } from './PropStudio'
-import { PropMenu } from './PropMenu'
+import { collectionName, PropMenu } from './PropMenu'
 import type { Popup } from './PropMenu'
 import type { ActiveProp, Prop, PropOperation } from './types'
 import './panel.css'
@@ -83,7 +83,7 @@ export function PropPanel({state,enabled,command,error}: Props) {
       <button title={uiText("Коллекции оверлеев")} onClick={e => {
         const r = e.currentTarget.getBoundingClientRect()
         menu({x:r.left,y:r.bottom,group:true})
-      }}><span>{current.name}</span><ChevronDown/></button>
+      }}><span>{collectionName(current.name)}</span><ChevronDown/></button>
       {active.length > 0 && <button title={uiText("Снять все оверлеи")} disabled={!enabled}
         onClick={() => void command({action:'show_prop',asset_id:null})}><X/></button>}
       {!!items.length && <>

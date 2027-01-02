@@ -1,4 +1,4 @@
-import { countLabel, uiText, uiLocale } from '../../i18n.ts'
+import { openingQuote, closingQuote, countLabel, uiText, uiLocale } from '../../i18n.ts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { RefreshCw, RotateCcw, Search, Trash2, X } from 'lucide-react'
@@ -61,7 +61,7 @@ function TrashDialog({ command, enabled, error, close }: Props & { close: () => 
         return
       }
       setItems(rows => rows.filter(row => row.entry !== item.entry))
-      inform('«' + item.title + uiText("» снова в библиотеке. План остался прежним."))
+      inform(openingQuote + item.title + uiText("» снова в библиотеке. План остался прежним."))
       search.current?.focus()
     } catch {
       report('restore')
@@ -109,7 +109,7 @@ function TrashDialog({ command, enabled, error, close }: Props & { close: () => 
               {item.versions > 0 && ' · ' + countLabel(item.versions,uiText("версия"),uiText("версии"),uiText("версий"))}</small>
           </div>
           <button className="button" disabled={!enabled || locked || !!pending}
-            aria-label={uiText("Вернуть «") + item.title + '»'} onClick={() => void restore(item)}>
+            aria-label={uiText("Вернуть «") + item.title + closingQuote} onClick={() => void restore(item)}>
             <RotateCcw size={15}/>{pending === item.entry ? uiText("Возвращаем…") : uiText("Вернуть")}
           </button>
         </li>)}</ul>

@@ -1,4 +1,4 @@
-import { uiText } from '../../i18n.ts'
+import { closingQuote, uiText } from '../../i18n.ts'
 import { useState, type ReactNode } from 'react'
 import { LocalFilter } from './LocalFilter'
 import { Check, Clapperboard, FolderInput, Plus, Search, X } from 'lucide-react'
@@ -55,14 +55,14 @@ export function MaterialFiles({library,command,enabled,folder,menu,create,close,
         {folders.length > 0 && <button type="button" className="icon-button" title={uiText("Переместить в папку")} disabled={!enabled}
           aria-label={uiText("Переместить «")+item.title+uiText("» в папку")} aria-expanded={moving === item.id}
           onClick={() => move(moving === item.id ? '' : item.id)}><FolderInput size={15}/></button>}
-        <button type="button" className="icon-button" title={uiText("Добавить в план «")+plan.title+'»'}
-          aria-label={uiText("Добавить в план «")+item.title+'»'} disabled={!enabled} onClick={async () => {
+        <button type="button" className="icon-button" title={uiText("Добавить в план «")+plan.title+closingQuote}
+          aria-label={uiText("Добавить в план «")+item.title+closingQuote} disabled={!enabled} onClick={async () => {
             if (await command({kind:'catalog_add',mode:'append',scope:'',entries:entries(item.id),plan_id})) {
               mark(item.id)
               selection.clear()
             }
           }}>{saved === item.id ? <Check size={16}/> : <Plus size={17}/>}</button>
-      </div>{moving === item.id && <select className="catalog-move" aria-label={uiText("Папка презентации «")+item.title+'»'}
+      </div>{moving === item.id && <select className="catalog-move" aria-label={uiText("Папка презентации «")+item.title+closingQuote}
         value={item.folder_id ?? ''} disabled={!enabled} onChange={async e => {
           const folder_id = e.currentTarget.value || null
           if (await command({kind:'move_presentation',presentation_id:item.id,folder_id})) move('')

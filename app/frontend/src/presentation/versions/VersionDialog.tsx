@@ -1,4 +1,4 @@
-import { numberLabel, uiText, uiLocale } from '../../i18n.ts'
+import { closingQuote, numberLabel, uiText, uiLocale } from '../../i18n.ts'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Copy, History, RefreshCw, RotateCcw, X } from 'lucide-react'
 import { createPortal } from 'react-dom'
@@ -87,7 +87,7 @@ export function VersionDialog({id, command, enabled, error, close}: Props) {
         refresh()
       } else {
         ask(undefined)
-        inform(uiText("В библиотеке создана копия «") + title.trim() + '».')
+        inform(uiText("В библиотеке создана копия «") + title.trim() + closingQuote + '.')
       }
     } finally { sending(false) }
   }

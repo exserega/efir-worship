@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { useProtected } from '../presentation/serviceGuard'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Copy, Eye, Plus, Redo2, Save, Trash2, Undo2 } from 'lucide-react'
@@ -31,7 +31,9 @@ export function StageStudio({ backLabel = uiText("К пульту"), templates, 
   const [notice, notify] = useState('')
   const index = Math.max(0, Math.min(selection, layout.blocks.length - 1))
   const current = layout.blocks[index]
-  const dirty = !same(layout, previous)
+  const initial = useRef(layout)
+  const dirty = !same(layout, previous ?? initial.current)
+  const needsSave = !previous || dirty
   const canSave = enabled && layout.name.trim() && layout.blocks.length > 0
   const full = layout.blocks.length >= 40
   useEffect(() => { dialog.current?.showModal() }, [])
@@ -110,16 +112,16 @@ export function StageStudio({ backLabel = uiText("К пульту"), templates, 
   async function save(apply: boolean) {
     if (!canSave) return
     const template = { ...layout, name: layout.name.trim() }
-    if (dirty && !await send({ kind: 'save', template, previous, apply, screen })) return
+    if (needsSave && !await send({ kind: 'save', template, previous, apply, screen })) return
     set(template)
     saved(template)
     if (apply) {
-      if (dirty || await send({ kind: 'assign', screen, template_id: template.id })) close()
+      if (needsSave || await send({ kind: 'assign', screen, template_id: template.id })) close()
     } else notify(uiText("Сохранено · экраны без изменений"))
   }
 
   async function erase() {
-    if (!previous || !confirm(uiText("Удалить шаблон «") + previous.name + '»?')) return
+    if (!previous || !confirm(uiText("Удалить шаблон «") + previous.name + closingQuote + '?')) return
     if (await send({ kind: 'delete', template_id: previous.id })) open(templates.find(t => t.id !== previous.id))
   }
 
@@ -156,9 +158,9 @@ export function StageStudio({ backLabel = uiText("К пульту"), templates, 
       <button title={uiText("Отменить")} disabled={!past.length} onClick={() => travel(true)}><Undo2/></button>
       <button title={uiText('Повторить', 'redo')} disabled={!future.length} onClick={() => travel(false)}><Redo2/></button>
       <button aria-pressed={preview} onClick={() => show(!preview)}><Eye/>{preview ? uiText("К правке") : uiText("Просмотр")}</button>
-      <button data-save disabled={!canSave || !dirty} onClick={() => void save(false)}><Save/>{uiText("Сохранить")}</button>
+      <button data-save disabled={!canSave || !needsSave} onClick={() => void save(false)}><Save/>{uiText("Сохранить")}</button>
       <button className="stage-apply" disabled={!canSave} onClick={() => void save(true)}>
-        {dirty ? uiText("Сохранить и применить") : uiText("Применить")} · {screenName}
+        {needsSave ? uiText("Сохранить и применить") : uiText("Применить")} · {screenName}
       </button>
     </header>
     <div className="stage-workspace" data-preview={preview}>
@@ -197,7 +199,7 @@ export function StageStudio({ backLabel = uiText("К пульту"), templates, 
           patch={patch} reorder={reorder} duplicate={duplicate} remove={remove}/>}
       </aside>}
     </div>
-    <footer><span>1920 × 1080</span><span role="status">{error || notice || (dirty ? uiText("Черновик") : uiText("Сохранено"))}</span>
+    <footer><span>1920 × 1080</span><span role="status">{error || notice || (needsSave ? uiText("Черновик") : uiText("Сохранено"))}</span>
       <span>{preview ? uiText("Данные программы") : uiText("Стрелки — сдвиг · Shift — 10 пикселей · Alt — без привязки")}</span></footer>
   </dialog>
 }

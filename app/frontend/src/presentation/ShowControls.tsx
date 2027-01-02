@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { useState } from 'react'
 import { protectionHint, useProtected } from './serviceGuard'
 import { Play, Plus, Pencil, Trash2 } from 'lucide-react'
@@ -16,7 +16,7 @@ export function MacroPanel({ state, enabled, command }: Props) {
     {state.macros?.map(m => <div className="preset-row" key={m.id}>
       <button className="button" disabled={!enabled} onClick={() => void command({ action: 'run_macro', macro_id: m.id })} title={uiText("Снять слои · ") + m.layers.map(l => names[l]).join(', ')}><Play size={14}/>{m.name}</button>
       <button className="icon-button" disabled={!enabled} aria-label={uiText("Изменить ") + m.name} onClick={() => edit(m)}><Pencil size={14}/></button>
-      <button className="icon-button" disabled={!enabled || locked} title={locked ? protectionHint : undefined} aria-label={uiText("Удалить ") + m.name} onClick={async () => { if (await confirmRemoval(uiText("Удалить макрос «") + m.name + '»?', 'macro', m.id)) void command({action:'delete_macro', macro_id:m.id}) }}><Trash2 size={14}/></button>
+      <button className="icon-button" disabled={!enabled || locked} title={locked ? protectionHint : undefined} aria-label={uiText("Удалить ") + m.name} onClick={async () => { if (await confirmRemoval(uiText("Удалить макрос «") + m.name + closingQuote + '?', 'macro', m.id)) void command({action:'delete_macro', macro_id:m.id}) }}><Trash2 size={14}/></button>
     </div>)}
     {draft ? <form onSubmit={async e => { e.preventDefault(); if (await command({ action: 'save_macro', macro: draft })) edit(null) }}>
       <label>{uiText("Название")}<input autoFocus maxLength={100} required value={draft.name} onChange={e => edit({...draft, name:e.target.value})}/></label>

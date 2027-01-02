@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import { runInNewContext } from 'node:vm'
-import { english } from '../frontend/src/i18n/en.ts'
+import { english, serverTemplates } from '../frontend/src/i18n/en.ts'
 import * as ru from '../frontend/src/i18n.ts?russian'
 
 test('Russian remains the default and never rewrites Bible text', () => {
@@ -71,7 +71,19 @@ test('slide numbers preserve Russian spacing and use a compact English sign', ()
   assert.equal(ru.numberLabel + 3, '№ 3')
   assert.equal(en.numberLabel + 3, '#3')
   assert.equal(en.numberSign + [2, 3].join(en.uiText(' или №')), '#2 or #3')
-  assert.equal(en.uiText('Текущему слайду (№') + 3 + ')', 'Current slide (#3)')
+  assert.equal(en.uiText('Текущему слайду (') + en.numberLabel + 3 + ')', 'Current slide (#3)')
+}))
+
+test('quotes and built-in theme names follow the desk language', () => inEnglish(en => {
+  assert.equal(ru.closingQuote, '»')
+  assert.equal(en.uiText('Выход «') + 'Audience' + en.closingQuote, 'Output “Audience”')
+  assert.notEqual(en.uiText('Импульс'), en.uiText('Пульс'))
+  assert.equal(en.uiText('Обводка'), 'Outline')
+  assert.equal(en.uiText('Контур'), 'Outline')
+  assert.equal(en.uiText('Контур','hollow'), 'Hollow')
+  assert.equal(en.uiText('Подложка'), en.uiText('Фон'))
+  assert.equal(en.uiText('В программе'), 'In program')
+  for (const value of Object.values(english)) assert.doesNotMatch(value, /[«»]/)
 }))
 
 test('counts follow the language of the desk', () => inEnglish(async en => {
@@ -156,3 +168,41 @@ test('all explicit UI labels have English translations', () => {
   }
   assert.deepEqual([...missing], [])
 })
+
+test('server errors with values and voice notices all have English versions', () => inEnglish(({serverText})=>{
+  const templates = new Set()
+  for (const name of ['audio_hub','database_backup','media','mybible','propresenter','song_care','voice_suggestions']) {
+    // Python joins adjacent literals, including the two halves of the media drive warning.
+    const source = readFileSync(new URL('../backend/'+name+'.py',import.meta.url),'utf8')
+      .replace(/(["'])\s+f?\1/g,'')
+    const messages = source.matchAll(/(?:self\.notice\s*=\s*\(?\s*f?|\bf)(?:"([^"\n]*)"|'([^'\n]*)')/g)
+    let found = 0
+    for (const [,double,single] of messages) {
+      const text = double ?? single
+      if (!/[а-яё]/i.test(text)) continue
+      found++
+      let n = 0
+      const message = text.replace(/\{[^}]+\}/g,()=>'$&'+(++n))
+      if (n) templates.add(text.replace(/\{[^}]+\}/g,'{}'))
+      const result = serverText(message)
+      const context = name+'.py · '+text
+      assert.match(result, /[a-z]/i, context)
+      assert.doesNotMatch(result, /[а-яё]|\{\}/i, context)
+      assert.deepEqual(result.match(/\$&\d+/g),message.match(/\$&\d+/g),context)
+    }
+    assert.ok(found, name)
+  }
+  assert.deepEqual(templates,new Set(serverTemplates.map(([source])=>source)))
+}))
+
+test('server messages preserve names, translate channel and backup details, and require a full match', () => inEnglish(({serverText})=>{
+  assert.match(serverText('Dante уже используется. Выберите Python, левый канал.'),/Python.*left/i)
+  assert.match(serverText('Dante уже используется. Выберите Efir.Audio, правый канал.'),/Efir.Audio.*right/i)
+  assert.doesNotMatch(serverText('Не удалось сохранить копию базы перед обновлением. Копия базы не прошла проверку'), /[а-яё]/i)
+  assert.match(serverText('Сообщение «Эфир — Писание» не найдено.'), /“Эфир — Писание”/)
+  assert.equal(serverText('Настройки'),'Settings')
+  const title = 'Песня «Настройки» изменилась. Обновите проверку.'
+  assert.ok(serverText(title).includes('“Настройки”'))
+  assert.equal(ru.serverText(title),title)
+  assert.equal(serverText('Слова: '+title),'Слова: '+title)
+}))

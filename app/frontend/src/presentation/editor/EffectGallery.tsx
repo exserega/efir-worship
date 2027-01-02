@@ -8,7 +8,7 @@ import { Amount, EffectColor } from './EffectControls'
 
 const titles = {
   shadow: uiText("Тень"), glow: uiText("Подсветка"), echo: uiText("Эхо"), outline: uiText("Обводка"), background: uiText("Фон"),
-  offset: uiText("Смещение"), hollow: uiText("Контур"), neon: uiText("Неон"), split: uiText("Искажение"),
+  offset: uiText("Смещение"), hollow: uiText("Контур", 'hollow'), neon: uiText("Неон"), split: uiText("Искажение"),
 }
 type Layer = 'shadow' | 'outline' | 'background'
 type Tile = keyof typeof titles

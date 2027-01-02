@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { ArrowDown, ArrowLeft, ArrowUp, ChevronDown, Copy, Ellipsis, Folder, FolderPlus, ListMusic, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
 import type { FolderEdit } from '../transport/audioFolders'
@@ -175,7 +175,7 @@ export function AudioFolders({ inline, groups, current, total, disabled, protect
         onContextMenu={event => { event.preventDefault(); options(group, event.currentTarget) }}>
         <Folder/><span>{group.name}</span><small>{group.entries.length}</small>
       </button>
-      <button className="folder-more" type="button" aria-label={uiText("Действия с папкой «") + path + '»'}
+      <button className="folder-more" type="button" aria-label={uiText("Действия с папкой «") + path + closingQuote}
         disabled={disabled} onClick={event => options(group, event.currentTarget)}><Ellipsis/></button>
     </div>)}
   </>
@@ -238,7 +238,7 @@ export function AudioFolders({ inline, groups, current, total, disabled, protect
       {edit && <form onSubmit={event => { event.preventDefault(); void apply() }}>
         <strong>{titles[edit.action]}</strong>
         {edit.action === 'delete' ? <p>{uiText("Удалить «")}{edit.group?.name}{uiText("» со всеми вложенными папками? Записи останутся во «Всех дорожках».")}</p> : <>
-          {edit.action === 'create' && edit.group && <small>{uiText("В папке «")}{edit.group.name}»</small>}
+          {edit.action === 'create' && edit.group && <small>{uiText("В папке «")}{edit.group.name}{closingQuote}</small>}
           <input aria-label={uiText("Название папки")} value={name} maxLength={80} placeholder={uiText("Название папки")}
             onChange={e => { setName(e.target.value); setWarning('') }}/>
         </>}

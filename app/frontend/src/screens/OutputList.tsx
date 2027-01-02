@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { CopyPlus, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Group, Pill, Row, Switch, type Tone } from '../settings/ui'
@@ -73,7 +73,7 @@ export function OutputList(props: Props) {
             {d.label}{d.route && d.route !== item.slot ? uiText(" · занят") : ''}
           </option>)}
         </select>
-        <Switch label={uiText("Выход «") + item.name + '»'} checked={active} disabled={!enabled || (!active && !ready)}
+        <Switch label={uiText("Выход «") + item.name + closingQuote} checked={active} disabled={!enabled || (!active && !ready)}
           title={!active && !ready ? uiText("Сначала назначьте монитор") : mirror ? uiText("Действует на зал и все копии") : undefined}
           onChange={() => toggle(item)}/>
       </Row>

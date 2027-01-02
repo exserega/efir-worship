@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { RefreshCw, X } from 'lucide-react'
 import { stageUrl } from '../stage/types'
@@ -56,7 +56,7 @@ export function ScreenSetup({ embedded, state, displays, initial, enabled, error
     const on = target === slot ? active : !!(state.armed && entries.find(e => e.slot === target)?.output.enabled)
     if (device.route && device.route !== target) return
     if (device.route === target && current?.status !== 'error') return
-    if (on && !confirm(uiText("Выход включён. Показать текущий кадр на устройстве «")+device.label+'»?')) return
+    if (on && !confirm(uiText("Выход включён. Показать текущий кадр на устройстве «")+device.label+closingQuote + '?')) return
     screenCommand('assign',{slot:target,device:device.device})
   }
   function test(pattern:string) {

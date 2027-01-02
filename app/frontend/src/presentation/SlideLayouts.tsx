@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { useMemo, useState } from 'react'
 import type { Slide, SongLayout, TextBox } from '../protocol'
 import { SlideContent } from '../display/SlideContent'
@@ -84,7 +84,7 @@ export function SlideLayouts({ original, item, change, presets, store }: {
       }}>{uiText("Добавить в мои макеты")}</button>
       {presets.layouts.map(p => <button key={p.name} className="remove-layout" type="button" onClick={() => {
         store({...presets,layouts:presets.layouts.filter(x => x !== p)})
-      }}>{uiText("Удалить макет «")}{p.name}»</button>)}
+      }}>{uiText("Удалить макет «")}{p.name}{closingQuote}</button>)}
     </div>
     <section>
       <label>{uiText("Тема")}<select value={themeIndex} onChange={e => {

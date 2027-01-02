@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { audience } from './outputs'
 import type { Device, Slot } from './outputs'
 
@@ -36,7 +36,7 @@ export function MonitorMap({ devices, slots, slot, names, target, assign }: {
       <span><i className="pref-dot" data-role="audience"/>{uiText("Зал")}</span>
       <span><i className="pref-dot" data-role="stage"/>{uiText("Сцена")}</span>
       <span><i className="pref-dot"/>{uiText("Свободен")}</span>
-      <small>{uiText("Щёлкните монитор, чтобы назначить его выходу «")}{target}»</small>
+      <small>{uiText("Щёлкните монитор, чтобы назначить его выходу «")}{target}{closingQuote}</small>
     </div>
   </div>
 }

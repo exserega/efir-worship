@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { closingQuote, uiText } from '../i18n.ts'
 import { canvasPoint } from './editor/textFrames'
 import type { Point } from './editor/gridDrop'
 import type { Span } from '../display/textRuns'
@@ -146,7 +146,7 @@ export function EditorCanvas({ frames, backdrop, hint, free, range, excerpt, mat
     </div>
     <div className="canvas-status">
       {warning && <strong role="status"><TriangleAlert size={14}/>{warning}</strong>}
-      {excerpt ? <button type="button" className="range-note" onClick={() => range()} title={uiText("Вернуться к оформлению блока")}>{uiText("Выделено «")}{excerpt.slice(0, 34)}{excerpt.length > 34 ? '…' : ''}»　×</button> :
+      {excerpt ? <button type="button" className="range-note" onClick={() => range()} title={uiText("Вернуться к оформлению блока")}>{uiText("Выделено «")}{excerpt.slice(0, 34)}{excerpt.length > 34 ? '…' : ''}{closingQuote}　×</button> :
       <span className="canvas-keys">{controls?.brush ? uiText("Щёлкните по тексту, чтобы применить стиль　 Esc · отмена") :
         entry ? uiText("Ввод текста · Esc для завершения") : hint ? hint : material.kind === 'song' ? uiText("Двойной щелчок · ввод текста　 Alt · без привязки") :
           controls ? uiText("Shift · выбор нескольких　 Alt · без привязки") : uiText("Предпросмотр зала")}</span>}

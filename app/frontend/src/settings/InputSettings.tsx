@@ -1,4 +1,4 @@
-import { uiText } from '../i18n.ts'
+import { serverText, uiText } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import { ChannelSelect, LanguageSelect, ReceiverSelect, SourceSelect, usesVia } from '../scripture/VoiceInputSettings'
 import type { useVoice } from '../scripture/useVoice'
@@ -46,7 +46,7 @@ function useTestMeter(voice: Voice) {
           if (closed) return
           const event = JSON.parse(message.data)
           if (event.type === 'level') meter(event.dbfs)
-          if (event.type === 'error') report(uiText(event.message))
+          if (event.type === 'error') report(serverText(event.message))
         }
         socket.onerror = () => {
           if (!closed) report(uiText("Проверка Dante недоступна. Проверьте связь с сервером."))
