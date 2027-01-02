@@ -150,6 +150,22 @@ test('deleting the last unavailable NDI source opens a phone draft',()=>{
   assert.equal(next.kind,'phone')
 })
 
+test('подсветка сохраняет знаки внутри слов и находит отдельные части',async()=>{
+  const { Highlight } = renderModule('presentation/catalog/Highlight.tsx',{
+    './songMatches':await import('../frontend/src/presentation/catalog/songMatches.ts'),
+  })
+  const marked = (text,query) => {
+    const children = Highlight({text,query}).props.children
+    return [children].flat(Infinity).filter(child=>child.type==='mark').map(child=>child.props.children)
+  }
+  for (const query of ['dont turn',"don't turn",'don t turn'])
+    assert.deepEqual(marked('Don’t turn the copper dial',query),['Don’t turn'])
+  assert.deepEqual(marked('10,000 clocks turn', '10000'),['10,000'])
+  for (const spelling of ["God's",'Godʼs','God’s'])
+    assert.deepEqual(marked(spelling+' love for clocks','god love'),['God','love'])
+  assert.deepEqual(marked("We’re counting 10,000 gears",'10000 were'),['We’re','10,000'])
+})
+
 test('русские подписи нумерованных и следующих за припевом куплетов',async()=>{
   const {prepareEntry} = await import('../frontend/src/presentation/catalog/search.ts')
   const text = '1.\nХрупкий мостик из бумаги\nПрипев\nМелом нарисован снег\n2.\nДва бумажных берега\nПрипев\n\nМостик поднял паруса'
