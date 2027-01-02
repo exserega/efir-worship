@@ -2,6 +2,7 @@ import asyncio
 import importlib.util
 import logging
 from lzma import LZMAError
+import mimetypes
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -351,6 +352,10 @@ async def viewer(surface: Display, socket: WebSocket, screen: UUID | None = None
 # Чужая страница не должна показывать пульт в прозрачной рамке и ловить нажатия оператора.
 OWN_FRAMES = {"Content-Security-Policy": "frame-ancestors 'self'", "X-Frame-Options": "SAMEORIGIN"}
 
+
+# В реестре Windows для .js иногда указан text/plain.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 
 if (DIST / "assets").is_dir():
     app.mount("/assets", StaticFiles(directory=DIST / "assets"))
