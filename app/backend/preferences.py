@@ -17,3 +17,4 @@ class Preferences(BaseModel):
     startup_audience: bool = False
     startup_stage: bool = False
     propresenter_port: int | None = Field(default=None, ge=1, le=65535)
+    obs_background: bool = False

@@ -29,6 +29,7 @@ export const settings = {
   'screens.setup': { page: 'screens', label: uiText("Мониторы"), hint: uiText("Щёлкните монитор на схеме, чтобы назначить его выбранному выходу. «Определить экраны» выводит номер на каждом мониторе."), terms: uiText("led дисплей проектор схема") },
   'screens.outputs': { page: 'screens', label: uiText("Выходы"), hint: uiText("Зал, сцена и OBS. Название кнопки на пульте меняется щелчком по карандашу."), terms: uiText("зал сцена obs название на пульте включить") },
   'screens.shape': { page: 'screens', label: uiText("Форма экрана зала"), hint: uiText("Предпросмотр, плитки Писания и темы повторяют форму экрана. Выберите ту, что у проектора, телевизора или LED-экрана.") },
+  'screens.stream': { page: 'screens', label: uiText("Фон зала в OBS"), hint: uiText("Когда выключено, в OBS видны только слова и стихи, а камера остаётся за ними. Картинка или ролик на переднем плане выходят и в OBS."), terms: uiText("трансляция камера прозрачный фон эфир") },
   'audio.music': { page: 'audio', label: uiText("Музыка"), hint: uiText("Звучит с пульта. Для Dante Via выберите выход Via, для DVS в режиме WDM — нужную пару."), terms: uiText("dante via dvs звук аудиовыходы") },
   'audio.video': { page: 'audio', label: uiText("Звук роликов"), hint: uiText("Звучит из окна зала, при выключенном зале — с пульта. Предпросмотр и зеркало остаются без звука."), terms: uiText("видео ролики аудиовыходы") },
   'audio.device': { page: 'audio', label: uiText("Устройство") },

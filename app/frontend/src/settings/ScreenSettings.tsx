@@ -8,7 +8,7 @@ import { stageUrl } from '../stage/types'
 import { BrowserOutputs } from '../screens/BrowserOutputs'
 import { ScreenSetup } from '../screens/ScreenSetup'
 import { audience, type Displays } from '../screens/outputs'
-import { PageHead, Row, labelId } from './ui'
+import { PageHead, Row, Switch, labelId } from './ui'
 
 type Props = {
   state: State
@@ -37,7 +37,11 @@ export function ScreenSettings({ state, enabled, error, command, displays, targe
       <option value="8:3">{uiText("8:3 · широкий LED-экран")}</option>
     </select>
   </Row>
-  const outputs = <BrowserOutputs state={state} enabled={enabled} targets={targets} shape={shape}
+  const stream = <Row id="screens.stream" detail={prefs.obs_background ? uiText("Фон закрывает камеру") : uiText("За словами видна камера")}>
+    <Switch labelledBy={labelId('screens.stream')} checked={!!prefs.obs_background} disabled={!enabled || locked}
+      onChange={value => void command({action:'save_preferences', preferences:{...prefs,obs_background:value}})}/>
+  </Row>
+  const outputs = <BrowserOutputs state={state} enabled={enabled} targets={targets} shape={shape} stream={stream}
     onScreen={onScreen} onOpen={onOpen} command={command} onNotice={report}/>
   if (locked) return <div className="pref-virtual">
     <PageHead title={uiText("Экраны")}/>
@@ -58,7 +62,7 @@ export function ScreenSettings({ state, enabled, error, command, displays, targe
   const layers = extra ? extra.output.layers : state.program.layers
   return <>
     <ScreenSetup embedded state={state} displays={displays} initial={audience} enabled={enabled} shape={shape}
-      error={error} command={command} layouts={edit}/>
+      stream={stream} error={error} command={command} layouts={edit}/>
     {route && (route === stageUrl() || extra) && createPortal(
       <StageStudio backLabel={uiText("К настройкам")} templates={state.stage_templates ?? []} assigned={layers?.template}
         screen={extra?.id} screenName={extra?.name ?? uiText("Основная сцена")} enabled={enabled}

@@ -1,6 +1,6 @@
 import { closingQuote, uiText } from '../i18n.ts'
 import { CopyPlus, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Group, Pill, Row, Switch, type Tone } from '../settings/ui'
 import { entry as setting } from '../settings/catalog'
 import { OutputName } from './OutputNames'
@@ -14,6 +14,7 @@ type Props = {
   select: (slot: string) => void; assign: (slot: string, device: Device) => void
   toggle: (entry: Entry) => void; toggleObs: () => void
   addMirror: () => void; addStage: (name: string) => Promise<boolean>
+  stream?: ReactNode
 }
 
 export function outputState(entry: Entry, slot: Slot | undefined, armed: boolean): [Tone, string] {
@@ -84,5 +85,6 @@ export function OutputList(props: Props) {
       <span aria-hidden="true"/>
       <Switch label={uiText("Выход «OBS»")} checked={obs} disabled={!enabled} onChange={toggleObs}/>
     </Row>
+    {props.stream}
   </Group>
 }

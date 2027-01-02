@@ -238,6 +238,7 @@ export interface Preferences {
   startup_audience: boolean
   startup_stage: boolean
   propresenter_port: number | null
+  obs_background: boolean
 }
 
 export const defaultPreferences: Preferences = {
@@ -248,6 +249,7 @@ export const defaultPreferences: Preferences = {
   startup_audience: false,
   startup_stage: false,
   propresenter_port: null,
+  obs_background: false,
 }
 
 export interface State extends Version {

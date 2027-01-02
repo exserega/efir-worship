@@ -2,6 +2,7 @@
 
 import argparse
 from pathlib import Path
+from urllib.parse import urljoin
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -134,6 +135,37 @@ def check_logo(page, dialog, shots):
     assert after["outputs"]["audience"]["media"]["asset"]["id"] == logo_id
 
 
+def check_obs_background(page, shots):
+    """Фон зала не закрывает камеру в OBS, пока оператор сам этого не захочет."""
+    api = page.request
+    logo = state(api)["preferences"]["logo_asset_id"]
+    send(api, "arm", value=True)
+    send(api, "screen", surface="obs", value=True)
+    send(api, "publish", targets="program", slide_id="welcome")
+    send(api, "background", targets="program", asset_id=logo, fit="cover")
+    obs = page.context.browser.new_page()
+    track_feeds(obs)
+    obs.goto(urljoin(page.url, "/display/obs"))
+    expect(obs.locator(".viewer .lower-third")).to_be_visible()
+    expect(obs.locator(".viewer .cue-stage")).to_have_count(0)
+    dialog = open_settings(page)
+    sections(dialog).get_by_role("button", name="Экраны", exact=True).click()
+    switch = dialog.get_by_role("switch", name="Фон зала в OBS", exact=True)
+    expect(switch).not_to_be_checked()
+    switch.click()
+    expect(switch).to_be_checked()
+    expect(obs.locator(".viewer .cue-stage")).to_have_count(1)
+    capture(page, shots, "page-screens-obs")
+    switch.click()
+    expect(obs.locator(".viewer .cue-stage")).to_have_count(0)
+    send(api, "background", targets="program", asset_id=None)
+    send(api, "screen", surface="obs", value=False)
+    close_feeds(obs)
+    obs.close()
+    page.keyboard.press("Escape")
+    expect(dialog).to_be_hidden()
+
+
 def check_connection(page, shots):
     dialog = open_settings(page)
     startup = dialog.get_by_role("switch", name="Включать сцену", exact=True)
@@ -261,6 +293,7 @@ def check_browser(page, shots):
     check_pages(page, dialog, shots)
     check_search_and_hint(page, dialog, shots)
     check_logo(page, dialog, shots)
+    check_obs_background(page, shots)
     check_connection(page, shots)
 
 

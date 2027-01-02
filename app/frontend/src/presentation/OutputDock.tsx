@@ -2,7 +2,7 @@ import { uiText } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import { PanelBoundary } from '../recovery/PanelBoundary'
 import { useOutputFade } from '../display/useOutputFade'
-import { materialFor } from '../display/frame'
+import { hiddenInObs, materialFor } from '../display/frame'
 import { displayVerse } from '../display/verseLayout'
 import { protectionHint, useProtected } from './serviceGuard'
 import { MonitorControls, OutputWarning } from './MonitorControls'
@@ -118,8 +118,9 @@ export function OutputDock({ step, systemKeys, songs, status, onStatus, preferen
   const template = monitored === 'stage' && layers?.template
   const view = source?.view
   const live = materialFor(monitored, source, layers)
-  const media = template || (monitored === 'audience' && view?.audience === 'slide') || stageMode === 'lyrics' || stageMode === 'timer' ? null : preview ? program.media
-    : !showing ? null : activeOutput.frozen ? activeOutput.held_media : activeOutput.media
+  const cue = preview ? program.media : !showing ? null : activeOutput.frozen ? activeOutput.held_media : activeOutput.media
+  const media = template || (monitored === 'audience' && view?.audience === 'slide') || stageMode === 'lyrics' || stageMode === 'timer' ||
+    hiddenInObs(state, monitored, cue) ? null : cue
   const scope = draft || template || (!preview && activeOutput.black) ? null : [state.epoch, monitorTarget, monitorMode].join('/')
   const fade = useOutputFade(scope, live, media)
   const hall = state.outputs.audience

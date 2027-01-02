@@ -13,13 +13,14 @@ import './screens.css'
 
 type Props = {
   shape?: ReactNode
+  stream?: ReactNode
   state:State; displays:Displays; initial:string; enabled:boolean; error:string
   command:(command:Command)=>Promise<boolean>; layouts:(route:string)=>void
 } & ({embedded:true; close?:never} | {embedded?:false; close:()=>void})
 
 const testHint = uiText("На выбранном мониторе появится тестовое изображение на 10 секунд. Оно временно закроет показ.")
 
-export function ScreenSetup({ embedded, state, displays, initial, enabled, error, close, command, layouts, shape }: Props) {
+export function ScreenSetup({ embedded, state, displays, initial, enabled, error, close, command, layouts, shape, stream }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [selection, select] = useState(initial)
   const [mirror, addMirror] = useState('')
@@ -92,7 +93,7 @@ export function ScreenSetup({ embedded, state, displays, initial, enabled, error
     <OutputList entries={entries} slots={slots} devices={devices} selected={slot} armed={!!state.armed}
       enabled={enabled} obs={obs} select={select} assign={assign} toggle={toggle}
       toggleObs={() => void command({ action:'screen', surface:'obs', value:!obs })}
-      addMirror={() => { const id = mirror || crypto.randomUUID(); addMirror(id); select(id) }}
+      stream={stream} addMirror={() => { const id = mirror || crypto.randomUUID(); addMirror(id); select(id) }}
       addStage={async name => {
         const screen = crypto.randomUUID()
         if (!await command({action:'stage_edit',operation:{kind:'create',screen,name}})) return false

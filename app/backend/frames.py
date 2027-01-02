@@ -50,6 +50,9 @@ def output_frame(state: "State", surface: Display, stage_id: UUID | None = None)
         mode, material = "frozen", output.held
         upcoming = output.held_next if surface == "stage" else None
         media = output.held_media
+    if surface == "obs" and media and not media.clip and not state.preferences.obs_background:
+        # В OBS слова ложатся на камеру, фон закрыл бы её. Кадр переднего плана показываем.
+        media = None
     layers = ShowLayers()
     if mode in ("live", "frozen"):
         view = material.view if material else None

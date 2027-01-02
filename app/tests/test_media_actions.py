@@ -178,7 +178,7 @@ class ShelfTest(TestCase):
         self.assertEqual(updated.program.media.asset.id, picture.id)
         self.assertIsNone(updated.program.base_id)
         self.assertEqual(output_frame(updated, "audience").media.asset.id, clip.id)
-        self.assertEqual(output_frame(updated, "obs").media.asset.id, picture.id)
+        self.assertEqual(output_frame(updated, "stage").media.asset.id, picture.id)
         self.assertIsNone(output_frame(updated, "scripture").media)
         self.assertTrue(self.store.advance_timed_layers(deadline(updated.program.media)))
         self.assertIsNone(self.store.state.program.media)

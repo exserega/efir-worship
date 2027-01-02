@@ -9,6 +9,7 @@ import { OutputName } from './OutputNames'
 
 type Props = {
   shape?: ReactNode
+  stream?: ReactNode
   state: State; enabled: boolean; targets: Surface[]; command: (payload: Command) => Promise<boolean>
   onScreen: (surface: Surface) => void; onOpen?: (surface: Surface) => void; onNotice: (message: string) => void
 }
@@ -16,7 +17,7 @@ type Props = {
 const roles = { audience: 'audience', stage: 'stage', obs: 'obs' } as const
 
 /** Выходы без назначения мониторов: браузер, репетиция и режим служения. */
-export function BrowserOutputs({ state, enabled, targets, command, onScreen, onOpen, onNotice, shape }: Props) {
+export function BrowserOutputs({ state, enabled, targets, command, onScreen, onOpen, onNotice, shape, stream }: Props) {
   const locked = useProtected()
   function describe(target: Surface): [Tone, string] {
     const output = state.outputs[target]
@@ -48,7 +49,7 @@ export function BrowserOutputs({ state, enabled, targets, command, onScreen, onO
           <ExternalLink size={15} aria-hidden="true"/>{uiText("Открыть окно")}</a>}
         <Switch label={uiText("Выход «") + surfaceNames[target] + closingQuote} checked={targets.includes(target)}
           disabled={!enabled || locked} onChange={() => onScreen(target)}/>
-      </Row>{target === 'audience' && shape}</Fragment>
+      </Row>{target === 'audience' && shape}{target === 'obs' && stream}</Fragment>
     })}
     {state.stages?.map(s => {
       const on = Boolean(state.armed && s.output.enabled)

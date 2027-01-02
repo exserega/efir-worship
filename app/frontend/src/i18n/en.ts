@@ -1,4 +1,9 @@
 export const english: Record<string, string> = {
+  "Фон зала в OBS": "Background in OBS",
+  "Когда выключено, в OBS видны только слова и стихи, а камера остаётся за ними. Картинка или ролик на переднем плане выходят и в OBS.": "When this is off, OBS gets only the words, and the camera stays visible behind them. A picture or a clip in the foreground appears in OBS too.",
+  "трансляция камера прозрачный фон эфир": "stream camera transparent background lower third",
+  "Фон закрывает камеру": "The background covers the camera",
+  "За словами видна камера": "The camera stays visible behind the words",
   "Искать в Библии «": "Search the Bible for “",
   "Компонент не установлен": "Not installed",
   "Выберите файл Библии в формате JSON, SQLite или ZIP.": "Choose a Bible file in JSON, SQLite or ZIP format.",

@@ -109,6 +109,7 @@ dialog.screen-setup > header strong { margin-right: auto; font-size: 14px; font-
 }
 [data-setting="screens.outputs"] .pref-control select { width: 190px; }
 .pref-virtual [data-setting="screens.outputs"] .pref-row .pref-control { display: flex; }
+[data-setting="screens.outputs"] .pref-control > .pref-switch:only-child { grid-column: -2 / -1; }
 .screen-add { display: flex; align-items: center; flex: 1; gap: 8px; }
 .screen-add input { flex: 1; }
 .pref-window { display: inline-flex; align-items: center; gap: 5px; height: 28px; border-radius: 6px; }
