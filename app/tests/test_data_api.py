@@ -1,11 +1,13 @@
 import asyncio
 import json
 import os
+import shutil
 import sqlite3
 from contextlib import closing
 from datetime import datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from time import monotonic
 from unittest import TestCase
 from unittest.mock import patch
 from urllib.parse import urlsplit
@@ -100,11 +102,39 @@ class DataTest(TestCase):
         self.assertEqual(list(folder.iterdir()), [])
 
     def test_local_origin_is_required_for_data_actions(self):
-        for path in ("/api/data/backup", "/api/data/reveal?target=database"):
+        for path in ("/api/data/backup", "/api/data/reveal?target=database", "/api/data/settle"):
             for origin in (None, "http://example.org"):
                 with self.subTest(path=path, origin=origin):
                     self.assertEqual(self.request("POST", path, origin)[0], 403)
         self.assertFalse(backup_folder(self.store).exists())
+
+    def test_settle_makes_the_main_file_complete_and_recent(self):
+        apply(self.store, "library", operation=dict(kind="create_presentation", title="Новая песня"))
+        path = self.store.path
+        old = 1_600_000_000
+        os.utime(path, (old, old))
+        self.assertEqual(self.request("POST", "/api/data/settle", ORIGIN), (200, True))
+        self.assertEqual(Path(f"{path}-wal").stat().st_size, 0)
+        self.assertGreater(path.stat().st_mtime, old)
+        copy = path.with_name("copy.sqlite3")
+        shutil.copyfile(path, copy)
+        with closing(sqlite3.connect(copy)) as db:
+            document = db.execute("SELECT document FROM state").fetchone()[0]
+            self.assertEqual(json.loads(document), self.store.state.model_dump(mode="json"))
+        with closing(Store(copy)) as reopened:
+            self.assertIn("Новая песня", [p.title for p in reopened.state.library.presentations])
+
+    def test_settle_does_not_wait_for_a_stuck_reader(self):
+        timeout = self.store.db.execute("PRAGMA busy_timeout").fetchone()[0]
+        with closing(sqlite3.connect(self.store.path)) as reader:
+            reader.execute("BEGIN")
+            reader.execute("SELECT document FROM state").fetchone()
+            apply(self.store, "arm", value=True)
+            started = monotonic()
+            self.assertEqual(self.request("POST", "/api/data/settle", ORIGIN), (200, False))
+            self.assertLess(monotonic() - started, 2)
+        self.assertEqual(self.store.db.execute("PRAGMA busy_timeout").fetchone()[0], timeout)
+        self.assertEqual(self.request("POST", "/api/data/settle", ORIGIN), (200, True))
 
     def test_only_full_disk_is_reported_as_507(self):
         command = json.dumps(dict(id="afc6f932-0997-4e93-88b4-204ff972b4ac", action="arm", value=True,
