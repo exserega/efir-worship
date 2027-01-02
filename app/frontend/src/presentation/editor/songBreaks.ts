@@ -1,5 +1,5 @@
 import { closingQuote, uiText } from '../../i18n.ts'
-import { gap, headingNumber, section, songLines, songRows, verseName } from './songHeading.ts'
+import { gap, headingNumber, lead, refrain, section, songLines, songRows, verseName } from './songHeading.ts'
 
 const ccli = /^(?:CCLI\s+(?:Song|License)\b|For use solely with the SongSelect)/i
 function songCredits(text:string) {
@@ -53,72 +53,147 @@ interface Line {
 // Инструментальные части без слов не требуют пустого кадра.
 const instrumental = /^(?:\d+ |[IVX]+ )?(?:интро|вступление|проигрыш|соло|инстр|инструментал|вставка|пауза|интерлюдия|аутро|intro|outro|solo|instrumental|interlude|break|кіріспе|програш|вступ)(?: |$)/iu
 
+// После пустой строки под проигрышем идёт уже следующий куплет.
+const between = /^(?:\d+ |[IVX]+ )?(?:проигрыш|инструментал|инстр|интерлюдия|вставка|пауза|програш|instrumental|interlude|break)(?: |$)/iu
+
+interface Part {
+  name: string
+  apart: boolean
+  played: boolean
+  stanzas: string[][]
+}
+
+// Раздел начинается заголовком, пустая строка делит его на строфы. У первой части заголовка нет.
+function songParts(rows: ReturnType<typeof songRows>) {
+  const parts: Part[] = []
+  const open = (name: string) => parts.push({name, apart:false, played:false, stanzas:[]})
+  open('')
+  let inside = false
+  for (const row of rows) {
+    const part = parts[parts.length-1]
+    if (row.kind === 'chords') part.played ||= !part.stanzas.length
+    else if (row.kind === 'line' && !/^[-—]$/.test(row.text)) {
+      if (!inside) part.stanzas.push([])
+      part.stanzas[part.stanzas.length-1].push(row.text)
+      inside = true
+    } else {
+      inside = false
+      if (row.kind === 'heading') open(row.name)
+      else part.apart ||= !part.stanzas.length
+    }
+  }
+  return parts
+}
+
+const words = (text: string): string[] => text.normalize('NFKD').toLowerCase().replace(/\p{M}/gu,'').match(/[\p{L}\p{N}]+/gu) ?? []
+
+// В длинной строке может отличаться одно слово: «О, вернись домой, мой брат».
+function sameLine(line: string[], other: string[]) {
+  const rest = [...other]
+  const shared = line.filter(word => {
+    const at = rest.indexOf(word)
+    if (at >= 0) rest.splice(at,1)
+    return at >= 0
+  })
+  const length = Math.max(line.length,other.length)
+  return shared.length >= length - (length > 4 ? 1 : 0)
+}
+
+// Тот же припев записывают с другой запятой, прописными буквами или с новой строкой. Хватает начала строфы.
+function alike(stanza: string[], other: string[]) {
+  const rows = stanza.slice(0,8).map(words), known = other.slice(0,40).map(words)
+  return rows.filter(line => known.some(each => sameLine(line,each))).length*2 >= rows.length
+}
+
+const size = (stanzas: string[][]) => stanzas.reduce((sum,rows) => sum+rows.length,0)
+// «1 Куплет» и «Куплет 1» ссылаются на одни слова, подпись берём из каждого заголовка.
+const sectionKey = (name: string) => name.toLowerCase().replace(/^(\d+|[ivx]+) (.+)$/, '$2 $1')
+
 // Непустые строки перевода связаны с исходными до изменения границ кадров.
 export function parseSong(input: string, fallback: string, agape = false) {
   const {lyrics,credits} = agape ? {lyrics:input} : songCredits(input)
+  const parts = songParts(songRows(lyrics, agape))
+  const tooLong = uiText("Разделите текст на несколько песен")
+  if (parts.reduce((sum,part) => sum+size(part.stanzas),0) > 3000) return {lines:[], pairs:0, error:tooLong}
+  const unmarked = !agape && parts.every(part => headingNumber(part.name) === null)
   const lines: Line[] = []
-  const known = new Map<string, Line[]>()
-  let section = fallback
-  let pending = false
-  let played = false
-  let current: Line[] = []
-  let hard = false
+  const known = new Map<string, Line[]>(), first = new Map<string, Line[]>()
+  const compact = new Set<string>()
+  const waiting: {at:number; key:string; name:string}[] = []
   let pairs = 0
   let error = ''
-  let verses = 0
-  let apart = false
-  let marked = false
-  const compact = new Set<string>()
-  // «1 Куплет» и «Куплет 1» ссылаются на одни слова, подпись берём из каждого заголовка.
-  const name = () => section.toLowerCase().replace(/^(\d+|[ivx]+) (.+)$/, '$2 $1')
-  function finish() {
-    const key = name()
-    if (pending) {
-      const repeat = known.get(key)
-      if (repeat) {
-        if (lines.length + repeat.length > 3000) error = uiText("Разделите текст на несколько песен")
-        else lines.push(...repeat.map(line => ({ ...line, section })))
-      } else if (!agape && !played && !instrumental.test(section)) error = uiText("Добавьте текст раздела «") + section + closingQuote
-    } else if (current.length) known.set(key, current)
-    current = []
-    played = false
+  let verses = Math.min(parts[0].stanzas.length, 1)
+
+  function add(name: string, stanzas: string[][]) {
+    const key = sectionKey(name)
+    const own = stanzas.flatMap((rows,i) => rows.map((text,j) => ({text, section:name, start:!i && !j, hard:i > 0 && !j, pair:pairs++})))
+    if (!own.length) return
+    lines.push(...own)
+    known.set(key,own)
+    if (!first.has(key)) first.set(key,own)
   }
-  const rows = songRows(lyrics, agape)
-  const unmarked = !agape && !rows.some(row => row.kind === 'heading' && headingNumber(row.name) !== null)
-  for (const row of rows) {
-    if (row.kind === 'chords') { played ||= pending; continue }
-    if (row.kind === 'break' || (row.kind === 'line' && /^[-—]$/.test(row.text))) {
-      hard = apart = true
-      continue
+
+  function repeat(own: Line[], name: string, at = lines.length) {
+    if (lines.length + own.length > 3000) error = tooLong
+    else lines.splice(at, 0, ...own.map(line => ({...line, section:name})))
+  }
+
+  // Сколько строф под заголовком принадлежат припеву. Остальные — куплет без заголовка, ноль означает ссылку на припев.
+  function chorusStanzas(i: number) {
+    const {name,apart,stanzas} = parts[i], key = sectionKey(name)
+    const shared = (other: string[]) => {
+      const end = stanzas.findIndex(rows => !alike(rows,other))
+      return end < 0 ? stanzas.length : end
     }
-    if (row.kind === 'heading') {
-      finish()
-      section = row.name
-      const n = headingNumber(section)
-      if (n !== null) verses = Math.max(verses, n || 1)
-      pending = marked = true
-      apart = false
-      continue
-    }
+    const before = known.get(key)
+    const same = before ? shared(before.map(line => line.text)) : 0
     // Пустая строка отличает ссылку на припев от новой редакции его слов.
-    if (!agape && marked && apart) {
-      const key = name(), words = known.get(key)
-      const again = words && words[0].text !== row.text && headingNumber(section) === null && (unmarked || compact.has(key))
-      if (pending ? again : unmarked) {
-        finish()
-        section = verseName(++verses)
-        marked = false
-      }
-    } else if (pending && !known.has(name())) compact.add(name())
-    if (!marked && !verses) verses = 1
-    pending = apart = false
-    const line = { text: row.text, section, start: !current.length, hard, pair: pairs++ }
-    lines.push(line)
-    current.push(line)
-    hard = false
-    if (lines.length > 3000) return { lines: [], pairs: 0, error: uiText("Разделите текст на несколько песен") }
+    if (before && !same && apart && (unmarked || compact.has(key))) return 0
+    if (!unmarked) return stanzas.length
+    if (same) return same
+    const later = parts.slice(i+1).find(part => part.stanzas.length && sectionKey(part.name) === key)
+    const again = later ? shared(later.stanzas.flat()) : 0
+    const next = parts[i+1]?.name
+    if (again || stanzas.length === 1) return again || 1
+    // Перед мостом и концовкой стоит скорее вторая половина припева.
+    if (next && !refrain.test(next) && !lead.test(next)) return stanzas.length
+    // Новый куплет примерно такой же длины, как первый. Лишние строфы перед ним относятся к припеву.
+    const verse = size(parts[0].stanzas)
+    let own = 1
+    if (next && verse) while (own < stanzas.length-1 &&
+      Math.abs(size(stanzas.slice(own+1))-verse) < Math.abs(size(stanzas.slice(own))-verse)) own++
+    return own
   }
-  finish()
+
+  for (const [i,{name,apart,played,stanzas}] of parts.entries()) {
+    if (!i) {
+      add(fallback,stanzas)
+      continue
+    }
+    const key = sectionKey(name), number = headingNumber(name)
+    if (number !== null) verses = Math.max(verses, number || 1)
+    const own = agape || !stanzas.length ? stanzas.length : refrain.test(name) ? chorusStanzas(i) :
+      unmarked && apart && between.test(name) ? 0 : stanzas.length
+    if (own) {
+      if (!apart && !known.has(key)) compact.add(key)
+      add(name,stanzas.slice(0,own))
+    } else {
+      const before = known.get(key)
+      // Второй такой же заголовок подряд продолжает первый.
+      const doubled = !before && parts[i+1] && sectionKey(parts[i+1].name) === key
+      if (before) repeat(before,name)
+      else if (!agape && !doubled && !played && !instrumental.test(name)) waiting.push({at:lines.length,key,name})
+    }
+    if (own < stanzas.length) add(verseName(++verses), stanzas.slice(own))
+  }
+  // Слова раздела могут стоять и ниже первой ссылки на него. Единственный припев подходит под любое название припева.
+  const choruses = Array.from(first.keys()).filter(key => refrain.test(key))
+  for (const {at,key,name} of waiting.reverse()) {
+    const own = first.get(!first.has(key) && choruses.length === 1 && refrain.test(name) ? choruses[0] : key)
+    if (own) repeat(own,name,at)
+    else error ||= uiText("Добавьте текст раздела «") + name + closingQuote
+  }
+  if (lines.length > 3000) return {lines:[], pairs:0, error:tooLong}
   return { lines, pairs, error, credits }
 }
 
