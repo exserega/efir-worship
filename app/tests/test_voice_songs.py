@@ -49,13 +49,13 @@ class VoiceSongTest(IsolatedAsyncioTestCase):
             stop.assert_awaited_once_with(process)
             self.assertIsNone(engine.standby)
 
-    async def relay(self, route, *events):
+    async def relay(self, route, *events, heard="строка", english=False):
         socket = SimpleNamespace(query_params={"transcript": "1"}, send_json=AsyncMock())
-        suggestions = Mock(context="current", notice=None, is_command=False)
+        suggestions = Mock(context="current", notice=None, is_command=False, english=english)
         suggestions.segment.return_value = []
         reader = asyncio.StreamReader()
         for kind in events:
-            event = dict(type=kind, heads={"raw": "строка", "e2e": "Строка."})
+            event = dict(type=kind, heads={"raw": heard})
             reader.feed_data((json.dumps(event)+"\n").encode())
         reader.feed_eof()
         await relay_results(socket, reader, asyncio.Event(), suggestions, route=route)
@@ -66,6 +66,12 @@ class VoiceSongTest(IsolatedAsyncioTestCase):
         self.assertEqual([e["type"] for e in events], ["lyrics", "lyrics", "transcript", "suggestions"])
         self.assertEqual([(e["text"], e["final"]) for e in events[:2]], [("строка", False), ("строка", True)])
         suggestions.segment.assert_called_once()
+
+    async def test_numbers_of_the_russian_model_become_lyrics(self):
+        events, _ = await self.relay(VoiceRoute("auto"), "segment", heard="7 светильников горят")
+        self.assertEqual([e["text"] for e in events[:2]], ["семь светильников горят", "7 светильников горят"])
+        events, _ = await self.relay(VoiceRoute("songs"), "segment", heard="route 66", english=True)
+        self.assertEqual(events[0]["text"], "route 66")
 
     async def test_switch_drops_inflight_segments_until_reset_without_losing_credits(self):
         route = VoiceRoute("scripture")

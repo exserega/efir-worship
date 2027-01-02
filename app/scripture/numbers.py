@@ -1,3 +1,5 @@
+import re
+
 from .books import normalize
 
 
@@ -32,6 +34,37 @@ VALUES = {word: (value, False) for value, forms in CARDINAL for word in forms.sp
 VALUES.update({stem + end: (value, True) for value, stem in ORDINAL_STEMS for end in ENDINGS})
 VALUES.update({word: (3, True) for word in
                "третий третья третье третьей третьего третьему третьем третьим третью третьи третьих".split()})
+
+# The first form of every number, the way the Russian model turns it into digits.
+SPOKEN = {value: forms.split()[0] for value, forms in CARDINAL}
+SPOKEN.update({300: "триста", 400: "четыреста", 500: "пятьсот", 600: "шестьсот",
+               700: "семьсот", 800: "восемьсот", 900: "девятьсот"})
+DIGITS = re.compile(r"(?<!\d)(?:[1-9]\d{0,2}(?: \d{3})+|[1-9]\d*)(?!\d)")
+
+
+def _below_thousand(number: int) -> list[str]:
+    tail = number % 100
+    parts = (number - tail, tail) if tail <= 20 else (number - tail, tail - tail % 10, tail % 10)
+    return [SPOKEN[part] for part in parts if part]
+
+
+def _in_words(match: re.Match) -> str:
+    number = int(match[0].replace(" ", ""))
+    if number >= 1_000_000:
+        return match[0]
+    thousands, rest = divmod(number, 1000)
+    found = []
+    if thousands:
+        found = _below_thousand(thousands) if thousands > 1 else []
+        found = [{"один": "одна", "два": "две"}.get(word, word) for word in found]
+        last = 0 if 10 < thousands % 100 < 20 else thousands % 10
+        found.append("тысяча" if last == 1 else "тысячи" if last in (2, 3, 4) else "тысяч")
+    return " ".join(found + _below_thousand(rest))
+
+
+def spelled(text: str) -> str:
+    """«7 светильников» → «семь светильников». Lyrics and verses are written in words, the model prefers digits."""
+    return DIGITS.sub(_in_words, text)
 
 
 def match_number(tokens: list[str], start: int):

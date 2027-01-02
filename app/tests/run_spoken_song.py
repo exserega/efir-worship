@@ -1,4 +1,4 @@
-"""English song following through the real offline worker, using spoken test data."""
+"""Song following through the real offline worker in English or Russian, using spoken test data."""
 import argparse
 import json
 from pathlib import Path
@@ -10,24 +10,34 @@ from playwright.sync_api import expect, sync_playwright
 
 from run_editor_browser import prepare, preview, send
 
-# Plain diagnostic sentences. The slide and the spoken forms intentionally differ.
-LINES = [
-    ("We’re walking down the quiet railway platform", "We are walking down the quiet railway platform"),
-    ("I'll meet you near the old station tomorrow", "I will meet you near the old station tomorrow"),
-    ("They’ve opened all the windows in the morning", "They have opened all the windows in the morning"),
-    ("The people waited for the final signal", ""),
-]
+# Plain diagnostic sentences. The slide and what the recognizer writes intentionally differ:
+# contractions in English, digits instead of number words in Russian.
+LINES = {
+    "en": [
+        ("We’re walking down the quiet railway platform", "We are walking down the quiet railway platform"),
+        ("I'll meet you near the old station tomorrow", "I will meet you near the old station tomorrow"),
+        ("They’ve opened all the windows in the morning", "They have opened all the windows in the morning"),
+        ("The people waited for the final signal", ""),
+    ],
+    "ru": [
+        ("За лето мы прошли пешком десять тысяч шагов", "За лето мы прошли пешком десять тысяч шагов"),
+        ("На старом мосту зажгли семь фонарей", "На старом мосту зажгли семь фонарей"),
+        ("Утром ветер стих, и дети вышли к морю", "Утром ветер стих, и дети вышли к морю"),
+        ("Все ждали последнего сигнала", ""),
+    ],
+}
+VOICES = {"en": "Microsoft Zira Desktop", "ru": "Microsoft Irina Desktop"}
 ORDER = [("v1", 0), ("c1", 1), ("c2", 1), ("v2", 2), ("end", 3)]
 
 
-def microphone(folder):
+def microphone(folder, language):
     # Generate once per sentence, then replay the identical chorus twice.
     script = r"""
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Speech
 $speaker = New-Object System.Speech.Synthesis.SpeechSynthesizer
 try {
-    $speaker.SelectVoice('Microsoft Zira Desktop')
+    $speaker.SelectVoice('VOICE')
     $speaker.Rate = -1
     $format = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(16000,
         [System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen, [System.Speech.AudioFormat.AudioChannel]::Mono)
@@ -40,8 +50,9 @@ try {
     }
 } finally { $speaker.Dispose() }
 """
-    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
-                   cwd=folder, input=json.dumps([spoken for _, spoken in LINES if spoken]), text=True, check=True)
+    subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                    script.replace("VOICE", VOICES[language])],
+                   cwd=folder, input=json.dumps([spoken for _, spoken in LINES[language] if spoken]), text=True, check=True)
     audio = folder / "microphone.wav"
     with wave.open(str(audio), "wb") as out:
         out.setparams((1, 2, 16000, 0, "NONE", "not compressed"))
@@ -55,14 +66,14 @@ try {
     return audio
 
 
-def exercise(page):
+def exercise(page, language):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     prepare(page.request)
     state = send(page.request, "library", operation=dict(kind="create_presentation",
                                                          title="Speech check", add_to_plan=True))
     slides = [dict(id=key, section="Chorus" if number == 1 else "Verse", kind="song",
-                   title="Speech check", text=LINES[number][0]) for key, number in ORDER]
+                   title="Speech check", text=LINES[language][number][0]) for key, number in ORDER]
     send(page.request, "save_deck", presentation_id=state["library"]["presentation_id"],
          before=state["plan"], slides=slides)
 
@@ -73,7 +84,7 @@ def exercise(page):
     desk.locator(".song-transport select").select_option("songs")
     options = desk.locator(".song-transport button[aria-expanded]")
     options.click()
-    desk.get_by_label("Spoken language").select_option("en")
+    desk.get_by_label("Spoken language").select_option(language)
     desk.get_by_label("Source").select_option("browser")
     options.click()
     desk.locator(".song-power").click()
@@ -93,20 +104,22 @@ def exercise(page):
     expect(desk.locator(".song-power")).to_have_text("Turn on", timeout=12000)
     assert not errors, errors
     assert seen == [key for key, _ in ORDER], seen
-    print("PASS: spoken English, contractions, repeated chorus and program order", seen)
+    print(f"PASS: spoken lines ({language}), a repeated chorus and the program order", seen)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dist", type=Path, default=Path(__file__).resolve().parents[1] / "frontend/dist")
+    parser.add_argument("--language", choices=LINES, default="en")
     args = parser.parse_args()
     with TemporaryDirectory() as root, preview(args.dist.resolve()) as url, sync_playwright() as pw:
-        audio = microphone(Path(root))
+        audio = microphone(Path(root), args.language)
         browser = pw.chromium.launch(channel="chrome", args=[
             "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
             f"--use-file-for-fake-audio-capture={audio}%noloop", "--mute-audio",
         ])
         try:
-            exercise(browser.new_page(base_url=url, viewport=dict(width=1920, height=1080), reduced_motion="reduce"))
+            exercise(browser.new_page(base_url=url, viewport=dict(width=1920, height=1080), reduced_motion="reduce"),
+                     args.language)
         finally:
             browser.close()

@@ -3,6 +3,7 @@ from difflib import SequenceMatcher
 from scripture import english_speech
 from scripture.commands import VerseRequest, split_version, verse_request
 from scripture.grammar import Address
+from scripture.numbers import spelled
 from scripture.quotes import eligible, english_excerpt, excerpt, query_groups, rank_quote
 from scripture.resolve import SpeechContext, interpret
 
@@ -133,6 +134,9 @@ class VoiceSuggestions:
             return []
         if raw and formatted and SequenceMatcher(a=raw, b=formatted, autojunk=False).ratio() < 0.7:
             return []
+        if not self.english:
+            # Числа в Библии записаны словами. Сами по себе цифры не делают фразу достаточно длинной.
+            tokens = excerpt(spelled(heads.get("e2e", "").strip() or heads.get("raw", "")))[-26:]
         rows = self.store.quote_pool(tokens, self.translation, query_groups(tokens))
         matches = {}
         for verse, stats in rank_quote(tokens, rows, tokenize):
