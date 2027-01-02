@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Камера · Эфир</title>
+<title></title>
 <style>
 * {box-sizing:border-box}
 body {margin:0 auto;max-width:600px;padding:20px;background:#141618;color:#fff;font:16px/1.4 system-ui}
@@ -10,18 +10,68 @@ button:disabled {opacity:.6} #stop {background:#802e32;color:white} p {min-heigh
 #test {display:block;background:#293540;color:#e1ecf4;margin-top:12px}
 #test[hidden] {display:none} button:focus-visible {outline:2px solid white;outline-offset:2px}
 </style></head><body>
-<h1>Камера · Эфир</h1>
+<h1></h1>
 <video autoplay muted playsinline></video>
-<p role="status">Проверьте изображение. Передаётся только видео, без звука.</p>
-<button id="start">Включить камеру</button> <button id="stop" hidden>Отключить</button>
-<button id="test">Проверить без камеры</button>
+<p role="status"></p>
+<button id="start"></button> <button id="stop" hidden></button>
+<button id="test"></button>
 <script>
+const language = ['ru','be','kk','ky','tg','uz'].includes(navigator.language.toLowerCase().split('-')[0]) ? 'ru' : 'en'
+const copy = {
+  ru: {
+    title: 'Камера · Эфир',
+    check: 'Проверьте изображение. Передаётся только видео, без звука.',
+    start: 'Включить камеру',
+    stop: 'Отключить',
+    test: 'Проверить без камеры',
+    fallback: 'Переходим на передачу по HTTPS…',
+    connecting: 'Соединяемся с пультом по Wi-Fi…',
+    sending: 'Видео передаётся. Оставьте страницу открытой.',
+    waiting: 'Ожидаем подтверждения оператора…',
+    closed: 'Соединение закрыто. Получите новый QR у оператора.',
+    pattern: 'Эфир · Проверка связи',
+    send: 'Передать оператору',
+    testPreview: 'Передайте рисунок на ПК. Камера и микрофон выключены.',
+    preview: 'Изображение пока видно только вам.',
+    unsupported: 'Этот браузер не поддерживает тестовый рисунок.',
+    unavailable: 'Камера недоступна. Проверьте разрешение камеры и доверие к сертификату.',
+    off: 'Камера выключена.',
+    scan: 'Отсканируйте QR в настройках видеоввода.',
+  },
+  en: {
+    title: 'Camera · Efir',
+    check: 'Check the picture. Only video is sent, without sound.',
+    start: 'Turn on camera',
+    stop: 'Disconnect',
+    test: 'Test without camera',
+    fallback: 'Switching to HTTPS…',
+    connecting: 'Connecting to the desk over Wi-Fi…',
+    sending: 'Sending video. Keep this page open.',
+    waiting: 'Waiting for operator approval…',
+    closed: 'Connection closed. Ask the operator for a new QR code.',
+    pattern: 'Efir · Connection test',
+    send: 'Send to operator',
+    testPreview: 'Send the test image to the PC. The camera and microphone are off.',
+    preview: 'Only you can see the picture for now.',
+    unsupported: 'This browser can’t show the test image.',
+    unavailable: 'Camera unavailable. Check camera permissions and certificate trust.',
+    off: 'Camera off.',
+    scan: 'Scan the QR code in the video input settings.',
+  },
+}[language]
+document.documentElement.lang = language
+document.title = copy.title
+document.querySelector('h1').textContent = copy.title
 const token = location.hash.slice(1)
 history.replaceState(null,'','/')
 const video = document.querySelector('video'), statusText = document.querySelector('p')
 const begin = document.querySelector('#start'), end = document.querySelector('#stop')
 const canvas = document.createElement('canvas'), ctx = canvas.getContext('2d')
 const test = document.querySelector('#test')
+statusText.textContent = copy.check
+begin.textContent = copy.start
+end.textContent = copy.stop
+test.textContent = copy.test
 let stream, socket, timer, lock, peer, heartbeat, deadline, ticker
 function stopPeer() {
   clearTimeout(deadline)
@@ -44,11 +94,11 @@ function closeCamera(message) {
 function fallback() {
   if (!peer) return
   stopPeer()
-  statusText.textContent = 'Переходим на передачу по HTTPS…'
+  statusText.textContent = copy.fallback
   if (socket.readyState === 1) socket.send('fallback')
 }
 async function offerVideo() {
-  statusText.textContent = 'Соединяемся с пультом по Wi-Fi…'
+  statusText.textContent = copy.connecting
   try {
     const pc = peer = new RTCPeerConnection({ iceServers: [] })
     pc.addTrack(stream.getVideoTracks()[0], stream)
@@ -74,7 +124,7 @@ async function acceptVideo(sdp) {
       clearInterval(heartbeat)
       socket.send('connected')
       heartbeat = setInterval(() => { if (socket.readyState === 1) socket.send('alive') }, 6000)
-      statusText.textContent = 'Видео передаётся. Оставьте страницу открытой.'
+      statusText.textContent = copy.sending
     } else if (pc.connectionState === 'failed') fallback()
     else if (pc.connectionState === 'disconnected') {
       clearTimeout(deadline)
@@ -93,16 +143,16 @@ function sendFrame() {
 }
 function connect() {
   begin.hidden = true
-  statusText.textContent = 'Ожидаем подтверждения оператора…'
+  statusText.textContent = copy.waiting
   socket = new WebSocket('wss://' + location.host + '/camera')
   socket.onopen = () => socket.send(token)
-  socket.onclose = () => closeCamera('Соединение закрыто. Получите новый QR у оператора.')
+  socket.onclose = () => closeCamera(copy.closed)
   socket.onmessage = event => {
     if (event.data === 'setup') return void offerVideo()
     if (event.data.startsWith('answer:')) return void acceptVideo(event.data.slice(7))
     if (event.data === 'ready') {
       stopPeer()
-      statusText.textContent = 'Видео передаётся. Оставьте страницу открытой.'
+      statusText.textContent = copy.sending
     }
     timer = setTimeout(sendFrame,55)
   }
@@ -117,9 +167,9 @@ function testVideo() {
     pen.fillRect(0,0,960,540)
     pen.fillStyle = '#ffffff'
     pen.font = 'bold 48px system-ui'
-    pen.fillText('Эфир · Проверка связи',64,220)
+    pen.fillText(copy.pattern,64,220)
     pen.font = '40px system-ui'
-    pen.fillText(new Date().toLocaleTimeString('ru-RU'),64,302)
+    pen.fillText(new Date().toLocaleTimeString(language === 'en' ? 'en-US' : 'ru-RU', {hourCycle:'h23'}),64,302)
     pen.fillStyle = '#94d2ff'
     pen.fillRect(64,370,832*(Date.now()%5000)/5000,16)
   }
@@ -138,22 +188,21 @@ async function start(testing) {
     video.srcObject = stream
     await video.play()
     end.hidden = false
-    begin.textContent = 'Передать оператору'
-    statusText.textContent = testing ? 'Передайте рисунок на ПК. Камера и микрофон выключены.' : 'Изображение пока видно только вам.'
+    begin.textContent = copy.send
+    statusText.textContent = testing ? copy.testPreview : copy.preview
     navigator.wakeLock?.request('screen').then(value => lock=value).catch(()=>{})
   } catch {
     stream?.getTracks().forEach(t => t.stop())
     clearInterval(ticker)
     test.hidden = false
     stream = null
-    statusText.textContent = testing ? 'Этот браузер не поддерживает тестовый рисунок.' :
-      'Камера недоступна. Проверьте разрешение камеры и доверие к сертификату.'
+    statusText.textContent = testing ? copy.unsupported : copy.unavailable
   }
   begin.disabled = false
 }
 begin.onclick = () => start(false)
 test.onclick = () => start(true)
-end.onclick = () => closeCamera('Камера выключена.')
-window.onpagehide = () => closeCamera('Камера выключена.')
-if (!token) closeCamera('Отсканируйте QR в настройках видеоввода.')
+end.onclick = () => closeCamera(copy.off)
+window.onpagehide = () => closeCamera(copy.off)
+if (!token) closeCamera(copy.scan)
 </script></body></html>
