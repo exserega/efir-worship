@@ -43,6 +43,19 @@ class Conflict(Exception):
     pass
 
 
+def reserve_space(db: sqlite3.Connection):
+    # Два коммита оставляют свободные страницы и в базе, и в WAL.
+    try:
+        db.execute("DROP TABLE IF EXISTS efir_reserve")
+        with db:
+            db.execute("BEGIN")
+            db.execute("CREATE TABLE efir_reserve (space BLOB)")
+            db.execute("INSERT INTO efir_reserve VALUES (zeroblob(8 * 1024 * 1024))")
+        db.execute("DROP TABLE efir_reserve")
+    except sqlite3.OperationalError:
+        logging.exception("Не удалось зарезервировать место для показа")
+
+
 class Store:
     def __init__(self, path: Path, *, resume_epoch: str | None = None):
         path = path.resolve()
@@ -53,6 +66,7 @@ class Store:
             protect(path, SCHEMA_VERSION)
             self.db = resources.enter_context(closing(sqlite3.connect(path)))
             self.initialize(path, resume_epoch)
+            reserve_space(self.db)
             self.resources = resources.pop_all()
 
     def initialize(self, path: Path, resume_epoch: str | None):

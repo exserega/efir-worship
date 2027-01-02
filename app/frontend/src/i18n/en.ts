@@ -1564,6 +1564,8 @@ export const english: Record<string, string> = {
   "Не удалось запустить показ. Проверьте связь и текущую презентацию.": "Could not start the show. Check the connection and the current presentation.",
   "Не удалось обновить список начертаний.": "Could not refresh the list of font styles.",
   "Не удалось обновить список.": "Could not update the list.",
+  "На диске нет места. Освободите место и повторите команду.": "The disk is full. Free some space and repeat the command.",
+  "Сервер не выполнил команду. Повторите её.": "The server could not carry out the command. Try again.",
   "Не удалось обработать запрос. Проверьте введённые данные.": "Could not process the request. Check the data you entered.",
   "Не удалось определить вход микрофона.": "Could not determine the microphone input.",
   "Не удалось открыть Проводник.": "Could not open File Explorer.",
