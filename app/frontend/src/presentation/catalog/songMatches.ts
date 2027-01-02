@@ -1,9 +1,9 @@
 import { numberLabel, uiText } from '../../i18n.ts'
 import type { Catalog, CatalogSong } from '../../transport/catalog'
-import { normalizer, near } from '../pageSongIndex'
-import { label } from '../languages/types'
-import { songRows } from '../editor/songHeading'
-import { unified } from './families'
+import { normalizer, near } from '../pageSongIndex.ts'
+import { label } from '../languages/types.ts'
+import { songRows } from '../editor/songHeading.ts'
+import { unified } from './families.ts'
 
 const word = /[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu
 const clean = (s:string) => s.normalize('NFC').replace(/\u0301/g,'')

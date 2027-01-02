@@ -167,6 +167,16 @@ class CatalogTest(TestCase):
             self.store.apply(self.append([external]))
         self.assertIn("Слова", self.store.library.presentation(one.presentation_id)["slides"])
 
+    def test_disabled_credits_survive_import(self):
+        entry = dict(title="Новая", frames=[dict(text="Строка", section="Куплет"),
+                                            dict(text="Автор", section="Credits", disabled=True)])
+        updated, _ = self.store.apply(self.append([entry]))
+        pid = updated.library.items[-1].presentation_id
+        slides = json.loads(self.store.library.presentation(pid)["slides"])
+        self.assertFalse(slides[0].get("disabled"))
+        self.assertTrue(slides[1]["disabled"])
+        self.assertEqual(slides[1]["text"], "Автор")
+
     def test_partial_write_rolls_back_and_fork_replaces_only_selected_item(self):
         create = dict(title="Новая", frames=[dict(text="Строка", section="Куплет")])
         with self.assertRaises(InvalidCommand):

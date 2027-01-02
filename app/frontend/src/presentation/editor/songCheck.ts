@@ -113,8 +113,10 @@ export function songStandards(song: Slide[]) {
   return { fonts, size }
 }
 
-export function checkSong(song: Slide[], read: Read, { fonts, size } = songStandards(song)): Issue[] {
-  const ids = new Set(song.map(s => s.id))
+export function checkSong(deck: Slide[], read: Read, standards?: ReturnType<typeof songStandards>): Issue[] {
+  // Слайд с авторами на экран не выходит, замечания к нему только мешают.
+  const song = deck.filter(slide => !slide.disabled)
+  const { fonts, size } = standards ?? songStandards(song)
   const issues: Issue[] = []
   function add(kind: IssueKind, title: string, detail: string, found: Slide[], fix: (slide: Slide) => Slide) {
     if (!found.length) return
@@ -132,10 +134,11 @@ export function checkSong(song: Slide[], read: Read, { fonts, size } = songStand
   add('spaces', uiText("Лишние пробелы"), uiText("Двойные, перед запятой и в начале строк"), spaced, s => withTexts(s, tidySpaces))
   add('punctuation', uiText("Запятые и точки в конце строк"), uiText("На экране они отвлекают от пения"), wrong(tidyEnds), s => withTexts(s, tidyEnds))
 
-  const long = song.filter(s => s.text.split('\n').length > longest && !s.languages)
+  const long = song.filter(s => !s.languages && s.text.split('\n').length > longest)
   if (long.length) {
     issues.push({ kind: 'long', title: uiText("Длинные слайды"), detail: uiText("Больше ") + longest + uiText(" строк. Разделим пополам"), slides: long.map(s => s.id),
       fix: slides => {
+        const ids = new Set(long.map(s => s.id))
         let next = slides
         for (let i = 0; i < next.length; i++) {
           while (ids.has(next[i].id) && next[i].text.split('\n').length > longest) {

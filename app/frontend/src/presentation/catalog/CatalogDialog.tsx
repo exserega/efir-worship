@@ -1,8 +1,9 @@
-import { uiText } from '../../i18n.ts'
+import { closingQuote, uiText } from '../../i18n.ts'
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { CatalogSong, Setlist } from '../../transport/catalog'
 import { Highlight } from './Highlight'
 import { prepareEntry } from './search'
+import { songTitle } from '../editor/songHeading'
 import { defaultSongLines } from '../editor/songBreaks'
 import { SongFrames, SongPreview } from './SongPreview'
 import { useBackdrop } from '../useBackdrop'
@@ -75,7 +76,11 @@ export function CatalogDialog({local,bind,detail,plan,enabled,error,onClose,appl
       {fresh && <>
         <label>{uiText("Название")}<input readOnly={saving} maxLength={100} value={name} onChange={e => rename(e.target.value)}/></label>
         <label className="song-words">{uiText("Текст по разделам")}<textarea readOnly={saving} value={text}
-          placeholder={uiText("Куплет 1\nСлова песни…\n\nПрипев\nСлова припева…")} onChange={e => change(e.target.value)}/></label>
+          placeholder={uiText("Куплет 1\nСлова песни…\n\nПрипев\nСлова припева…")} onChange={e => {
+            const parsed = !name.trim() && songTitle(e.target.value)
+            if (parsed) rename(parsed.title)
+            change(parsed ? parsed.text : e.target.value)
+          }}/></label>
       </>}
       {song && <>
         {base?.editions && <label className="reader-editions">{uiText("Версия")}
@@ -89,7 +94,7 @@ export function CatalogDialog({local,bind,detail,plan,enabled,error,onClose,appl
         <small>{song.version ? 'Agape' : uiText("Местная презентация")}{song.presentation ? uiText(" · В плане используется подготовленная копия") : ''}</small>
         {bind && song.version && !song.variant && (song.manual && song.presentation ?
           <button className="button" disabled={!enabled} onClick={()=>bind(song,song.presentation!)}>{uiText("Отменить ручную привязку")}</button>
-          : !song.presentation && local && <details key={song.id}><summary>{uiText("Сверить с открытой песней «")}{local.title}»</summary>
+          : !song.presentation && local && <details key={song.id}><summary>{uiText("Сверить с открытой песней «")}{local.title}{closingQuote}</summary>
             <div className="setlist-compare">
               <div>{uiText("В Agape")}<pre>{song.text}</pre></div>
               <div>{uiText("На пульте")}<pre>{local.slide_text || local.text}</pre></div>
@@ -106,6 +111,7 @@ export function CatalogDialog({local,bind,detail,plan,enabled,error,onClose,appl
       </>}
       {!song && options}
       {fresh && frames && <details open={query !== undefined}><summary>{uiText("Предпросмотр · ")}{frames.length}</summary>
+        {frames.some(f=>f.disabled) && <p>{uiText("Последний слайд с авторами и лицензией пропускается при показе.")}</p>}
         <SongFrames frames={frames}/></details>}
       {detail.kind === 'list' && <>
         <small>{detail.item.events.join(' · ') || uiText("Без привязки к событию")}</small>
@@ -125,7 +131,7 @@ export function CatalogDialog({local,bind,detail,plan,enabled,error,onClose,appl
       </>}
       {creating && <label>{uiText("Название плейлиста")}<input autoFocus maxLength={100} value={planTitle}
         onChange={event => changePlan(event.target.value)}/></label>}
-      {!creating && <small className="reader-plan" title={plan}>{uiText("В план «")}{plan}»</small>}
+      {!creating && <small className="reader-plan" title={plan}>{uiText("В план «")}{plan}{closingQuote}</small>}
       {(error || warning && (!fresh || name && text)) && <p role="alert">{error || warning}</p>}
       {confirm ? <footer>
         <button className="button" onClick={() => discard(false)}>{uiText("Продолжить правку")}</button>

@@ -247,6 +247,7 @@ class RemovePlanItem(BaseModel):
 
 
 class SongFrame(BaseModel, extra="forbid"):
+    disabled: bool = False
     primary: TextBox | None = None
     section: Name
     text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1600)]

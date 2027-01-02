@@ -37,7 +37,7 @@ export interface CatalogEntry {
   external?: string
   version?: string
   title?: string
-  frames?: {section:string; text:string; repeat:string; primary?:TextBox}[]
+  frames?: {section:string; text:string; repeat:string; disabled?:boolean; primary?:TextBox}[]
 }
 
 export type LibraryCommand = (operation:LibraryOperation, edit?:boolean|'reflow') => Promise<boolean>

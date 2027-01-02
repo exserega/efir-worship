@@ -1,5 +1,44 @@
-import { uiText } from '../../i18n.ts'
-import { songRows } from './songHeading'
+import { closingQuote, uiText } from '../../i18n.ts'
+import { gap, section, songLines, songRows } from './songHeading.ts'
+
+const ccli = /^(?:CCLI\s+(?:Song|License)\b|For use solely with the SongSelect)/i
+function songCredits(text:string) {
+  if (!/CCLI|SongSelect/i.test(text)) return {lyrics:text}
+  const lyrics:string[] = [], parts:string[] = []
+  let from = 0, paragraph = 0, hasHeading = false
+  let credit: {start:number; marker:number} | undefined
+  function finish(end:number) {
+    if (!credit) return
+    let {start} = credit
+    // Без разделов и пустых строк весь текст мог попасть в сведения об авторах.
+    if (end === text.length && !from && gap.test(text.slice(0,start))) start = credit.marker
+    lyrics.push(text.slice(from,start))
+    parts.push(text.slice(start,end).trim())
+    credit = undefined
+    from = end
+  }
+  for (const line of songLines(text)) {
+    const value = line.text.trim()
+    if (gap.test(value)) {
+      hasHeading = false
+      paragraph = -1
+      continue
+    }
+    if (paragraph < 0) paragraph = line.start
+    if (!credit && ccli.test(value)) {
+      credit = {start:hasHeading ? line.start : paragraph, marker:line.start}
+    } else if (section(value)) {
+      finish(line.start)
+      hasHeading = true
+    }
+  }
+  finish(text.length)
+  if (!parts.length) return {lyrics:text}
+  lyrics.push(text.slice(from))
+  return {lyrics:lyrics.join(''), credits:{
+    section:uiText("Авторы и лицензия"), text:parts.join('\n\n'), disabled:true, repeat:'',
+  }}
+}
 
 export const defaultSongLines = 2
 
@@ -16,6 +55,7 @@ const instrumental = /^(?:\d+ |[IVX]+ )?(?:интро|вступление|пр�
 
 // Непустые строки перевода связаны с исходными до изменения границ кадров.
 export function parseSong(input: string, fallback: string, agape = false) {
+  const {lyrics,credits} = agape ? {lyrics:input} : songCredits(input)
   const lines: Line[] = []
   const known = new Map<string, Line[]>()
   let section = fallback
@@ -32,11 +72,11 @@ export function parseSong(input: string, fallback: string, agape = false) {
       if (repeat) {
         if (lines.length + repeat.length > 3000) error = uiText("Разделите текст на несколько песен")
         else lines.push(...repeat.map(line => ({ ...line, section })))
-      } else if (!agape && !instrumental.test(section)) error = uiText("Добавьте текст раздела «") + section + '»'
+      } else if (!agape && !instrumental.test(section)) error = uiText("Добавьте текст раздела «") + section + closingQuote
     } else if (current.length) known.set(key, current)
     current = []
   }
-  for (const row of songRows(input, agape)) {
+  for (const row of songRows(lyrics, agape)) {
     if (row.kind === 'chords') continue
     if (row.kind === 'break' || (row.kind === 'line' && /^[-—]$/.test(row.text))) {
       hard = true
@@ -56,11 +96,18 @@ export function parseSong(input: string, fallback: string, agape = false) {
     if (lines.length > 3000) return { lines: [], pairs: 0, error: uiText("Разделите текст на несколько песен") }
   }
   finish()
-  return { lines, pairs, error }
+  return { lines, pairs, error, credits }
+}
+
+// Сведения о переводчике дополняют слайд с авторами песни.
+export function allCredits(own: ReturnType<typeof parseSong>['credits'], translation: string) {
+  const other = songCredits(translation).credits
+  if (!own || !other) return own ?? other
+  return own.text.includes(other.text) ? own : {...own, text:own.text + '\n\n' + other.text}
 }
 
 export function translated(text: string) {
-  return songRows(text).flatMap(row => {
+  return songRows(songCredits(text).lyrics).flatMap(row => {
     if (row.kind !== 'line') return []
     return [/^[-—]$/.test(row.text) ? '' : row.text.replace(/\s*\|\s*/g, '\n')]
   })

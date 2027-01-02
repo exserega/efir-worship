@@ -1,4 +1,4 @@
-import { countLabel, uiText } from '../../i18n.ts'
+import { closingQuote, countLabel, uiText } from '../../i18n.ts'
 import { ArrowDown, ArrowUp, Combine, Scissors, TriangleAlert } from 'lucide-react'
 import { memo, useLayoutEffect, useRef, useState } from 'react'
 import { SlideContent } from '../../display/SlideContent'
@@ -58,11 +58,12 @@ const Frame = memo(function Frame({ original, index, sample, append, removedTo }
 interface Props {
   previewMove: (index: number, pair: Cut[]) => Slide[]
   slides: Slide[]
+  credit?: Slide
   frames: ReturnType<typeof pieces>
   change: (cuts: Cut[]) => void
 }
 
-export function SongFrames({ slides, frames, change, previewMove }: Props) {
+export function SongFrames({ slides, credit, frames, change, previewMove }: Props) {
   const [hint, setHint] = useState<{ index: number; action: Move; slides: Slide[] }>()
   const [drag, setDrag] = useState<{ index: number; y: number }>()
   const move = hint?.slides === slides ? hint : undefined
@@ -90,7 +91,7 @@ export function SongFrames({ slides, frames, change, previewMove }: Props) {
     }
     const Icon = combine ? Combine : up ? ArrowUp : ArrowDown
     return <button type="button" aria-label={label}
-      title={combine ? uiText("Объединить под названием «") + frames[i - 1].section + '»' : label}
+      title={combine ? uiText("Объединить под названием «") + frames[i - 1].section + closingQuote : label}
       data-preview={move?.index === i && move.action === action}
       onPointerEnter={e => { if (e.pointerType === 'mouse') show() }} onPointerLeave={clear}
       onFocus={e => { if (e.currentTarget.matches(':focus-visible')) show() }} onBlur={clear}
@@ -142,5 +143,9 @@ export function SongFrames({ slides, frames, change, previewMove }: Props) {
           <Scissors size={13}/>{uiText("Разделить")}</button>}
       </div>
     })}
+    {credit && <div>
+      <p>{uiText("Последний слайд с авторами и лицензией пропускается при показе.")}</p>
+      <Frame original={credit} index={slides.length} append={false}/>
+    </div>}
   </div>
 }
