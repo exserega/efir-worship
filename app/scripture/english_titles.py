@@ -36,7 +36,7 @@ LONG = [
     (title(f"(?:revelations?|apocalypse){LINK}+ {SEER}"), "REV"),
     (title("lamentations of(?: the prophet)? jeremiah"), "LAM"),
     (title("acts of(?: the)?(?: holy)? apostles"), "ACT"),
-    (title("songs? of (?:songs|solomon)"), "SOL"),
+    (title("songs? of (?:songs|solomon)|solomon song"), "SOL"),
     (title("proverbs of(?: king)? solomon"), "PRO"),
 ]
 # John wrote three letters. Without a number the first one is only a guess.
@@ -104,7 +104,9 @@ def match_title(words, start, after_part):
     code = NAMES.get(words[start])
     if not code or words[start] == "james" and before.endswith("king "):
         return None
-    return code, start + 1, code != "JOH" or not unread_letter(words, start)
+    # "Matthew's gospel", "James's letter".
+    end = start + 1 + (words[start + 1:start + 2] in (["gospel"], ["letter"], ["epistle"]))
+    return code, end, code != "JOH" or not unread_letter(words, start)
 
 
 def hanging_title(words):

@@ -67,6 +67,8 @@ ephesians chapter two in verse eight -> Ephesians 2:8
 matthew five verses three to twelve -> Matthew 5:3–12
 matthew chapter twenty eight verses nineteen and twenty -> Matthew 28:19–20
 the gospel according to matthew chapter six verse thirty three -> Matthew 6:33
+matthew's gospel the sixth chapter the thirty third verse -> Matthew 6:33
+john's gospel three sixteen -> John 3:16
 saint john chapter one verse one -> John 1:1
 jude verse three -> Jude 1:3
 jude three -> Jude 1:3
@@ -82,6 +84,7 @@ obadiah verse fifteen -> Obadiah 1:15
 song of solomon two four -> Song of Solomon 2:4
 song of songs chapter two verse four -> Song of Solomon 2:4
 songs of solomon two four -> Song of Solomon 2:4
+solomon's song chapter two verse four -> Song of Solomon 2:4
 revelations three twenty -> Revelation 3:20
 the revelation of john chapter three verse twenty -> Revelation 3:20
 the revelation of saint john chapter one verse eight -> Revelation 1:8
