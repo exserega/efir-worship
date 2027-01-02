@@ -14,8 +14,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import threading
 
+# The Python inside a package does not look next to the script.
+sys.path.insert(0, str(Path(__file__).parent))
 from check import Desk, describe_failure, kernel32, read, user32, wait_for
 
 
