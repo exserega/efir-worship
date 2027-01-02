@@ -6,7 +6,7 @@
 
 1. Download [Efir-Worship-Setup.exe](https://github.com/exserega/efir-worship/releases/latest/download/Efir-Worship-Setup.exe) and run it. It installs for your Windows user and does not ask for an administrator.
 2. Start **Efir Worship** from the Start menu. The first start prepares the Bible search and can take half a minute, later ones a few seconds.
-3. The desk opens with a sample service and all screens off. Closing the desk also stops its local server.
+3. The desk opens with a sample service, ten hymns, fifteen backgrounds and all screens off. Closing the desk also stops its local server.
 
 Efir needs 64-bit Windows 10 (version 1809 or newer) or Windows 11 and about 3 GB of free disk space, plus room for your media. It draws its windows with Microsoft Edge WebView2, which is part of Windows 11 and of an up-to-date Windows 10. If it is missing, the setup program gets it from Microsoft.
 

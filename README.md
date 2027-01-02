@@ -20,7 +20,7 @@ Windows 10 or 11, 64-bit, about 370 MB, no administrator rights. Also as a [port
 
 ![A voice says “Let us open Philippians, chapter four, verse thirteen”, and the verse appears on the audience screen. Then a singer begins, and the slides of the song follow line by line.](docs/demo.gif)
 
-*The real desk and the real recognizer. The voice is synthesized, the song is our own.*
+*The real desk and the real recognizer. The voice is synthesized. The hymn and the background come with the program.*
 
 ## During a service
 
@@ -42,7 +42,7 @@ One operator can run all of it with a keyboard or a presentation clicker. Automa
 
 Click a slide once. The hall reads it over your background, the musicians also see what comes next, and OBS lays the words over the camera.
 
-[![The same slide in four places: large in the hall over a picture of hills at dawn, on the stage monitor with the next lines, a clock and a timer, on the stream in front of a speaker, and marked as live in the slide grid of the operator.](docs/outputs.jpg)](docs/outputs.jpg)
+[![The same slide in four places: large in the hall over a starry sky, on the stage monitor with the next lines, a clock and a timer, on the stream over the camera, and marked as live in the slide grid of the operator.](docs/outputs.jpg)](docs/outputs.jpg)
 
 ### Find Scripture by the words you remember
 
@@ -60,15 +60,19 @@ Open **Spoken verses**, start the microphone and turn on **Auto-show spoken refe
 
 The **Lyrics** panel shows what Efir heard, the line that is sung now and the next one. Put the first slide on the screen and turn on **Follow the singer**. Near the end of each slide the next one appears.
 
-[![The singer finishes slide 2, “Every promise You will keep”. The audience already sees the chorus on slide 3.](docs/lyrics-live.png)](docs/lyrics-live.png)
+[![The singer finishes “That saved a wretch like me”. The audience already sees the next slide.](docs/lyrics-live.png)](docs/lyrics-live.png)
 
 ### Find a song by any line
 
-[![A search for “every voice” finds both occurrences of the chorus while the opening line remains on screen.](docs/lyrics-search.png)](docs/lyrics-search.png)
+[![A search for “grace will lead” finds verse 3 of “Amazing Grace” while verse 1 remains on screen.](docs/lyrics-search.png)](docs/lyrics-search.png)
+
+### Start with something beautiful
+
+A new library opens with ten classic hymns, such as *Amazing Grace*, *Holy, Holy, Holy* and *It Is Well with My Soul*, and with fifteen backgrounds: mountains, stars, sea, northern lights and three moving ones. The slides hold only words. Click a picture under **Media**, and it lies beneath them on the screen. A Bible verse is just the text and its reference, without a panel.
 
 ## Your first ten minutes
 
-1. Install and start Efir. It opens in English or Russian, like your Windows, with a short sample service. The screens are off, so you can press anything.
+1. Install and start Efir. It opens in English or Russian, like your Windows, with a short sample service and a few hymns in the plan. The screens are off, so you can press anything.
 2. Press **Ctrl+K**, type `Jn 3:16` and press **Enter**. The verse waits in the preview. **Enter** again shows it.
 3. Press **Ctrl+F** and choose **New song**. Type the name, paste the words, and check how they are divided into slides. Headings such as *Verse 1* and *Chorus* are understood.
 4. Open **Settings → Screens** with **Ctrl+,**. Choose the projector in the **Audience** row and the monitor of the musicians in the **Main stage** row. Then turn on **Audience screen** and **Stage monitor** at the top right. Now the room sees what you show.

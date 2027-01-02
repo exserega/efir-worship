@@ -1,5 +1,22 @@
 # Release notes
 
+## 0.3.0 · Ready to use from the first minute
+
+Download [Efir-Worship-Setup.exe](https://github.com/exserega/efir-worship/releases/download/v0.3.0/Efir-Worship-Setup.exe) for Windows 10 or 11. Windows asks before it starts a program that it does not know yet, see [what to do](https://github.com/exserega/efir-worship/blob/main/docs/setup.md#windows-protected-your-pc).
+
+[Описание и установка на русском](https://github.com/exserega/efir-worship/blob/main/docs/ru.md#установка)
+
+![The first lines of Amazing Grace in white letters over a starry sky, in the hall, on the stage monitor and in the stream.](https://raw.githubusercontent.com/exserega/efir-worship/main/docs/outputs.jpg)
+
+- **Backgrounds.** A new library has twelve photographs and three moving backgrounds, free to use. [Sources](https://github.com/exserega/efir-worship/blob/main/NOTICE.md#backgrounds-and-hymns).
+- **Hymns.** Ten classic English hymns are ready to sing, three of them are in the plan.
+- **Words and picture are separate.** Slides no longer bring a painted panel, frame or icon, only words. The background comes from **Media** and lies beneath them.
+- **A plain Bible verse.** The standard look is the verse and its reference in a clear serif type, without a panel.
+- **Calm themes.** Seven clean styles replace the decorative ones. Your own themes and slides that already use an older style stay as they are.
+- The slide grid shows plain words on black, or the background that you assigned to a slide yourself.
+
+An existing library is not changed. To try the new hymns and backgrounds next to it, start the [portable copy](https://github.com/exserega/efir-worship/releases/download/v0.3.0/Efir-Worship-Portable.zip) from an empty folder.
+
 ## 0.2.0 · First Windows release
 
 Efir shows song lyrics, Bible verses and video on the projector, the stage monitor and the stream. Connect the mixer, and it can show the verse that the preacher names and turn the slides with the singer. It is free and needs no account.

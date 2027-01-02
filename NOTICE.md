@@ -23,6 +23,29 @@ The [WEBP VPL file](https://ebible.org/Scriptures/engwebp_vpl.zip) contains five
 
 The [BSB VPL file](https://ebible.org/Scriptures/engbsb_vpl.zip) has no empty rows. The [ASV VPL file](https://ebible.org/Scriptures/eng-asv_vpl.zip) contains 16 empty rows. Efir preserves each edition's text and verse numbers, skipping empty rows. See [reproduction instructions](docs/setup.md#english-bible-data) for the three English editions.
 
+## Backgrounds and hymns
+
+A new library receives the files of [app/starter](app/starter). The photographs were published on Unsplash under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) and are kept on Wikimedia Commons. They were cropped to 1920 × 1080.
+
+| Background | Photographer | Source |
+| --- | --- | --- |
+| Alpine sunset | Sam Ferrara | [Matterhorn sunset 2016](https://commons.wikimedia.org/wiki/File:Matterhorn_sunset_2016_%28Unsplash%29.jpg) |
+| Starry sky | Tim Foster | [Milky Way 1](https://commons.wikimedia.org/wiki/File:Milky_Way_1_%28Unsplash%29.jpg) |
+| Golden sea | Good Free Photos | [Seaside At Sunrise](https://commons.wikimedia.org/wiki/File:Seaside_At_Sunrise_%28Unsplash%29.jpg) |
+| Light in the forest | Kristine Weilert | [Sunrise breaking into the forest](https://commons.wikimedia.org/wiki/File:Sunrise_breaking_into_the_forest_%28Unsplash%29.jpg) |
+| Northern lights | Vincent Guth | [Polar lights over dark trees](https://commons.wikimedia.org/wiki/File:Polar_lights_over_dark_trees_%28Unsplash%29.jpg) |
+| Evening wave | Daniel Delle Donne | [Sunrise reflecting over ocean](https://commons.wikimedia.org/wiki/File:Sunrise_reflecting_over_ocean_%28Unsplash%29.jpg) |
+| Chapel under the stars | designhorf | [Under the Milky Way](https://commons.wikimedia.org/wiki/File:Under_the_Milky_Way_%28Unsplash%29.jpg) |
+| Mist over the lake | Dustin Scarpitti | [Ominous mist](https://commons.wikimedia.org/wiki/File:Ominous_mist_%28Unsplash%29.jpg) |
+| Trees at dusk | Shashank Acharya | [Milky Way at Masinagudi](https://commons.wikimedia.org/wiki/File:Milky_Way_at_Masinagudi_%28Unsplash%29.jpg) |
+| Foggy forest | Tobias Tullius | [Foggy Hills](https://commons.wikimedia.org/wiki/File:Foggy_Hills_%28Unsplash%29.jpg) |
+| Quiet hills | Emmanuel Maceda | [Rolling hills in Briones](https://commons.wikimedia.org/wiki/File:Rolling_hills_in_Briones_%28Unsplash%29.jpg) |
+| Desert sunrise | Red Morley Hewitt | [Desert Sunrise](https://commons.wikimedia.org/wiki/File:Desert_Sunrise_%28Unsplash%29.jpg) |
+
+The moving backgrounds *Golden lights*, *Drifting light* and *Deep blue waves* were made for Efir and are released under CC0 1.0.
+
+The words of the ten hymns are in the public domain: *Amazing Grace* (John Newton, 1779, last verse traditional), *Holy, Holy, Holy* (Reginald Heber, 1826), *It Is Well with My Soul* (Horatio Spafford, 1873), *Be Thou My Vision* (versified by Eleanor Hull, 1912), *Come, Thou Fount of Every Blessing* (Robert Robinson, 1758), *Blessed Assurance* (Fanny Crosby, 1873), *What a Friend We Have in Jesus* (Joseph Scriven, 1855), *Nothing but the Blood of Jesus* (Robert Lowry, 1876), *Jesus Paid It All* (Elvina Hall, 1865) and the *Doxology* (Thomas Ken, 1674).
+
 ## Speech recognition
 
 Efir runs speech models on your computer with [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) (Apache License 2.0). The Windows release includes both models. In a source checkout the [setup script](app/asr/setup.ps1) downloads the same files and checks their SHA-256 digests.
