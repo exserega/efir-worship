@@ -89,8 +89,14 @@ def serve(command: list[str], host: str, port: int, database: Path) -> int:
             crashes.popleft()
         crashes.append(now)
         # Первый запуск не удался или сервер остановили штатно — решает запускающая программа.
-        if child.returncode == 0 or not was_ready or len(crashes) > ATTEMPTS:
+        if child.returncode == 0 or not was_ready:
             return child.returncode
+        if len(crashes) > ATTEMPTS:
+            # Сбой повторяется. Пауза и пустой экран вместо кадра, который мог его вызвать.
+            crashes.clear()
+            environment.pop("EFIR_RESUME_EPOCH", None)
+            time.sleep(10)
+            continue
         print(f"{time.strftime('%d.%m.%Y %H:%M:%S')} Сервер остановился с кодом {child.returncode}. Запускаю снова.",
               file=sys.stderr, flush=True)
         if epoch := live_epoch(database):

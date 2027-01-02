@@ -7,7 +7,7 @@ from runpy import run_path
 import sqlite3
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from backend import main, supervisor
 from backend.origin import permitted_origin
@@ -66,6 +66,40 @@ class LocalAccessTest(unittest.TestCase):
                   patch.dict(supervisor.os.environ, {"LC_ALL": "", "LANG": name})):
                 self.assertEqual(supervisor.system_language(), expected)
         self.assertIn(supervisor.system_language(), {"en", "ru"})
+
+
+class SupervisorTest(unittest.TestCase):
+    def serve(self, codes, ready=True):
+        self.starts = []
+        self.now = 0
+        results = iter(codes)
+
+        def start(command, cwd, env):
+            self.starts.append((self.now, env.get("EFIR_RESUME_EPOCH")))
+            child = Mock(returncode=next(results))
+            child.poll.side_effect = [None, child.returncode]
+            return child
+
+        def sleep(seconds):
+            self.now += seconds
+
+        with (patch.dict(os.environ, {}, clear=True), patch.object(supervisor.subprocess, "Popen", start),
+              patch.object(supervisor, "tie_to_this_process"), patch.object(supervisor, "answers", return_value=ready),
+              patch.object(supervisor, "live_epoch", side_effect=["a", "b", "c", "d"]),
+              patch.object(supervisor, "time") as clock, patch.object(supervisor.sys, "stderr")):
+            clock.sleep.side_effect = sleep
+            clock.monotonic.side_effect = lambda: self.now
+            return supervisor.serve(["fake"], "localhost", 0, Path("unused"))
+
+    def test_four_crashes_pause_then_resume_normally(self):
+        self.assertEqual(self.serve([1, 1, 1, 1, 1, 0]), 0)
+        self.assertEqual(self.starts, [(0, None), (1, "a"), (2, "b"), (3, "c"), (14, None), (15, "d")])
+
+    def test_failed_start_and_normal_exit_do_not_restart(self):
+        self.assertEqual(self.serve([4], ready=False), 4)
+        self.assertEqual(self.starts, [(0, None)])
+        self.assertEqual(self.serve([0]), 0)
+        self.assertEqual(self.starts, [(0, None)])
 
 
 if __name__ == "__main__":
