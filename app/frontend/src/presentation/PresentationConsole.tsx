@@ -223,8 +223,29 @@ export function PresentationConsole() {
     setOverlay(null)
   }
 
+  const windows = useRef<Partial<Record<Surface, Window>>>({})
   function toggleScreen(surface: Surface) {
-    void command({ action: 'screen', surface, value: !targets.includes(surface) })
+    const value = !targets.includes(surface)
+    void command({ action: 'screen', surface, value })
+    if (value && !stageHost && surface !== 'obs') openScreen(surface)
+  }
+
+  // В обычном браузере у выхода одно окно, откуда бы его ни открыли.
+  function openScreen(surface: Surface) {
+    const address = '/display/' + surface
+    const saved = windows.current[surface]
+    if (saved && !saved.closed) { saved.focus(); return }
+    const popup = window.open('', 'efir-' + surface, 'popup,width=1280,height=720')
+    if (!popup) {
+      setMessage(uiText("Браузер заблокировал окно. Откройте ") + new URL(address, location.href).href)
+      return
+    }
+    windows.current[surface] = popup
+    if (popup.location.href === 'about:blank') {
+      popup.location.replace(address)
+      setMessage(uiText("Перетащите это окно на проектор и нажмите F11."))
+    }
+    popup.focus()
   }
 
   const history = useSongHistory(state, enabled, command,
@@ -469,9 +490,9 @@ export function PresentationConsole() {
           clearToLogo={clearToLogo} logo={Boolean(state.preferences?.logo_asset_id)} logoKeySlide={logoKeySlide?.title}
           preferences={settings ? { connected, state, command, initial: settings, displays, close: () => showSettings(false),
             screens: <ScreenSettings state={state} enabled={enabled} error={message} command={command}
-              displays={displays} targets={targets} onScreen={toggleScreen}/> } : undefined}
+              displays={displays} targets={targets} onScreen={toggleScreen} onOpen={stageHost ? undefined : openScreen}/> } : undefined}
           error={message} state={state} enabled={enabled} targets={targets} slide={overlay ? undefined : slide}
-          prepared={prepared} pane={dockPane} onPane={setDockPane} command={command} toggleOutput={toggleOutput} onScreen={toggleScreen} monitorMode={monitorMode} onMonitorMode={setMonitorMode}
+          prepared={prepared} pane={dockPane} onPane={setDockPane} command={command} toggleOutput={toggleOutput} onScreen={toggleScreen} onOpen={stageHost ? undefined : openScreen} monitorMode={monitorMode} onMonitorMode={setMonitorMode}
           onEdit={openEditor} onVerse={v => { prepareVerse(v); if (bible) setAddress({verse:v}) }} onClearPreview={() => setOverlay(value => value === overlay ? null : value)} onNotice={setMessage} /></PanelBoundary>
       </DeskLayout>
       </PlanPlayback>

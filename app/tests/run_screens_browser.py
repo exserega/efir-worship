@@ -125,7 +125,6 @@ def check(page, shots):
     setup.get_by_text("Основная сцена", exact=True).click()
     setup.get_by_role("button", name="Изменить…", exact=True).click()
     expect(page.locator(".stage-studio")).to_be_visible()
-    page.once("dialog", lambda d: d.accept())
     page.keyboard.press("Escape")
     expect(page.locator(".stage-studio")).to_have_count(0)
     expect(preferences).to_be_visible()
@@ -174,7 +173,6 @@ def check(page, shots):
     expect(setup.get_by_role("region", name="Хор · вывод", exact=True)).to_be_visible()
     setup.get_by_role("button", name="Изменить…", exact=True).click()
     expect(page.locator(".stage-studio")).to_contain_text("· Хор")
-    page.once("dialog", lambda d: d.accept())
     page.get_by_text("К пульту",exact=True).click()
     expect(page.locator(".stage-studio")).to_have_count(0)
     page.evaluate("report('ready')")
@@ -212,6 +210,52 @@ def check(page, shots):
     page.goto("about:blank")
 
 
+def check_windows(page):
+    send(page.request, "arm", value=False)
+    page.goto("/")
+    for surface, label in (("audience", "Экран для зала"), ("stage", "Сцена для музыкантов")):
+        toggle = page.locator(".quick-outputs").get_by_role("button", name=label)
+        expect(toggle).to_have_attribute("aria-pressed", "false")
+        with page.expect_popup() as opened:
+            toggle.click()
+        popup = opened.value
+        popup.wait_for_url("**/display/" + surface)
+        expect(toggle).to_have_attribute("aria-pressed", "true")
+        assert popup.evaluate("window.name") == "efir-" + surface
+        popup.evaluate("window.kept = true")
+        for reload in (False, True):
+            toggle.click()
+            expect(toggle).to_have_attribute("aria-pressed", "false")
+            assert not popup.is_closed()
+            if reload:
+                page.reload()
+            toggle.click()
+            expect(toggle).to_have_attribute("aria-pressed", "true")
+            assert popup.evaluate("window.kept")
+            assert len(page.context.pages) == 2
+        toggle.click()
+        expect(toggle).to_have_attribute("aria-pressed", "false")
+        popup.close()
+    # Окно, открытое заранее из настроек, показ находит и второе не создаёт.
+    page.keyboard.press("Control+,")
+    preferences = page.get_by_role("dialog", name="Настройки", exact=True)
+    preferences.get_by_role("button", name="Экраны", exact=True).click()
+    with page.expect_popup() as opened:
+        preferences.get_by_role("link", name="Открыть выход «Зал»").click()
+    opened.value.wait_for_url("**/display/audience")
+    page.keyboard.press("Escape")
+    toggle = page.locator(".quick-outputs").get_by_role("button", name="Экран для зала")
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-pressed", "true")
+    assert len(page.context.pages) == 2
+    toggle.click()
+    expect(toggle).to_have_attribute("aria-pressed", "false")
+    opened.value.close()
+    page.evaluate("window.open = () => null")
+    page.locator(".quick-outputs").get_by_role("button", name="Экран для зала").click()
+    expect(page.get_by_text("Браузер заблокировал окно.", exact=False)).to_contain_text("/display/audience")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--dist",type=Path,required=True)
@@ -224,7 +268,10 @@ if __name__ == "__main__":
         errors = []
         ctx.on("weberror",lambda event: errors.append(str(event.error)))
         try:
-            check(ctx.new_page(),args.shots)
+            host = ctx.new_page()
+            check(host,args.shots)
+            host.close()
+            check_windows(ctx.new_page())
             assert not errors, errors
         finally:
             ctx.close()

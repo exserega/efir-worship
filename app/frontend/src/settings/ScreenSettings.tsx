@@ -18,9 +18,10 @@ type Props = {
   displays?: Displays | null
   targets: Surface[]
   onScreen: (surface: Surface) => void
+  onOpen?: (surface: Surface) => void
 }
 
-export function ScreenSettings({ state, enabled, error, command, displays, targets, onScreen }: Props) {
+export function ScreenSettings({ state, enabled, error, command, displays, targets, onScreen, onOpen }: Props) {
   const [route, edit] = useState('')
   const [notice, report] = useState('')
   const locked = useProtected()
@@ -37,7 +38,7 @@ export function ScreenSettings({ state, enabled, error, command, displays, targe
     </select>
   </Row>
   const outputs = <BrowserOutputs state={state} enabled={enabled} targets={targets} shape={shape}
-    onScreen={onScreen} command={command} onNotice={report}/>
+    onScreen={onScreen} onOpen={onOpen} command={command} onNotice={report}/>
   if (locked) return <div className="pref-virtual">
     <PageHead title={uiText("Экраны")}/>
     {outputs}

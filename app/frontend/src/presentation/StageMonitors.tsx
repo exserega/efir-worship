@@ -23,8 +23,8 @@ export function useStageMonitors() {
   return displays
 }
 
-export function MonitorButton({ displays, screen, expanded, open }: {
-  displays?: Displays; screen?: string; expanded: boolean; open: () => void
+export function MonitorButton({ displays, screen, expanded, open, onOpen }: {
+  displays?: Displays; screen?: string; expanded: boolean; open: () => void; onOpen?: () => void
 }) {
   const route = stageUrl(screen)
   const target = displays?.labels[route]
@@ -33,7 +33,8 @@ export function MonitorButton({ displays, screen, expanded, open }: {
   const label = <><Monitor size={14}/><span>{text}</span>{stageHost && <ChevronDown size={13}/>}</>
   return displays?.devices?.length
     ? <button className="stage-picker" title={text} aria-expanded={expanded} onClick={open}>{label}</button>
-    : <a className="stage-picker" href={route} target="_blank" rel="noreferrer" title={text}>{label}</a>
+    : <a className="stage-picker" href={route} target="_blank" rel="noreferrer" title={text}
+      onClick={onOpen && !screen ? event => { event.preventDefault(); onOpen() } : undefined}>{label}</a>
 }
 
 export function StageMonitors({ devices, screen, name, close }: {
