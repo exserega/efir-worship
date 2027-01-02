@@ -17,12 +17,22 @@ export async function layoutEntries(entries: CatalogEntry[]) {
   await document.fonts.load(`700 ${primary.size}px ${fontFamily(primary.font)}`, sample).catch(() => [])
   return entries.map(entry => {
     if (!entry.frames) return entry
-    for (let size = primary.size; size >= 24; size -= 4) {
-      const frames = entry.frames.map(frame => ({
-        ...frame, primary:fitText({ ...primary, size }, frame.text, width),
-      }))
-      if (frames.every(frame => frame.primary.height <= height * .88)) return { ...entry, frames }
+    function fit(text:string, start:number) {
+      for (let size = start; size >= 24; size -= 4) {
+        const box = fitText({ ...primary, size }, text, width)
+        if (box.height <= height * .88) return box
+      }
+      throw new Error(entry.title + uiText(" · Разделите длинные строки перед добавлением."))
     }
-    throw new Error(entry.title + uiText(" · Разделите длинные строки перед добавлением."))
+    let shared = primary.size
+    const frames = entry.frames.map(frame => {
+      const box = fit(frame.text, frame.disabled ? primary.size : shared)
+      if (!frame.disabled) shared = box.size
+      return { ...frame, primary:box }
+    })
+    for (const frame of frames) {
+      if (!frame.disabled && frame.primary.size !== shared) frame.primary = fit(frame.text, shared)
+    }
+    return { ...entry, frames }
   })
 }

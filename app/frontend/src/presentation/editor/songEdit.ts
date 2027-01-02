@@ -109,8 +109,11 @@ export function mergeSlides(slides: Slide[], at: number): Pair | string {
 // Новый слайд продолжает песню. Рамки и шрифты берём у соседнего, слова не копируем.
 export function insertAfter(slides: Slide[], at: number): Pair | string {
   if (slides.length >= 300) return uiText("В презентации уже 300 слайдов")
+  let previous = at
+  while (previous >= 0 && slides[previous].disabled) previous--
   const source = editorFrame(slides[at])
-  const base = { ...fresh(source), title: '', reference: '', languages: undefined,
+  const base = { ...fresh(source), title: '', reference: '', languages: undefined, disabled: false,
+    section: slides[previous]?.section ?? uiText("Куплет 1"),
     style: source.style && { ...source.style, feeds: undefined } }
   const empty = { text: '', runs: undefined }
   const slide = rebuilt(base, empty, (source.style?.composition?.additional ?? []).map(() => empty))

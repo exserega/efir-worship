@@ -44,7 +44,7 @@ def materialize(library, entry, scope):
             layout = SongLayout(width=1920, height=1080, primary=frame.primary)
             style = SlideStyle(theme="black", composition=layout)
         slides.append(Slide(id=uuid4().hex, kind="song", title=title, text=frame.text,
-                            section=frame.section, song_id=song, reprise=group, style=style))
+                            section=frame.section, disabled=frame.disabled, song_id=song, reprise=group, style=style))
     pid = library.create_presentation(title, slides)
     if entry.external:
         library.db.execute("INSERT INTO song_links VALUES (?,?,?,?)", (scope, entry.external, entry.version, pid))

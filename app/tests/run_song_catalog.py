@@ -78,6 +78,18 @@ def check(page, shots, width):
     button("Песни").click()
     source.select_option("local")
     button("Новая песня").click()
+    dialog.locator("textarea").fill("Lantern\n\nVerse 1")
+    expect(dialog.get_by_label("Название", exact=True)).to_have_value("")
+    dialog.locator("textarea").fill("Lantern\n\nVerse 1\nThe bridge is silver\nMisc 1: Another dawn"
+                                    "\n\u00a0\nExample Writer\nCCLI Song # 1234567\n© Example")
+    expect(dialog.get_by_label("Название", exact=True)).to_have_value("Lantern")
+    expect(dialog.locator("summary")).to_have_text("Предпросмотр · 3")
+    dialog.locator("summary").click()
+    expect(dialog.locator(".reader-frames section").first).to_contain_text("The bridge is silver")
+    expect(dialog.locator(".reader-frames section").nth(1)).to_contain_text("Another dawn")
+    expect(dialog.locator(".reader-frames section").last).to_contain_text("CCLI Song")
+    expect(dialog).to_contain_text("пропускается при показе")
+    dialog.locator("summary").click()
     dialog.get_by_label("Название", exact=True).fill("Evening Song " + str(width))
     dialog.locator("textarea").fill(
         "[Куплет 1]\nСвет сквозь тучи\nНаступает утро\nВижу горизонт\n"

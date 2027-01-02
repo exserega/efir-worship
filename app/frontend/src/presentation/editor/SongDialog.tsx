@@ -4,9 +4,10 @@ import { Check, Languages, Music2, Redo2, Undo2, X } from 'lucide-react'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Slide } from '../../protocol'
 import { FontPicker } from './FontPicker'
-import { automatic, defaultSongLines, parseSong, pieces, translated, type Cut } from './songBreaks'
+import { allCredits, automatic, defaultSongLines, parseSong, pieces, translated, type Cut } from './songBreaks'
 import { compose, remember, remembered, standard, templateOf } from './songTemplate'
 import { SongFrames } from './SongFrames'
+import { fitInside } from './songCheck'
 
 interface Props {
   restored?: SongInput
@@ -61,8 +62,9 @@ export function SongDialog({ restored, backup, failure, slides, index, fresh, ap
 
   const parsed = useMemo(() => parseSong(input, replace && !blank ? source.section : uiText("Куплет 1")), [input, replace, blank, source])
   const second = useMemo(() => paired ? translated(translation) : [], [paired, translation])
+  const credits = useMemo(() => allCredits(parsed.credits, paired ? translation : ''), [parsed, paired, translation])
   const structure = parsed.lines.map(line => line.start ? 's' : line.hard ? 'h' : '.').join('')
-  const [shape, setShape] = useState(restored?.cuts ? structure : '')
+  const [shape, setShape] = useState(restored?.cuts?.every(c => c.start < structure.length && c.heading < structure.length) ? structure : '')
   const cuts = useMemo(() => shape === structure && steps[cursor] || automatic(parsed.lines, count),
     [shape, structure, steps, cursor, parsed, count])
   const manualCuts = shape === structure ? steps[cursor] : undefined
@@ -72,8 +74,10 @@ export function SongDialog({ restored, backup, failure, slides, index, fresh, ap
   }, [input, translation, paired, pair, count, replace, mode, font, size, preset, manualCuts, backup])
   const frames = useMemo(() => pieces(parsed.lines, cuts, second), [parsed, cuts, second])
   const limit = 300 - slides.length + Number(replace)
-  const problem = parsed.error || (frames.length > limit ? uiText("Превышен лимит в 300 слайдов") :
-    frames.some(f => f.text.length > 1600 || f.translation.length > 1600 || f.section.length > 100) ? uiText("Слишком длинный кадр или раздел") :
+  const total = frames.length + Number(!!credits)
+  const problem = parsed.error || (total > limit ? uiText("Превышен лимит в 300 слайдов") :
+    (credits && credits.text.length > 1600) ||
+      frames.some(f => f.text.length > 1600 || f.translation.length > 1600 || f.section.length > 100) ? uiText("Слишком длинный кадр или раздел") :
     paired && second.length !== parsed.pairs ? uiText("Строк перевода ") + second.length + uiText(" из ") + parsed.pairs :
     size && (+size < 1 || +size > 1024) ? uiText("Размер шрифта от 1 до 1024") : '')
   const template = useMemo(() => {
@@ -89,6 +93,9 @@ export function SongDialog({ restored, backup, failure, slides, index, fresh, ap
       return compose(sample, row, paired, keep ? source : undefined, keep ? pair : 0)
     })
   }, [frames, template, paired, replace, blank, source, pair, revision, hoverFont])
+
+  const credit = useMemo(() => credits && fitInside(compose(template, {...credits, translation:''}, false)),
+    [credits, template, revision])
 
   // Пересчитываем только две соседние миниатюры. Вставка и история используют исходную разбивку.
   function previewMove(i: number, pairCuts: Cut[]) {
@@ -130,12 +137,13 @@ export function SongDialog({ restored, backup, failure, slides, index, fresh, ap
         links.set(signature, links.has(signature) ? crypto.randomUUID() : '')
       }
     }
-    const additions = preview.map((slide, i) => ({ ...slide, song_id,
+    const additions: Slide[] = preview.map((slide, i) => ({ ...slide, song_id,
       title: blank && !i && source.title.trim() ? source.title : slide.title,
       style: replace && !blank && slide.section === source.section && source.style?.section_color
         ? { ...slide.style!, section_color: source.style.section_color } : slide.style,
       reprise: links.get(frames[i].signature) || undefined,
       id: replace && i === 0 ? source.id : crypto.randomUUID() }))
+    if (credit) additions.push({ ...credit, id:crypto.randomUUID(), song_id, disabled:true })
     next.splice(index + Number(!replace), Number(replace), ...additions)
     apply(next, additions[0].id)
   }
@@ -223,13 +231,13 @@ export function SongDialog({ restored, backup, failure, slides, index, fresh, ap
         </div>
       </div>
       <div className="song-results">
-        <div className="song-row"><strong>{uiText("Слайды · ")}{frames.length}</strong>
+        <div className="song-row"><strong>{uiText("Слайды · ")}{total}</strong>
           <button type="button" className="icon-button" aria-label={uiText("Отменить разбивку")} disabled={!manual || !cursor}
             onClick={() => setCursor(cursor - 1)}><Undo2 size={16}/></button>
           <button type="button" className="icon-button" aria-label={uiText("Повторить разбивку")} disabled={!manual || cursor === steps.length - 1}
             onClick={() => setCursor(cursor + 1)}><Redo2 size={16}/></button>
         </div>
-        {preview.length ? <SongFrames slides={preview} frames={frames} previewMove={previewMove} change={change}/> :
+        {preview.length ? <SongFrames credit={credit} slides={preview} frames={frames} previewMove={previewMove} change={change}/> :
           <div className="song-empty"><Music2 size={32}/><strong>{uiText("Здесь появятся слайды")}</strong>
             <p>{uiText("Вставьте текст. Куплеты и припевы начнутся с нового кадра.")}</p></div>}
       </div>

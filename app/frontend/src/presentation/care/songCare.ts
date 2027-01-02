@@ -108,7 +108,7 @@ export function* inspect(group: Group, selected = defaults): Generator<void, Rev
     item.examples.push(example)
     findings.set(kind, item)
   }
-  const words = song.filter(s => s.text.trim())
+  const words = song.filter(s => !s.disabled && s.text.trim())
   const missing = words.filter(s => !hasTranslation(s))
   if (missing.length < words.length / 2) {
     for (const before of missing) add('translation', uiText("Нет второго текста"), {

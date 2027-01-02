@@ -9,15 +9,17 @@ const names = [
   'Предприпев', 'Прехорус', 'Подготовка', 'Постприпев',
   'Тег', 'Кода', 'Повтор', 'Эхо', 'Интерлюдия', 'Пауза', 'Промежуток',
   'Шумақ', 'Қайырма', 'Қайырмасы', 'Кіріспе', 'Көпір', 'Қорытынды',
-  'Приспів', 'Передприспів', 'Міст', 'Вступ', 'Програш', 'Кінцівка',
+  'Приспів', 'Передприспів', 'Заспів', 'Міст', 'Вступ', 'Програш', 'Кінцівка',
   'Verse', 'Chorus', 'Refrain', 'Bridge', 'Intro', 'Outro', 'Ending', 'Solo',
   'Pre Chorus', 'Post Chorus', 'Interlude', 'Instrumental', 'Tag', 'Coda',
-  'Vamp', 'Break', 'Turnaround', 'Reprise',
+  'Misc', 'Vamp', 'Break', 'Turnaround', 'Reprise',
 ]
 
 const markers = new Map(names.map(name => [name.toLowerCase().replaceAll(' ', ''), name]))
 markers.set('предхорус', 'Предприпев')
+markers.set('преприпев', 'Предприпев')
 markers.set('тэг', 'Тег')
+markers.set('verses', 'Verse')
 markers.set('бриджик', 'Бридж')
 const variants = new Map([
   ['моста', 'Мост'], ['куплета', 'Куплет'], ['припева', 'Припев'],
@@ -57,27 +59,67 @@ function matchAt(tokens: string[], start: number) {
   return hit
 }
 
-function heading(text: string) {
+function normalized(text: string) {
   // x2 — пометка исполнения, не номер раздела. «1-й куплет» даёт «1 Куплет».
-  const clean = text.replaceAll('№', ' ').normalize('NFKC').toLowerCase().replace(/[\p{Cf}\u0301]/gu, '')
+  return text.replaceAll('№', ' ').normalize('NFKC').toLowerCase().replace(/[\p{Cf}\u0301]/gu, '')
     .replace(/[xх×]\s*\d+(?![\d\p{L}])|\d+\s*(?:[xх×]|раза?)(?![\d\p{L}])/gu, ' ')
     .replace(/(\d)\s*[-–—]?\s*(?:й|ый|ий|ой)(?!\p{L})/gu, '$1 ')
+}
+
+// С этими словами рядом название остаётся заголовком: «Last chorus», «Припев все». Любое другое слово делает строку
+// словами песни: «Break every chain».
+const beside = new RegExp('^(?:' + [
+  'one|two|three|four|five|first|second|third|fourth|last|final|double|half|repeat|again|once|twice|times?|no|and|bars?',
+  'all|everyone|together|men|women|leader|choir|band|congregation|guitar|piano|drums|softly|quietly|louder',
+  'один|два|три|четыре|пять|(?:перв|втор|четв[её]рт|пят)(?:ый|ой|ая|ое|ые)|трет(?:ий|ья|ье|ьи)|последн(?:ий|яя|ее|ие)',
+  'повтор(?:ить|яется)?|ещ[её]|снова|раза?|дважды|и|тихо|тише|громко|громче|медленно|быстро',
+  'все|вместе|муж|жен|мужчины|женщины|ведущий|солист(?:ка|ы)?|группа|зал',
+  'бірінші|екінші|үшінші|төртінші|соңғы|рет|қайтала|барлығы|бәрі',
+  'перший|другий|третій|четвертий|останній|двічі|рази|разом|всі',
+].join('|') + ')$')
+// «Мост — это Ты» может быть строкой песни. С номером или у этих разделов тире отделяет слова от заголовка.
+const plain = /\d|^(?:Куплет|Припев|Предприпев|Қайырма|Шумақ|Приспів|Verse|Chorus|Pre Chorus)$/
+
+function heading(text: string, loose = false) {
+  const bracketed = text.match(/^\[([^\]]{1,100})\]\s*:?$/u)
+  let clean = normalized(text)
+  const strict = !loose && !bracketed
+  if (strict) {
+    // Украшения вокруг названия ничего не значат: «...(куплет 2)...» и «— Припев —».
+    clean = clean.replace(/^[^\p{L}\d()]+|[^\p{L}\d():.]+$/gu, '')
+      .replace(/^\((.*)\)[\s.]*(:?)$/u, '$1$2').replace(/\([^()]*\)\s*(?=:?$)/u, '')
+      .replace(/\d+\s*р\.?(?!\p{L})/gu, ' ')
+      .replace(/^(\d+)(?:\)|[-–—]?(?:st|nd|rd|th|я|ая|е|ое|ье|ья|ші|шы)(?!\p{L}))(?=.)/u, '$1 ')
+      .replace(/(\d)[a-dа-г](?!\p{L})/gu, '$1 ')
+    if (/[()]/.test(clean) && !/^\d+\)$/.test(clean)) return ''
+  }
   const tokens: string[] = clean.match(/\p{L}+|\d+/gu) ?? []
+  const colon = clean.endsWith(':') && clean.indexOf(':') === clean.length - 1
+  let label = ''
   for (let i = 0; i < tokens.length; i++) {
     const before = number(tokens[i - 1])
     if (tokens[i] === 'вариант' && before) {
       const name = variants.get(tokens[i + 1]) ?? markers.get(tokens[i + 1])
-      if (name) return before + ' ' + name
+      if (name) {
+        label ||= before + ' ' + name
+        i++
+        continue
+      }
     }
     const hit = matchAt(tokens, i)
-    if (!hit) continue
-    if (before) return before + ' ' + hit.name
+    if (!hit) {
+      if (strict && !number(tokens[i]) && !beside.test(tokens[i]) && !variants.has(tokens[i])) return ''
+      continue
+    }
     const after = number(tokens[hit.end])
-    return after ? hit.name + ' ' + after : hit.name
+    label ||= before ? before + ' ' + hit.name : after ? hit.name + ' ' + after : hit.name
+    if (!strict || (colon && (i === 0 || i === 1 && before) && tokens.length-hit.end <= 3)) return label
+    i = hit.end - 1
   }
+  if (label) return label
   if (/^\d+[.)]$/.test(clean)) return 'Куплет ' + parseInt(clean)
   // Оператор может задать своё название, например [Слова ведущего].
-  return text.match(/^\[([^\]]{1,100})\]\s*:?$/u)?.[1]
+  return bracketed?.[1]
     .replace(/[^\p{L}\d]+/gu, ' ').trim() ?? ''
 }
 
@@ -96,8 +138,50 @@ function agapeHeading(text:string) {
     /^(?:[\d.\s]+)?(?:[а-яёa-zіқұүңәһөғ]+)(?:[- ](?:припев|chorus|каз|вариант))?(?:[\s\dхx()IV-]*)$/iu.test(text))
 }
 
+const lineBreak = /\r\n?|\n|\u2028|\u2029/gu
+export const gap = /^[\s\p{Cf}\p{M}]*$/u
+
+export function* songLines(input:string) {
+  let start = 0
+  for (const match of input.matchAll(lineBreak)) {
+    yield {text:input.slice(start,match.index),start,finished:true}
+    start = match.index + match[0].length
+  }
+  yield {text:input.slice(start),start,finished:false}
+}
+
+export function section(text: string) {
+  const name = heading(text)
+  if (name) return {name}
+  const colon = text.match(/^([^:]+):\s*(.+)$/u)
+  const inline = colon ?? text.match(/^(.+?)\s[-–—]\s+(.+)$/u)
+  if (inline) {
+    const prefix = heading(inline[1].trim())
+    if (prefix && (colon || plain.test(prefix))) return {name:prefix, lyric:inline[2]}
+  }
+}
+
+export function songTitle(input:string) {
+  let title = '', separated = false
+  for (const line of songLines(input)) {
+    if (!line.finished) return
+    const text = line.text.trim()
+    if (gap.test(text)) {
+      if (title) separated = true
+    } else if (!title) {
+      if (section(text)) return
+      title = text
+    } else {
+      if (separated && section(text)) return {title, text:input.slice(line.start)}
+      return
+    }
+  }
+}
+
+type SongRow = {kind:'break'} | {kind:'chords'} | {kind:'heading'; name:string} | {kind:'line'; text:string}
+
 export function songRows(input: string, agape = false) {
-  return input.split(/\r\n?|\n|\u2028|\u2029/u).map(raw => {
+  return input.split(lineBreak).flatMap<SongRow>(raw => {
     const text = raw.trim().replace(/\\+$/u, '').trim()
     // Одиночное тире оставляем для пропуска в переводе.
     if (!/[\p{L}\p{N}]/u.test(text) && !/^[-—]$/.test(text)) return { kind: 'break' as const }
@@ -105,8 +189,11 @@ export function songRows(input: string, agape = false) {
     if (onlyChords(notation) || agape && /^[-–—| ]+[A-GH][\s|]*$/.test(text) || agape && /^\(?повтор\s+[\d–-]+\s+раза?\)?$/iu.test(text))
       return { kind: 'chords' as const }
     if (agape && !agapeHeading(text)) return {kind:'line' as const,text}
-    const name = heading(text)
-    if (name) return { kind: 'heading' as const, name }
+    const part = agape ? {name:heading(text,true)} : section(text)
+    if (part?.name) {
+      const row = { kind:'heading' as const, name:part.name }
+      return part.lyric ? [row, {kind:'line',text:part.lyric}] : row
+    }
     return { kind: 'line' as const, text }
   })
 }
