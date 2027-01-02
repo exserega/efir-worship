@@ -24,6 +24,12 @@ export const closingQuote = language === 'en' ? '”' : '»'
 export const numberSign = language === 'en' ? '#' : '№'
 export const numberLabel = language === 'en' ? '#' : '№ '
 
+/** Часы на экранах: 14:05:09 по-русски, 2:05:09 PM по-английски. */
+export function clockLabel(time: number) {
+  return new Date(time).toLocaleTimeString(uiLocale,
+    { hour: language === 'en' ? 'numeric' : '2-digit', minute: '2-digit', second: '2-digit' })
+}
+
 const plural = new Intl.PluralRules(uiLocale)
 export function countLabel(value: number, one: string, few: string, many = few) {
   const form = plural.select(value)
