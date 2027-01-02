@@ -99,6 +99,12 @@ test('counts follow the language of the desk', () => inEnglish(async en => {
   assert.match(quote(21), /21 words in a row$/)
 }))
 
+test('clocks on the screens follow the desk language', () => inEnglish(en => {
+  const time = new Date(2027, 0, 3, 14, 5, 9).getTime()
+  assert.equal(ru.clockLabel(time), '14:05:09')
+  assert.equal(en.clockLabel(time).replace(/\s/g, ' '), '2:05:09 PM')
+}))
+
 test('song corrections always produce Cyrillic letters', () => inEnglish(async () => {
   const { correctLetters } = await import('../frontend/src/presentation/care/songLetters.ts?english')
   assert.equal(correctLetters('Гоcподь\nLord'), 'Господь\nLord')

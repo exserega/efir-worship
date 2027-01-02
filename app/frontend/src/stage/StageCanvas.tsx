@@ -1,3 +1,4 @@
+import { clockLabel } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
@@ -36,7 +37,7 @@ function blockText(block: StageBlock, data: Content, now: number) {
     case 'reference': return material?.reference || (material as Slide)?.section
     case 'note': return layers?.stage_note
     case 'timer': return layers?.timers?.stage && timerText(layers.timers.stage, now)
-    case 'clock': return new Date(now).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit', second:'2-digit'})
+    case 'clock': return clockLabel(now)
   }
 }
 

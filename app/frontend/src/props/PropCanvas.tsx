@@ -1,3 +1,4 @@
+import { clockLabel } from '../i18n.ts'
 import { showNow } from '../transport/showClock'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -31,7 +32,7 @@ function Clock({ block, frozen }: { block: PropBlock; frozen?: number | null }) 
     const timer = window.setInterval(() => set(Date.now()), 500)
     return () => clearInterval(timer)
   }, [frozen])
-  return <Fitted block={block} text={new Date(frozen ?? now).toLocaleTimeString('ru-RU')}/>
+  return <Fitted block={block} text={clockLabel(frozen ?? now)}/>
 }
 
 export function PropCanvas({ item, children, frozen, started }: {

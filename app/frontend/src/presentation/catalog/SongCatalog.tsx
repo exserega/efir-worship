@@ -1,4 +1,4 @@
-import { closingQuote, countLabel, numberSign, numberLabel, uiText } from '../../i18n.ts'
+import { closingQuote, countLabel, numberSign, numberLabel, uiText, uiLocale } from '../../i18n.ts'
 import { label } from '../languages/types'
 import { Highlight } from './Highlight'
 import { CareButton } from '../care/SongCare.tsx'
@@ -83,7 +83,7 @@ function Sources({catalog,source,select,children,library,enabled,error,command}:
   }
   const lists = useMemo(() => findLists(data?.lists ?? [],query,archive,byId),[data,query,archive,byId])
   const plan = library.plans.find(p => p.id === library.plan_id)!
-  const stamp = data?.synced && new Date(data.synced).toLocaleString('ru',{dateStyle:'short',timeStyle:'short'})
+  const stamp = data?.synced && new Date(data.synced).toLocaleString(uiLocale,{dateStyle:'short',timeStyle:'short'})
   const status = catalog.error || (catalog.requested || data?.syncing ? uiText("Обновление…") : data?.failed ? uiText("Нет связи с Agape")
     : !data ? uiText("Загрузка…") : !data.configured ? stamp ? uiText("Локальная копия") : uiText("Agape не подключён")
     : stamp ? 'Agape' : uiText("Получаем данные…"))
