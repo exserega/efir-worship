@@ -32,13 +32,16 @@ EN_SHORT = (
 
 # Only explicit spellings. For instance, Jo could refer to several books.
 EXTRA = {
-    "Genesis": "Ge", "Exodus": "Exo", "Deuteronomy": "Dt",
-    "Psalms": "Psalm Psa Pss", "Proverbs": "Pr", "Ecclesiastes": "Ecc",
-    "Song of Solomon": "SOS Canticles", "Ezekiel": "Eze",
-    "Matthew": "Mt Mat", "Mark": "Mk Mar", "Luke": "Lk Luk",
-    "John": "Jn Jhn Joh", "Romans": "Ro", "Philippians": "Php",
-    "Philemon": "Phm", "James": "Jam",
-    "Samuel": "Sa", "Kings": "Ki", "Chronicles": "Ch",
+    "Genesis": "Ge Gn", "Exodus": "Exo Exod", "Leviticus": "Lv", "Numbers": "Nu Nm", "Deuteronomy": "Dt Deu",
+    "Joshua": "Jos", "Judges": "Jdg Jdgs", "Esther": "Est", "Job": "Jb",
+    "Psalms": "Psalm Psa Pss Pslam", "Proverbs": "Pr Prv Proverb", "Ecclesiastes": "Ecc Eccles Ecclesiasties",
+    "Song of Solomon": "SOS Canticles Songs", "Isaiah": "Is Isiah", "Ezekiel": "Eze Ezk", "Daniel": "Dn",
+    "Jonah": "Jon", "Zephaniah": "Zep", "Zechariah": "Zec Zach Zachariah",
+    "Matthew": "Mt Mat Mathew", "Mark": "Mk Mar", "Luke": "Lk Luk",
+    "John": "Jn Jhn Joh Jhon", "Acts": "Ac Act", "Romans": "Ro Rm",
+    "Philippians": "Php Phillipians Phillippians Philipians", "Titus": "Tit Ti",
+    "Philemon": "Phm Philem", "James": "Jam", "Revelation": "Revelations Apocalypse",
+    "Samuel": "Sa", "Kings": "Ki Kin", "Chronicles": "Ch Chron",
     "Corinthians": "Co", "Thessalonians": "Thess Thes", "Peter": "Pe Pt",
 }
 ORDINALS = {"1": ("1", "i", "first"), "2": ("2", "ii", "second"), "3": ("3", "iii", "third")}
