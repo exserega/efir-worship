@@ -4,10 +4,12 @@ import sqlite3
 from contextlib import closing
 from itertools import product
 
+from backend.bible_shelf import book_names
 from backend.domain import reference_key
 from backend.verse_navigation import chapter_verses, neighbors
-from scripture.books import ALIASES, DISPLAY, normalize
-from scripture.english import ENGLISH_ALIASES
+from scripture.books import normalize
+from scripture.listing import Place
+from scripture.typed import typed_places
 
 
 ADDRESS = re.compile(
@@ -33,39 +35,44 @@ def exact_verses(db, query, translation):
     return list(map(dict, rows))
 
 
+def named_rows(db, place, book, versions):
+    """Названные стихи в каждом переводе, где они есть."""
+    found = []
+    for version in versions:
+        chapter = chapter_verses(db, version, book, place.chapter)
+        first, last = place.first or 1, place.last or max(chapter, default=0)
+        if not place.last or all(number in chapter for number in range(first, last + 1)):
+            found += [(number, row) for number, row in chapter.items() if first <= number <= last]
+    if place.first and place.last and place.last > place.first:
+        # Короткий отрывок показываем одним кадром, длинный — по стихам.
+        rows = [row["current"] for row in neighbors(db, f"{book} {place.chapter}:{place.first}–{place.last}", versions)]
+        if rows:
+            return rows
+    return [row for _, row in sorted(found, key=lambda item: item[0])]
+
+
 def address_rows(db, query, translation):
+    places = typed_places(query)
     match = ADDRESS.fullmatch(query.strip().rstrip(":"))
-    if not match:
+    if places is None and not match:
         return None
-    book = reference_key(match["book"])
-    parts = tuple(normalize(book).split())
-    aliases = ALIASES.get(parts, ())
-    chapter = int(match["chapter"])
-    versions = [translation] if translation else [row[0] for row in db.execute("SELECT DISTINCT translation FROM verses ORDER BY translation")]
-    books = [match["book"].strip()]
-    if english := ENGLISH_ALIASES.get(parts):
-        books.append(english)
-    if book == "иоана":
-        books.append("Иоанна")
-    if len(aliases) == 1:
-        books.append(DISPLAY[next(iter(aliases))])
-    for candidate in dict.fromkeys(books):
-        if not match["verse"]:
-            numbered = [item for version in versions
-                        for item in chapter_verses(db, version, candidate, chapter).items()]
-            if numbered:
-                return [row for _, row in sorted(numbered, key=lambda item: item[0])]
-        else:
-            reference = f'{candidate} {chapter}:{int(match["verse"])}'
-            if match["end"]:
-                reference += "–" + match["end"]
-                rows = [row["current"] for row in neighbors(db, reference, versions)]
-            else:
-                rows = exact_verses(db, reference, translation)
-            if rows:
-                return rows
+    versions = [translation] if translation else [
+        row[0] for row in db.execute("SELECT DISTINCT translation FROM verses ORDER BY translation")]
+    rows = []
+    for place in places or ():
+        if place.book:
+            # В одном переводе может быть «От Иоанна», в другом «Иоанна».
+            found = named_rows(db, place, place.book, versions)
+            for version in versions if not found else ():
+                found += named_rows(db, place, book_names(db, version).get(place.book, place.book), [version])
+            rows += found
+    if not rows and match:
+        # Книга добавленного перевода, которой нет в каноне.
+        first = int(match["verse"]) if match["verse"] else None
+        place = Place(query, match["book"].strip(), int(match["chapter"]), first, int(match["end"] or first or 0) or None)
+        rows = named_rows(db, place, place.book, versions)
     # Явная ссылка никогда не подменяется ссылкой с похожими цифрами.
-    return []
+    return rows
 
 
 def prefix(word):
@@ -112,12 +119,11 @@ def search(db, query, translation=None):
     key = reference_key(query)
     if not key:
         return []
-    exact = exact_verses(db, query, translation)
-    if exact:
-        return exact
     address = address_rows(db, query, translation)
     if address is not None:
         return address
+    if exact := exact_verses(db, query, translation):
+        return exact
     if ":" in query and any(ch.isdigit() for ch in query):
         return []
     words = normalize(key).split()[:20]
