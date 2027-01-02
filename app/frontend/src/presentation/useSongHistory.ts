@@ -63,7 +63,7 @@ export function useSongHistory(state: State | null | undefined, enabled: boolean
     if (state && presentation) return { ...preview, presentation, item:item ?? null, title:state.title, view:capture.current?.() }
   }
 
-  function libraryCommand(operation: LibraryOperation, service: boolean, opened: (next: State) => void) {
+  function libraryCommand(operation: LibraryOperation, service: boolean, opened: (next: State) => string | undefined) {
     const outside = (service || !!item) && ((operation.kind === 'open_presentation' && !operation.item_id) ||
       (operation.kind === 'catalog_add' && operation.mode === 'open' && !operation.new_plan))
     const source = outside ? currentPlace() : undefined
@@ -74,10 +74,12 @@ export function useSongHistory(state: State | null | undefined, enabled: boolean
         if (source.presentation !== next.library?.presentation_id || source.item !== next.library?.item_id)
           setStack(old => [...old, source])
       } else setStack([])
-      setTarget(undefined)
+      const found = opened(next)
+      const at = next.library
+      setTarget(found && at?.presentation_id ? { presentation:at.presentation_id, item:at.item_id ?? null,
+        title:next.title, slide:found, overlay:null, monitor:'draft' } : undefined)
       setOverlay(null)
-      select(next.plan[0]?.id ?? '')
-      opened(next)
+      select(found || next.plan[0]?.id || '')
     })
   }
 
